@@ -102,7 +102,9 @@ export default {
     // 한 명씩 보기: 그 캐릭터가 정면에 오도록 전체를 돌리고 카메라를 가까이. focus -1 = 전체(저절로 돎)
     let focus = -1, want = 0;
     const cap = el('div', { class: 'count', style: { textAlign: 'center', flex: 1, minHeight: '1.4em' } });
+    let focusAt = 0;
     const setFocus = f => {
+      if (f !== focus) focusAt = performance.now();
       focus = f;
       if (f >= 0 && slots[f]){ const k = Math.round((-slots[f].a - g.rotation.y) / (Math.PI * 2)); want = -slots[f].a - k * Math.PI * 2; cap.textContent = `${f + 1}/${slots.length}  ${slots[f].label}`; }
       else cap.textContent = '캐릭터를 눌러 자세히 보기';
@@ -159,31 +161,41 @@ export default {
     };
     const okPos = p => p.x > p.r.left + 24 && p.x < p.r.right - 24 && p.y > p.r.top + 90 && p.y < p.r.bottom - 250;
     const spawnTag = () => {
-      if (!alive || focus >= 0 || tags.size >= 2 || !slots.length) return;
-      const free = [], used = [...tags];
-      for (const sl of slots){ if (used.some(u => u.sl === sl)) continue; const p = headPos(sl.obj); if (!okPos(p) || used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 70)) continue; free.push({ sl, p }); }
-      if (!free.length) return;
-      // 앞쪽 캐릭터 하나 + 뒤(위쪽)에서 돌아가는 캐릭터 하나, 이렇게 최대 2개. 이미 앞쪽에 있으면 뒤쪽을 먼저 고른다.
-      const wantFront = !used.some(u => u.front), side = free.filter(f => f.p.front === wantFront), pickFrom = side.length ? side : free;
-      const { sl, p } = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+      if (!alive || !slots.length) return;
+      const used = [...tags];
+      let sl, p;
+      if (focus >= 0){
+        // 한 명씩 자세히 볼 때: 단독샷에 잡히면(카메라가 도착한 뒤) 그 캐릭터에게 말풍선이 나온다
+        sl = slots[focus]; if (!sl || performance.now() - focusAt < 1000 || used.some(u => u.sl === sl)) return;
+        p = headPos(sl.obj); if (p.x < p.r.left + 24 || p.x > p.r.right - 24 || p.y < p.r.top + 50 || p.y > p.r.bottom - 230) return;
+        p.front = true;
+      } else {
+        if (tags.size >= 2) return;
+        const free = [];
+        for (const c of slots){ if (used.some(u => u.sl === c)) continue; const q = headPos(c.obj); if (!okPos(q) || used.some(u => Math.hypot(u.sx - q.x, u.sy - q.y) < 70)) continue; free.push({ sl: c, p: q }); }
+        if (!free.length) return;
+        // 앞쪽 캐릭터 하나 + 뒤(위쪽)에서 돌아가는 캐릭터 하나, 이렇게 최대 2개. 이미 앞쪽에 있으면 뒤쪽을 먼저 고른다.
+        const wantFront = !used.some(u => u.front), side = free.filter(f => f.p.front === wantFront), pickFrom = side.length ? side : free;
+        ({ sl, p } = pickFrom[Math.floor(Math.random() * pickFrom.length)]);
+      }
       const taken = used.map(u => u.text), pool = WARM.filter(w => !taken.includes(w)), text = pool[Math.floor(Math.random() * pool.length)];
       const sc = p.front ? 1 : 0.72;   // 뒤에서 도는(작게 보이는) 캐릭터에게는 조그만 말풍선
-      const estW = (text.length * 12 + 24) * sc, off = estW * 0.25 + 12, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1, vdir = -1, voff = 56 * sc;   // 구름은 머리 위쪽에, 공 사슬 끝이 머리에 닿음
+      const estW = (text.length * 12 + 24) * sc, off = estW * 0.25 + 12, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1, vdir = (focus >= 0 && p.y < p.r.top + 150) ? 1 : -1, voff = 56 * sc;   // 구름은 머리 위쪽에, 공 사슬 끝이 머리에 닿음
       const el = bubble(text, { small: true }); if (!p.front) el.style.fontSize = '0.72em'; el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
       requestAnimationFrame(() => { if (!alive) return el.remove(); el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick', sfx.tickGain); });
-      tags.add({ el, sl, text, front: p.front, dir, off, vdir, voff, born: performance.now(), life: 6000 + Math.random() * 3000, sx: p.x, sy: p.y });
+      tags.add({ el, sl, text, front: p.front, dir, off, vdir, voff, born: performance.now(), life: focus >= 0 ? 5500 + Math.random() * 2500 : 6000 + Math.random() * 3000, sx: p.x, sy: p.y });
     };
     const dropTag = tg => { tg.el.dismiss(); tags.delete(tg); };
     const followTags = () => {
       const now = performance.now();
       for (const tg of [...tags]){
         const p = headPos(tg.sl.obj); tg.sx = p.x; tg.sy = p.y;
-        if (focus >= 0 || now - tg.born > tg.life || p.front !== tg.front || p.x < p.r.left + 6 || p.x > p.r.right - 6 || p.y < p.r.top + 40 || p.y > p.r.bottom - 220){ dropTag(tg); continue; }
+        if ((focus >= 0 ? tg.sl !== slots[focus] : p.front !== tg.front) || now - tg.born > tg.life || p.x < p.r.left + 6 || p.x > p.r.right - 6 || p.y < p.r.top + 40 || p.y > p.r.bottom - 220){ dropTag(tg); continue; }
         tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
       }
     };
     let tagTimer = 0;
-    const tagStep = () => { if (!alive) return; if (Math.random() < 0.7) spawnTag(); tagTimer = setTimeout(tagStep, 1100 + Math.random() * 1300); };   // 1.1~2.4초마다 70% 확률
+    const tagStep = () => { if (!alive) return; if (focus >= 0 || Math.random() < 0.7) spawnTag(); tagTimer = setTimeout(tagStep, 1100 + Math.random() * 1300); };   // 1.1~2.4초마다 70% 확률
     tagTimer = setTimeout(tagStep, 2200);
     const offTags = st.onFrame(followTags);
     return () => { alive = false; off(); offTap(); offTags(); clearTimeout(tagTimer); for (const tg of tags) tg.el.remove(); tags.clear(); L.dispose(); };
