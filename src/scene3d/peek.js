@@ -8,7 +8,7 @@ const D = 0.8;                       // 카메라 앞 거리(꽃다발보다 가
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const backOut = x => { const c = 1.35; x = Math.min(1, Math.max(0, x)) - 1; return 1 + (c + 1) * x * x * x + c * x * x; };   // 살짝 넘쳤다 자리잡는 등장
 
-export function createPeeker(st, specs, { period = 6000, chance = 0.7, hold = [2200, 3800], max = 2, topChance = 0.15 } = {}){
+export function createPeeker(st, specs, { period = 4500, chance = 0.7, hold = [1500, 2600], max = 2, topChance = 0.15, pairChance = 0.3 } = {}){
   if (!specs.length) return { dispose(){} };
   const cam = st.camera; if (!cam.parent) st.scene.add(cam);   // 카메라 아래에 달린 물체도 그려지게
   const root = new THREE.Group(); cam.add(root);
@@ -30,7 +30,8 @@ export function createPeeker(st, specs, { period = 6000, chance = 0.7, hold = [2
     const hasTop = list.some(c => c.top), top = !hasTop && Math.random() < topChance, base = { pivot, obj, t0: performance.now(), in: 520, stay: hold[0] + Math.random() * (hold[1] - hold[0]), out: 420 };
     if (top){
       const xh = (Math.random() * 0.6 - 0.3) * vw, tdir = Math.random() < 0.5 ? -1 : 1, tilt = THREE.MathUtils.degToRad(18 + Math.random() * 17);
-      list.push({ ...base, top: true, side: 0, rot: Math.PI + tdir * tilt, xIn: xh, xOut: xh, yIn: vh / 2 - inset, yOut: vh / 2 + 0.3 * vh, yh: vh / 2 });
+      const insetTop = 0.38 * H * s;   // 위에서 나올 때는 10%p 더 내려와서(28% → 38%) 얼굴이 보이게
+      list.push({ ...base, top: true, side: 0, rot: Math.PI + tdir * tilt, xIn: xh, xOut: xh, yIn: vh / 2 - insetTop, yOut: vh / 2 + 0.3 * vh, yh: vh / 2 });
     } else {
       // 이미 나와 있는 쪽의 반대편을 먼저 고른다(두 명이 한쪽에 겹치지 않게)
       const usedSides = list.filter(c => !c.top).map(c => c.side), freeSides = [-1, 1].filter(x => !usedSides.includes(x)), side = (freeSides.length ? freeSides : [-1, 1])[Math.floor(Math.random() * (freeSides.length || 2))];
@@ -52,6 +53,7 @@ export function createPeeker(st, specs, { period = 6000, chance = 0.7, hold = [2
       if (c.obj.userData.charAnim) c.obj.userData.charAnim(t / 1000);   // 숨쉬기·깜빡임·귀
     }
   });
-  const timer = setInterval(() => { if (list.length < max && Math.random() < chance) spawn(); }, period);
+  // 한 번 나올 때 pairChance 확률로 바로 한 명 더(두 명이 같이 나옴)
+  const timer = setInterval(() => { if (list.length < max && Math.random() < chance){ spawn(); if (list.length < max && Math.random() < pairChance) spawn(); } }, period);
   return { dispose(){ clearInterval(timer); off(); while (list.length) dispose1(list.pop()); cam.remove(root); } };
 }
