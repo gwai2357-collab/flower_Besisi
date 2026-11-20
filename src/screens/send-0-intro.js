@@ -20,7 +20,11 @@ export default {
     const showAt = n => {
       i = n % scenes.length; const s = scenes[order[i]](), sc = BASE_SCALE * (1 + Math.random() * 0.2);
       s.obj.rotation.y = (-60 + Math.random() * 80) * Math.PI / 180;   // -60°~+20°: 계속 +방향으로 돌아서, 앞(풍성한 쪽)을 지나가는 시간이 길어지게 s.obj.scale.setScalar(sc); cur = s.obj;
-      st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) });
+      // 작게 보이는 꽃다발(키·폭이 기준보다 작은 것, 특히 종이가방)은 그만큼 화면 위쪽으로 올린다
+      s.obj.position.y = 0; s.obj.updateMatrixWorld(true);
+      const bx = new THREE.Box3().setFromObject(s.obj), h = bx.max.y - bx.min.y, w = bx.max.x - bx.min.x;
+      const lift = 0.6 * (Math.max(0, 1.08 - h) + 0.8 * Math.max(0, 0.7 - w));
+      st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) + lift });
     };
     const next = () => { if (dragging) return; showAt(i + 1); timer = setTimeout(next, 3000 + Math.random() * 2000); };   // 3~5초 간격
     // 꽃다발을 드래그하는 동안은 시간이 지나도 다른 꽃다발로 넘어가지 않고, 손을 떼면 1초쯤 뒤에 넘어간다
