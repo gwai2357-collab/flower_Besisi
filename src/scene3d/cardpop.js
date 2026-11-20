@@ -5,7 +5,7 @@ import { LOGO_SVG } from '../logo.js';
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 export const LINK_URL = 'https://www.instagram.com/new___heon_?fqnt=MTc5OGVnb2Q3OW50OQ%3D%3D&utm_source=qr';
-const LINK = { x0: 116, y0: 164, x1: 396, y1: 210 };   // 편지 그림 안에서 버튼 자리(512×708 기준)
+const LINK = { x0: 116, y0: 160, x1: 396, y1: 216 };   // 편지 그림 안에서 버튼 자리(512×708 기준)
 const FONT = '"DOSSaemmul", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif';
 
 // 펼친 카드 한 장(512×708)에 올릴 그림: 로고 + 크레딧 + 한 마디. 편지지 색은 letterCanvas 가 먼저 칠하므로 여기는 투명 배경.
@@ -15,9 +15,15 @@ function creditsImage(logoImg, done){
   if (logoImg) x.drawImage(logoImg, 216, 26, 80, 80);
   x.font = `32px ${FONT}`;
   x.fillText('제작:', 256, 120);
-  x.fillStyle = '#2a1e18'; x.fillRect(LINK.x0, LINK.y0, LINK.x1 - LINK.x0, LINK.y1 - LINK.y0);   // @계정 은 누르는 검정 버튼
-  x.fillStyle = '#ffffff'; x.fillText('@new___heon_', 256, LINK.y0 + 6); x.fillStyle = '#2a1e18';
-  ['클로드', '폰트: 도스 샘물', '음원: '].forEach((l, i) => x.fillText(l, 256, 226 + i * 36));
+  // @계정 은 누르는 입체 버튼: 아래 두꺼운 그림자(눌리는 두께) + 위쪽 밝은 테두리 + 아래쪽 어두운 면 + 모서리 계단
+  const { x0, y0, x1 } = LINK, yb = LINK.y1 - 8;   // yb: 버튼 윗면의 아래 끝
+  const step = (c, a, b, w, h, k) => { x.fillStyle = c; x.fillRect(a + k, b, w - 2 * k, h); x.fillRect(a, b + k, w, h - 2 * k); };
+  step('#a99a8e', x0, y0 + 8, x1 - x0, yb - y0, 6);          // 바닥 그림자(두께)
+  step('#1a1210', x0, y0, x1 - x0, yb - y0, 6);               // 바깥 윤곽
+  step('#8a7a70', x0 + 3, y0 + 3, x1 - x0 - 6, yb - y0 - 6, 5);   // 밝은 윗면 테두리
+  step('#2a1e18', x0 + 3, y0 + 7, x1 - x0 - 6, yb - y0 - 14, 4);   // 어두운 안쪽 면
+  x.fillStyle = '#ffffff'; x.fillText('@new___heon_', 256, y0 + 9); x.fillStyle = '#2a1e18';
+  ['클로드', '폰트: 도스 샘물', '음원: '].forEach((l, i) => x.fillText(l, 256, 232 + i * 36));
   x.font = `24px ${FONT}`; x.fillStyle = 'rgba(42,30,24,.7)'; x.fillText('제작자의 한 마디', 256, 392);
   x.fillStyle = '#2a1e18';
   ['이 이야기가 결국에는 꽃집에 가서', '소중한 사람을 위한 꽃다발을 사는', '것으로 이어지면 좋겠습니다.'].forEach((l, i) => x.fillText(l, 256, 440 + i * 40));
