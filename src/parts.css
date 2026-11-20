@@ -150,3 +150,35 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 
 /* 연결 공: 구름 가운데를 기준으로 loop가 옮김 */
 .bubble .tball { position: absolute; left: 50%; top: 50%; margin: -7px 0 0 -7px; image-rendering: pixelated; pointer-events: none; z-index: -1; }
+
+/* ===== 버튼 디더링 (2026-11-20): 부드러운 그라데이션 대신 PS1처럼 2px 점이 계단식으로 짙어지는 띠로 입체감 ===== */
+/* 4px 높이 띠 세 단(성긴 → 체크 → 촘촘)을 아랫면에 쌓아 올리는 그림자, 어두운 버튼은 윗면에 같은 식의 하이라이트 */
+:root {
+  --dk25: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%232b1d22' fill-opacity='.17'/></svg>");
+  --dk50: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%232b1d22' fill-opacity='.17'/><rect x='2' y='2' width='2' height='2' fill='%232b1d22' fill-opacity='.17'/></svg>");
+  --dk75: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%232b1d22' fill-opacity='.17'/><rect x='2' y='2' width='2' height='2' fill='%232b1d22' fill-opacity='.17'/><rect x='2' width='2' height='2' fill='%232b1d22' fill-opacity='.17'/></svg>");
+  --lt25: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%23fff' fill-opacity='.2'/></svg>");
+  --lt50: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%23fff' fill-opacity='.2'/><rect x='2' y='2' width='2' height='2' fill='%23fff' fill-opacity='.2'/></svg>");
+  --lt75: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%23fff' fill-opacity='.2'/><rect x='2' y='2' width='2' height='2' fill='%23fff' fill-opacity='.2'/><rect x='2' width='2' height='2' fill='%23fff' fill-opacity='.2'/></svg>");
+}
+.btn, .iconbtn {
+  background:
+    var(--dk25) repeat-x 0 calc(100% - 8px) / 4px 4px,
+    var(--dk50) repeat-x 0 calc(100% - 4px) / 4px 4px,
+    var(--dk75) repeat-x 0 100% / 4px 4px,
+    #fdf6f8;
+  background-color: #fdf6f8;
+}
+.btn.primary {
+  background:
+    var(--lt75) repeat-x 0 0 / 4px 4px,
+    var(--lt50) repeat-x 0 4px / 4px 4px,
+    var(--lt25) repeat-x 0 8px / 4px 4px,
+    var(--dk50) repeat-x 0 100% / 4px 4px,
+    #3b2b32;
+  background-color: #3b2b32;
+}
+/* 눌렀을 때: 띠를 걷어내고 납작하게(눌린 느낌) */
+.btn:active, .iconbtn:active { background: var(--dk25), #f4e8ec; background-color: #f4e8ec; }
+.btn.primary:active { background: var(--dk25), #2b1d22; background-color: #2b1d22; }
+.btn.ghost { background: none; }
