@@ -24,13 +24,12 @@ export function createPeeker(st, specs, { period = 6000, chance = 0.7, hold = [2
     // 이미 나와 있는 쪽의 반대편을 먼저 고른다(두 명이 한쪽에 겹치지 않게)
     const usedSides = list.map(c => c.side), freeSides = [-1, 1].filter(x => !usedSides.includes(x)), side = (freeSides.length ? freeSides : [-1, 1])[Math.floor(Math.random() * (freeSides.length || 2))];
     const phi = THREE.MathUtils.degToRad(56 + Math.random() * 10);   // 안쪽으로 많이 기울임
-    const s = (vh * 0.25) / H, headY = box.max.y - 0.2 * H, waist = box.min.y + 0.5 * H;
+    const s = (vh * 0.25 * 1.3) / H, headY = box.max.y - 0.2 * H, waist = box.min.y + 0.5 * H;
     obj.position.set(-(box.min.x + box.max.x) / 2, -headY, 0);   // 머리 가운데를 축으로 기울인다
     const pivot = new THREE.Group(); pivot.add(obj); pivot.scale.setScalar(s); pivot.rotation.z = side * phi;   // 오른쪽에서는 왼쪽으로, 왼쪽에서는 오른쪽으로 기울임
     root.add(pivot);
-    // 머리(얼굴)가 화면 안으로 들어오는 양 = 몸 끝(발)이 화면 가장자리를 막 넘어가는 만큼: 기울기가 클수록 몸이 옆으로 많이 뻗어서 얼굴을 더 안쪽까지 보여도 하반신이 화면 밖에 있다.
-    const feetOut = (headY - box.min.y) * s * Math.sin(phi);
-    const inset = Math.max(0.06, Math.min(0.13, feetOut - 0.01));
+    // 머리(얼굴)가 화면 안으로 들어오는 양: 얼굴만 빼꼼 보이게 몸 높이의 20%쯤(머리 중심이 가장자리에서 그만큼만 안쪽). 몸은 기울어서 옆으로 뻗으므로(발이 훨씬 더 바깥) 하반신은 늘 화면 밖이다.
+    const inset = 0.2 * H * s;
     // 높이: 가운데보다 약간 아래부터 화면 맨 위까지(위쪽 말풍선은 이 위에 그려짐). 같은 쪽에 이미 있으면 높이가 겹치지 않게
     let yh = 0; for (let tr = 0; tr < 8; tr++){ yh = (Math.random() * 0.52 - 0.1) * vh; if (list.every(c => c.side !== side || Math.abs(c.yh - yh) > 0.18 * vh)) break; }
     list.push({ pivot, obj, side, t0: performance.now(), in: 520, stay: hold[0] + Math.random() * (hold[1] - hold[0]), out: 420, xIn: side * (vw / 2 - inset), xOut: side * (vw / 2 + 0.22 * vw), yh, phi });
