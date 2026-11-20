@@ -269,3 +269,6 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 /* 쌓는 순서: 메인 말풍선이 가장 위(뒤로 버튼만 그 위), 위 막대의 +·이름표·캐릭터는 그 아래 */
 .topbar { z-index: auto; }
 .bubble:not(.small) { z-index: 4; }
+
+/* 캐릭터 종류 버튼(고양이·강아지 …): 선택된 종도 카테고리 탭처럼 검정 버튼. 랜덤으로 바뀐 종도 같은 'on' 이라 똑같이 검정이 된다. */
+.sheet .seg.wrap > button.on { background: var(--lt75) repeat-x 0 0 / 4px 4px, var(--lt50) repeat-x 0 4px / 4px 4px, var(--lt25) repeat-x 0 8px / 4px 4px, var(--dk50) repeat-x 0 100% / 4px 4px, #3b2b32; color: #fff; border-color: #170f12; font-weight: 600; }
