@@ -100,6 +100,6 @@ function createSfx(opts = {}) {
     init(); if (ctx.state === 'suspended') ctx.resume();
     const s = SOUNDS[name]; if (s){ boost = gain; pitch = pit; try { s.fn(); } finally { boost = 1; pitch = 1; } }
   }
-  return { play, unlock, setVolume, setLofi, setEnabled: v => { enabled = v; }, list: () => Object.entries(SOUNDS).map(([k, v]) => ({ name: k, label: v.label, group: v.group })) };
+  return { state: () => ctx ? ctx.state + ' t=' + ctx.currentTime.toFixed(2) + ' lat=' + ((ctx.baseLatency || 0) * 1000).toFixed(0) + 'ms' : 'none', play, unlock, setVolume, setLofi, setEnabled: v => { enabled = v; }, list: () => Object.entries(SOUNDS).map(([k, v]) => ({ name: k, label: v.label, group: v.group })) };
 }
 export { createSfx };

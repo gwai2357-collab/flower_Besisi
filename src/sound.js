@@ -7,7 +7,7 @@ const raw = createSfx({ volume: 1.5 });
 let lastAt = 0, count = 0;   // count: 지금까지 낸 소리 수(클릭 한 번 동안 화면이 소리를 냈는지 알아내는 데 씀)
 export const sfx = {
   tickGain: 1,   // 말풍선 틱(snapTick)에 곱할 배율 — 메인 화면에서는 2배(main.js 가 화면이 바뀔 때 바꿈)
-  play(name, gain = 1, pitch = 1){ count++; try { raw.play(name, gain, pitch); lastAt = performance.now(); } catch (e){ /* 오디오를 못 쓰는 환경 */ } },
+  play(name, gain = 1, pitch = 1){ count++; const t0 = performance.now(); try { raw.play(name, gain, pitch); lastAt = performance.now(); } catch (e){ dbg(name + ' 오류 ' + e.message); } dbgPlay(name, t0); },
   unlock(){ try { raw.unlock(); } catch (e){ /* 무시 */ } },
   setEnabled(v){ raw.setEnabled(v); },
   setVolume: v => raw.setVolume(v), setLofi: v => raw.setLofi(v), list: () => raw.list(),
@@ -25,7 +25,7 @@ export function installButtonSounds(){
     sfx.unlock();
   };
   for (const ev of ['pointerdown', 'touchstart', 'touchend', 'click']) addEventListener(ev, unlockAll, { capture: true, passive: true });
-  addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .chip'); preOn = !!(b && b.classList.contains('on')); countAtClick = sfx.count; }, true);   // 누르기 전 상태(칩 해제 소리용)
+  addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .chip'); preOn = !!(b && b.classList.contains('on')); countAtClick = sfx.count; if (b) dbg('클릭: ' + (b.textContent || '').trim().slice(0, 10)); }, true);   // 누르기 전 상태(칩 해제 소리용)
   // 슬라이더를 움직이는 동안: 기본 탭 소리를 값(0~100%)에 따라 음높이를 바꿔 실시간으로 들려준다(낮은 값=낮은 음, 높은 값=높은 음, 약 1.5옥타브). 너무 촘촘하지 않게 40ms 간격으로만.
   let lastSlide = 0;
   addEventListener('input', e => {
@@ -56,4 +56,18 @@ function silentWav(){
   v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
   b.fill(128, 44);   // 8비트 무음 = 128
   return (silentUrl = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+}
+
+// ?sfxdebug=1: 화면 왼쪽 아래에 효과음 기록(이름·오디오 상태·소리를 낸 뒤 화면이 멈춘 시간)을 띄운다 — 휴대폰·카톡 브라우저에서 원인 찾기용
+const DBG = new URLSearchParams(location.search).has('sfxdebug');
+let dbgEl = null; const dbgLines = [];
+function dbg(line){
+  if (!DBG) return;
+  if (!dbgEl){ dbgEl = document.createElement('pre'); dbgEl.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99;margin:0;padding:4px 6px;max-width:92vw;font:10px/1.35 monospace;background:rgba(0,0,0,.72);color:#9f9;pointer-events:none;white-space:pre-wrap'; document.body.append(dbgEl); }
+  dbgLines.push(line); while (dbgLines.length > 9) dbgLines.shift(); dbgEl.textContent = dbgLines.join(String.fromCharCode(10));
+}
+function dbgPlay(name, t0){
+  if (!DBG) return;
+  const st = raw.state ? raw.state() : '';
+  requestAnimationFrame(() => dbg(`${name} | ${st} | 다음 그림까지 ${Math.round(performance.now() - t0)}ms`));
 }
