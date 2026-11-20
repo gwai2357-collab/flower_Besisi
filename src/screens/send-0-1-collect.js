@@ -31,15 +31,15 @@ export default {
     const COUNT = 4, N = COUNT * 2;
     let alive = true;
     const g = new THREE.Group(), slots = [], upd = [];   // upd: 꽃다발마다 매 프레임 불러 줄 함수(리본 꼬리·가방 자르기)
-    if (new URLSearchParams(location.search).has('dev')) window.__slots = slots;   // 개발 확인용
-    // 꽃 생성기의 꽃다발 예시(public/flower/examples)로 채운다: 바닥의 큰 꽃다발은 풍성한 예시, 캐릭터가 든 미니 꽃다발은 작은 송이다발 예시 (예시를 불러온 뒤에 올림)
+    if (new URLSearchParams(location.search).has('dev')) { window.__slots = slots; window.__st = st; }   // 개발 확인용
+    // 꽃 생성기의 꽃다발 예시(public/flower/examples)를 가리지 않고 자유롭게 섞어서 채운다: 바닥의 꽃다발도, 캐릭터가 든 다발도 (예시를 불러온 뒤에 올림). 든 다발은 어떤 예시든 비슷한 크기로 맞춤.
     loadFlowerExamples().then(exs => {
       if (!alive) return;   // 불러오는 동안 다른 화면으로 갔으면 그만
-      const big = shuffle(exs.filter(e => (e.items || []).length > 6)), small = shuffle(exs.filter(e => (e.items || []).length <= 6)), cast = makeCast(COUNT);
+      const pool = shuffle(exs), held = shuffle(exs), cast = makeCast(COUNT);
       for (let k = 0; k < COUNT; k++){
-        const b = flowerObj(big[k % big.length]); upd.push(b.userData.update);
+        const b = flowerObj(pool[k % pool.length]); upd.push(b.userData.update);
         const a = (2 * k / N) * Math.PI * 2; b.position.set(Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95); b.rotation.y = a; b.scale.setScalar(0.7); g.add(b);
-        const a2 = ((2 * k + 1) / N) * Math.PI * 2, c = charFlowerObj(cast[k].spec, (small.length ? small : big)[k % (small.length || big.length)], 0.5); upd.push(c.userData.bouquetUpdate);
+        const a2 = ((2 * k + 1) / N) * Math.PI * 2, c = charFlowerObj(cast[k].spec, held[k % held.length]); upd.push(c.userData.bouquetUpdate);
         c.position.set(Math.sin(a2) * 0.95, 0, Math.cos(a2) * 0.95); c.rotation.y = a2; c.scale.setScalar(0.6); g.add(c); slots.push({ obj: c, a: a2, label: cast[k].label });
       }
       setFocus(focus);   // 안내 글 갱신
