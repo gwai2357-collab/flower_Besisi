@@ -5,7 +5,7 @@ import { LOGO_SVG } from '../logo.js';
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 export const LINK_URL = 'https://www.instagram.com/new___heon_?fqnt=MTc5OGVnb2Q3OW50OQ%3D%3D&utm_source=qr';
-const LINK = { x0: 116, y0: 160, x1: 396, y1: 216 };   // 편지 그림 안에서 버튼 자리(512×708 기준)
+const LINK = { x0: 96, y0: 160, x1: 416, y1: 216 };   // 편지 그림 안에서 버튼 자리(512×708 기준)
 const FONT = '"DOSSaemmul", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif';
 
 // 펼친 카드 한 장(512×708)에 올릴 그림: 로고 + 크레딧 + 한 마디. 편지지 색은 letterCanvas 가 먼저 칠하므로 여기는 투명 배경.
@@ -22,7 +22,10 @@ function creditsImage(logoImg, done){
   step('#1a1210', x0, y0, x1 - x0, yb - y0, 6);               // 바깥 윤곽
   step('#8a7a70', x0 + 3, y0 + 3, x1 - x0 - 6, yb - y0 - 6, 5);   // 밝은 윗면 테두리
   step('#2a1e18', x0 + 3, y0 + 7, x1 - x0 - 6, yb - y0 - 14, 4);   // 어두운 안쪽 면
-  x.fillStyle = '#ffffff'; x.fillText('@new___heon_', 256, y0 + 9); x.fillStyle = '#2a1e18';
+  x.fillStyle = '#ffffff'; x.fillText('@new___heon_', 276, y0 + 9);
+  // 인스타그램을 떠올리게 하는 사각형 + 원 + 점(9×9 칸 픽셀 그림)
+  ['.1111111.', '11.....11', '1..111.11', '1.1...1.1', '1.1...1.1', '1.1...1.1', '1..111..1', '11.....11', '.1111111.'].forEach((row, j) => [...row].forEach((v, i) => { if (v === '1') x.fillRect(x0 + 18 + i * 4, y0 + 6 + j * 4, 4, 4); }));
+  x.fillStyle = '#2a1e18';
   ['클로드', '폰트: 도스 샘물', '음원: '].forEach((l, i) => x.fillText(l, 256, 232 + i * 36));
   x.font = `24px ${FONT}`; x.fillStyle = 'rgba(42,30,24,.7)'; x.fillText('제작자의 한 마디', 256, 392);
   x.fillStyle = '#2a1e18';
