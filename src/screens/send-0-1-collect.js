@@ -35,6 +35,26 @@ function makeCastRandom(n){
   });
 }
 
+// 미리 만들어 두기: 꽃다발 하나 만드는 데 CPU 가 꽤 들어서(몇십~몇백 ms) 들어올 때 만들면 화면이 걸린다. 메인 화면에 머무는 동안 틈틈이(하나씩, 간격을 두고) 만들어 두었다가 들어올 때 그걸 골라 쓴다.
+// 꽃다발 모양은 그대로이고, 들어올 때마다 미리 만든 6+6개 중 4+4개를 무작위로 골라 배치한다.
+const POOL = 6, warm = { flowers: [], chars: [], started: false };
+const idle = () => new Promise(r => { const f = () => r(); (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300)); });
+export function warmCollect(){
+  if (warm.started || document.body.classList.contains('storyboard-embed')) return; warm.started = true;
+  (async () => {
+    try {
+      const [exs, charExs] = await Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]);
+      const pool = shuffle(exs), held = shuffle(exs), cast = makeCast(POOL, charExs);
+      for (let i = 0; i < POOL; i++){
+        await new Promise(r => setTimeout(r, 500)); await idle();
+        const b = flowerObj(pool[i % pool.length]); warm.flowers.push(b);
+        await new Promise(r => setTimeout(r, 500)); await idle();
+        const c = charFlowerObj(cast[i].spec, held[i % held.length]); warm.chars.push({ obj: c, label: cast[i].label });
+      }
+    } catch (e){ warm.started = false; }
+  })();
+}
+
 export default {
   id: 'send-0-1-collect', flow: 'send', title: '함께 모으기',
   mount(ctx){
@@ -46,17 +66,27 @@ export default {
     // 꽃 생성기의 꽃다발 예시(public/flower/examples)를 가리지 않고 자유롭게 섞어서 채운다: 바닥의 꽃다발도, 캐릭터가 든 다발도 (예시를 불러온 뒤에 올림). 든 다발은 어떤 예시든 비슷한 크기로 맞춤.
     // 한꺼번에 만들면 진입할 때 화면이 잠시 멈추므로, 꽃다발 하나씩 프레임을 나눠 만든다(만드는 동안 화면은 계속 움직임).
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
-    Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]).then(async ([exs, charExs]) => {
+    const place = (b, c, k, label) => {
+      upd.push(b.userData.update);
+      const a = (2 * k / N) * Math.PI * 2; b.position.set(Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95); b.rotation.y = a; b.scale.setScalar(0.7); g.add(b);
+      const a2 = ((2 * k + 1) / N) * Math.PI * 2; upd.push(c.userData.bouquetUpdate);
+      c.position.set(Math.sin(a2) * 0.95, 0, Math.cos(a2) * 0.95); c.rotation.y = a2; c.scale.setScalar(0.6); g.add(c); slots.push({ obj: c, a: a2, label });
+    };
+    if (warm.flowers.length >= COUNT && warm.chars.length >= COUNT){
+      // 미리 만들어 둔 것 중에서 무작위로 골라 바로 올린다(만들 일이 없어 걸리지 않음)
+      const fs = shuffle(warm.flowers).slice(0, COUNT), cs = shuffle(warm.chars).slice(0, COUNT);
+      for (let k = 0; k < COUNT; k++) place(fs[k], cs[k].obj, k, cs[k].label);
+      queueMicrotask(() => setFocus(focus));
+    } else Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]).then(async ([exs, charExs]) => {
       if (!alive) return;   // 불러오는 동안 다른 화면으로 갔으면 그만
       const pool = shuffle(exs), held = shuffle(exs), cast = makeCast(COUNT, charExs);
       await nextFrame();
-      for (let k = 0; k < COUNT; k++){
+      for (let k = 0; k < COUNT; k++){   // 아직 미리 만들어 둔 게 없으면 하나씩 프레임을 나눠 만든다
         if (!alive) return;
-        const b = flowerObj(pool[k % pool.length]); upd.push(b.userData.update);
-        const a = (2 * k / N) * Math.PI * 2; b.position.set(Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95); b.rotation.y = a; b.scale.setScalar(0.7); g.add(b);
+        const b = flowerObj(pool[k % pool.length]);
         await nextFrame(); if (!alive) return;
-        const a2 = ((2 * k + 1) / N) * Math.PI * 2, c = charFlowerObj(cast[k].spec, held[k % held.length]); upd.push(c.userData.bouquetUpdate);
-        c.position.set(Math.sin(a2) * 0.95, 0, Math.cos(a2) * 0.95); c.rotation.y = a2; c.scale.setScalar(0.6); g.add(c); slots.push({ obj: c, a: a2, label: cast[k].label });
+        const c = charFlowerObj(cast[k].spec, held[k % held.length]);
+        place(b, c, k, cast[k].label);
         await nextFrame();
       }
       setFocus(focus);   // 안내 글 갱신

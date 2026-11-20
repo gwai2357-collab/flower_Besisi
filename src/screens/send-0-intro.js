@@ -9,10 +9,12 @@ import { createPeeker } from '../scene3d/peek.js';
 import { setMode } from '../state.js';
 import { TIPS, FIRST_TIP } from '../data/tips.js';
 import { bubble } from '../scene3d/cloud.js';
+import { warmCollect } from './send-0-1-collect.js';
 
 export default {
   id: 'send-0-intro', flow: 'send', title: '시작',
   mount(ctx){
+    setTimeout(warmCollect, 2500);   // 함께 모으기에 들어갈 때 걸리지 않게, 머무는 동안 틈틈이 그 화면의 꽃다발을 미리 만들어 둠
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('send.intro.bubble'));
     if (!document.body.classList.contains('storyboard-embed')) st.ditherIn(2200);   // 메인에 들어올 때마다(처음·뒤로가기 모두) 디더링에서 선명해지며 등장
     // 꽃을 훨씬 크게, 조금 아래로: 위아래가 조금 잘려도 꽃 머리가 크게 보이게 가까이서 비춤
