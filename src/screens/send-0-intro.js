@@ -120,9 +120,9 @@ export default {
         tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
       }
     };
-    // 캐릭터 예시가 화면 옆에서 불쑥 나왔다 들어감(꽃다발 없이): 6초마다 55% 확률
+    // 캐릭터 예시가 화면 옆에서 불쑥 나왔다 들어감(꽃다발 없이): 6초마다 70% 확률
     let peeker = null;
-    const peekOpts = new URLSearchParams(location.search).has('peek') ? { period: 1200, chance: 1 } : { period: 6000, chance: 0.55 };   // ?peek=1: 확인용(자주 나옴)
+    const peekOpts = new URLSearchParams(location.search).has('peek') ? { period: 1200, chance: 1 } : { period: 6000, chance: 0.7 };   // ?peek=1: 확인용(자주 나옴)
     loadCharacterExamples().then(cs => { if (alive) peeker = createPeeker(st, cs, peekOpts); }).catch(e => console.warn('캐릭터 예시 불러오기 실패', e));
     const offSpin = st.onFrame(dt => {
       followTags();
