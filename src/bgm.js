@@ -2,14 +2,20 @@
 // 파일 위치: Vite 는 public 안을 맨 위(/audio/)에 내놓고, python -m http.server 로 열면 /public/audio/ 에 있다 → 되는 쪽을 찾아 쓴다.
 const ROOT = (import.meta.env && import.meta.env.BASE_URL) || '/';
 const URLS = [ROOT + 'audio/bgm-lofi.mp3', ROOT + 'public/audio/bgm-lofi.mp3'];
-let audio = null;
+let audio = null, level = 0.5, shown = 0.5, fadeTimer = 0;   // level: 목표 음량, shown: 지금 음량
+// 목표 음량을 바꾸면 서서히(초당 약 0.1씩) 따라간다 — 메인 화면 50%, 다른 화면은 25%
+export function setBgmLevel(v, instant = false){
+  level = v; clearInterval(fadeTimer);
+  if (instant || !audio){ shown = v; if (audio) audio.volume = v; return; }
+  fadeTimer = setInterval(() => { const d = level - shown; if (Math.abs(d) < 0.004){ shown = level; audio.volume = shown; clearInterval(fadeTimer); return; } shown += Math.sign(d) * Math.min(Math.abs(d), 0.0025); audio.volume = shown; }, 25);   // 25ms 마다 0.0025 → 초당 0.1
+}
 async function make(){
   let src = URLS[0];
   for (const u of URLS){ try { const r = await fetch(u, { method: 'HEAD' }); if (r.ok && /audio|octet/.test(r.headers.get('content-type') || 'audio')){ src = u; break; } } catch (e){ /* 다음 후보 */ } }
-  const a = new Audio(src); a.loop = true; a.volume = 0.3; a.preload = 'auto'; return a;
+  const a = new Audio(src); a.loop = true; a.volume = shown; a.preload = 'auto'; return a;
 }
 // on: true 켜기 / false 끄기. 지금 재생 중이면 true
 export async function setBgm(on){
   if (!on){ if (audio) audio.pause(); return false; }
-  try { audio = audio || await make(); await audio.play(); return true; } catch (e){ console.warn('BGM 재생 실패', e); return false; }
+  try { audio = audio || await make(); audio.volume = shown; await audio.play(); return true; } catch (e){ console.warn('BGM 재생 실패', e); return false; }
 }
