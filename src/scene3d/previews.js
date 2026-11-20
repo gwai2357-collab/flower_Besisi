@@ -59,15 +59,10 @@ export function flowerObj(ex){
   g.userData = { name: ex.name, count: (ex.items || []).length, flowers, heads: b.userData.heads || [], bouquet: b, update: (dt, t, az) => b.userData.update(dt, t, az) }; return g;
 }
 // 캐릭터가 꽃 생성기 예시(작은 송이다발 등)를 들고 있는 모습. 들고 있는 다발의 리본 꼬리·가방 자르기는 userData.bouquetUpdate(dt, t, az)를 매 프레임 불러야 움직인다.
-// 들고 있는 다발의 높이를 예시와 상관없이 같게 맞춘다(height: 다발 전체 높이, 예전 미니 다발의 2배). 풍성한 예시도, 송이다발도 손에서 비슷한 크기로 보임.
-export function charFlowerObj(spec, ex, height = 0.56){
+// 들고 있는 다발의 크기: 예시와 상관없이 모두 같은 배율(예전 미니 다발 0.5배의 2배 = 1.0). 풍성한 예시도 송이다발과 같은 배율로 커진다.
+export function charFlowerObj(spec, ex, scale = 1.0){
   const upd = [];
-  const c = makeCharacter(spec, { bouquet: { ...ex }, renderBouquet: e => {
-    const b = renderFlowerBouquet(e); upd.push(b.userData.update);
-    b.updateMatrixWorld(true); const h = new THREE.Box3().setFromObject(b).getSize(new THREE.Vector3()).y || 1;
-    e.scale = Math.max(0.35, Math.min(1.2, height / h));   // makeCharacter 가 이 값으로 크기를 정함
-    return b;
-  } });
+  const c = makeCharacter(spec, { bouquet: { ...ex, scale }, renderBouquet: e => { const b = renderFlowerBouquet(e); upd.push(b.userData.update); return b; } });
   c.userData.bouquetUpdate = (dt, t, az) => upd.forEach(f => f(dt, t, az));
   return c;
 }
