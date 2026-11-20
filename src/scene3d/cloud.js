@@ -161,7 +161,7 @@ export function bubble(html){
   el.__balls = BALL.map(bb => { const i = document.createElement('img'); i.className = 'tball'; i.src = ballImage(); i.style.width = i.style.height = bb.size + 'px'; i.style.margin = (-bb.size / 2) + 'px 0 0 ' + (-bb.size / 2) + 'px'; el.append(i); return { el: i, qx: 0, qy: 0 }; });
   el.__cv = cv; el.__ph = Math.random() * 6; el.__openedAt = performance.now(); el.__tx = el.__ty = 0;
   let timer = 0, cancelType = null, html0 = html;
-  const arm = () => { clearTimeout(timer); timer = setTimeout(() => el.setMini(true), 7000); };
+  const arm = () => { clearTimeout(timer); timer = setTimeout(() => el.setMini(true), el.__autoMs ?? 7000); };   // 펼쳐 있는 시간(ms): 기본 7초, 화면이 el.__autoMs 로 바꿀 수 있음
   el.type = () => { cancelType && cancelType(); cancelType = typeInto(text); };
   // m=true: 접기. m=false: 펼치기(작은 크기 → 자연 크기로 넓어지며 글씨가 나옴)
   el.setMini = m => {

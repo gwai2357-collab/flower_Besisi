@@ -17,8 +17,9 @@ export default {
     // 새 꽃다발: 정면(0도) 기준 -60°~+20° 사이 무작위 각도로 출발(그 뒤로 천천히 돎). 크기는 기본 110%에 다시 1~1.2배 무작위로 키움(가운데 높이는 그대로)
     // 말풍선: 소개 글이 나왔다가 작아지면(···) 3초 뒤에 tip 문구가 한 글자씩 나온다 (메인 화면에서만)
     let tipTimer = 0;
+    L.bubbleEl.__autoMs = 4000; L.bubbleEl.setMini(false);   // 맨 처음 말풍선은 4초 뒤에 작아짐(이미 펼쳐 있어서 타이머만 다시 맞춤)
     const mo = new MutationObserver(() => {
-      if (L.bubbleEl.classList.contains('mini')){ mo.disconnect(); tipTimer = setTimeout(() => { if (alive) L.say(t('send.intro.tip')); }, 3000); }
+      if (L.bubbleEl.classList.contains('mini')){ mo.disconnect(); tipTimer = setTimeout(() => { if (alive){ L.bubbleEl.__autoMs = 7000; L.say(t('send.intro.tip')); } }, 3000); }
     });
     mo.observe(L.bubbleEl, { attributes: true, attributeFilter: ['class'] });
     const BASE_SCALE = 1.1;
