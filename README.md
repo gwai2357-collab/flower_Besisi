@@ -35,5 +35,6 @@ Node 없이도 정적 서버(`python -m http.server`)로 열립니다(index.html
 | `letter.js` | 꽃다발 실험 v0 | 펼쳐지는 3D 편지지 (캔버스 텍스처) |
 | `cloud.js` | (이번 시안에서 새로 만듦) | 3D 말풍선 — 유지 |
 
+| `src/tools/characters-lab.js` + `characters.html` | 캐릭터 실험 v0 | **캐릭터 생성기**(개발용 도구 페이지, 주소 뒤에 `/characters.html`): 12종 중 고르고 옵션으로 꾸며 3D로 보며 `⬇ JSON 내보내기`/불러오기/무작위. 자세(pose)는 저장·불러오기를 하지 않는다. 내보낸 파일은 `character-examples/` 에 넣고 `python tools/sync_characters.py` 로 올리면 '함께 모으기'의 캐릭터가 그 예시들로 채워진다(모자라면 무작위). 자세한 건 `character-examples/README.md` |
 | `src/flower/` | 꽃 생성기(flower-generator-handoff) | 생성기의 코어(`flower-core.js`)와 꽃다발 조립 코드(`bouquet-build.js`). **`tools/sync_flower.py`가 만든 파일이라 직접 고치지 말 것.** 종·공유 재질·꽃다발 예시 JSON은 `public/flower/`. 메인 화면(S0)은 `flower-examples/` 폴더의 꽃다발 예시 JSON으로만 채운다 — 파일을 넣고 `python tools/sync_examples.py` 를 돌리면 올라간다(자세한 건 `flower-examples/README.md`). `previews.js`의 `loadFlowerExamples`/`flowerObj`; `?ex=3`을 붙이면 그 예시 하나만 고정 |
 | `gifts.js` | 선물 오브젝트 v11 | 선물 25종 (`tools/gen_gifts.py`가 만든 파일) |

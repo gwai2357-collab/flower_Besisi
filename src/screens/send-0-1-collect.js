@@ -3,7 +3,7 @@
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
-import { loadFlowerExamples, flowerObj, charFlowerObj } from '../scene3d/previews.js';
+import { loadFlowerExamples, loadCharacterExamples, flowerObj, charFlowerObj } from '../scene3d/previews.js';
 import { newSpec, SIX, NAMES, PALETTE, HAIR_STYLES, POSE_LABELS, accLabel } from '../scene3d/characters.js';
 import { state, update } from '../state.js';
 
@@ -11,8 +11,19 @@ const pad = n => String(n).padStart(2, '0');
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const ri = n => Math.floor(Math.random() * n);
 
+// 캐릭터 생성기에서 내보낸 예시(character-examples/)가 있으면 그것으로 먼저 채우고(자세는 불러오지 않고 여기서 정함), 모자라는 만큼만 무작위로 만든다.
+function makeCast(n, examples = []){
+  const poses0 = shuffle([0, 1, 2, 3]), picked = shuffle(examples).slice(0, n).map((ex, i) => {
+    const s = newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: poses0[i % 4] });   // 예시의 자세는 이미 없앴고, 자세는 칸마다 새로 배정
+    const accKeys = Object.keys(s.acc || {});
+    return { spec: s, label: `${ex.name || NAMES[s.k]} · ${NAMES[s.k]} · ${accKeys.length ? accKeys.map(accLabel).join('·') : '악세서리 없음'} · 자세 ${POSE_LABELS[s.pose]}` };
+  });
+  if (picked.length >= n) return picked;
+  const rest = makeCastRandom(n - picked.length); rest.forEach((r, i) => { r.spec.pose = poses0[(picked.length + i) % 4]; r.label = r.label.replace(/자세 .*$/, '자세 ' + POSE_LABELS[r.spec.pose]); });
+  return picked.concat(rest);
+}
 // 서로 다른 캐릭터 n명: 종류·자세·악세서리는 겹치지 않게, 머리 모양과 옷도 제각각
-function makeCast(n){
+function makeCastRandom(n){
   const kinds = shuffle(SIX).slice(0, n), poses = shuffle([0, 1, 2, 3]), accs = shuffle(['hp', 'hat', 'cap', 'g1', 'sg', 'ep']), hairs = shuffle([0, 1, 3, 4, 6, 8, 9, 11, 12, 14]);
   return kinds.map((k, i) => {
     const s = newSpec(k, { hold: 1, pose: poses[i % 4], outfit: ri(5), cloth: ri(PALETTE.cloth.length), eye: ri(PALETTE.eye.length) });
@@ -33,9 +44,9 @@ export default {
     const g = new THREE.Group(), slots = [], upd = [];   // upd: 꽃다발마다 매 프레임 불러 줄 함수(리본 꼬리·가방 자르기)
     if (new URLSearchParams(location.search).has('dev')) { window.__slots = slots; window.__st = st; }   // 개발 확인용
     // 꽃 생성기의 꽃다발 예시(public/flower/examples)를 가리지 않고 자유롭게 섞어서 채운다: 바닥의 꽃다발도, 캐릭터가 든 다발도 (예시를 불러온 뒤에 올림). 든 다발은 어떤 예시든 비슷한 크기로 맞춤.
-    loadFlowerExamples().then(exs => {
+    Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]).then(([exs, charExs]) => {
       if (!alive) return;   // 불러오는 동안 다른 화면으로 갔으면 그만
-      const pool = shuffle(exs), held = shuffle(exs), cast = makeCast(COUNT);
+      const pool = shuffle(exs), held = shuffle(exs), cast = makeCast(COUNT, charExs);
       for (let k = 0; k < COUNT; k++){
         const b = flowerObj(pool[k % pool.length]); upd.push(b.userData.update);
         const a = (2 * k / N) * Math.PI * 2; b.position.set(Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95); b.rotation.y = a; b.scale.setScalar(0.7); g.add(b);

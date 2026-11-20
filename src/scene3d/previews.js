@@ -36,6 +36,19 @@ async function getJson(url){
   const r = await fetch(url), txt = await r.text();
   try { return JSON.parse(txt); } catch (e) { throw new Error(`${url} 를 JSON으로 읽지 못했어요(${r.status}). 파일이 없거나 서버가 public/flower 를 모르는 상태예요(Vite면 껐다 켜기, python -m http.server 면 /public/flower/ 로 찾아요).`); }
 }
+// 캐릭터 예시(public/characters/examples): 캐릭터 생성기에서 내보낸 JSON. 자세(pose)는 불러오지 않는다(화면이 정해 줌).
+// 반환: [{ name, spec }]. 못 불러오면 빈 목록.
+async function findCharBase(){
+  for (const b of [ROOT + 'characters/examples/', ROOT + 'public/characters/examples/']){
+    try { const r = await fetch(b + 'index.json'); const names = JSON.parse(await r.text()); if (Array.isArray(names)) return { b, names }; } catch (e) { /* 다음 후보 */ }
+  }
+  return null;
+}
+export async function loadCharacterExamples(){
+  const f = await findCharBase(); if (!f) return [];
+  const list = await Promise.all(f.names.map(n => getJson(f.b + n)));
+  return list.filter(d => d && d.spec && d.spec.k).map(d => { const spec = JSON.parse(JSON.stringify(d.spec)); delete spec.pose; return { name: d.name || '', spec }; });
+}
 // 꽃 파일 위치: Vite는 public 안의 파일을 맨 위(/flower/)에 내놓고, Node 없이 python -m http.server 로 열면 /public/flower/ 에 있다 → 둘 다 시도해서 되는 쪽을 쓴다
 let flowerBase = null;
 async function findFlowerBase(){
