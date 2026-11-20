@@ -40,8 +40,13 @@ export default {
       mountCharacterOptions(opts, spec, obj => { if (!locked) update(s => { s.character.confirmed = false; }); show(obj, true); syncBtns(); }, { make: () => charObj(state.character.look, hold()), current: ctx.stage.content, onTab: () => syncBtns() });
       kinds.replaceChildren(...SIX.map(k => el('button', { class: spec.k === k ? 'on' : '', onclick: () => { snap(); update(s => { s.character.look = newSpec(k); s.character.confirmed = false; }); change(); } }, NAMES[k])));
     };
-    const change = () => { show(charObj(state.character.look, hold()), true); mount(); syncBtns(); };
-    const nick = el('input', { class: 'field', maxlength: 12, placeholder: t('send.character.nicknamePh'), value: state.character.nickname, oninput: e => setNickname(e.target.value) });
+    const change = () => { show(charObj(state.character.look, hold()), true); mount(); syncBtns(); syncNick(); };
+    // 닉네임 기본값: '익명의 ○○'(○○ = 캐릭터 종 이름). 직접 고치지 않았으면 종을 바꿀 때 같이 바뀐다.
+    let nickAuto = !state.character.nickname || state.character.nickname.startsWith('익명의 ');
+    const autoNick = () => '익명의 ' + NAMES[state.character.look.k];
+    const syncNick = () => { if (!nickAuto || locked) return; nick.value = autoNick(); setNickname(nick.value); };
+    const nick = el('input', { class: 'field', maxlength: 12, placeholder: t('send.character.nicknamePh'), value: nickAuto ? '' : state.character.nickname,
+      oninput: e => { nickAuto = !e.target.value; setNickname(e.target.value); }, onblur: e => { if (!e.target.value){ nickAuto = true; syncNick(); } } });
     // 되돌리기: 캐릭터를 바꿀 때마다 이전 모습을 쌓아 둠 (패널 바로 위 왼쪽, 패널과 함께 움직임)
     const hist = [];
     const snap = () => { hist.push(JSON.stringify(state.character.look)); undo.disabled = false; };
@@ -58,7 +63,7 @@ export default {
     const closeAsk = () => { cancelAnimationFrame(askRaf); if (askEl){ askEl.dismiss(); askEl = null; } };
     // 잠금: 포즈(소품 탭의 '포즈' 제목·버튼)와 '꽃 보내러 가기'만 남기고, 종류·랜덤·확정·저장·되돌리기·탭·다른 옵션 버튼을 모두 숨긴다. 보내는 순간의 포즈가 최종 포즈가 된다.
     const lockUI = () => {
-      locked = true; opts.classList.add('locked'); sheetEl.classList.add('locked');
+      locked = true; nick.disabled = true; opts.classList.add('locked'); sheetEl.classList.add('locked');
       for (const n of [kinds, row, undo]) n.style.display = 'none';
     };
     const doConfirm = () => {
@@ -101,7 +106,7 @@ export default {
       el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => { const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click(); } }, '⬇'));
     const sheetEl = L.addSheet([
       el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, kinds, opts, sendBtn, nextBtn], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
-    show(charObj(state.character.look, hold()), false); mount(); syncBtns();
+    show(charObj(state.character.look, hold()), false); mount(); syncBtns(); syncNick();
     // 꽃 보내러 갔다 되돌아왔을 때: 이미 확정한 캐릭터는 다시 바꿀 수 없게 잠금 상태로 연다
     if (state.character.confirmed){ setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]); lockUI(); syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight }))); }
     sheetEl.addEventListener('scroll', () => {   // 스크롤을 내리면 패널이 올라오고 캐릭터가 작아짐(위로 되돌아오면 원래대로). 경계값을 두 개 둬서 떨리지 않게
