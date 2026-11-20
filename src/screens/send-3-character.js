@@ -129,14 +129,14 @@ export default {
       compactK += ((compact ? 0.8 : 1) - compactK) * Math.min(1, dt * 8); c.scale.setScalar(c.userData.baseScale * compactK);
       if (performance.now() < fitUntil) fitBottom(c);
     });
-    // 말풍선 TIP: 처음 말풍선이 접히면 4.5초 뒤 첫 TIP, 그 뒤로는 접힐 때마다 7.5초 쉬었다가 다음 TIP(7초 펼침). 캐릭터 화면을 누르면 바로 접히고(구름 공통 동작), 아래 패널을 눌러도 영향 없이 시간이 되면 접힌다.
+    // 말풍선 TIP: 처음 말풍선이 접히면 4.5초 뒤 첫 TIP, 그 뒤로는 접힐 때마다 22.5초(7.5초의 3배) 쉬었다가 다음 TIP(7초 펼침). 캐릭터 화면을 누르면 바로 접히고(구름 공통 동작), 아래 패널을 눌러도 영향 없이 시간이 되면 접힌다.
     let tipTimer = 0, tipN = 0, alive = true, firstDone = false;
     const tipOrder = CHAR_TIPS.slice(1).sort(() => Math.random() - 0.5);
     const nextTip = () => { const n = tipN++; return n === 0 ? CHAR_TIPS[0] : tipOrder[(n - 1) % tipOrder.length]; };
     const tipMo = new MutationObserver(() => {
       clearTimeout(tipTimer);
       if (!L.bubbleEl.classList.contains('mini') || opts.classList.contains('final')) return;
-      tipTimer = setTimeout(() => { if (alive && !opts.classList.contains('final')){ L.bubbleEl.__autoMs = 7000; L.say(nextTip()); } }, firstDone ? 7500 : 4500); firstDone = true;
+      tipTimer = setTimeout(() => { if (alive && !opts.classList.contains('final')){ L.bubbleEl.__autoMs = 7000; L.say(nextTip()); } }, firstDone ? 22500 : 4500); firstDone = true;
     });
     tipMo.observe(L.bubbleEl, { attributes: true, attributeFilter: ['class'] });
     return () => { alive = false; clearTimeout(tipTimer); tipMo.disconnect(); offFrame(); cancelAnimationFrame(askRaf); if (askEl) askEl.remove(); L.dispose(); };
