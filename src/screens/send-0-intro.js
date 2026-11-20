@@ -13,9 +13,14 @@ export default {
     // 꽃을 훨씬 크게, 조금 아래로: 위아래가 조금 잘려도 꽃 머리가 크게 보이게 가까이서 비춤
     const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] };
     // 미리보기 목록: 꽃 생성기에서 내보낸 잘 만든 꽃다발 예시(public/flower/examples)로만 채운다. 만들 때마다 새로 짓는 함수들.
-    let scenes = [], i = 0, timer = 0, cur = null, alive = true;
-    const showAt = n => { i = n % scenes.length; const s = scenes[i](); cur = s.obj; st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9 }); };
-    const next = () => { showAt(i + 1); timer = setTimeout(next, 3000 + Math.random() * 2000); };   // 3~5초 간격
+    let scenes = [], i = 0, timer = 0, cur = null, alive = true, dragging = false;
+    // 새 꽃다발은 늘 무작위 각도에서 출발한다(그 뒤로 천천히 돎)
+    const showAt = n => { i = n % scenes.length; const s = scenes[i](); s.obj.rotation.y = Math.random() * Math.PI * 2; cur = s.obj; st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9 }); };
+    const next = () => { if (dragging) return; showAt(i + 1); timer = setTimeout(next, 3000 + Math.random() * 2000); };   // 3~5초 간격
+    // 꽃다발을 드래그하는 동안은 시간이 지나도 다른 꽃다발로 넘어가지 않고, 손을 떼면 1초쯤 뒤에 넘어간다
+    const hold = () => { dragging = true; clearTimeout(timer); };
+    const release = () => { if (!dragging) return; dragging = false; clearTimeout(timer); timer = setTimeout(next, 1000); };
+    st.canvas.addEventListener('pointerdown', hold); addEventListener('pointerup', release); addEventListener('pointercancel', release);
     loadFlowerExamples().then(exs => {
       if (!alive || !exs.length) return;
       scenes = exs.map(ex => () => ({ obj: flowerObj(ex), cam: BIG }));
@@ -40,6 +45,6 @@ export default {
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
-    return () => { alive = false; clearTimeout(timer); offSpin(); ro.disconnect(); st.setInset(0); };
+    return () => { alive = false; clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
   },
 };

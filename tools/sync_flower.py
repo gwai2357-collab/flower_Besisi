@@ -1,12 +1,12 @@
 """꽃 생성기(flower-generator-handoff)의 코어·종·재질·꽃다발 조립 코드를 꽃망울(besisi)로 가져온다.
 
-  python tools/sync_flower.py [생성기 폴더] [예시 JSON 폴더]
+  python tools/sync_flower.py [생성기 폴더]
 
 만드는 것:
   src/flower/flower-core.js, legacy-species.js   생성기 파일 그대로 복사
   src/flower/bouquet-build.js                    생성기 bouquet.html 의 '꽃다발 조립' 부분만 잘라 모듈로 만든 것(화면·UI 코드는 뺌)
   public/flower/species/, public/flower/materials/   종·공유 재질 JSON
-  public/flower/examples/*.json + index.json     화면에 보여 줄 잘 만든 꽃다발 예시(생성기에서 내보낸 JSON)
+  (꽃다발 예시는 tools/sync_examples.py 가 flower-examples/ 폴더에서 올린다)
 
 생성기가 바뀌면 이 스크립트를 다시 돌리면 된다(bouquet-build.js 는 손으로 고치지 말 것).
 """
@@ -14,14 +14,6 @@ import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 GEN = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.abspath(os.path.join(ROOT, '..', 'bouquet', 'flower-generator-handoff'))
-EX = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(os.path.expanduser('~'), 'Downloads')
-
-# 화면에 올릴 예시 (파일 이름 → 영문 id). 순서가 곧 메인 화면에서 넘어가는 순서.
-EXAMPLES = [
-    ('흰-빨강-다발.json', 'white-red'), ('코스모스-종이가방.json', 'cosmos-bag'), ('코스모스-꽃다발 (1).json', 'cosmos-b'), ('데이지-종이가방.json', 'daisy-bag'),
-    ('보라색-꽃다발.json', 'purple'), ('해바라기-꽃다발-파란색-카드.json', 'sunflower-blue'), ('해바라기-꽃다발 (1).json', 'sunflower-b'),
-    ('해바라기-꽃다발.json', 'sunflower-a'), ('코스모스-꽃다발.json', 'cosmos-a'),
-]
 
 def rd(p): return open(p, encoding='utf-8').read()
 def wr(p, s): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8', newline='\n').write(s)
@@ -123,14 +115,4 @@ for sub in ('species', 'materials'):
     dst = os.path.join(ROOT, 'public', 'flower', sub)
     shutil.copytree(os.path.join(GEN, sub), dst, dirs_exist_ok=True)   # (윈도에서 폴더째 지우기가 막힐 때가 있어 덮어쓰기)
 
-# ---- 4) 예시 JSON
-dst = os.path.join(ROOT, 'public', 'flower', 'examples')
-os.makedirs(dst, exist_ok=True); names = []
-for f in os.listdir(dst): os.remove(os.path.join(dst, f))
-for fn, id in EXAMPLES:
-    p = os.path.join(EX, fn)
-    if not os.path.exists(p): print('예시 파일이 없어 건너뜀:', fn); continue
-    d = json.load(open(p, encoding='utf-8'))
-    json.dump(d, open(os.path.join(dst, id + '.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, separators=(',', ':')); names.append(id + '.json')
-json.dump(names, open(os.path.join(dst, 'index.json'), 'w', encoding='utf-8'))
-print('완료: 코어 복사, bouquet-build.js 생성, 종/재질 복사, 예시', len(names), '개')
+print('완료: 코어 복사, bouquet-build.js 생성, 종/재질 복사')
