@@ -6,7 +6,7 @@ let audio = null;
 async function make(){
   let src = URLS[0];
   for (const u of URLS){ try { const r = await fetch(u, { method: 'HEAD' }); if (r.ok && /audio|octet/.test(r.headers.get('content-type') || 'audio')){ src = u; break; } } catch (e){ /* 다음 후보 */ } }
-  const a = new Audio(src); a.loop = true; a.volume = 0.5; a.preload = 'auto'; return a;
+  const a = new Audio(src); a.loop = true; a.volume = 0.3; a.preload = 'auto'; return a;
 }
 // on: true 켜기 / false 끄기. 지금 재생 중이면 true
 export async function setBgm(on){

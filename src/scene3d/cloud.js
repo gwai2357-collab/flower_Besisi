@@ -2,6 +2,7 @@
 // 앞면은 평평(글씨를 넣을 자리), 가장자리만 몽글몽글, 아래로 연결 공 두 개. 글씨는 3D가 아니라 위에 얹은 HTML이라 또렷하다.
 // 말풍선은 상황에 따라 작아졌다가(···) 누르면 커지며 펼쳐진다: 화면을 덜 가리게.
 import * as THREE from 'three';
+import { sfx } from '../sound.js';
 
 export const TAIL = 0, MARGIN = 30;   // 연결 공은 이제 구름과 따로 움직이는 별도 요소라 구름 그림에는 꼬리 영역이 없음
 const BALL = [{ dx: -0.30, gy: 16, size: 14 }, { dx: -0.36, gy: 30, size: 8 }];   // 구름 아래 왼쪽: 구름 폭/높이 대비 기본 위치(구름 가운데 기준)와 크기(px)   // MARGIN: 돌릴 때 구름이 그림 밖으로 잘리지 않게 두는 여백(px)
@@ -230,7 +231,7 @@ export function bubble(html, opts = {}){
       el.__balls.forEach(b => { b.qx = el.__tx; b.qy = el.__ty; b.ax = tx; b.ay = ty; }); el.setFollow(x, y, tx, ty, vdir);
     };
     el.dismiss = () => { if (el.__dismissed) return; el.__dismissed = true; el.setMini(true); setTimeout(() => { el.remove(); bubbles.delete(el); }, (el.__collapseMs || 0) + 120); };
-  } else el.addEventListener('click', () => el.setMini(!el.classList.contains('mini')));
+  } else el.addEventListener('click', () => { sfx.play('snapTick'); el.setMini(!el.classList.contains('mini')); });   // 말풍선을 누르면 틱
   bubbles.add(el);
   if (!el.__small) arm();
   return el;
