@@ -40,11 +40,11 @@ export function createThumb(){
       if (spec){ charObj = makeCharacter({ ...spec, hold: 1, pose: 0 }); charWrap.add(charObj); }
       if (items) { bqObj = renderBouquet({ items, wrap: wrap || 'paper' }); bqWrap.add(bqObj); }
     },
-    // dither: true/false 로 템플릿의 디더 켬/끔을 덮어쓴다(null 이면 템플릿 값)
-    render(T, dither = null){
-      const [W, H] = T.size, p = Math.max(1, T.pixel | 0), w = Math.ceil(W / p), h = Math.ceil(H / p);
+    // crush: true 면 템플릿의 pixel·디더 그대로(뭉개기), false 면 T.plain 값(원본: 픽셀 안 깨지고 디더 없음)
+    render(T, crush = true){
+      const [W, H] = T.size, p = Math.max(1, (crush ? T.pixel : (T.plain && T.plain.pixel) || 1) | 0), w = Math.ceil(W / p), h = Math.ceil(H / p);
       rt.setSize(w, h); postMat.uniforms.uSize.value.set(w, h);
-      postMat.uniforms.uLevels.value = T.dither.levels; postMat.uniforms.uStrength.value = T.dither.strength; postMat.uniforms.uOn.value = (dither == null ? T.dither.on : dither) ? 1 : 0;
+      postMat.uniforms.uLevels.value = T.dither.levels; postMat.uniforms.uStrength.value = T.dither.strength; postMat.uniforms.uOn.value = crush && T.dither.on ? 1 : 0;
       scene.background = new THREE.Color(T.bg);
       camera.position.set(0, T.camera.y, T.camera.dist); camera.lookAt(0, T.camera.y, 0); camera.updateProjectionMatrix();
       ledge.material.color.set(T.ledge.color); ledge.position.set(0, T.ledge.y - 2, 0.3); ledge.rotation.z = rad(T.ledge.tilt);

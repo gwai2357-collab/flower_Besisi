@@ -15,14 +15,14 @@ export default {
     const L = layout(ctx, t('send.share.bubble'));
     // 시안 A/B/C(docs/references/share-thumbnail-handoff): 1200×630 이미지 한 장을 따로 그려 액자에 넣는다. C 는 캐릭터 없이 다발만.
     const variants = THUMB_TEMPLATES;
-    state.thumb = state.thumb || { template: 'A', dither: true };
+    state.thumb = state.thumb || { template: 'A', dither: false };   // dither(뭉개기)는 꺼진 원본이 기본
     let v = Math.max(0, variants.findIndex(x => x.id === state.thumb.template));
     const label = el('div', { class: 'hint' });
-    const frame = el('div', { class: 'frame', style: { aspectRatio: '1200 / 630', overflow: 'hidden' } });
+    const frame = el('div', { class: 'frame', style: { aspectRatio: '1200 / 630', overflow: 'hidden', boxShadow: 'none' } });   // 큰 그림자 가림막은 없앰: 무대의 디더링 배경이 그대로 보이게
     const thumb = createThumb(); frame.append(thumb.canvas);
     thumb.setData({ spec: state.character.look || DEFAULT_LOOK(), items: state.items, wrap: state.wrap });
     ctx.stage.show(null, { controls: false });   // 무대는 비워 두고 썸네일은 액자 안의 이미지로
-    const draw = () => thumb.render(variants[v], state.thumb.dither);
+    const draw = () => { try { thumb.render(variants[v], state.thumb.dither); } catch (e){ console.error(e); toast('썸네일을 그리지 못했어요: ' + (e && e.message || e)); } };
     // 썸네일 박스 바깥은 가림막(액자의 큰 그림자)으로 가리고, 박스 밑에는 링크 미리보기 카드 느낌의 흰 박스
     const show = n => {
       v = (n + variants.length) % variants.length; const o = variants[v]; state.thumb.template = o.id;
