@@ -131,7 +131,7 @@ export default {
     let peeker = null;
     const pk = new URLSearchParams(location.search).get('peek');   // ?peek=1: 확인용(자주 나옴), ?peek=top: 위에서 거꾸로 나오는 것만
     const goCollect = () => ctx.go('send-0-1-collect');   // 나온 캐릭터를 톡 누르면 함께 모으기(모집) 페이지로
-    const peekOpts = pk == null ? { onTap: goCollect, period: 14000, chance: 0.5, pairChance: 0.3, boost: () => ((cur && cur.userData.count) || 99) <= 6 ? 1.8 : 1 } :   // 송이다발(꽃 6송이 이하)이 나오는 동안만 등장 확률 ×1.8 (50% → 90%)
+    const peekOpts = pk == null ? { onTap: goCollect, period: 14000, chance: 0.5, max: 1, pairChance: 0, boost: () => ((cur && cur.userData.count) || 99) <= 6 ? 1.8 : 1 } :   // 송이다발(꽃 6송이 이하)이 나오는 동안만 등장 확률 ×1.8 (50% → 90%)
        { onTap: goCollect, period: 1200, chance: 1, ...(pk === 'top' ? { topChance: 1 } : {}) };
     loadCharacterExamples().then(cs => { if (alive) peeker = createPeeker(st, cs, peekOpts); }).catch(e => console.warn('캐릭터 예시 불러오기 실패', e));
     const offSpin = st.onFrame(dt => {

@@ -1,6 +1,6 @@
 // 첫 화면 "불쑥": 화면 가장자리에서 예시 캐릭터가 몸을 기울여 불쑥 나왔다가 들어간다. 꽃다발 없이 캐릭터가 있다는 것만 알리는 효과.
 // 캐릭터는 카메라에 붙어 있어서(카메라를 돌리거나 당겨도 화면 같은 자리에) 한쪽 옆에서 머리·어깨만 보이고, 몸을 기울여 허리 아래(하반신 경계)는 화면 밖으로 넘어가게 둔다.
-// 일정 주기마다 확률로 나오고 동시에 최대 max명(기본 2). 캐릭터는 character-examples 의 예시를 무작위로, 자세는 기본으로.
+// 일정 주기마다 확률로 나오고 동시에 최대 max명(기본 1). 캐릭터는 character-examples 의 예시를 무작위로, 자세는 기본으로.
 import * as THREE from 'three';
 import { makeCharacter } from './characters.js';
 
@@ -9,7 +9,7 @@ const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const easeOut = x => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };   // 감속하며 슬그머니 다가옴(넘치지 않음)
 const easeIn = x => { x = Math.min(1, Math.max(0, x)); return x * x; };   // 퇴장: 점점 빨라지며 휙
 
-export function createPeeker(st, specs, { period = 14000, chance = 0.5, hold = [600, 1100], max = 2, topChance = 0.15, pairChance = 0.3, boost = () => 1, onTap = null } = {}){   // boost(): 지금 확률에 곱할 값(예: 송이다발이 나오는 동안 올림)
+export function createPeeker(st, specs, { period = 14000, chance = 0.5, hold = [600, 1100], max = 1, topChance = 0.15, pairChance = 0.3, boost = () => 1, onTap = null } = {}){   // boost(): 지금 확률에 곱할 값(예: 송이다발이 나오는 동안 올림)
   if (!specs.length) return { dispose(){} };
   const cam = st.camera; if (!cam.parent) st.scene.add(cam);   // 카메라 아래에 달린 물체도 그려지게
   const root = new THREE.Group(); cam.add(root);
