@@ -1,0 +1,146 @@
+{
+ "id": "panicum-grass",
+ "version": 1,
+ "name": "가는 이삭 풀 (파니쿰)",
+ "template": "foliage",
+ "role": "back",
+ "category": "foliage",
+ "ui": {
+  "dot": "#b8c880"
+ },
+ "note": "가는 이삭 가지가 아치형으로 늘어짐.",
+ "color": {
+  "hue": [
+   70,
+   85
+  ],
+  "lightness": [
+   0.6,
+   0.68
+  ],
+  "saturation": 0.35
+ },
+ "stem": {
+  "length": 0.46,
+  "radius": 0.0014,
+  "sides": 3,
+  "segs": 10,
+  "bend": 0.05,
+  "zigzag": 0,
+  "droop": 0.6,
+  "droopStart": 0.75,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.45,
+    0.65
+   ],
+   "spacing": 0.1,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.1,
+   "width": 0.006,
+   "curl": -0.5,
+   "profile": "pointed",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 8,
+   "at": [
+    0.6,
+    0.92
+   ],
+   "spread": 1.4,
+   "length": [
+    0.09,
+    0.16
+   ],
+   "lift": -0.006,
+   "radius": 0.0008,
+   "sides": 3,
+   "segs": 5,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.15,
+     1
+    ],
+    "count": 7,
+    "arrangement": "spiral",
+    "spread": 0.8,
+    "lean": 0.5,
+    "shape": "berry",
+    "size": 0.006,
+    "width": 0.0055,
+    "sides": 4,
+    "jitter": {
+     "size": 0.12,
+     "angle": 0.3
+    },
+    "material": "bud"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "bud": {
+   "kind": "vertex-solid",
+   "color": [
+    70,
+    0.35,
+    0.62
+   ]
+  }
+ }
+}

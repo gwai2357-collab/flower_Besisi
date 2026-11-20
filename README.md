@@ -35,4 +35,5 @@ Node 없이도 정적 서버(`python -m http.server`)로 열립니다(index.html
 | `letter.js` | 꽃다발 실험 v0 | 펼쳐지는 3D 편지지 (캔버스 텍스처) |
 | `cloud.js` | (이번 시안에서 새로 만듦) | 3D 말풍선 — 유지 |
 
+| `src/flower/` | 꽃 생성기(flower-generator-handoff) | 생성기의 코어(`flower-core.js`)와 꽃다발 조립 코드(`bouquet-build.js`). **`tools/sync_flower.py`가 만든 파일이라 직접 고치지 말 것.** 종·공유 재질·꽃다발 예시 JSON은 `public/flower/`. 메인 화면(S0)은 `public/flower/examples/`의 예시 9개로만 채운다 (`previews.js`의 `loadFlowerExamples`/`flowerObj`; `?ex=3`을 붙이면 그 예시 하나만 고정) |
 | `gifts.js` | 선물 오브젝트 v11 | 선물 25종 (`tools/gen_gifts.py`가 만든 파일) |

@@ -1,0 +1,182 @@
+{
+ "id": "delphinium-spike",
+ "version": 1,
+ "name": "델피늄 꽃대형",
+ "template": "foliage",
+ "role": "back",
+ "category": "flower",
+ "ui": {
+  "dot": "#6f9be8"
+ },
+ "note": "foliage 템플릿으로 만든 새 델피늄(기존 delphSpike는 옛 선물 호환용으로 그대로 둠). 작은 꽃(floret) 나선 배열 + 끝의 봉오리(berry) + 아래쪽 잎.",
+ "color": {
+  "hue": [
+   205,
+   230
+  ],
+  "lightness": [
+   0.52,
+   0.64
+  ],
+  "saturation": 0.72
+ },
+ "stem": {
+  "length": 0.5,
+  "radius": 0.0045,
+  "sides": 5,
+  "segs": 12,
+  "bend": 0.06,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.3,
+    0.46
+   ],
+   "spacing": 0.08,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.5,
+   "shape": "toothed",
+   "size": 0.08,
+   "width": 0.035,
+   "segments": 6,
+   "teeth": 4,
+   "toothDepth": 0.3,
+   "crease": 0.2,
+   "curl": -0.3,
+   "jitter": {
+    "size": 0.1,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  },
+  {
+   "at": [
+    0.48,
+    0.88
+   ],
+   "spacing": 0.014,
+   "arrangement": "spiral",
+   "spread": 1,
+   "lean": 0.35,
+   "twist": 0,
+   "shape": "floret",
+   "size": 0.03,
+   "petals": 5,
+   "scale": [
+    1,
+    0.45
+   ],
+   "jitter": {
+    "size": 0.08,
+    "angle": 0.1
+   },
+   "material": "petal"
+  },
+  {
+   "at": [
+    0.9,
+    1
+   ],
+   "spacing": 0.012,
+   "arrangement": "spiral",
+   "spread": 0.6,
+   "lean": 0.7,
+   "twist": 0,
+   "shape": "berry",
+   "size": 0.016,
+   "width": 0.009,
+   "sides": 6,
+   "scale": [
+    0.8,
+    0.6
+   ],
+   "jitter": {
+    "size": 0.1
+   },
+   "material": "bud"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.4,
+    0.3
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      108,
+      0.45,
+      0.27
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      108,
+      0.45,
+      0.35
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "s": 0.25,
+      "lAbs": 0.86
+     }
+    },
+    {
+     "at": 0.4,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "dh": 42,
+      "sm": 0.8,
+      "l": 0.03
+     }
+    }
+   ]
+  },
+  "bud": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      72,
+      0.5,
+      0.66
+     ]
+    },
+    {
+     "at": 1,
+     "color": {
+      "sm": 0.7,
+      "l": 0.05
+     }
+    }
+   ]
+  }
+ },
+ "budget": 2400
+}

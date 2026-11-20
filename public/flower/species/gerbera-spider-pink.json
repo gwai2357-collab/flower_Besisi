@@ -1,0 +1,196 @@
+{
+ "id": "gerbera-spider-pink",
+ "version": 1,
+ "name": "스파이더 거베라 (분홍)",
+ "template": "single-head",
+ "role": "front",
+ "category": "flower",
+ "ui": {
+  "dot": "#e87aa0"
+ },
+ "note": "가늘고 긴 꽃잎(스파이더형). 지름 약 10cm.",
+ "color": {
+  "hue": [
+   338,
+   346
+  ],
+  "lightness": [
+   0.62,
+   0.7
+  ],
+  "saturation": 0.7
+ },
+ "stem": {
+  "length": 0.38,
+  "radius": 0.0035,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "dome",
+  "radius": 0.016,
+  "height": 0.5,
+  "bump": 0.3,
+  "material": "center"
+ },
+ "layers": [
+  {
+   "count": 26,
+   "length": 0.09,
+   "width": 0.006,
+   "lift": 0.05,
+   "curl": 0.25,
+   "spiral": "even",
+   "offset": 0.012,
+   "y": -0.004,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.4,
+    "widest": 0.5,
+    "tip": 0.5
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    5,
+    1
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0
+  },
+  {
+   "count": 26,
+   "length": 0.08,
+   "width": 0.006,
+   "lift": 0.16,
+   "curl": 0.25,
+   "spiral": "even",
+   "offset": 0.012,
+   "y": -0.001,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.4,
+    "widest": 0.5,
+    "tip": 0.5
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    5,
+    1
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0.5
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 1,
+   "at": [
+    0.1,
+    0.3
+   ],
+   "length": 0.09,
+   "width": 0.02,
+   "serrate": 0,
+   "profile": "pointed",
+   "segments": 6,
+   "curl": -0.3,
+   "crease": 0.2,
+   "tilt": 0.8,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.08
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.03
+     }
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-solid",
+   "color": [
+    50,
+    0.4,
+    0.3
+   ]
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "id": "rose-red", "version": 1, "name": "빨간 장미", "aliases": ["roseRed"],
+  "extends": "rose-sky", "ui": { "dot": "#c0283a" },
+  "color": { "hue": [350, 358], "lightness": [0.40, 0.46], "saturation": 0.78 }
+}

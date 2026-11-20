@@ -1,0 +1,195 @@
+{
+ "id": "astilbe-pink",
+ "version": 1,
+ "name": "아스틸베 (분홍)",
+ "template": "foliage",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#e898b8"
+ },
+ "note": "깃털 모양 꽃차례: 가지 6 × 곁가지 6 × 작은 알갱이. 삼각형 수가 큼.",
+ "color": {
+  "hue": [
+   338,
+   346
+  ],
+  "lightness": [
+   0.62,
+   0.7
+  ],
+  "saturation": 0.7
+ },
+ "stem": {
+  "length": 0.44,
+  "radius": 0.003,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.1,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.15,
+    0.5
+   ],
+   "spacing": 0.14,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.06,
+   "width": 0.016,
+   "curl": -0.2,
+   "profile": "pointed",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 8,
+   "at": [
+    0.6,
+    0.9
+   ],
+   "spread": 0.6,
+   "length": [
+    0.06,
+    0.1
+   ],
+   "lift": 0.01,
+   "radius": 0.0014,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.1,
+     1
+    ],
+    "count": 3,
+    "arrangement": "spiral",
+    "spread": 1.2,
+    "lean": 0.4,
+    "shape": "berry",
+    "size": 0.011,
+    "width": 0.011,
+    "sides": 4,
+    "jitter": {
+     "size": 0.12,
+     "angle": 0.3
+    },
+    "material": "petal"
+   },
+   "sub": {
+    "count": 8,
+    "at": [
+     0.2,
+     0.95
+    ],
+    "spread": 1.1,
+    "flat": 0,
+    "length": [
+     0.025,
+     0.04
+    ],
+    "lift": 0.003,
+    "radius": 0.0008,
+    "sides": 3,
+    "segs": 2,
+    "leafMode": "own",
+    "leaf": {
+     "at": [
+      0.2,
+      1
+     ],
+     "count": 3,
+     "arrangement": "spiral",
+     "spread": 1.2,
+     "lean": 0.4,
+     "shape": "berry",
+     "size": 0.01,
+     "width": 0.01,
+     "sides": 4,
+     "jitter": {
+      "size": 0.12,
+      "angle": 0.3
+     },
+     "material": "petal"
+    }
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.1
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.05
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "id": "calla",
+ "version": 1,
+ "name": "카라",
+ "template": "single-head",
+ "role": "front",
+ "category": "flower",
+ "ui": {
+  "dot": "#fbf6ea"
+ },
+ "note": "꽃 중심 shape=spadix(방망이) + 꽃잎 겹 shape=spathe(깔때기) 한 장.",
+ "color": {
+  "hue": [
+   50,
+   50
+  ],
+  "lightness": [
+   0.93,
+   0.93
+  ],
+  "saturation": 0.3
+ },
+ "stem": {
+  "length": 0.46,
+  "radius": 0.0055,
+  "sides": 5,
+  "bend": 0.12,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "spadix",
+  "spadix": {
+   "height": 0.085,
+   "radius": 0.0085,
+   "bend": 0.05
+  },
+  "material": "center"
+ },
+ "layers": [
+  {
+   "shape": "spathe",
+   "count": 1,
+   "length": 0.15,
+   "width": 0.1,
+   "lift": 1.38,
+   "curl": -0.15,
+   "wrap": 0.55,
+   "offset": 0.032,
+   "y": -0.01,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.35,
+    "widest": 0.45,
+    "tip": 0.05
+   },
+   "segments": [
+    6,
+    6
+   ],
+   "jitter": {
+    "length": 0
+   },
+   "material": "petal"
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.1,
+    0.3
+   ],
+   "length": 0.16,
+   "width": 0.07,
+   "serrate": 0,
+   "profile": "pointed",
+   "segments": 7,
+   "curl": -0.3,
+   "crease": 0.15,
+   "tilt": 0.5,
+   "twist": 0.3,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "dh": 30,
+      "s": 0.4,
+      "lAbs": 0.7
+     }
+    },
+    {
+     "at": 0.35,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {}
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "space": "hsl",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      48,
+      0.85,
+      0.5
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      52,
+      0.9,
+      0.6
+     ]
+    }
+   ]
+  },
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.4,
+    0.3
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      108,
+      0.42,
+      0.26
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      108,
+      0.42,
+      0.34
+     ]
+    }
+   ]
+  }
+ }
+}

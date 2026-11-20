@@ -1,0 +1,127 @@
+{
+ "id": "amaranthus-green",
+ "version": 1,
+ "name": "아마란서스 (초록)",
+ "template": "foliage",
+ "role": "back",
+ "category": "foliage",
+ "ui": {
+  "dot": "#a8c860"
+ },
+ "note": "술 모양 꽃줄기. 줄기 처짐(stem.droop)으로 아래로 늘어짐.",
+ "color": {
+  "hue": [
+   85,
+   95
+  ],
+  "lightness": [
+   0.5,
+   0.58
+  ],
+  "saturation": 0.5
+ },
+ "stem": {
+  "length": 0.5,
+  "radius": 0.0035,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.05,
+  "zigzag": 0,
+  "droop": 1.0,
+  "droopStart": 0.7,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.4,
+    0.68
+   ],
+   "spacing": 0.15,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.07,
+   "width": 0.03,
+   "curl": -0.3,
+   "profile": "leafy",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  },
+  {
+   "at": [
+    0.68,
+    1
+   ],
+   "count": 18,
+   "arrangement": "spiral",
+   "spread": 1.0,
+   "lean": 0.5,
+   "shape": "berry",
+   "size": 0.02,
+   "width": 0.016,
+   "sides": 5,
+   "jitter": {
+    "size": 0.12,
+    "angle": 0.3
+   },
+   "material": "bud"
+  }
+ ],
+ "branches": [],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "bud": {
+   "kind": "vertex-solid",
+   "color": [
+    88,
+    0.5,
+    0.52
+   ]
+  }
+ }
+}

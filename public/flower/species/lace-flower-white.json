@@ -1,0 +1,157 @@
+{
+ "id": "lace-flower-white",
+ "version": 1,
+ "name": "레이스플라워 (흰색)",
+ "template": "foliage",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#f6f6ee"
+ },
+ "note": "납작하게 펼쳐진 우산꽃: 가는 가지 16개 × 작은 꽃 3송이.",
+ "color": {
+  "hue": [
+   70,
+   90
+  ],
+  "lightness": [
+   0.9,
+   0.94
+  ],
+  "saturation": 0.2
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.0022,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.1,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.2,
+    0.6
+   ],
+   "spacing": 0.16,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.05,
+   "width": 0.012,
+   "curl": -0.2,
+   "profile": "pointed",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 16,
+   "at": [
+    0.93,
+    0.965
+   ],
+   "spread": 1.9,
+   "length": [
+    0.03,
+    0.07
+   ],
+   "lift": 0.012,
+   "radius": 0.0008,
+   "sides": 3,
+   "segs": 3,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.5,
+     1
+    ],
+    "count": 3,
+    "arrangement": "spiral",
+    "spread": 0.5,
+    "lean": 1,
+    "shape": "floret",
+    "size": 0.009,
+    "petals": 5,
+    "jitter": {
+     "size": 0.1,
+     "angle": 0.3
+    },
+    "material": "petal"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.08
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.02
+     }
+    }
+   ]
+  }
+ }
+}

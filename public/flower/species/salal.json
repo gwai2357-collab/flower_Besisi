@@ -1,0 +1,22 @@
+{
+  "id": "salal", "version": 1, "name": "레몬잎(살랄)", "template": "foliage", "role": "back",
+  "category": "foliage", "basicSupply": true, "ui": { "dot": "#6f9a45" },
+  "color": { "hue": [94, 110], "lightness": [0.30, 0.38], "saturation": 0.5 },
+  "stem": { "length": 0.40, "radius": 0.0032, "sides": 4, "segs": 12, "bend": 0.1, "zigzag": 0.8, "zigzagSteps": 6, "material": "stem" },
+  "leaves": [
+    { "at": [0.3, 1], "spacing": 0.09, "arrangement": "alternate", "spread": 1, "lean": 0.7, "angleBias": 0,
+      "twist": 0.4, "shape": "blade", "size": 0.075, "width": 0.05, "scale": [1.1, 0.75], "profile": "leafy", "segments": 6, "crease": 0.15, "serrate": 0.2, "curl": -0.2,
+      "jitter": { "size": 0.1, "angle": 0.25 }, "material": "leaf" }
+  ],
+  "branches": [
+    { "count": 2, "at": [0.35, 0.6], "spread": 0.9, "length": [0.1, 0.15], "lift": 0.01, "radius": 0.002, "sides": 3, "segs": 5, "material": "stem",
+      "leafMode": "own",
+      "leaf": { "at": [0.3, 1], "spacing": 0.13, "arrangement": "alternate", "spread": 1, "lean": 0.7, "twist": 0.4,
+        "shape": "blade", "size": 0.06, "width": 0.04, "scale": [1, 0.8], "profile": "leafy", "segments": 5, "crease": 0.15, "serrate": 0.2, "curl": -0.2,
+        "jitter": { "size": 0.1, "angle": 0.25 }, "material": "leaf" } }
+  ],
+  "materials": {
+    "stem": { "kind": "vertex-solid", "color": { "dh": -70, "s": 0.35, "lAbs": 0.3 } },
+    "leaf": { "kind": "vertex-gradient", "axis": "along", "stops": [ { "at": 0, "color": { "l": -0.07 } }, { "at": 1, "color": { "l": 0.03 } } ] }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "lisianthus", "version": 1, "name": "리시안셔스", "aliases": ["lisianthus"],
+  "template": "single-head", "role": "front", "ui": { "dot": "#f4f1ea" },
+  "color": { "choices": [[90, 93], [330, 86], [275, 82], [90, 93]], "saturation": 0.35 },
+  "stem": { "length": 0.38, "radius": 0.005, "sides": 5, "bend": 0.08, "material": "stem" },
+  "center": { "shape": "dome", "radius": 0.012, "height": 0.8, "bump": 0.2, "material": "center" },
+  "layers": [
+    { "count": 5, "length": 0.056, "width": 0.06, "lift": 0.72, "curl": 1.1, "spiral": "even", "phase": 0, "offset": 0.004, "y": 0,
+      "profile": { "shape": "round", "base": 0.35, "widest": 0.45 }, "crease": 0.1, "ruffle": 0.03, "segments": [6, 2],
+      "jitter": { "length": 0.08, "angle": 0.1 }, "material": "petal" },
+    { "count": 5, "length": 0.045, "width": 0.05, "lift": 1.0, "curl": 1.4, "spiral": "even", "phase": 0.5, "offset": 0.004, "y": 0.002,
+      "profile": { "shape": "round", "base": 0.35, "widest": 0.45 }, "crease": 0.1, "ruffle": 0.03, "segments": [6, 2],
+      "jitter": { "length": 0.08, "angle": 0.1 }, "material": "petal" }
+  ],
+  "sepals": { "count": 0 },
+  "leaves": [ { "count": 2, "at": [0.5, 0.75], "length": 0.09, "width": 0.022, "serrate": 0, "profile": "pointed", "segments": 5,
+                "curl": -0.35, "crease": 0.2, "tilt": 0.9, "twist": 0.6, "jitter": { "length": 0.15 }, "material": "leaf" } ],
+  "materials": {
+    "petal": { "kind": "vertex-gradient", "axis": "along", "acrossDarken": 0.05, "stops": [
+      { "at": 0,   "color": { "mix": [ {}, [95, 0.45, 0.6], 0.7 ] } },
+      { "at": 0.3, "color": {} },
+      { "at": 1,   "color": {} } ] },
+    "center": { "kind": "vertex-gradient", "axis": "noise", "space": "hsl", "stops": [ { "at": 0, "color": [80, 0.4, 0.55] }, { "at": 1, "color": [80, 0.4, 0.65] } ] },
+    "stem":  { "kind": "vertex-solid", "color": [100, 0.4, 0.3] },
+    "leaf":  { "kind": "vertex-gradient", "axis": "along", "stops": [ { "at": 0, "color": [102, 0.42, 0.28] }, { "at": 1, "color": [102, 0.42, 0.36] } ] }
+  }
+}

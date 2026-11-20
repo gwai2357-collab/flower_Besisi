@@ -1,0 +1,299 @@
+{
+ "id": "ranunculus-white",
+ "version": 1,
+ "name": "라넌큘러스 (흰색)",
+ "template": "single-head",
+ "role": "front",
+ "category": "flower",
+ "ui": {
+  "dot": "#fbf8f0"
+ },
+ "note": "둥근 꽃잎 6겹 쌓기. 지름 약 7cm.",
+ "color": {
+  "hue": [
+   55,
+   65
+  ],
+  "lightness": [
+   0.92,
+   0.95
+  ],
+  "saturation": 0.25
+ },
+ "stem": {
+  "length": 0.4,
+  "radius": 0.0035,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "none"
+ },
+ "layers": [
+  {
+   "count": 4,
+   "length": 0.02,
+   "width": 0.03,
+   "lift": 1.6,
+   "curl": 2.2,
+   "spiral": "golden",
+   "offset": 0.002,
+   "y": 0,
+   "profile": {
+    "shape": "round",
+    "base": 0.35,
+    "widest": 0.65
+   },
+   "crease": 0.05,
+   "ruffle": 0.004,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 5,
+   "length": 0.028,
+   "width": 0.04,
+   "lift": 1.45,
+   "curl": 1.9,
+   "spiral": "golden",
+   "offset": 0.005,
+   "y": -0.002,
+   "profile": {
+    "shape": "round",
+    "base": 0.35,
+    "widest": 0.65
+   },
+   "crease": 0.05,
+   "ruffle": 0.004,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 6,
+   "length": 0.036,
+   "width": 0.048,
+   "lift": 1.3,
+   "curl": 1.6,
+   "spiral": "golden",
+   "offset": 0.008,
+   "y": -0.004,
+   "profile": {
+    "shape": "round",
+    "base": 0.35,
+    "widest": 0.65
+   },
+   "crease": 0.05,
+   "ruffle": 0.004,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 7,
+   "length": 0.044,
+   "width": 0.056,
+   "lift": 1.1,
+   "curl": 1.3,
+   "spiral": "golden",
+   "offset": 0.011,
+   "y": -0.006,
+   "profile": {
+    "shape": "round",
+    "base": 0.35,
+    "widest": 0.65
+   },
+   "crease": 0.05,
+   "ruffle": 0.004,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 8,
+   "length": 0.052,
+   "width": 0.062,
+   "lift": 0.85,
+   "curl": 1.0,
+   "spiral": "golden",
+   "offset": 0.014,
+   "y": -0.008,
+   "profile": {
+    "shape": "round",
+    "base": 0.35,
+    "widest": 0.65
+   },
+   "crease": 0.05,
+   "ruffle": 0.004,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 9,
+   "length": 0.058,
+   "width": 0.066,
+   "lift": 0.6,
+   "curl": 0.7,
+   "spiral": "golden",
+   "offset": 0.017,
+   "y": -0.01,
+   "profile": {
+    "shape": "round",
+    "base": 0.35,
+    "widest": 0.65
+   },
+   "crease": 0.05,
+   "ruffle": 0.004,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  }
+ ],
+ "sepals": {
+  "count": 4,
+  "length": 0.02,
+  "width": 0.008,
+  "lift": -0.3,
+  "curl": 0.3,
+  "offset": 0.004,
+  "y": -0.008,
+  "material": "sepal"
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.3,
+    0.55
+   ],
+   "length": 0.07,
+   "width": 0.03,
+   "serrate": 0.3,
+   "profile": "leafy",
+   "segments": 6,
+   "curl": -0.3,
+   "crease": 0.2,
+   "tilt": 0.8,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.1
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.04
+     }
+    }
+   ]
+  }
+ }
+}

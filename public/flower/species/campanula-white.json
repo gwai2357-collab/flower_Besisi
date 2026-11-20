@@ -1,0 +1,185 @@
+{
+ "id": "campanula-white",
+ "version": 1,
+ "name": "캄파눌라 (흰색)",
+ "template": "foliage",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#fafafa"
+ },
+ "note": "가지마다 종 모양 꽃 한 송이.",
+ "color": {
+  "hue": [
+   55,
+   65
+  ],
+  "lightness": [
+   0.92,
+   0.95
+  ],
+  "saturation": 0.25
+ },
+ "stem": {
+  "length": 0.44,
+  "radius": 0.003,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.08,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.1,
+    0.5
+   ],
+   "spacing": 0.12,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.05,
+   "width": 0.012,
+   "curl": -0.2,
+   "profile": "pointed",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  },
+  {
+   "at": [
+    1,
+    1
+   ],
+   "count": 1,
+   "arrangement": "spiral",
+   "spread": 0.2,
+   "lean": 1,
+   "shape": "flower",
+   "flower": "campanula-floret",
+   "flowerStem": 0.01,
+   "flowerSize": 1,
+   "flowerColor": "parent",
+   "budRatio": 0,
+   "size": 0.02,
+   "width": 0.01,
+   "jitter": {
+    "size": 0.05,
+    "angle": 0.3
+   },
+   "material": "petal"
+  }
+ ],
+ "branches": [
+  {
+   "count": 6,
+   "at": [
+    0.58,
+    0.92
+   ],
+   "spread": 1.1,
+   "length": [
+    0.045,
+    0.08
+   ],
+   "lift": 0.012,
+   "radius": 0.0014,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     1,
+     1
+    ],
+    "count": 1,
+    "arrangement": "spiral",
+    "spread": 0.5,
+    "lean": 1,
+    "shape": "flower",
+    "flower": "campanula-floret",
+    "flowerStem": 0.006,
+    "flowerSize": 1,
+    "flowerColor": "parent",
+    "budRatio": 0,
+    "size": 0.02,
+    "width": 0.01,
+    "jitter": {
+     "size": 0.05,
+     "angle": 0.3
+    },
+    "material": "petal"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.12
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.02
+     }
+    }
+   ]
+  }
+ }
+}

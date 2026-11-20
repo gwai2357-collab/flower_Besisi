@@ -1,0 +1,112 @@
+{
+ "id": "asparagus-fern",
+ "version": 1,
+ "name": "깃털 잎 (아스파라거스 펀)",
+ "template": "foliage",
+ "role": "back",
+ "category": "foliage",
+ "ui": {
+  "dot": "#6cae6a"
+ },
+ "note": "가는 바늘잎이 돌려나는 깃털 모양 잎.",
+ "color": {
+  "hue": [
+   118,
+   128
+  ],
+  "lightness": [
+   0.46,
+   0.54
+  ],
+  "saturation": 0.45
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.0018,
+  "sides": 3,
+  "segs": 10,
+  "bend": 0.15,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [],
+ "branches": [
+  {
+   "count": 7,
+   "at": [
+    0.2,
+    0.95
+   ],
+   "spread": 1.2,
+   "length": [
+    0.12,
+    0.2
+   ],
+   "lift": 0.01,
+   "radius": 0.001,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.1,
+     1
+    ],
+    "spacing": 0.08,
+    "arrangement": "whorl",
+    "whorl": 4,
+    "spread": 1,
+    "lean": 0.8,
+    "shape": "needle",
+    "size": 0.03,
+    "width": 0.003,
+    "jitter": {
+     "size": 0.15,
+     "angle": 0.3
+    },
+    "material": "leaf"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  }
+ }
+}

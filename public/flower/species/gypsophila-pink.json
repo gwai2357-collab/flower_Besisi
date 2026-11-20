@@ -1,0 +1,20 @@
+{
+ "id": "gypsophila-pink",
+ "version": 1,
+ "extends": "gypsophila-white",
+ "name": "안개꽃 (분홍)",
+ "ui": {
+  "dot": "#f6b8cc"
+ },
+ "color": {
+  "hue": [
+   338,
+   346
+  ],
+  "lightness": [
+   0.8,
+   0.86
+  ],
+  "saturation": 0.5
+ }
+}

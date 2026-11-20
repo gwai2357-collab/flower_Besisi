@@ -1,0 +1,180 @@
+{
+ "id": "anthurium-green",
+ "version": 1,
+ "name": "안스리움 (초록)",
+ "template": "single-head",
+ "role": "front",
+ "category": "flower",
+ "ui": {
+  "dot": "#9cc27a"
+ },
+ "note": "새 꽃잎 부품 shape=heart(하트꼴 불염포) + 가늘게 휜 방망이.",
+ "color": {
+  "hue": [
+   92,
+   98
+  ],
+  "lightness": [
+   0.58,
+   0.64
+  ],
+  "saturation": 0.45
+ },
+ "stem": {
+  "length": 0.4,
+  "radius": 0.0045,
+  "sides": 5,
+  "bend": 0.12,
+  "material": "stem",
+  "zigzag": 0
+ },
+ "center": {
+  "shape": "spadix",
+  "spadix": {
+   "height": 0.075,
+   "radius": 0.0045,
+   "bend": 0.25
+  },
+  "material": "center"
+ },
+ "layers": [
+  {
+   "shape": "heart",
+   "count": 1,
+   "length": 0.12,
+   "width": 0.11,
+   "lift": 1.0,
+   "curl": -0.1,
+   "wrap": 0.55,
+   "offset": 0.0,
+   "y": -0.01,
+   "profile": {
+    "shape": "round",
+    "base": 0.25,
+    "widest": 0.55,
+    "tip": 0.25
+   },
+   "segments": [
+    6,
+    6
+   ],
+   "jitter": {
+    "length": 0
+   },
+   "material": "petal",
+   "spiral": "even",
+   "phase": 0.25,
+   "notch": 0.2,
+   "ruffle": 0.004
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.1,
+    0.3
+   ],
+   "length": 0.16,
+   "width": 0.07,
+   "serrate": 0,
+   "profile": "pointed",
+   "segments": 7,
+   "curl": -0.3,
+   "crease": 0.15,
+   "tilt": 0.5,
+   "twist": 0.3,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.08
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.05
+     }
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      75,
+      0.45,
+      0.5
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      48,
+      0.5,
+      0.7
+     ]
+    }
+   ]
+  }
+ }
+}

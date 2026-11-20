@@ -14,6 +14,7 @@ export function createStage(host, opts = {}){
   const canvas = document.createElement('canvas'); host.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: opts.preserve !== false });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.localClippingEnabled = true;   // 종이가방 아래로 빠진 줄기를 자르는 평면(꽃 생성기 꽃다발)
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(46, 1, 0.01, 50);
   const controls = new OrbitControls(camera, canvas);

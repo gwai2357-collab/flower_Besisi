@@ -1,0 +1,311 @@
+{
+ "id": "pompon-white",
+ "version": 1,
+ "name": "폼폰 국화 (흰색)",
+ "template": "single-head",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#f6f6ee"
+ },
+ "note": "작은 꽃잎을 공처럼 모은 국화. 지름 약 5cm.",
+ "color": {
+  "hue": [
+   70,
+   85
+  ],
+  "lightness": [
+   0.92,
+   0.95
+  ],
+  "saturation": 0.25
+ },
+ "stem": {
+  "length": 0.4,
+  "radius": 0.0032,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "dome",
+  "radius": 0.008,
+  "height": 0.5,
+  "bump": 0.2,
+  "material": "center"
+ },
+ "layers": [
+  {
+   "count": 10,
+   "length": 0.046,
+   "width": 0.015,
+   "lift": 0.3,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.005,
+   "y": 0,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 12,
+   "length": 0.046,
+   "width": 0.015,
+   "lift": 0.6,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.005,
+   "y": 0.002,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 14,
+   "length": 0.046,
+   "width": 0.015,
+   "lift": 0.9,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.005,
+   "y": 0.004,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 14,
+   "length": 0.046,
+   "width": 0.015,
+   "lift": 1.2,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.005,
+   "y": 0.006,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 12,
+   "length": 0.046,
+   "width": 0.015,
+   "lift": 1.5,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.005,
+   "y": 0.008,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 8,
+   "length": 0.046,
+   "width": 0.015,
+   "lift": 1.8,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.005,
+   "y": 0.01,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal"
+  }
+ ],
+ "sepals": {
+  "count": 5,
+  "length": 0.02,
+  "width": 0.006,
+  "lift": -0.5,
+  "curl": 0.3,
+  "offset": 0.004,
+  "y": -0.008,
+  "material": "sepal"
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.2,
+    0.5
+   ],
+   "length": 0.08,
+   "width": 0.025,
+   "serrate": 0.4,
+   "profile": "leafy",
+   "segments": 6,
+   "curl": -0.3,
+   "crease": 0.2,
+   "tilt": 0.8,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.1
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.04
+     }
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-solid",
+   "color": [
+    60,
+    0.5,
+    0.6
+   ]
+  }
+ }
+}

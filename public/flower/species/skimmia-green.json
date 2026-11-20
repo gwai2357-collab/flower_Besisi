@@ -1,0 +1,144 @@
+{
+ "id": "skimmia-green",
+ "version": 1,
+ "name": "스키미아 봉오리 (초록)",
+ "template": "foliage",
+ "role": "middle",
+ "category": "foliage",
+ "ui": {
+  "dot": "#a8c060"
+ },
+ "note": "작은 봉오리가 촘촘히 모인 가지.",
+ "color": {
+  "hue": [
+   80,
+   92
+  ],
+  "lightness": [
+   0.5,
+   0.58
+  ],
+  "saturation": 0.45
+ },
+ "stem": {
+  "length": 0.4,
+  "radius": 0.0028,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.1,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.2,
+    0.75
+   ],
+   "spacing": 0.1,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.05,
+   "width": 0.022,
+   "curl": -0.2,
+   "profile": "leafy",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 5,
+   "at": [
+    0.7,
+    0.92
+   ],
+   "spread": 0.8,
+   "length": [
+    0.04,
+    0.08
+   ],
+   "lift": 0.01,
+   "radius": 0.0012,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.4,
+     1
+    ],
+    "count": 12,
+    "arrangement": "spiral",
+    "spread": 1.3,
+    "lean": 0.4,
+    "shape": "berry",
+    "size": 0.012,
+    "width": 0.011,
+    "sides": 5,
+    "jitter": {
+     "size": 0.12,
+     "angle": 0.3
+    },
+    "material": "bud"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "bud": {
+   "kind": "vertex-solid",
+   "color": [
+    86,
+    0.5,
+    0.5
+   ]
+  }
+ }
+}

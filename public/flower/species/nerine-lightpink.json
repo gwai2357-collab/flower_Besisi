@@ -1,0 +1,185 @@
+{
+ "id": "nerine-lightpink",
+ "version": 1,
+ "name": "네리네 (연분홍)",
+ "template": "foliage",
+ "role": "front",
+ "category": "flower",
+ "ui": {
+  "dot": "#f4b8c8"
+ },
+ "note": "가지 9개 끝에 네리네 한 송이를 단 우산꽃. 색은 이 종 것을 따른다.",
+ "color": {
+  "hue": [
+   345,
+   352
+  ],
+  "lightness": [
+   0.78,
+   0.84
+  ],
+  "saturation": 0.6
+ },
+ "stem": {
+  "length": 0.46,
+  "radius": 0.0035,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.08,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.0,
+    0.18
+   ],
+   "spacing": 0.06,
+   "arrangement": "alternate",
+   "spread": 0.5,
+   "lean": 0.9,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.1,
+   "width": 0.008,
+   "curl": -0.4,
+   "profile": "pointed",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  },
+  {
+   "at": [
+    1,
+    1
+   ],
+   "count": 1,
+   "arrangement": "spiral",
+   "spread": 0.2,
+   "lean": 1,
+   "shape": "flower",
+   "flower": "nerine-floret",
+   "flowerStem": 0.01,
+   "flowerSize": 0.95,
+   "flowerColor": "parent",
+   "budRatio": 0,
+   "size": 0.02,
+   "width": 0.01,
+   "jitter": {
+    "size": 0.05,
+    "angle": 0.3
+   },
+   "material": "petal"
+  }
+ ],
+ "branches": [
+  {
+   "count": 7,
+   "at": [
+    0.955,
+    0.975
+   ],
+   "spread": 1.3,
+   "length": [
+    0.03,
+    0.05
+   ],
+   "lift": 0.012,
+   "radius": 0.0012,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     1,
+     1
+    ],
+    "count": 1,
+    "arrangement": "spiral",
+    "spread": 0.5,
+    "lean": 1,
+    "shape": "flower",
+    "flower": "nerine-floret",
+    "flowerStem": 0.004,
+    "flowerSize": 0.95,
+    "flowerColor": "parent",
+    "budRatio": 0,
+    "size": 0.02,
+    "width": 0.01,
+    "jitter": {
+     "size": 0.05,
+     "angle": 0.3
+    },
+    "material": "petal"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.05
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.05
+     }
+    }
+   ]
+  }
+ }
+}

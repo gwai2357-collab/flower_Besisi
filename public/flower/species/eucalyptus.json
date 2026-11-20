@@ -1,0 +1,15 @@
+{
+  "id": "eucalyptus", "version": 1, "name": "유칼립투스", "template": "foliage", "role": "back",
+  "category": "foliage", "basicSupply": true, "ui": { "dot": "#8fa89b" },
+  "color": { "hue": [150, 165], "lightness": [0.50, 0.57], "saturation": 0.18 },
+  "stem": { "length": 0.40, "radius": 0.0035, "sides": 4, "segs": 10, "bend": 0.08, "material": "stem" },
+  "leaves": [
+    { "at": [0.46, 1], "spacing": 0.075, "arrangement": "opposite", "spread": 1, "lean": 0.35, "randomPhase": true,
+      "twist": 0.6, "shape": "disc", "size": 0.03, "width": 0, "scale": [1.05, 0.564], "sides": 9, "cup": 0.18, "rim": [0.92, 1.04],
+      "jitter": { "size": 0.1, "angle": 0.2 }, "sizeJitterPer": "node", "material": "leaf" }
+  ],
+  "materials": {
+    "stem": { "kind": "vertex-solid", "color": [10, 0.3, 0.32] },
+    "leaf": { "kind": "vertex-gradient", "axis": "along", "noiseL": 0.03, "stops": [ { "at": 0, "color": {} }, { "at": 1, "color": { "l": 0.06 } } ] }
+  }
+}

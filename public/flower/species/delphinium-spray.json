@@ -1,0 +1,205 @@
+{
+ "id": "delphinium-spray",
+ "version": 1,
+ "name": "델피늄 가지형",
+ "template": "foliage",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#3f63d8"
+ },
+ "note": "가지(branches)마다 작은 꽃(floret)과 봉오리(shape2=berry)를 섞어 단다. 봉오리 크기는 '두 번째 모양 크기 배율'.",
+ "color": {
+  "hue": [
+   218,
+   232
+  ],
+  "lightness": [
+   0.5,
+   0.58
+  ],
+  "saturation": 0.78
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.0035,
+  "sides": 5,
+  "segs": 10,
+  "bend": 0.08,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.42,
+    0.67
+   ],
+   "count": 4,
+   "arrangement": "spiral",
+   "spread": 1,
+   "lean": 0.8,
+   "twist": 0.6,
+   "shape": "needle",
+   "size": 0.07,
+   "width": 0.006,
+   "curl": -0.2,
+   "jitter": {
+    "size": 0.2,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  },
+  {
+   "at": [
+    0.94,
+    0.96
+   ],
+   "count": 1,
+   "arrangement": "spiral",
+   "spread": 0.6,
+   "lean": 1,
+   "shape": "floret",
+   "size": 0.03,
+   "petals": 5,
+   "material": "petal"
+  },
+  {
+   "at": [
+    1,
+    1
+   ],
+   "count": 1,
+   "arrangement": "spiral",
+   "spread": 0,
+   "lean": 1,
+   "shape": "berry",
+   "size": 0.016,
+   "width": 0.009,
+   "sides": 6,
+   "material": "bud"
+  }
+ ],
+ "branches": [
+  {
+   "count": 4,
+   "at": [
+    0.5,
+    0.88
+   ],
+   "spread": 0.75,
+   "length": [
+    0.07,
+    0.14
+   ],
+   "lift": 0.012,
+   "radius": 0.0022,
+   "sides": 4,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.35,
+     1
+    ],
+    "count": 4,
+    "arrangement": "spiral",
+    "spread": 0.9,
+    "lean": 1,
+    "twist": 0,
+    "shape": "floret",
+    "size": 0.026,
+    "petals": 5,
+    "shape2": "berry",
+    "shape2Ratio": 0.4,
+    "shape2Scale": 0.5,
+    "width": 0.014,
+    "sides": 6,
+    "jitter": {
+     "size": 0.1,
+     "angle": 0.3
+    },
+    "material": "petal"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.4,
+    0.3
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      105,
+      0.5,
+      0.32
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      105,
+      0.5,
+      0.4
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "s": 0.25,
+      "lAbs": 0.86
+     }
+    },
+    {
+     "at": 0.4,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "dh": 42,
+      "sm": 0.8,
+      "l": 0.03
+     }
+    }
+   ]
+  },
+  "bud": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      72,
+      0.5,
+      0.66
+     ]
+    },
+    {
+     "at": 1,
+     "color": {
+      "sm": 0.7,
+      "l": 0.05
+     }
+    }
+   ]
+  }
+ },
+ "budget": 1500
+}

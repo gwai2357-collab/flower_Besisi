@@ -1,0 +1,34 @@
+{
+  "id": "rose-sky", "version": 1, "name": "하늘색 장미", "aliases": ["rose"],
+  "template": "single-head", "role": "front", "ui": { "dot": "#9cc8ec" },
+  "color": { "hue": [198, 210], "lightness": [0.70, 0.76], "saturation": 0.72 },
+  "stem": { "length": 0.36, "radius": 0.0055, "sides": 5, "bend": 0.08, "material": "stem" },
+  "center": { "shape": "none" },
+  "layers": [
+    { "count": 3, "length": 0.030, "width": 0.040, "lift": 1.45, "curl": 2.4, "spiral": "golden", "offset": 0.002, "y": 0,
+      "profile": { "shape": "smooth", "base": 0.45, "widest": 0.6, "tip": 0.45 }, "crease": 0.03, "ruffle": 0.005, "segments": [5, 2],
+      "jitter": { "length": 0.1, "lift": 0.05 }, "material": "petal" },
+    { "count": 4, "length": 0.040, "width": 0.050, "lift": 1.25, "curl": 1.9, "spiral": "golden", "offset": 0.006, "y": -0.003,
+      "profile": { "shape": "smooth", "base": 0.45, "widest": 0.6, "tip": 0.45 }, "crease": 0.03, "ruffle": 0.005, "segments": [5, 2],
+      "jitter": { "length": 0.1, "lift": 0.05 }, "material": "petal" },
+    { "count": 5, "length": 0.050, "width": 0.060, "lift": 1.0, "curl": 1.3, "spiral": "golden", "offset": 0.010, "y": -0.006,
+      "profile": { "shape": "smooth", "base": 0.45, "widest": 0.6, "tip": 0.45 }, "crease": 0.03, "ruffle": 0.005, "segments": [5, 2],
+      "jitter": { "length": 0.1, "lift": 0.05 }, "material": "petal" },
+    { "count": 6, "length": 0.058, "width": 0.066, "lift": 0.7, "curl": 0.7, "spiral": "golden", "offset": 0.014, "y": -0.009,
+      "profile": { "shape": "smooth", "base": 0.45, "widest": 0.6, "tip": 0.45 }, "crease": 0.03, "ruffle": 0.005, "segments": [5, 2],
+      "jitter": { "length": 0.1, "lift": 0.05 }, "material": "petal" }
+  ],
+  "sepals": { "count": 5, "length": 0.03, "width": 0.008, "lift": -0.5, "offset": 0.004, "y": -0.008, "material": "sepal" },
+  "leaves": [ { "count": 2, "at": [0.5, 0.7], "length": 0.07, "width": 0.04, "serrate": 0.25, "profile": "leafy", "segments": 8,
+                "curl": -0.3, "crease": 0.15, "tilt": 0.8, "twist": 0.5, "material": "leaf" } ],
+  "materials": {
+    "petal": { "kind": "vertex-gradient", "axis": "along", "stops": [
+      { "at": 0,     "color": { "dh": 8, "sm": 1.1, "l": -0.09 } },
+      { "at": 0.625, "color": {} },
+      { "at": 0.75,  "color": {} },
+      { "at": 1,     "color": { "mix": [ {}, { "dh": -6, "sm": 0.7, "l": 0.08, "lmax": 0.95 }, 0.5 ] } } ] },
+    "stem":  { "kind": "vertex-solid", "color": [100, 0.4, 0.3] },
+    "sepal": { "kind": "vertex-solid", "color": [105, 0.45, 0.3] },
+    "leaf":  { "kind": "vertex-gradient", "axis": "along", "stops": [ { "at": 0, "color": [112, 0.42, 0.24] }, { "at": 1, "color": [112, 0.42, 0.32] } ] }
+  }
+}

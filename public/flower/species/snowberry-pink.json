@@ -1,0 +1,158 @@
+{
+ "id": "snowberry-pink",
+ "version": 1,
+ "name": "스노우베리 (분홍)",
+ "template": "foliage",
+ "role": "middle",
+ "category": "foliage",
+ "ui": {
+  "dot": "#f4c0d0"
+ },
+ "note": "가지마다 둥근 열매 5알.",
+ "color": {
+  "hue": [
+   342,
+   350
+  ],
+  "lightness": [
+   0.82,
+   0.88
+  ],
+  "saturation": 0.5
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.0025,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.15,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.3,
+    0.9
+   ],
+   "spacing": 0.1,
+   "arrangement": "opposite",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.03,
+   "width": 0.014,
+   "curl": -0.15,
+   "profile": "leafy",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 5,
+   "at": [
+    0.55,
+    0.9
+   ],
+   "spread": 1.0,
+   "length": [
+    0.07,
+    0.13
+   ],
+   "lift": 0.006,
+   "radius": 0.0015,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.35,
+     1
+    ],
+    "count": 5,
+    "arrangement": "spiral",
+    "spread": 1.2,
+    "lean": 0.3,
+    "shape": "berry",
+    "size": 0.014,
+    "width": 0.014,
+    "sides": 7,
+    "jitter": {
+     "size": 0.12,
+     "angle": 0.3
+    },
+    "material": "bud"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "bud": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.08
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.04
+     }
+    }
+   ]
+  }
+ }
+}

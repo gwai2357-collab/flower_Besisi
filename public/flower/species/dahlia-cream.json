@@ -1,0 +1,20 @@
+{
+ "id": "dahlia-cream",
+ "version": 1,
+ "extends": "dahlia-ball-white",
+ "name": "다알리아 (크림)",
+ "ui": {
+  "dot": "#f4e4b8"
+ },
+ "color": {
+  "hue": [
+   45,
+   52
+  ],
+  "lightness": [
+   0.86,
+   0.9
+  ],
+  "saturation": 0.55
+ }
+}

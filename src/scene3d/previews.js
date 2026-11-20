@@ -4,6 +4,7 @@ import { renderBouquet, rollItem } from './bouquet-v0.js';
 import { makeParcel } from './parcel.js';
 import { makeCharacter, newSpec } from './characters.js';
 import { byId } from '../data/flowers.js';
+import { initFlowerBouquet, renderFlowerBouquet, FLOWER_Y } from '../flower/bouquet-build.js';
 
 // 시연용 다발 (고정 시드라 늘 같은 모습)
 const demo = ids => ids.map((id, k) => ({ ...rollItem(byId[id].type), seed: 1000 + k * 37, flower: id }));
@@ -27,5 +28,17 @@ export function preview(kind){
   if (kind === 'gift'){ const p = parcelObj(0.5); p.rotation.y = -0.4; return { obj: p, opts: { target: [0, 0.2, 0], camera: [0.4, 0.7, 1.6] } }; }
   if (kind === 'snap') return { obj: charObj(DEFAULT_LOOK(), { items: DEMO_SINGLE, wrap: 'kraft' }), opts: CHAR_CAM };
   return { obj: bouquetObj(DEMO_BOUQUET), opts: BOUQUET_CAM };
+}
+// ---- 꽃 생성기에서 내보낸 꽃다발 예시(public/flower/examples) — 메인 화면 등에서 쓴다
+const FLOWER_BASE = (import.meta.env && import.meta.env.BASE_URL || '/') + 'flower/';
+export async function loadFlowerExamples(){
+  await initFlowerBouquet(FLOWER_BASE);
+  const names = await (await fetch(FLOWER_BASE + 'examples/index.json')).json();
+  return Promise.all(names.map(async f => (await fetch(FLOWER_BASE + 'examples/' + f)).json()));
+}
+// 예시 하나를 3D 물체로. userData.update(dt, t, 카메라방위각)를 매 프레임 불러 주면 리본 꼬리·쪽지가 움직인다
+export function flowerObj(ex){
+  const g = new THREE.Group(), b = renderFlowerBouquet(ex); b.position.y = FLOWER_Y; g.add(b);
+  g.userData = { name: ex.name, update: (dt, t, az) => b.userData.update(dt, t, az) }; return g;
 }
 export { THREE };

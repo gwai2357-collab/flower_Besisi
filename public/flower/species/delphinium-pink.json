@@ -1,0 +1,20 @@
+{
+ "id": "delphinium-pink",
+ "version": 1,
+ "extends": "delphinium-spray",
+ "name": "델피늄 가지형 (분홍)",
+ "ui": {
+  "dot": "#e88ab0"
+ },
+ "color": {
+  "hue": [
+   335,
+   345
+  ],
+  "lightness": [
+   0.68,
+   0.76
+  ],
+  "saturation": 0.65
+ }
+}

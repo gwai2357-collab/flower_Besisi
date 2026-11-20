@@ -1,0 +1,279 @@
+{
+ "id": "dianthus-greenball",
+ "version": 1,
+ "name": "디안서스 그린볼 (초록)",
+ "template": "single-head",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#9cc860"
+ },
+ "note": "톱니 꽃잎을 공처럼 모은 초록 디안서스. 지름 약 3.5cm.",
+ "color": {
+  "hue": [
+   88,
+   95
+  ],
+  "lightness": [
+   0.52,
+   0.6
+  ],
+  "saturation": 0.55
+ },
+ "stem": {
+  "length": 0.36,
+  "radius": 0.0028,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "none"
+ },
+ "layers": [
+  {
+   "count": 12,
+   "length": 0.022,
+   "width": 0.009,
+   "lift": 0.4,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.003,
+   "y": 0,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal",
+   "shape": "toothed",
+   "teeth": 3,
+   "toothDepth": 0.3
+  },
+  {
+   "count": 14,
+   "length": 0.022,
+   "width": 0.009,
+   "lift": 0.8,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.003,
+   "y": 0.002,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal",
+   "shape": "toothed",
+   "teeth": 3,
+   "toothDepth": 0.3
+  },
+  {
+   "count": 14,
+   "length": 0.022,
+   "width": 0.009,
+   "lift": 1.2,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.003,
+   "y": 0.004,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal",
+   "shape": "toothed",
+   "teeth": 3,
+   "toothDepth": 0.3
+  },
+  {
+   "count": 12,
+   "length": 0.022,
+   "width": 0.009,
+   "lift": 1.6,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.003,
+   "y": 0.006,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal",
+   "shape": "toothed",
+   "teeth": 3,
+   "toothDepth": 0.3
+  },
+  {
+   "count": 8,
+   "length": 0.022,
+   "width": 0.009,
+   "lift": 1.9,
+   "curl": 0.3,
+   "spiral": "golden",
+   "offset": 0.003,
+   "y": 0.008,
+   "profile": {
+    "shape": "round",
+    "base": 0.2,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.12,
+    "angle": 0.12,
+    "lift": 0.12,
+    "color": 0.03
+   },
+   "material": "petal",
+   "shape": "toothed",
+   "teeth": 3,
+   "toothDepth": 0.3
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.3,
+    0.6
+   ],
+   "length": 0.1,
+   "width": 0.01,
+   "serrate": 0,
+   "profile": "pointed",
+   "segments": 6,
+   "curl": -0.2,
+   "crease": 0.2,
+   "tilt": 0.5,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.1
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.05
+     }
+    }
+   ]
+  }
+ }
+}

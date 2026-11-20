@@ -1,0 +1,245 @@
+{
+  "id": "scabiosa-white",
+  "version": 1,
+  "name": "스카비오사 (흰색)",
+  "template": "single-head",
+  "role": "middle",
+  "category": "flower",
+  "ui": {
+    "dot": "#f4f1e8"
+  },
+  "note": "스카비오사 초안: 가운데 핀(stamens, 끝 재질 따로) + 오글한 꽃잎 3겹(toothed) + 가는 꽃받침·줄기.",
+  "color": {
+    "hue": [
+      55,
+      65
+    ],
+    "lightness": [
+      0.9,
+      0.95
+    ],
+    "saturation": 0.25
+  },
+  "stem": {
+    "length": 0.42,
+    "radius": 0.0025,
+    "sides": 5,
+    "bend": 0.1,
+    "zigzag": 0.25,
+    "zigzagSteps": 5,
+    "material": "stem"
+  },
+  "center": {
+    "shape": "stamens",
+    "radius": 0.012,
+    "material": "center",
+    "stamens": {
+      "count": 36,
+      "length": 0.026,
+      "spread": 0.4,
+      "curve": 0.15,
+      "thick": 0.0006,
+      "anther": 0.002,
+      "pistil": 0,
+      "pistilTip": 0,
+      "tipMaterial": "tip"
+    }
+  },
+  "layers": [
+    {
+      "shape": "toothed",
+      "teeth": 4,
+      "toothDepth": 0.2,
+      "count": 11,
+      "length": 0.05,
+      "width": 0.032,
+      "lift": 0.15,
+      "curl": 0.3,
+      "crease": 0.1,
+      "ruffle": 0.03,
+      "spiral": "golden",
+      "phase": 0,
+      "offset": 0.012,
+      "y": 0,
+      "profile": {
+        "shape": "round",
+        "base": 0.3,
+        "widest": 0.7,
+        "tip": 0.9
+      },
+      "segments": [
+        4,
+        2
+      ],
+      "jitter": {
+        "length": 0.1,
+        "angle": 0.1,
+        "lift": 0.1,
+        "color": 0.03
+      },
+      "material": "petal"
+    },
+    {
+      "shape": "toothed",
+      "teeth": 4,
+      "toothDepth": 0.2,
+      "count": 8,
+      "length": 0.038,
+      "width": 0.026,
+      "lift": 0.3,
+      "curl": 0.3,
+      "crease": 0.1,
+      "ruffle": 0.025,
+      "spiral": "golden",
+      "phase": 0.5,
+      "offset": 0.01,
+      "y": 0.003,
+      "profile": {
+        "shape": "round",
+        "base": 0.3,
+        "widest": 0.7,
+        "tip": 0.9
+      },
+      "segments": [
+        4,
+        2
+      ],
+      "jitter": {
+        "length": 0.1,
+        "angle": 0.1,
+        "lift": 0.1,
+        "color": 0.03
+      },
+      "material": "petal"
+    },
+    {
+      "shape": "toothed",
+      "teeth": 4,
+      "toothDepth": 0.2,
+      "count": 14,
+      "length": 0.026,
+      "width": 0.012,
+      "lift": 0.6,
+      "curl": 0.3,
+      "crease": 0.1,
+      "ruffle": 0.01,
+      "spiral": "golden",
+      "phase": 0.3,
+      "offset": 0.008,
+      "y": 0.006,
+      "profile": {
+        "shape": "round",
+        "base": 0.3,
+        "widest": 0.7,
+        "tip": 0.9
+      },
+      "segments": [
+        4,
+        2
+      ],
+      "jitter": {
+        "length": 0.1,
+        "angle": 0.1,
+        "lift": 0.1,
+        "color": 0.03
+      },
+      "material": "petal"
+    }
+  ],
+  "sepals": {
+    "count": 6,
+    "length": 0.03,
+    "width": 0.006,
+    "lift": -0.2,
+    "curl": 0.5,
+    "offset": 0.004,
+    "y": -0.01,
+    "material": "sepal"
+  },
+  "leaves": [
+    {
+      "count": 2,
+      "at": [
+        0.15,
+        0.5
+      ],
+      "length": 0.1,
+      "width": 0.012,
+      "serrate": 0.5,
+      "profile": "pointed",
+      "segments": 6,
+      "curl": -0.3,
+      "crease": 0.2,
+      "tilt": 0.8,
+      "twist": 0.4,
+      "jitter": {
+        "length": 0.1
+      },
+      "material": "leaf"
+    }
+  ],
+  "materials": {
+    "petal": {
+      "kind": "vertex-gradient",
+      "axis": "along",
+      "stops": [
+        {
+          "at": 0,
+          "color": {
+            "l": -0.1
+          }
+        },
+        {
+          "at": 0.6,
+          "color": {}
+        },
+        {
+          "at": 1,
+          "color": {
+            "l": 0.03
+          }
+        }
+      ]
+    },
+    "center": {
+      "kind": "vertex-solid",
+      "color": [
+        50,
+        0.3,
+        0.85
+      ]
+    },
+    "tip": {
+      "kind": "vertex-solid",
+      "color": [
+        40,
+        0.2,
+        0.6
+      ]
+    },
+    "stem": {
+      "kind": "vertex-solid",
+      "color": [
+        110,
+        0.25,
+        0.4
+      ]
+    },
+    "sepal": {
+      "kind": "vertex-solid",
+      "color": [
+        115,
+        0.25,
+        0.36
+      ]
+    },
+    "leaf": {
+      "kind": "vertex-solid",
+      "color": [
+        120,
+        0.22,
+        0.4
+      ]
+    }
+  }
+}

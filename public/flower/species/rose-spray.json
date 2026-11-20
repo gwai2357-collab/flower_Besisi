@@ -1,0 +1,150 @@
+{
+ "id": "rose-spray",
+ "version": 1,
+ "name": "스프레이 장미",
+ "template": "foliage",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#e8a0b0"
+ },
+ "note": "가지 끝마다 한 송이형 종(rose-red)을 통째로 단다(shape=flower). budRatio만큼은 닫힌 봉오리로. 색은 이 종 것을 따른다(flowerColor=parent).",
+ "color": {
+  "hue": [
+   345,
+   355
+  ],
+  "lightness": [
+   0.68,
+   0.76
+  ],
+  "saturation": 0.6
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.003,
+  "sides": 5,
+  "segs": 10,
+  "bend": 0.08,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.3,
+    0.62
+   ],
+   "count": 3,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.8,
+   "shape": "blade",
+   "size": 0.045,
+   "width": 0.016,
+   "curl": -0.2,
+   "material": "leaf"
+  },
+  {
+   "at": [
+    1,
+    1
+   ],
+   "count": 1,
+   "arrangement": "spiral",
+   "spread": 0.6,
+   "lean": 1,
+   "shape": "flower",
+   "flower": "rose-red",
+   "flowerStem": 0.012,
+   "flowerSize": 0.6,
+   "flowerColor": "parent",
+   "shape2": "none",
+   "shape2Ratio": 0,
+   "shape2Scale": 0.5,
+   "size": 0.02,
+   "width": 0.014,
+   "sides": 6,
+   "jitter": {
+    "size": 0.08,
+    "angle": 0.3
+   },
+   "material": "bud",
+   "budRatio": 0.3,
+   "budSize": 1
+  }
+ ],
+ "branches": [
+  {
+   "count": 4,
+   "at": [
+    0.62,
+    0.88
+   ],
+   "spread": 0.9,
+   "length": [
+    0.05,
+    0.1
+   ],
+   "lift": 0.01,
+   "radius": 0.002,
+   "sides": 4,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     1,
+     1
+    ],
+    "count": 1,
+    "arrangement": "spiral",
+    "spread": 0.6,
+    "lean": 1,
+    "shape": "flower",
+    "flower": "rose-red",
+    "flowerStem": 0.012,
+    "flowerSize": 0.6,
+    "flowerColor": "parent",
+    "shape2": "none",
+    "shape2Ratio": 0,
+    "shape2Scale": 0.5,
+    "size": 0.02,
+    "width": 0.014,
+    "sides": 6,
+    "jitter": {
+     "size": 0.08,
+     "angle": 0.3
+    },
+    "material": "bud",
+    "budRatio": 0.3,
+    "budSize": 1
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    110,
+    0.3,
+    0.34
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-solid",
+   "color": [
+    130,
+    0.3,
+    0.32
+   ]
+  },
+  "bud": {
+   "kind": "vertex-solid",
+   "color": [
+    350,
+    0.5,
+    0.6
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "myrio", "version": 1, "name": "미리오", "template": "foliage", "role": "back",
+  "category": "foliage", "basicSupply": false, "ui": { "dot": "#7fb552" },
+  "color": { "hue": [98, 112], "lightness": [0.32, 0.40], "saturation": 0.55 },
+  "stem": { "length": 0.46, "radius": 0.0022, "sides": 3, "segs": 10, "bend": 0.12, "material": "stem" },
+  "leaves": [
+    { "at": [0.1, 1], "spacing": 0.2, "arrangement": "whorl", "whorl": 4, "spread": 1, "lean": 0.7, "twist": 0, "shape": "needle", "size": 0.03, "width": 0.006,
+      "scale": [1, 0.8], "curl": 0.15, "jitter": { "size": 0.15, "angle": 0.3 }, "material": "leaf" }
+  ],
+  "branches": [
+    { "count": 7, "at": [0.15, 0.9], "spread": 1.5, "length": [0.1, 0.2], "lift": 0.012, "radius": 0.0012, "sides": 3, "segs": 4, "material": "stem",
+      "leafMode": "own",
+      "leaf": { "at": [0.1, 1], "spacing": 0.09, "arrangement": "whorl", "whorl": 6, "spread": 1, "lean": 0.8, "twist": 0, "shape": "needle", "size": 0.035, "width": 0.005,
+        "scale": [1, 0.7], "curl": 0.15, "jitter": { "size": 0.15, "angle": 0.3 }, "material": "leaf" } }
+  ],
+  "materials": {
+    "stem": { "ref": "stem-green" },
+    "leaf": { "kind": "vertex-gradient", "axis": "along", "stops": [ { "at": 0, "color": { "l": -0.06 } }, { "at": 1, "color": { "l": 0.05 } } ] }
+  }
+}

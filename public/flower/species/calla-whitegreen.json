@@ -1,0 +1,20 @@
+{
+ "id": "calla-whitegreen",
+ "version": 1,
+ "extends": "calla",
+ "name": "카라 (흰초록)",
+ "ui": {
+  "dot": "#e6efd8"
+ },
+ "color": {
+  "hue": [
+   80,
+   90
+  ],
+  "lightness": [
+   0.88,
+   0.92
+  ],
+  "saturation": 0.35
+ }
+}

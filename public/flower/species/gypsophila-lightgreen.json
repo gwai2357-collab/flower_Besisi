@@ -1,0 +1,20 @@
+{
+ "id": "gypsophila-lightgreen",
+ "version": 1,
+ "extends": "gypsophila-white",
+ "name": "안개꽃 (연두)",
+ "ui": {
+  "dot": "#c8e0a0"
+ },
+ "color": {
+  "hue": [
+   88,
+   96
+  ],
+  "lightness": [
+   0.78,
+   0.84
+  ],
+  "saturation": 0.5
+ }
+}

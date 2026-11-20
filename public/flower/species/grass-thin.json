@@ -1,0 +1,96 @@
+{
+ "id": "grass-thin",
+ "version": 1,
+ "name": "가는 풀",
+ "template": "foliage",
+ "role": "back",
+ "category": "foliage",
+ "ui": {
+  "dot": "#7aa050"
+ },
+ "note": "줄기 위쪽(60~75%)에서 가늘게 휘어 나오는 풀잎: 시작 높이를 높여 포장 위로 드러나게.",
+ "color": {
+  "hue": [
+   95,
+   105
+  ],
+  "lightness": [
+   0.42,
+   0.5
+  ],
+  "saturation": 0.45
+ },
+ "stem": {
+  "length": 0.3,
+  "radius": 0.0012,
+  "sides": 3,
+  "segs": 10,
+  "bend": 0.2,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.6,
+    0.75
+   ],
+   "count": 4,
+   "arrangement": "spiral",
+   "spread": 0.4,
+   "lean": 1.1,
+   "shape": "blade",
+   "size": 0.3,
+   "width": 0.005,
+   "curl": -0.7,
+   "profile": "pointed",
+   "segments": 6,
+   "jitter": {
+    "size": 0.25,
+    "angle": 0.3
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  }
+ }
+}

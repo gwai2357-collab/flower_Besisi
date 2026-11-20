@@ -1,0 +1,22 @@
+{
+  "id": "bori", "version": 1, "name": "보리사초", "template": "foliage", "role": "back",
+  "category": "foliage", "basicSupply": true, "ui": { "dot": "#9bb06a" },
+  "color": { "hue": [80, 92], "lightness": [0.40, 0.48], "saturation": 0.35 },
+  "stem": { "length": 0.50, "radius": 0.0022, "sides": 4, "segs": 12, "bend": 0.08, "material": "stem" },
+  "leaves": [
+    { "at": [0.7, 1], "spacing": 0.045, "arrangement": "alternate", "spread": 0.45, "lean": 1, "angleBias": 0.2,
+      "twist": 0.5, "twistBias": 0.5, "shape": "spikelet", "size": 0.026, "width": 0.009, "segments": 3, "crease": 0.3,
+      "jitter": { "size": 0.15, "angle": 0.2 }, "material": "leaf" }
+  ],
+  "branches": [
+    { "count": 2, "at": [0.6, 0.75], "spread": 0.7, "length": [0.1, 0.16], "lift": 0.01, "radius": 0.0016, "sides": 3, "segs": 4, "material": "stem",
+      "leafMode": "own",
+      "leaf": { "at": [0.4, 1], "spacing": 0.2, "arrangement": "alternate", "spread": 0.4, "lean": 1,
+        "twist": 0.5, "twistBias": 0.5, "shape": "spikelet", "size": 0.026, "width": 0.009, "segments": 3, "crease": 0.3,
+        "jitter": { "size": 0.15, "angle": 0 }, "material": "leaf" } }
+  ],
+  "materials": {
+    "stem": { "kind": "vertex-solid", "color": { "l": -0.06 } },
+    "leaf": { "kind": "vertex-gradient", "axis": "along", "space": "hsl", "stops": [ { "at": 0, "color": { "s": 0.45 } }, { "at": 1, "color": { "s": 0.45, "l": 0.08 } } ] }
+  }
+}

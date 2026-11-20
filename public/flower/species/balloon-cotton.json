@@ -1,0 +1,158 @@
+{
+ "id": "balloon-cotton",
+ "version": 1,
+ "name": "풍선목화",
+ "template": "foliage",
+ "role": "middle",
+ "category": "foliage",
+ "ui": {
+  "dot": "#d4e0a8"
+ },
+ "note": "[초안] 부풀린 꼬투리 열매. '바닥에도 놓임'은 부케 배치 기능이 필요.",
+ "color": {
+  "hue": [
+   88,
+   96
+  ],
+  "lightness": [
+   0.7,
+   0.76
+  ],
+  "saturation": 0.4
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.0028,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.18,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.2,
+    0.7
+   ],
+   "spacing": 0.15,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.06,
+   "width": 0.03,
+   "curl": -0.3,
+   "profile": "leafy",
+   "segments": 5,
+   "serrate": 0.3,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 4,
+   "at": [
+    0.55,
+    0.9
+   ],
+   "spread": 1.1,
+   "length": [
+    0.06,
+    0.12
+   ],
+   "lift": -0.01,
+   "radius": 0.0016,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.6,
+     1
+    ],
+    "count": 2,
+    "arrangement": "spiral",
+    "spread": 1.2,
+    "lean": 0.2,
+    "shape": "berry",
+    "size": 0.04,
+    "width": 0.034,
+    "sides": 8,
+    "jitter": {
+     "size": 0.12,
+     "angle": 0.3
+    },
+    "material": "bud"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "bud": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.1
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.05
+     }
+    }
+   ]
+  }
+ }
+}

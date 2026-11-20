@@ -1,0 +1,20 @@
+{
+ "id": "ranunculus-peach",
+ "version": 1,
+ "extends": "ranunculus-white",
+ "name": "라넌큘러스 (피치)",
+ "ui": {
+  "dot": "#f6b89a"
+ },
+ "color": {
+  "hue": [
+   18,
+   24
+  ],
+  "lightness": [
+   0.76,
+   0.82
+  ],
+  "saturation": 0.7
+ }
+}

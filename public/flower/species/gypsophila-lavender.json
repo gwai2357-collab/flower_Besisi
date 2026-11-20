@@ -1,0 +1,20 @@
+{
+ "id": "gypsophila-lavender",
+ "version": 1,
+ "extends": "gypsophila-white",
+ "name": "안개꽃 (라벤더)",
+ "ui": {
+  "dot": "#c4b0e4"
+ },
+ "color": {
+  "hue": [
+   266,
+   274
+  ],
+  "lightness": [
+   0.78,
+   0.84
+  ],
+  "saturation": 0.45
+ }
+}

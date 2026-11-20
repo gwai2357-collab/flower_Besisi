@@ -1,0 +1,20 @@
+{
+ "id": "gypsophila-sky",
+ "version": 1,
+ "extends": "gypsophila-white",
+ "name": "안개꽃 (하늘)",
+ "ui": {
+  "dot": "#a8d0ec"
+ },
+ "color": {
+  "hue": [
+   200,
+   208
+  ],
+  "lightness": [
+   0.78,
+   0.84
+  ],
+  "saturation": 0.55
+ }
+}

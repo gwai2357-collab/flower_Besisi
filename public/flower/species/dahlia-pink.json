@@ -1,0 +1,20 @@
+{
+ "id": "dahlia-pink",
+ "version": 1,
+ "extends": "dahlia-ball-white",
+ "name": "다알리아 (분홍)",
+ "ui": {
+  "dot": "#e878a0"
+ },
+ "color": {
+  "hue": [
+   338,
+   346
+  ],
+  "lightness": [
+   0.62,
+   0.7
+  ],
+  "saturation": 0.7
+ }
+}

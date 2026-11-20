@@ -1,0 +1,182 @@
+{
+ "id": "tulip-lightpink",
+ "version": 1,
+ "name": "튤립 (연분홍)",
+ "template": "single-head",
+ "role": "front",
+ "category": "flower",
+ "ui": {
+  "dot": "#f4b8c8"
+ },
+ "note": "뾰족한 꽃잎 6장이 모인 튤립. 지름(폭) 약 6cm.",
+ "color": {
+  "hue": [
+   345,
+   352
+  ],
+  "lightness": [
+   0.78,
+   0.84
+  ],
+  "saturation": 0.6
+ },
+ "stem": {
+  "length": 0.46,
+  "radius": 0.0042,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "none"
+ },
+ "layers": [
+  {
+   "count": 3,
+   "length": 0.075,
+   "width": 0.036,
+   "lift": 1.25,
+   "curl": 0.25,
+   "spiral": "even",
+   "offset": 0.006,
+   "y": 0,
+   "profile": {
+    "shape": "pointed",
+    "base": 0.3,
+    "widest": 0.4
+   },
+   "crease": 0.12,
+   "ruffle": 0,
+   "segments": [
+    5,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0
+  },
+  {
+   "count": 3,
+   "length": 0.072,
+   "width": 0.036,
+   "lift": 1.15,
+   "curl": 0.3,
+   "spiral": "even",
+   "offset": 0.006,
+   "y": 0.002,
+   "profile": {
+    "shape": "pointed",
+    "base": 0.3,
+    "widest": 0.4
+   },
+   "crease": 0.12,
+   "ruffle": 0,
+   "segments": [
+    5,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0.5
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.1,
+    0.5
+   ],
+   "length": 0.16,
+   "width": 0.03,
+   "serrate": 0,
+   "profile": "pointed",
+   "segments": 6,
+   "curl": -0.4,
+   "crease": 0.2,
+   "tilt": 0.4,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.15
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.05
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "id": "nerine-floret",
+ "version": 1,
+ "name": "네리네 한 송이 (우산꽃의 부품)",
+ "template": "single-head",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#f0a8c0"
+ },
+ "note": "한 송이형 부품: 네리네 우산꽃(nerine-*)이 shape=flower 로 가져다 쓴다.",
+ "color": {
+  "hue": [
+   338,
+   346
+  ],
+  "lightness": [
+   0.62,
+   0.7
+  ],
+  "saturation": 0.7
+ },
+ "stem": {
+  "length": 0.04,
+  "radius": 0.0014,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "stamens",
+  "radius": 0.004,
+  "material": "center",
+  "stamens": {
+   "count": 6,
+   "length": 0.05,
+   "spread": 0.5,
+   "curve": 0.5,
+   "thick": 0.0008,
+   "anther": 0.0025,
+   "pistil": 0.05,
+   "pistilTip": 0.0025,
+   "tipMaterial": "tip"
+  }
+ },
+ "layers": [
+  {
+   "count": 6,
+   "length": 0.05,
+   "width": 0.01,
+   "lift": 0.15,
+   "curl": 0.4,
+   "spiral": "golden",
+   "offset": 0.004,
+   "y": 0,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.3,
+    "widest": 0.5,
+    "tip": 0.3
+   },
+   "crease": 0.1,
+   "ruffle": 0.015,
+   "segments": [
+    3,
+    1
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "shape": "blade"
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.05
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.05
+     }
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-solid",
+   "color": [
+    340,
+    0.5,
+    0.85
+   ]
+  },
+  "tip": {
+   "kind": "vertex-solid",
+   "color": [
+    40,
+    0.7,
+    0.5
+   ]
+  }
+ }
+}

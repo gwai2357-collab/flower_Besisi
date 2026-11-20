@@ -1,0 +1,96 @@
+{
+ "id": "lilygrass",
+ "version": 1,
+ "name": "릴리그라스",
+ "template": "foliage",
+ "role": "back",
+ "category": "foliage",
+ "ui": {
+  "dot": "#6a9c40"
+ },
+ "note": "길고 넓은 띠 모양 잎이 밑동에서 활처럼 휘어 나옴.",
+ "color": {
+  "hue": [
+   100,
+   110
+  ],
+  "lightness": [
+   0.38,
+   0.46
+  ],
+  "saturation": 0.5
+ },
+ "stem": {
+  "length": 0.3,
+  "radius": 0.002,
+  "sides": 3,
+  "segs": 10,
+  "bend": 0.1,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.55,
+    0.7
+   ],
+   "count": 8,
+   "arrangement": "spiral",
+   "spread": 0.3,
+   "lean": 1.2,
+   "shape": "blade",
+   "size": 0.38,
+   "width": 0.013,
+   "curl": -0.9,
+   "profile": "pointed",
+   "segments": 7,
+   "jitter": {
+    "size": 0.2,
+    "angle": 0.35
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  }
+ }
+}

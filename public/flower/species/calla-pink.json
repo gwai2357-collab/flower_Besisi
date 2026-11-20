@@ -1,0 +1,20 @@
+{
+ "id": "calla-pink",
+ "version": 1,
+ "extends": "calla",
+ "name": "카라 (분홍)",
+ "ui": {
+  "dot": "#e898b0"
+ },
+ "color": {
+  "hue": [
+   340,
+   348
+  ],
+  "lightness": [
+   0.68,
+   0.74
+  ],
+  "saturation": 0.65
+ }
+}

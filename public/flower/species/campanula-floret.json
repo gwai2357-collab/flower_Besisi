@@ -1,0 +1,132 @@
+{
+ "id": "campanula-floret",
+ "version": 1,
+ "name": "캄파눌라 한 송이 (부품)",
+ "template": "single-head",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#ffffff"
+ },
+ "note": "한 송이형 부품: 캄파눌라 가지형이 shape=flower 로 가져다 쓴다.",
+ "color": {
+  "hue": [
+   55,
+   65
+  ],
+  "lightness": [
+   0.92,
+   0.95
+  ],
+  "saturation": 0.25
+ },
+ "stem": {
+  "length": 0.012,
+  "radius": 0.0012,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "none"
+ },
+ "layers": [
+  {
+   "count": 5,
+   "length": 0.032,
+   "width": 0.022,
+   "lift": 1.2,
+   "curl": -0.5,
+   "spiral": "even",
+   "offset": 0.008,
+   "y": 0,
+   "profile": {
+    "shape": "pointed",
+    "base": 0.3,
+    "widest": 0.4
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    5,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.12
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.02
+     }
+    }
+   ]
+  }
+ }
+}

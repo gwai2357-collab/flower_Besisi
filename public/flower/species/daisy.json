@@ -1,0 +1,27 @@
+{
+  "id": "daisy", "version": 1, "name": "데이지", "aliases": ["daisy"],
+  "template": "single-head", "role": "front", "ui": { "dot": "#ffffff" },
+  "color": { "hue": [48, 48], "lightness": [0.95, 0.95], "saturation": 0.75 },
+  "stem": { "length": 0.36, "radius": 0.005, "sides": 5, "bend": 0.08, "material": "stem" },
+  "center": { "shape": "dome", "radius": 0.033, "height": 0.55, "bump": 0.18, "material": "center" },
+  "layers": [
+    { "count": 10, "length": 0.082, "width": 0.022, "lift": 0.12, "curl": 0.1, "spiral": "even", "phase": 0, "offset": 0.0165, "y": -0.006,
+      "profile": { "shape": "round", "base": 0.3, "widest": 0.72 }, "crease": 0.14, "ruffle": 0, "segments": [5, 2],
+      "jitter": { "length": 0.1, "angle": 0.06, "lift": 0.05, "curl": 0.075, "color": 0.03 }, "material": "petal" },
+    { "count": 10, "length": 0.07544, "width": 0.022, "lift": 0.24, "curl": 0.1, "spiral": "even", "phase": 0.5, "offset": 0.0165, "y": -0.002,
+      "profile": { "shape": "round", "base": 0.3, "widest": 0.72 }, "crease": 0.14, "ruffle": 0, "segments": [5, 2],
+      "jitter": { "length": 0.1, "angle": 0.06, "lift": 0.05, "curl": 0.075, "color": 0.03 }, "material": "petal" }
+  ],
+  "sepals": { "count": 0 },
+  "leaves": [ { "count": 1, "at": [0.5, 0.75], "length": 0.07, "width": 0.016, "serrate": 0, "profile": "pointed", "segments": 5,
+                "curl": -0.35, "crease": 0.2, "tilt": 0.9, "twist": 0.6, "jitter": { "length": 0.15 }, "material": "leaf" } ],
+  "materials": {
+    "petal": { "kind": "vertex-gradient", "axis": "along", "stops": [
+      { "at": 0,    "color": { "mix": [ {}, { "dh": 25, "s": 0.55, "lAbs": 0.8 }, 0.6 ] } },
+      { "at": 0.22, "color": {} },
+      { "at": 1,    "color": {} } ] },
+    "center": { "kind": "vertex-gradient", "axis": "noise", "space": "hsl", "stops": [ { "at": 0, "color": [44, 0.85, 0.42] }, { "at": 1, "color": [52, 0.85, 0.54] } ] },
+    "stem":  { "kind": "vertex-solid", "color": [100, 0.4, 0.3] },
+    "leaf":  { "kind": "vertex-gradient", "axis": "along", "stops": [ { "at": 0, "color": [102, 0.42, 0.28] }, { "at": 1, "color": [102, 0.42, 0.36] } ] }
+  }
+}

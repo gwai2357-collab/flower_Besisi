@@ -1,0 +1,20 @@
+{
+ "id": "delphinium-lavender",
+ "version": 1,
+ "extends": "delphinium-spray",
+ "name": "델피늄 가지형 (연보라)",
+ "ui": {
+  "dot": "#bba4e0"
+ },
+ "color": {
+  "hue": [
+   262,
+   272
+  ],
+  "lightness": [
+   0.74,
+   0.8
+  ],
+  "saturation": 0.55
+ }
+}

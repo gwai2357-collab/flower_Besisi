@@ -1,0 +1,20 @@
+{
+ "id": "delphinium-white",
+ "version": 1,
+ "extends": "delphinium-spray",
+ "name": "델피늄 가지형 (흰색)",
+ "ui": {
+  "dot": "#f4f4ea"
+ },
+ "color": {
+  "hue": [
+   70,
+   80
+  ],
+  "lightness": [
+   0.92,
+   0.95
+  ],
+  "saturation": 0.2
+ }
+}

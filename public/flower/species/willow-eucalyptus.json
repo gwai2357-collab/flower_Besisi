@@ -1,0 +1,97 @@
+{
+ "id": "willow-eucalyptus",
+ "version": 1,
+ "name": "버들잎 유칼립투스",
+ "template": "foliage",
+ "role": "back",
+ "category": "foliage",
+ "ui": {
+  "dot": "#9cb4a4"
+ },
+ "note": "유칼립투스의 길고 가는 버들잎형.",
+ "color": {
+  "hue": [
+   150,
+   165
+  ],
+  "lightness": [
+   0.5,
+   0.57
+  ],
+  "saturation": 0.2
+ },
+ "stem": {
+  "length": 0.48,
+  "radius": 0.003,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.12,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.15,
+    1
+   ],
+   "spacing": 0.06,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.45,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.11,
+   "width": 0.022,
+   "curl": -0.25,
+   "profile": "pointed",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf",
+   "scale": [
+    1.1,
+    0.7
+   ]
+  }
+ ],
+ "branches": [],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "noiseL": 0.03,
+   "stops": [
+    {
+     "at": 0,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.06
+     }
+    }
+   ]
+  }
+ }
+}

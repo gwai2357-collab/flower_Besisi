@@ -1,0 +1,215 @@
+{
+ "id": "cosmos-white",
+ "version": 1,
+ "name": "코스모스 (흰색)",
+ "template": "single-head",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#fafafa"
+ },
+ "note": "꽃잎 8장 겹 두 줄, 끝이 세 갈래 톱니. 지름 약 7cm.",
+ "color": {
+  "hue": [
+   55,
+   65
+  ],
+  "lightness": [
+   0.92,
+   0.95
+  ],
+  "saturation": 0.25
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.0025,
+  "sides": 5,
+  "bend": 0.1,
+  "zigzag": 0.2,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "dome",
+  "radius": 0.011,
+  "height": 0.5,
+  "bump": 0.3,
+  "material": "center"
+ },
+ "layers": [
+  {
+   "count": 8,
+   "length": 0.062,
+   "width": 0.05,
+   "lift": 0.12,
+   "curl": 0.15,
+   "spiral": "even",
+   "offset": 0.01,
+   "y": -0.004,
+   "profile": {
+    "shape": "round",
+    "base": 0.25,
+    "widest": 0.75
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0,
+   "shape": "toothed",
+   "teeth": 3,
+   "toothDepth": 0.18
+  },
+  {
+   "count": 8,
+   "length": 0.058,
+   "width": 0.048,
+   "lift": 0.22,
+   "curl": 0.2,
+   "spiral": "even",
+   "offset": 0.01,
+   "y": -0.001,
+   "profile": {
+    "shape": "round",
+    "base": 0.25,
+    "widest": 0.75
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0.5,
+   "shape": "toothed",
+   "teeth": 3,
+   "toothDepth": 0.18
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 3,
+   "at": [
+    0.15,
+    0.55
+   ],
+   "length": 0.07,
+   "width": 0.003,
+   "serrate": 0,
+   "profile": "pointed",
+   "segments": 6,
+   "curl": -0.2,
+   "crease": 0.2,
+   "tilt": 0.6,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.1
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.03
+     }
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-gradient",
+   "axis": "noise",
+   "space": "hsl",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      50,
+      0.8,
+      0.45
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      45,
+      0.85,
+      0.55
+     ]
+    }
+   ]
+  }
+ }
+}

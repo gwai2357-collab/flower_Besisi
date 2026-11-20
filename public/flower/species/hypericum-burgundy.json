@@ -1,0 +1,144 @@
+{
+ "id": "hypericum-burgundy",
+ "version": 1,
+ "name": "히페리쿰 (검붉은 열매)",
+ "template": "foliage",
+ "role": "middle",
+ "category": "foliage",
+ "ui": {
+  "dot": "#5a1a28"
+ },
+ "note": "가지마다 검붉은 열매 3알.",
+ "color": {
+  "hue": [
+   342,
+   350
+  ],
+  "lightness": [
+   0.2,
+   0.28
+  ],
+  "saturation": 0.5
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.0026,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.1,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.25,
+    0.9
+   ],
+   "spacing": 0.09,
+   "arrangement": "opposite",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.035,
+   "width": 0.014,
+   "curl": -0.1,
+   "profile": "leafy",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 5,
+   "at": [
+    0.55,
+    0.9
+   ],
+   "spread": 1.0,
+   "length": [
+    0.06,
+    0.11
+   ],
+   "lift": 0.006,
+   "radius": 0.0014,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.4,
+     1
+    ],
+    "count": 3,
+    "arrangement": "spiral",
+    "spread": 1.2,
+    "lean": 0.3,
+    "shape": "berry",
+    "size": 0.016,
+    "width": 0.014,
+    "sides": 7,
+    "jitter": {
+     "size": 0.12,
+     "angle": 0.3
+    },
+    "material": "bud"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "bud": {
+   "kind": "vertex-solid",
+   "color": [
+    348,
+    0.5,
+    0.22
+   ]
+  }
+ }
+}

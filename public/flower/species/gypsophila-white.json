@@ -1,0 +1,193 @@
+{
+ "id": "gypsophila-white",
+ "version": 1,
+ "name": "안개꽃 (흰색)",
+ "template": "foliage",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#fbfbf6"
+ },
+ "note": "가는 가지 5개 × 곁가지 4개 끝마다 4장짜리 아주 작은 꽃 3송이. 삼각형 수는 큰 편.",
+ "color": {
+  "hue": [
+   60,
+   70
+  ],
+  "lightness": [
+   0.94,
+   0.97
+  ],
+  "saturation": 0.2
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.002,
+  "sides": 3,
+  "segs": 10,
+  "bend": 0.1,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.1,
+    0.5
+   ],
+   "spacing": 0.16,
+   "arrangement": "opposite",
+   "spread": 1.2,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.05,
+   "width": 0.004,
+   "curl": -0.1,
+   "profile": "pointed",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 5,
+   "at": [
+    0.3,
+    0.8
+   ],
+   "spread": 0.9,
+   "length": [
+    0.07,
+    0.12
+   ],
+   "lift": 0.012,
+   "radius": 0.0009,
+   "sides": 3,
+   "segs": 3,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.4,
+     1
+    ],
+    "count": 3,
+    "arrangement": "spiral",
+    "spread": 0.6,
+    "lean": 1,
+    "shape": "floret",
+    "size": 0.0075,
+    "petals": 4,
+    "jitter": {
+     "size": 0.1,
+     "angle": 0.3
+    },
+    "material": "petal"
+   },
+   "sub": {
+    "count": 4,
+    "at": [
+     0.3,
+     0.95
+    ],
+    "spread": 1.2,
+    "flat": 0,
+    "length": [
+     0.03,
+     0.06
+    ],
+    "lift": 0.004,
+    "radius": 0.0006,
+    "sides": 3,
+    "segs": 2,
+    "leafMode": "own",
+    "leaf": {
+     "at": [
+      0.4,
+      1
+     ],
+     "count": 3,
+     "arrangement": "spiral",
+     "spread": 0.6,
+     "lean": 1,
+     "shape": "floret",
+     "size": 0.0075,
+     "petals": 4,
+     "jitter": {
+      "size": 0.1,
+      "angle": 0.3
+     },
+     "material": "petal"
+    }
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": 0
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.02
+     }
+    }
+   ]
+  }
+ }
+}

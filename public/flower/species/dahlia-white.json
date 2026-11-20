@@ -1,0 +1,317 @@
+{
+ "id": "dahlia-white",
+ "version": 1,
+ "name": "다알리아 (흰색, 대륜)",
+ "template": "single-head",
+ "role": "front",
+ "category": "flower",
+ "ui": {
+  "dot": "#fbf8f0"
+ },
+ "note": "지름 약 16cm의 대륜 다알리아. 꽃잎 6겹.",
+ "color": {
+  "hue": [
+   55,
+   65
+  ],
+  "lightness": [
+   0.92,
+   0.95
+  ],
+  "saturation": 0.25
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.005,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "dome",
+  "radius": 0.008,
+  "height": 0.5,
+  "bump": 0.2,
+  "material": "center"
+ },
+ "layers": [
+  {
+   "count": 7,
+   "length": 0.04,
+   "width": 0.026,
+   "lift": 1.5,
+   "curl": 1.2,
+   "spiral": "golden",
+   "offset": 0.004,
+   "y": 0,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.3,
+    "widest": 0.5,
+    "tip": 0.25
+   },
+   "crease": 0.08,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 9,
+   "length": 0.06,
+   "width": 0.034,
+   "lift": 1.3,
+   "curl": 1.0,
+   "spiral": "golden",
+   "offset": 0.008,
+   "y": -0.003,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.3,
+    "widest": 0.5,
+    "tip": 0.25
+   },
+   "crease": 0.08,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 11,
+   "length": 0.08,
+   "width": 0.042,
+   "lift": 1.1,
+   "curl": 0.8,
+   "spiral": "golden",
+   "offset": 0.012,
+   "y": -0.006,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.3,
+    "widest": 0.5,
+    "tip": 0.25
+   },
+   "crease": 0.08,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 13,
+   "length": 0.105,
+   "width": 0.05,
+   "lift": 0.85,
+   "curl": 0.6,
+   "spiral": "golden",
+   "offset": 0.016,
+   "y": -0.009,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.3,
+    "widest": 0.5,
+    "tip": 0.25
+   },
+   "crease": 0.08,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 15,
+   "length": 0.13,
+   "width": 0.058,
+   "lift": 0.6,
+   "curl": 0.4,
+   "spiral": "golden",
+   "offset": 0.02,
+   "y": -0.012,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.3,
+    "widest": 0.5,
+    "tip": 0.25
+   },
+   "crease": 0.08,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 16,
+   "length": 0.155,
+   "width": 0.064,
+   "lift": 0.38,
+   "curl": 0.25,
+   "spiral": "golden",
+   "offset": 0.024,
+   "y": -0.015,
+   "profile": {
+    "shape": "smooth",
+    "base": 0.3,
+    "widest": 0.5,
+    "tip": 0.25
+   },
+   "crease": 0.08,
+   "ruffle": 0,
+   "segments": [
+    3,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  }
+ ],
+ "sepals": {
+  "count": 6,
+  "length": 0.02,
+  "width": 0.012,
+  "lift": -0.4,
+  "curl": 0.3,
+  "offset": 0.004,
+  "y": -0.008,
+  "material": "sepal"
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.3,
+    0.6
+   ],
+   "length": 0.1,
+   "width": 0.04,
+   "serrate": 0.3,
+   "profile": "leafy",
+   "segments": 6,
+   "curl": -0.3,
+   "crease": 0.2,
+   "tilt": 0.8,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.12
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.04
+     }
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-solid",
+   "color": [
+    50,
+    0.6,
+    0.5
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "id": "calla-burgundy",
+ "version": 1,
+ "extends": "calla",
+ "name": "카라 (버건디)",
+ "ui": {
+  "dot": "#5a1a30"
+ },
+ "color": {
+  "hue": [
+   345,
+   350
+  ],
+  "lightness": [
+   0.2,
+   0.25
+  ],
+  "saturation": 0.6
+ }
+}

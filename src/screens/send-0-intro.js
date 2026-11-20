@@ -1,10 +1,9 @@
-// S0 진입: 3D 미리보기(여러 조합의 꽃다발 · 꽃다발+선물 · 가끔 꽃을 든 캐릭터)가 3~5초 간격으로 저절로 넘어가고 계속 천천히 돈다.
+// S0 진입: 3D 미리보기(꽃 생성기에서 만든 잘 만든 꽃다발 예시들)가 3~5초 간격으로 저절로 넘어가고 계속 천천히 돈다.
 // 드래그하면 눈앞의 꽃다발을 돌려 볼 수 있지만, 전체가 도는 움직임은 멈추지 않는다. 하단은 박스 없이 버튼이 3D 위에 바로 떠 있다(글씨는 밝은 색).
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
-import { bouquetObj, charObj, parcelObj, DEMO_BOUQUET, DEMO_B, DEMO_C, DEMO_SINGLE, DEFAULT_LOOK, BOUQUET_CAM, CHAR_CAM } from '../scene3d/previews.js';
-import { newSpec, randomSpec } from '../scene3d/characters.js';
+import { loadFlowerExamples, flowerObj } from '../scene3d/previews.js';
 import { setMode } from '../state.js';
 
 export default {
@@ -13,19 +12,21 @@ export default {
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('send.intro.bubble'));
     // 꽃을 훨씬 크게, 조금 아래로: 위아래가 조금 잘려도 꽃 머리가 크게 보이게 가까이서 비춤
     const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] };
-    // 미리보기 목록: 만들 때마다 새로 짓는 함수들
-    const scenes = [
-      () => ({ obj: bouquetObj(DEMO_BOUQUET), cam: BIG }),
-      () => ({ obj: bouquetObj(DEMO_B), cam: BIG }),
-      () => { const g = new THREE.Group(), b = bouquetObj(DEMO_C), p = parcelObj(0.2); b.position.x = -0.12; p.position.set(0.5, 0.03, 0.35); p.rotation.y = -0.5; g.add(b, p); return { obj: g, cam: { target: [0.12, 0.6, 0], camera: [0.3, 0.8, 2.2] } }; },
-      () => ({ obj: bouquetObj(DEMO_SINGLE, 'kraft'), cam: { target: [0, 0.5, 0], camera: [0.1, 0.6, 1.3] } }),
-      () => ({ obj: charObj(Math.random() < 0.5 ? DEFAULT_LOOK() : { ...randomSpec(), pose: 1 }, { items: DEMO_SINGLE, wrap: 'kraft' }), cam: CHAR_CAM }),
-    ];
-    let i = 0, timer = 0;
-    const showAt = n => { i = n % scenes.length; const s = scenes[i](); st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9 }); };
+    // 미리보기 목록: 꽃 생성기에서 내보낸 잘 만든 꽃다발 예시(public/flower/examples)로만 채운다. 만들 때마다 새로 짓는 함수들.
+    let scenes = [], i = 0, timer = 0, cur = null, alive = true;
+    const showAt = n => { i = n % scenes.length; const s = scenes[i](); cur = s.obj; st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9 }); };
     const next = () => { showAt(i + 1); timer = setTimeout(next, 3000 + Math.random() * 2000); };   // 3~5초 간격
-    showAt(0); timer = setTimeout(next, 4000);
-    const offSpin = st.onFrame(dt => { const c = st.content; if (c) c.rotation.y += dt * 0.35; });   // 드래그와 상관없이 계속 도는 전체 움직임
+    loadFlowerExamples().then(exs => {
+      if (!alive || !exs.length) return;
+      scenes = exs.map(ex => () => ({ obj: flowerObj(ex), cam: BIG }));
+      const only = new URLSearchParams(location.search).get('ex');   // ?ex=3 → 개발 확인용: 그 예시 하나만 고정해서 보여 줌
+      if (only != null){ showAt(+only || 0); return; }
+      showAt(0); timer = setTimeout(next, 4000);
+    }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
+    const offSpin = st.onFrame(dt => {
+      const c = st.content; if (c) c.rotation.y += dt * 0.35;   // 드래그와 상관없이 계속 도는 전체 움직임
+      if (cur && cur.userData.update) cur.userData.update(dt, performance.now() / 1000, st.controls.getAzimuthalAngle());   // 리본 꼬리·쪽지 움직임
+    });
 
     // 하단: 박스 없이 버튼만 (밝은 글씨)
     const start = mode => { setMode(mode); ctx.go('send-1-flowers'); };
@@ -39,6 +40,6 @@ export default {
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
-    return () => { clearTimeout(timer); offSpin(); ro.disconnect(); st.setInset(0); };
+    return () => { alive = false; clearTimeout(timer); offSpin(); ro.disconnect(); st.setInset(0); };
   },
 };

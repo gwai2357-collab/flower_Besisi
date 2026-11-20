@@ -1,0 +1,25 @@
+{
+  "id": "marigold", "version": 1, "name": "메리골드", "aliases": ["marigold"],
+  "template": "single-head", "role": "front", "ui": { "dot": "#f0a020" },
+  "color": { "hue": [25, 40], "lightness": [0.44, 0.52], "saturation": 0.92 },
+  "stem": { "length": 0.34, "radius": 0.005, "sides": 5, "bend": 0.08, "material": "stem" },
+  "center": { "shape": "dome", "radius": 0.016, "height": 0.8, "bump": 0.3, "material": "center" },
+  "layers": [
+    { "count": 5, "length": 0.08, "width": 0.078, "lift": 0.18, "curl": 0.06, "spiral": "even", "phase": 0, "offset": 0.005, "y": 0, "yAlt": 0.002,
+      "profile": { "shape": "round", "base": 0.3, "widest": 0.42 }, "crease": 0.1, "ruffle": 0, "segments": [6, 2],
+      "jitter": { "length": 0.1, "angle": 0.125, "lift": 0.06, "curl": 0.06, "color": 0.025 }, "material": "petal" }
+  ],
+  "sepals": { "count": 0 },
+  "leaves": [ { "count": 2, "at": [0.5, 0.7], "length": 0.1, "width": 0.04, "serrate": 0.38, "profile": "leafy", "segments": 10,
+                "curl": -0.3, "crease": 0.18, "tilt": 0.8, "twist": 0.5, "material": "leaf" } ],
+  "materials": {
+    "petal": { "kind": "vertex-gradient", "axis": "along", "stops": [
+      { "at": 0,    "color": { "mix": [ {}, { "dh": -28, "s": 0.8, "lm": 0.45 }, 0.95 ] } },
+      { "at": 0.55, "color": {} },
+      { "at": 1,    "color": {} } ] },
+    "center": { "kind": "vertex-gradient", "axis": "noise", "space": "hsl", "stops": [
+      { "at": 0, "color": { "dh": -20, "s": 0.6, "lAbs": 0.16 } }, { "at": 1, "color": { "dh": -20, "s": 0.6, "lAbs": 0.26 } } ] },
+    "stem":  { "kind": "vertex-solid", "color": [100, 0.4, 0.3] },
+    "leaf":  { "kind": "vertex-gradient", "axis": "along", "stops": [ { "at": 0, "color": [105, 0.45, 0.25] }, { "at": 1, "color": [105, 0.45, 0.33] } ] }
+  }
+}

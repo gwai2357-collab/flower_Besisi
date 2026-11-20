@@ -1,0 +1,211 @@
+{
+ "id": "helleborus-green",
+ "version": 1,
+ "name": "헬레보루스 (연두)",
+ "template": "single-head",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#c8dc9c"
+ },
+ "note": "둥근 꽃받침잎 5장 + 수술 다발. 지름 약 6cm.",
+ "color": {
+  "hue": [
+   85,
+   92
+  ],
+  "lightness": [
+   0.72,
+   0.78
+  ],
+  "saturation": 0.38
+ },
+ "stem": {
+  "length": 0.38,
+  "radius": 0.0035,
+  "sides": 5,
+  "bend": 0.12,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "stamens",
+  "radius": 0.012,
+  "material": "center",
+  "stamens": {
+   "count": 40,
+   "length": 0.02,
+   "spread": 0.9,
+   "curve": 0.15,
+   "thick": 0.0006,
+   "anther": 0.002,
+   "pistil": 0,
+   "pistilTip": 0,
+   "tipMaterial": "tip"
+  }
+ },
+ "layers": [
+  {
+   "count": 5,
+   "length": 0.036,
+   "width": 0.036,
+   "lift": 0.35,
+   "curl": 0.3,
+   "spiral": "even",
+   "offset": 0.012,
+   "y": 0,
+   "profile": {
+    "shape": "round",
+    "base": 0.3,
+    "widest": 0.7
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0
+  },
+  {
+   "count": 5,
+   "length": 0.032,
+   "width": 0.034,
+   "lift": 0.5,
+   "curl": 0.35,
+   "spiral": "even",
+   "offset": 0.01,
+   "y": 0.002,
+   "profile": {
+    "shape": "round",
+    "base": 0.3,
+    "widest": 0.7
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal",
+   "phase": 0.5
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.2,
+    0.5
+   ],
+   "length": 0.09,
+   "width": 0.03,
+   "serrate": 0.4,
+   "profile": "leafy",
+   "segments": 6,
+   "curl": -0.3,
+   "crease": 0.2,
+   "tilt": 0.8,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.08
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.04
+     }
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-solid",
+   "color": [
+    75,
+    0.35,
+    0.7
+   ]
+  },
+  "tip": {
+   "kind": "vertex-solid",
+   "color": [
+    50,
+    0.55,
+    0.55
+   ]
+  }
+ }
+}

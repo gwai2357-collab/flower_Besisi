@@ -1,0 +1,186 @@
+{
+ "id": "celosia-coral",
+ "version": 1,
+ "name": "셀로시아 (산호)",
+ "template": "single-head",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#e87858"
+ },
+ "note": "새 꽃잎 부품 shape=crest(닭볏 주름 판). 지름(폭) 약 7cm.",
+ "color": {
+  "hue": [
+   8,
+   14
+  ],
+  "lightness": [
+   0.58,
+   0.64
+  ],
+  "saturation": 0.8
+ },
+ "stem": {
+  "length": 0.38,
+  "radius": 0.0042,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "none"
+ },
+ "layers": [
+  {
+   "count": 1,
+   "length": 0.06,
+   "width": 0.12,
+   "lift": 1.2,
+   "curl": 0.25,
+   "spiral": "golden",
+   "offset": 0.004,
+   "y": 0,
+   "profile": {
+    "shape": "round",
+    "base": 0.35,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    6,
+    2
+   ],
+   "jitter": {
+    "length": 0.05,
+    "angle": 0.05,
+    "lift": 0.05,
+    "color": 0.03
+   },
+   "material": "petal",
+   "shape": "crest",
+   "fold": 0.3,
+   "waves": 7
+  },
+  {
+   "count": 1,
+   "length": 0.05,
+   "width": 0.1,
+   "lift": 1.0,
+   "curl": 0.25,
+   "spiral": "golden",
+   "offset": 0.004,
+   "y": 0.004,
+   "profile": {
+    "shape": "round",
+    "base": 0.35,
+    "widest": 0.6
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    6,
+    2
+   ],
+   "jitter": {
+    "length": 0.05,
+    "angle": 0.05,
+    "lift": 0.05,
+    "color": 0.03
+   },
+   "material": "petal",
+   "shape": "crest",
+   "fold": 0.28,
+   "waves": 6
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 3,
+   "at": [
+    0.2,
+    0.6
+   ],
+   "length": 0.1,
+   "width": 0.035,
+   "serrate": 0.1,
+   "profile": "leafy",
+   "segments": 6,
+   "curl": -0.3,
+   "crease": 0.2,
+   "tilt": 0.8,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.18
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.06
+     }
+    }
+   ]
+  }
+ }
+}

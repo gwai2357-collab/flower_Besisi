@@ -1,0 +1,209 @@
+{
+ "id": "anemone-lavender",
+ "version": 1,
+ "name": "아네모네 (연보라)",
+ "template": "single-head",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#c4b0e8"
+ },
+ "note": "넓은 꽃잎 두 겹 + 검보라 중심과 가는 수술.",
+ "color": {
+  "hue": [
+   265,
+   275
+  ],
+  "lightness": [
+   0.76,
+   0.82
+  ],
+  "saturation": 0.5
+ },
+ "stem": {
+  "length": 0.4,
+  "radius": 0.0028,
+  "sides": 5,
+  "bend": 0.08,
+  "zigzag": 0.15,
+  "zigzagSteps": 5,
+  "material": "stem"
+ },
+ "center": {
+  "shape": "stamens",
+  "radius": 0.014,
+  "material": "center",
+  "stamens": {
+   "count": 34,
+   "length": 0.016,
+   "spread": 0.95,
+   "curve": 0.1,
+   "thick": 0.0006,
+   "anther": 0.0018,
+   "pistil": 0.0,
+   "pistilTip": 0,
+   "tipMaterial": "tip"
+  }
+ },
+ "layers": [
+  {
+   "count": 7,
+   "length": 0.042,
+   "width": 0.034,
+   "lift": 0.22,
+   "curl": 0.15,
+   "spiral": "golden",
+   "offset": 0.008,
+   "y": -0.002,
+   "profile": {
+    "shape": "round",
+    "base": 0.3,
+    "widest": 0.7
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  },
+  {
+   "count": 6,
+   "length": 0.036,
+   "width": 0.03,
+   "lift": 0.4,
+   "curl": 0.2,
+   "spiral": "golden",
+   "offset": 0.006,
+   "y": 0,
+   "profile": {
+    "shape": "round",
+    "base": 0.3,
+    "widest": 0.7
+   },
+   "crease": 0.1,
+   "ruffle": 0,
+   "segments": [
+    4,
+    2
+   ],
+   "jitter": {
+    "length": 0.1,
+    "angle": 0.1,
+    "lift": 0.1,
+    "color": 0.03
+   },
+   "material": "petal"
+  }
+ ],
+ "sepals": {
+  "count": 0
+ },
+ "leaves": [
+  {
+   "count": 2,
+   "at": [
+    0.35,
+    0.6
+   ],
+   "length": 0.08,
+   "width": 0.03,
+   "serrate": 0.4,
+   "profile": "leafy",
+   "segments": 6,
+   "curl": -0.3,
+   "crease": 0.2,
+   "tilt": 0.8,
+   "twist": 0.4,
+   "jitter": {
+    "length": 0.1
+   },
+   "material": "leaf"
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.12
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.03
+     }
+    }
+   ]
+  },
+  "center": {
+   "kind": "vertex-solid",
+   "color": [
+    280,
+    0.4,
+    0.14
+   ]
+  },
+  "tip": {
+   "kind": "vertex-solid",
+   "color": [
+    270,
+    0.35,
+    0.1
+   ]
+  }
+ }
+}

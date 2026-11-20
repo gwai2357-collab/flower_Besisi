@@ -1,0 +1,157 @@
+{
+ "id": "waxflower-pink",
+ "version": 1,
+ "name": "왁스플라워 (분홍)",
+ "template": "foliage",
+ "role": "middle",
+ "category": "flower",
+ "ui": {
+  "dot": "#f0a8c0"
+ },
+ "note": "가는 가지에 5장짜리 작은 꽃이 점점이.",
+ "color": {
+  "hue": [
+   340,
+   348
+  ],
+  "lightness": [
+   0.7,
+   0.78
+  ],
+  "saturation": 0.55
+ },
+ "stem": {
+  "length": 0.42,
+  "radius": 0.0022,
+  "sides": 4,
+  "segs": 10,
+  "bend": 0.12,
+  "zigzag": 0,
+  "material": "stem"
+ },
+ "leaves": [
+  {
+   "at": [
+    0.1,
+    1
+   ],
+   "spacing": 0.06,
+   "arrangement": "alternate",
+   "spread": 1,
+   "lean": 0.6,
+   "twist": 0.4,
+   "shape": "blade",
+   "size": 0.022,
+   "width": 0.003,
+   "curl": -0.1,
+   "profile": "pointed",
+   "segments": 5,
+   "serrate": 0,
+   "jitter": {
+    "size": 0.15,
+    "angle": 0.2
+   },
+   "material": "leaf"
+  }
+ ],
+ "branches": [
+  {
+   "count": 9,
+   "at": [
+    0.35,
+    0.92
+   ],
+   "spread": 1.3,
+   "length": [
+    0.05,
+    0.1
+   ],
+   "lift": 0.008,
+   "radius": 0.001,
+   "sides": 3,
+   "segs": 4,
+   "material": "stem",
+   "leafMode": "own",
+   "leaf": {
+    "at": [
+     0.3,
+     1
+    ],
+    "count": 4,
+    "arrangement": "spiral",
+    "spread": 0.6,
+    "lean": 0.8,
+    "shape": "floret",
+    "size": 0.011,
+    "petals": 5,
+    "jitter": {
+     "size": 0.1,
+     "angle": 0.3
+    },
+    "material": "petal"
+   }
+  }
+ ],
+ "materials": {
+  "stem": {
+   "kind": "vertex-solid",
+   "color": [
+    100,
+    0.35,
+    0.32
+   ]
+  },
+  "sepal": {
+   "kind": "vertex-solid",
+   "color": [
+    105,
+    0.4,
+    0.32
+   ]
+  },
+  "leaf": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": [
+      112,
+      0.42,
+      0.28
+     ]
+    },
+    {
+     "at": 1,
+     "color": [
+      112,
+      0.42,
+      0.36000000000000004
+     ]
+    }
+   ]
+  },
+  "petal": {
+   "kind": "vertex-gradient",
+   "axis": "along",
+   "stops": [
+    {
+     "at": 0,
+     "color": {
+      "l": -0.1
+     }
+    },
+    {
+     "at": 0.6,
+     "color": {}
+    },
+    {
+     "at": 1,
+     "color": {
+      "l": 0.04
+     }
+    }
+   ]
+  }
+ }
+}
