@@ -9,7 +9,7 @@ const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const easeOut = x => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };   // 감속하며 슬그머니 다가옴(넘치지 않음)
 const easeIn = x => { x = Math.min(1, Math.max(0, x)); return x * x; };   // 퇴장: 점점 빨라지며 휙
 
-export function createPeeker(st, specs, { period = 10000, chance = 0.5, hold = [2600, 4200], max = 2, topChance = 0.15, pairChance = 0.3, boost = () => 1, onTap = null } = {}){   // boost(): 지금 확률에 곱할 값(예: 송이다발이 나오는 동안 올림)
+export function createPeeker(st, specs, { period = 10000, chance = 0.5, hold = [1500, 2600], max = 2, topChance = 0.15, pairChance = 0.3, boost = () => 1, onTap = null } = {}){   // boost(): 지금 확률에 곱할 값(예: 송이다발이 나오는 동안 올림)
   if (!specs.length) return { dispose(){} };
   const cam = st.camera; if (!cam.parent) st.scene.add(cam);   // 카메라 아래에 달린 물체도 그려지게
   const root = new THREE.Group(); cam.add(root);
@@ -28,7 +28,7 @@ export function createPeeker(st, specs, { period = 10000, chance = 0.5, hold = [
     // 머리(얼굴)가 화면 안으로 들어오는 양: 얼굴이 빼꼼 보일 만큼, 몸 높이의 28%(머리 중심이 가장자리에서 그만큼만 안쪽). 몸은 가장자리 쪽으로 뻗으므로 하반신은 늘 화면 밖이다.
     const inset = 0.28 * H * s;
     // 가끔(15%) 화면 위쪽 가장자리에서 아래로 거꾸로 매달려 나온다(동시에 하나만). 나머지는 왼쪽·오른쪽 옆에서 몸을 안쪽으로 기울여 나온다.
-    const hasTop = list.some(c => c.top), top = !hasTop && Math.random() < topChance, base = { pivot, obj, t0: performance.now(), in: 1100, stay: hold[0] + Math.random() * (hold[1] - hold[0]), out: 200 };   // 등장은 느리게(1.1초, 감속), 퇴장은 빠르게(0.2초)
+    const hasTop = list.some(c => c.top), top = !hasTop && Math.random() < topChance, base = { pivot, obj, t0: performance.now(), in: 1900, stay: hold[0] + Math.random() * (hold[1] - hold[0]), out: 200 };   // 등장은 느리게(1.9초, 감속), 퇴장은 빠르게(0.2초)
     if (top){
       const xh = (Math.random() * 0.6 - 0.3) * vw, tdir = Math.random() < 0.5 ? -1 : 1, tilt = THREE.MathUtils.degToRad(18 + Math.random() * 17);
       const insetTop = 0.62 * H * s;   // 위에서 나올 때는 훨씬 더 내려와서(28% → 62%) 눈이 보이게(거꾸로라 턱이 먼저 보이므로)
@@ -60,7 +60,7 @@ export function createPeeker(st, specs, { period = 10000, chance = 0.5, hold = [
     const hit = st.pick(e, list.map(c => c.pivot)); if (!hit) return;
     let o = hit.object; while (o && !list.some(c => c.pivot === o)) o = o.parent;
     const c = list.find(x => x.pivot === o); if (!c) return;
-    const t = performance.now() - c.t0; if (t > c.in + c.stay) return;   // 들어가는 중이면 무시
+    const t = performance.now() - c.t0; if (t > c.in + c.stay) return;   // 들어가는 중이면 무시(나오는 중에는 누를 수 있음)
     onTap(c);
   }) : () => {};
   const timer = setInterval(() => { const b = boost(); if (list.length < max && Math.random() < Math.min(1, chance * b)){ spawn(); if (list.length < max && Math.random() < Math.min(1, pairChance * b)) spawn(); } }, period);
