@@ -32,7 +32,7 @@ export default {
     // 3D가 보이는 빈 자리 한가운데에 3:2 액자, 양옆에 ◁ ▷
     // 앱 안 브라우저(카톡·인스타)에서 click 이 빠지는 경우를 대비해 pointerup 에서도 넘긴다(같은 누름이 두 번 처리되지 않게 0.35초 안의 중복은 무시)
     let lastGo = 0; const go = d => { const n = performance.now(); if (n - lastGo < 350) return; lastGo = n; show(v + d); };
-    const arrow = (txt, d) => el('button', { class: 'iconbtn', 'aria-label': d < 0 ? 'prev' : 'next', style: { position: 'relative', zIndex: 5, touchAction: 'manipulation' }, onclick: () => go(d), onpointerup: () => go(d) }, txt);
+    const arrow = (txt, d) => el('button', { class: 'iconbtn', 'aria-label': d < 0 ? 'prev' : 'next', style: { position: 'relative', zIndex: 5, touchAction: 'manipulation', pointerEvents: 'auto' }   /* 가운데 빈 자리(.spacer)는 3D 로 터치를 넘기려고 pointer-events:none 이라 버튼에 auto 를 줘야 폰에서 눌린다 */, onclick: () => go(d), onpointerup: () => go(d) }, txt);
     L.spacer.replaceWith(el('div', { class: 'spacer', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 var(--gutter)' } },
       arrow('◁', -1), el('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 } }, frame, el('div', { class: 'frame-caption' }, el('b', { style: { display: 'block', padding: '8px 10px 0', fontSize: 'calc(14px * var(--fs))' } }, '???'))), arrow('▷', 1)));
     show(0); sfx.play('sendDone');   // 짜잔! 보내기 완료
@@ -48,11 +48,21 @@ export default {
     // 깜짝 선물 QR: 가운데 와이파이 로고 + 'scan it'. 어두운 배경 위에 카드로 띄우고, 누르면 닫힘.
     let qrPop = null;
     const closeQr = () => { qrPop?.remove(); qrPop = null; };
+    let fullPop = null;
+    const closeFull = () => { if (fullPop){ fullPop.remove(); fullPop = null; try { const pr = document.fullscreenElement && document.exitFullscreen(); pr && pr.catch && pr.catch(() => {}); } catch (e){ /* 무시 */ } } };
+    const openFull = cv => {
+      const big = cv.cloneNode(); big.getContext('2d').drawImage(cv, 0, 0);
+      big.style.cssText = `display:block;width:min(92vw, calc(92vh * ${cv.width / cv.height}));height:auto`;
+      fullPop = el('div', { style: { position: 'fixed', inset: 0, zIndex: 95, background: '#fff', display: 'grid', placeItems: 'center' }, onclick: closeFull }, big);
+      document.body.append(fullPop); try { const pr = fullPop.requestFullscreen && fullPop.requestFullscreen(); pr && pr.catch && pr.catch(() => {}); } catch (e){ /* iOS 등은 이 흰 화면만으로 충분 */ }
+    };
     const openQr = () => {
       let cv; try { cv = drawQr(link()); } catch (e){ toast(e.message); return; }
       cv.style.cssText = 'display:block;width:min(78vw,320px);height:auto;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)';
-      const save = el('a', { class: 'btn', href: cv.toDataURL('image/png'), download: 'kkotmangul-qr.png', style: { marginTop: '12px', display: 'inline-block' }, onclick: e => e.stopPropagation() }, '이미지로 저장');
-      qrPop = el('div', { style: { position: 'fixed', inset: 0, zIndex: 85, background: 'rgba(10,6,14,.62)', display: 'grid', placeItems: 'center', textAlign: 'center' }, onclick: closeQr }, el('div', {}, cv, save));
+      const save = el('a', { class: 'btn', href: cv.toDataURL('image/png'), download: 'kkotmangul-qr.png', onclick: e => e.stopPropagation() }, '이미지로 저장');
+      // 전체화면: 흰 화면에 QR 과 아래 문구만 크게(다른 사람이 화면을 보고 찍을 수 있게). 누르면 닫힘.
+      const full = el('button', { class: 'btn', onclick: e => { e.stopPropagation(); openFull(cv); } }, '전체화면');
+      qrPop = el('div', { style: { position: 'fixed', inset: 0, zIndex: 85, background: 'rgba(10,6,14,.62)', display: 'grid', placeItems: 'center', textAlign: 'center' }, onclick: closeQr }, el('div', {}, cv, el('div', { style: { display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '12px' } }, save, full)));
       document.body.append(qrPop); sfx.play('reveal');
     };
     L.addSheet([label, el('p', { class: 'note', style: { textAlign: 'center' } }, t('send.share.thumbNote')),
@@ -67,6 +77,6 @@ export default {
         el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, '▶ 받는 사람 화면 미리보기'),
         el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback'))),
       ditherRow]);
-    return () => { closeQr(); thumb.dispose(); L.dispose(); };
+    return () => { closeFull(); closeQr(); thumb.dispose(); L.dispose(); };
   },
 };
