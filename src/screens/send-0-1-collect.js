@@ -106,8 +106,8 @@ export default {
     const setFocus = f => {
       if (f !== focus){ focusAt = performance.now(); if (f >= 0) setTimeout(() => spawnTag(), 200); }   // 단독샷에 멈추면 0.2초 안에 말풍선
       focus = f;
-      if (f >= 0 && slots[f]){ const k = Math.round((-slots[f].a - g.rotation.y) / (Math.PI * 2)); want = -slots[f].a - k * Math.PI * 2; cap.textContent = `${f + 1}/${slots.length}  ${slots[f].label}`; }
-      else cap.textContent = '캐릭터를 눌러 자세히 보기';
+      if (f >= 0 && slots[f]){ const k = Math.round((-slots[f].a - g.rotation.y) / (Math.PI * 2)); want = -slots[f].a - k * Math.PI * 2; }   // 캐릭터 정보 글(개발 확인용)은 더 이상 띄우지 않음: 안내 글은 늘 같음
+      cap.textContent = '캐릭터를 눌러 자세히 보기';
     };
     const lerp = (a, b, k) => a + (b - a) * k, cam = st.camera, tg = st.controls.target;
     const off = st.onFrame((dt, tt) => {
@@ -137,15 +137,24 @@ export default {
       title.textContent = state.collect.to ? t('send.collect.previewTitle', { 이름: state.collect.to }) : t('send.collect.previewTitleEmpty');
     };
     const stepDays = d => { update(s => { s.collect.days = Math.max(1, Math.min(7, s.collect.days + d)); }); paint(); };
-    const stepMax = d => { update(s => { s.collect.max = Math.max(2, Math.min(30, (s.collect.max || 5) + d)); }); paint(); };   // 본인 포함 2~30명
+    const stepMax = d => { update(s => { s.collect.max = Math.max(2, Math.min(20, (s.collect.max || 5) + d)); }); paint(); };   // 본인 포함 2~20명
+    // i 버튼: 누르면 구름 말풍선으로 안내(탭하면 닫힘, 4초 뒤 자동으로 닫힘)
+    let infoPop = null;
+    const closeInfo = () => { if (infoPop){ infoPop.remove(); infoPop = null; } };
+    const infoBtn = el('button', { class: 'btn', 'aria-label': '안내', style: { minWidth: '34px', padding: '4px 0', fontStyle: 'italic', fontWeight: 700, fontFamily: 'Georgia, serif' }, onclick: e => {
+      if (infoPop){ closeInfo(); return; }
+      const r = e.currentTarget.getBoundingClientRect(); sfx.play('snapTick');
+      infoPop = el('div', { style: { position: 'fixed', left: '50%', top: (r.top - 130) + 'px', transform: 'translate(-50%, -100%)', zIndex: 60, width: 'max-content', maxWidth: '90vw', textAlign: 'center' }, onclick: closeInfo }, bubble('회원가입 시 최대 40인까지 동시 모집 가능해요'));
+      document.body.append(infoPop); setTimeout(closeInfo, 4500);
+    } }, 'i');
     const to = el('input', { class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
     L.addSheet([
       el('div', { class: 'row', style: { marginBottom: '8px' } }, el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => step(-1) }, '◀'), cap, el('button', { class: 'btn', 'aria-label': 'next', onclick: () => step(1) }, '▶'),
         el('button', { class: 'btn', onclick: () => setFocus(-1) }, '전체')),
       el('div', { class: 'kv' }, el('span', {}, t('send.collect.to')), to, el('span', {}, t('send.collect.until')),
-        el('div', { class: 'row' }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepDays(-1) }, '▼'), dayOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepDays(1) }, '▲')),
+        el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepDays(-1) }, '▼'), dayOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepDays(1) }, '▲')),
         el('span', {}, t('send.collect.maxPeople')),
-        el('div', { class: 'row' }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepMax(-1) }, '▼'), maxOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepMax(1) }, '▲'))),   // ▼ 7일 ▲ / ▼ 5명 ▲
+        el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, infoBtn, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepMax(-1) }, '▼'), maxOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepMax(1) }, '▲'))),   // ▼ 7일 ▲ / ▼ 5명 ▲
       deadline, title,
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied')); } }, t('send.collect.confirm')),
     ], { grab: false });
@@ -206,6 +215,6 @@ export default {
     const tagStep = () => { if (!alive) return; if (focus >= 0 || Math.random() < 0.7) spawnTag(); tagTimer = setTimeout(tagStep, 1100 + Math.random() * 1300); };   // 1.1~2.4초마다 70% 확률
     tagTimer = setTimeout(tagStep, 2200);
     const offTags = st.onFrame(followTags);
-    return () => { alive = false; off(); offTap(); offTags(); clearTimeout(tagTimer); for (const tg of tags) tg.el.remove(); tags.clear(); L.dispose(); };
+    return () => { alive = false; closeInfo(); off(); offTap(); offTags(); clearTimeout(tagTimer); for (const tg of tags) tg.el.remove(); tags.clear(); L.dispose(); };
   },
 };

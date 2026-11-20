@@ -17,7 +17,7 @@ export default {
     },
     collect: {
       bubble: '여럿이 각자 꽃을 만들어 한 명에게 한꺼번에 전해요',
-      left: '{n}일 남음', deadline: '{월}월 {일}일 마감', to: '받는 사람', toPh: '이름', until: '마감일 (최대 7일)', maxPeople: '(본인 포함) 최대 인원',
+      left: '{n}일 남음', deadline: '{월}월 {일}일 마감', to: '받는 사람', toPh: '이름', until: '마감일 (최대 7일)', maxPeople: '본인 포함 인원 (최대 20인)',
       previewTitle: '{이름}의 생일 꽃망울', previewTitleEmpty: '받는 사람의 꽃망울', confirm: '확정하고 링크 복사',
     },
     flowers: {
