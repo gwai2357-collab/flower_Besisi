@@ -99,7 +99,7 @@ export default {
         if (used.some(u => u.h.name === h.name || u.h === h)) continue;
         const p = toScreen(h, bq), r = p.r;
         if (!p.front || p.x < r.left + 30 || p.x > r.right - 30 || p.y < r.top + 110 || p.y > r.bottom - 270) continue;   // 화면 안쪽, 위 막대·아래 버튼을 피한 곳
-        if (used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 65)) continue;   // 다른 이름표와 겹치지 않게
+        if (used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 55)) continue;   // 다른 이름표와 겹치지 않게
         cand.push({ h, p });
       }
       if (!cand.length) return;
@@ -110,11 +110,11 @@ export default {
       // 큰 말풍선처럼 ··· 으로 먼저 나타났다가 넓어지며 글씨가 한 글자씩 나옴
       const el = bubble(h.name, { small: true }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
       requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); });
-      tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 5500 + Math.random() * 3000, sx: p.x, sy: p.y });
+      tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 7500 + Math.random() * 3500, sx: p.x, sy: p.y });
     };
     // 2.5초마다 확인해서 TAG_P[0]로 나오고, 나올 때 TAG_P[1]는 하나 더, 거기서 TAG_P[2]는 또 하나, 거기서 TAG_P[3]는 또 하나(최대 TAG_MAX=3개로 막음). 평균 동시에 약 2.5개가 떠 있도록 맞춘 값.
-    const TAG_P = new URLSearchParams(location.search).get('tagp')?.split(',').map(Number) || [1, 0.85, 0.75, 0.65];   // ?tagp=a,b,c,d 로 시험 가능
-    const tagLoop = setInterval(() => { if (Math.random() < TAG_P[0]){ spawnTag(); if (Math.random() < TAG_P[1]){ spawnTag(); if (Math.random() < TAG_P[2]){ spawnTag(); if (Math.random() < TAG_P[3]) spawnTag(); } } } }, 2500);
+    const TAG_P = new URLSearchParams(location.search).get('tagp')?.split(',').map(Number) || [1, 0.95, 0.9, 0.9];   // ?tagp=a,b,c,d 로 시험 가능
+    const tagLoop = setInterval(() => { if (Math.random() < TAG_P[0]){ spawnTag(); if (Math.random() < TAG_P[1]){ spawnTag(); if (Math.random() < TAG_P[2]){ spawnTag(); if (Math.random() < TAG_P[3]) spawnTag(); } } } }, 2000);
     const followTags = () => {
       if (!cur || !cur.userData.bouquet) return; const now = performance.now();
       for (const tg of [...tags]){
