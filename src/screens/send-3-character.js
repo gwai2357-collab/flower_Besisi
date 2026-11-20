@@ -7,6 +7,7 @@ import { layout } from './_kit.js';
 import { charObj, CHAR_CAM, DEFAULT_LOOK } from '../scene3d/previews.js';
 import { newSpec, randomSpec, mountCharacterOptions, SIX, NAMES, TAB_NAMES, getCharacterTab, setCharacterTab } from '../scene3d/characters.js';
 import { state, update, setNickname } from '../state.js';
+import { bubble } from '../scene3d/cloud.js';
 
 export default {
   id: 'send-3-character', flow: 'send', title: '캐릭터',
@@ -32,10 +33,32 @@ export default {
     // 아래 큰 버튼 둘: nextBtn(소품 탭이 아닐 때만) = 확정 전 '계속 꾸미기' / 확정 후 '꽃 보내러 가기', sendBtn(소품 탭에서만) = 처음부터 '꽃 보내러 가기'
     const goSend = () => { update(s => { s.character.confirmed = true; }); ctx.go('send-4-share'); };
     const bigStyle = { width: '100%', marginTop: '10px' };
+    // 패널 안에서 꾸미기 탭 막대가 맨 위에 오도록 스크롤(= 지금 카테고리의 맨 위)
+    const toCategoryTop = () => { const top = sheetEl.scrollTop + opts.getBoundingClientRect().top - sheetEl.getBoundingClientRect().top - 6; sheetEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); };
+    // 확정: '확정하시겠습니까? 예 아니오' 작은 말풍선이 확정 버튼 위에 뜨고, 예를 누르면 확정 + 소품 탭 맨 밑('꽃 보내러 가기')까지 자동으로 스크롤
+    let askEl = null, askRaf = 0;
+    const closeAsk = () => { cancelAnimationFrame(askRaf); if (askEl){ askEl.dismiss(); askEl = null; } };
+    const doConfirm = () => {
+      closeAsk(); update(s => { s.character.confirmed = true; }); toast(t('send.character.confirmed'));
+      setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]);   // 소품
+      syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight, behavior: 'smooth' })));
+    };
+    const askConfirm = () => {
+      if (askEl) return;
+      const el0 = bubble(`${t('send.character.ask')}<button class="btn" data-a="y">${t('send.character.yes')}</button><button class="btn" data-a="n">${t('send.character.no')}</button>`, { small: true });
+      el0.classList.add('mini', 'ask'); el0.style.visibility = 'hidden'; ctx.root.append(el0); askEl = el0;
+      el0.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; if (b.dataset.a === 'y') doConfirm(); else closeAsk(); });
+      const place = first => {   // 확정 버튼 위에 구름, 공 사슬의 끝은 확정 버튼 위
+        if (askEl !== el0) return; const r = confirmBtn.getBoundingClientRect(), cx = r.left + r.width / 2, tx = cx, ty = r.top + r.height * 0.25, bx = Math.min(innerWidth - 110, Math.max(110, cx + 40)), by = ty - 62;
+        if (first){ el0.snapTo(bx, by, tx, ty, -1); el0.style.visibility = ''; el0.setMini(false); } else el0.setFollow(bx, by, tx, ty, -1);
+        askRaf = requestAnimationFrame(() => place(false));
+      };
+      requestAnimationFrame(() => place(true));
+    };
     const nextBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => {
       if (state.character.confirmed) return goSend();
       const i = TAB_NAMES.indexOf(getCharacterTab()); setCharacterTab(TAB_NAMES[Math.min(i + 1, TAB_NAMES.length - 1)]);   // 얼굴 → 머리·털 → 몸·옷 → 소품
-      sheetEl.scrollTo({ top: Math.max(0, opts.offsetTop - 10), behavior: 'smooth' });
+      toCategoryTop();   // 다음 카테고리의 맨 위(탭 막대)로
     } }, t('send.character.cont'));
     const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: goSend }, t('send.character.go'));
     const syncBtns = () => {
@@ -43,15 +66,16 @@ export default {
       sendBtn.style.display = last ? '' : 'none'; nextBtn.style.display = last ? 'none' : '';
       nextBtn.textContent = state.character.confirmed ? t('send.character.go') : t('send.character.cont');
     };
+    const confirmBtn = el('button', { class: 'btn primary', onclick: askConfirm }, t('send.character.confirm'));
     // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 아래 큰 버튼이 '꽃 보내러 가기'로 바뀐다
     const row = el('div', { class: 'row', style: { margin: '8px 0' } },
       el('button', { class: 'btn', onclick: () => { snap(); update(s => { s.character.look = randomSpec(); s.character.confirmed = false; }); change(); } }, '🎲 ' + t('send.character.random')),
-      el('button', { class: 'btn primary', onclick: () => { update(s => { s.character.confirmed = true; }); toast(t('send.character.confirmed')); syncBtns(); nextBtn.classList.add('nudge'); } }, t('send.character.confirm')),
+      confirmBtn,
       el('span', { class: 'spacer' }),
       el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => { const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click(); } }, '⬇'));
     const sheetEl = L.addSheet([
-      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, el('div', { class: 'charopts' }, kinds), opts, sendBtn, nextBtn]);   // kinds: 옵션 패널과 같은 칩 모양(charopts) 안에
+      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, kinds, opts, sendBtn, nextBtn]);
     show(charObj(state.character.look, hold()), false); mount(); syncBtns();
-    return () => L.dispose();
+    return () => { cancelAnimationFrame(askRaf); if (askEl) askEl.remove(); L.dispose(); };
   },
 };
