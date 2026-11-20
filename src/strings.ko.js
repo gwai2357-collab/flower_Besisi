@@ -42,7 +42,7 @@ export default {
     },
     character: {
       bubble: '이제 거의 다 왔어요! 당신은 누구인가요?', tip: 'TIP 캐릭터가 방금 만든 꽃다발의 미니 버전을 들고 있어요',
-      nickname: '닉네임', nicknamePh: '받는 사람에게 보여요', basic: '기본', random: '랜덤', confirm: '확정', confirmed: '이 캐릭터로 정했어요', save: '이미지로 저장', skipHint: '건너뛰면 랜덤 캐릭터가 건네요', next: '다음',
+      cont: '계속 꾸미기', go: '꽃 보내러 가기', nickname: '닉네임', nicknamePh: '받는 사람에게 보여요', basic: '기본', random: '랜덤', confirm: '확정', confirmed: '이 캐릭터로 정했어요', save: '이미지로 저장', skipHint: '건너뛰면 랜덤 캐릭터가 건네요', next: '다음',
     },
     share: {
       bubble: '짜잔! 다 됐어요!<br>링크로 마음을 전해요', thumb: '카톡 공유 모습', thumbA: '빼꼼', thumbB: '얼굴 가까이', thumbNote: '꽃 전체는 가려서 열기 전의 두근거림을 지켜요',

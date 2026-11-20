@@ -1212,7 +1212,7 @@ function renderOpts(){
   // 옵션을 탭 네 개로 나눔: 아래 코드는 그대로 두고, tab(이름)으로 지금 쌓을 곳만 바꿈 (보이지 않는 탭의 내용은 버려지는 상자에 쌓임)
   { const bar = document.createElement('div'); bar.className = 'seg tabs';
     TABS.forEach(t => { const b = document.createElement('button'); b.textContent = t; if (t === optTab) b.className = 'on';
-      b.onclick = () => { optTab = t; renderOpts(); }; bar.append(b); });
+      b.onclick = () => { optTab = t; renderOpts(); OPTS.onTab && OPTS.onTab(t); }; bar.append(b); });
     root.append(bar); }
   const shown = document.createElement('div'), sink = document.createElement('div'); root.append(shown);
   let box = shown;
@@ -1322,6 +1322,7 @@ function renderOpts(){
   sw('옷 색', PALETTE.cloth, 'cloth');
   seg('옷 모양', ['기본','셔츠','가디건','민소매','반팔'], 'outfit', true);
   seg('들고 있는 꽃', ['한 송이','작은 다발','큰 다발'], 'hold');
+  tab('소품');
   seg('포즈 (건네기)', ['기본','내밀기','수줍게','짠'], 'pose');
 }
 // ================= 바깥으로 내보내는 부분 =================
@@ -1354,5 +1355,9 @@ export function makeCharacter(spec, { bouquet, renderBouquet } = {}){
 // 옵션 패널: container 안에 캐릭터 실험 v0의 탭·칩·슬라이더를 그린다. 바뀔 때마다 onRebuild(새 캐릭터)를 부른다.
 export function mountCharacterOptions(container, spec, onRebuild, opts = {}){
   OPTS.el = container; OPTS.rebuild = onRebuild; view = spec.k; specs[view] = spec; spec.acc = spec.acc || {}; spec.accC = spec.accC || {};
-  OPTS.make = opts.make || (() => build(spec)); chars[view] = opts.current || null; renderOpts();
+  OPTS.make = opts.make || (() => build(spec)); chars[view] = opts.current || null; OPTS.onTab = opts.onTab || null; renderOpts();
 }
+// 꾸미기 탭(얼굴 → 머리·털 → 몸·옷 → 소품) 바깥에서 읽고 바꾸기: '계속 꾸미기' 버튼이 다음 탭으로 넘기는 데 씀
+export const TAB_NAMES = TABS;
+export const getCharacterTab = () => optTab;
+export function setCharacterTab(name){ if (!TABS.includes(name)) return; optTab = name; renderOpts(); OPTS.onTab && OPTS.onTab(name); }

@@ -185,4 +185,10 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .btn:active::before, .iconbtn:active::before { background: var(--dk25), #f4e8ec; }
 .btn.primary:active::before { background: var(--dk25), #2b1d22; }
 .btn.ghost { clip-path: none; background: none; box-shadow: none; }
-.btn.ghost::before { display: none; }
+.btn.ghost::before { display: none; }
+
+/* 되돌리기(↶): 버튼 디더링 이후 .btn 의 position:relative 와 속 채움이 덮어써서 패널 한가운데로 올라오던 것을 되돌림 → 패널 바로 위 왼쪽에 붙어 패널과 함께 움직이는 흰 화살표 */
+.btn.sheet-float { position: absolute; }
+.btn.undo-float { clip-path: none; box-shadow: none; background: none; }
+.btn.undo-float::before { display: none; }
+.btn.undo-float:active { transform: none; }

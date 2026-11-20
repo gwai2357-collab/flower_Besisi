@@ -29,6 +29,14 @@ i_end = find('document.querySelectorAll', i_opts)
 opts_part = '\n'.join(L[i_opts:i_end])
 opts_part = opts_part.replace("const root = $('opts'); root.innerHTML = '';", "const root = OPTS.el; root.innerHTML = '';")
 assert 'OPTS.el' in opts_part
+# 포즈는 '소품' 탭으로(소품 칩 뒤에 이어서 나옴)
+_pose = "seg('포즈 (건네기)', ['기본','내밀기','수줍게','짠'], 'pose');"
+assert opts_part.count(_pose) == 1, '포즈 줄을 못 찾음'
+opts_part = opts_part.replace(_pose, "tab('소품');" + chr(10) + '  ' + _pose)
+# 탭을 바꿀 때 바깥(화면)에 알리기: 탭 막대에서 눌러도 바깥의 '계속 꾸미기' 버튼이 따라가도록
+_tab = "b.onclick = () => { optTab = t; renderOpts(); }; bar.append(b); });"
+assert opts_part.count(_tab) == 1, '탭 버튼 줄을 못 찾음'
+opts_part = opts_part.replace(_tab, "b.onclick = () => { optTab = t; renderOpts(); OPTS.onTab && OPTS.onTab(t); }; bar.append(b); });")
 
 head = '''// 캐릭터: 꽃망울 · 캐릭터 실험 v0(ref/characters-v0.html)의 코드를 tools/gen_characters.py로 옮긴 것. 직접 고치지 말고 변환기를 고칠 것.
 // 바깥에서는 makeCharacter(spec, { bouquet }) / animateChar / mountCharacterOptions 만 쓴다.
@@ -71,8 +79,12 @@ export function makeCharacter(spec, { bouquet, renderBouquet } = {}){
 // 옵션 패널: container 안에 캐릭터 실험 v0의 탭·칩·슬라이더를 그린다. 바뀔 때마다 onRebuild(새 캐릭터)를 부른다.
 export function mountCharacterOptions(container, spec, onRebuild, opts = {}){
   OPTS.el = container; OPTS.rebuild = onRebuild; view = spec.k; specs[view] = spec; spec.acc = spec.acc || {}; spec.accC = spec.accC || {};
-  OPTS.make = opts.make || (() => build(spec)); chars[view] = opts.current || null; renderOpts();
+  OPTS.make = opts.make || (() => build(spec)); chars[view] = opts.current || null; OPTS.onTab = opts.onTab || null; renderOpts();
 }
+// 꾸미기 탭(얼굴 → 머리·털 → 몸·옷 → 소품) 바깥에서 읽고 바꾸기: '계속 꾸미기' 버튼이 다음 탭으로 넘기는 데 씀
+export const TAB_NAMES = TABS;
+export const getCharacterTab = () => optTab;
+export function setCharacterTab(name){ if (!TABS.includes(name)) return; optTab = name; renderOpts(); OPTS.onTab && OPTS.onTab(name); }
 '''
 glue = '''
 const OPTS = { el: null, rebuild: () => {}, make: null };

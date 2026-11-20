@@ -1,10 +1,11 @@
 // S3 캐릭터 (스케치: 말풍선 + 다발을 든 캐릭터 + 기본/랜덤/확정 + 옵션 패널). 캐릭터와 옵션은 캐릭터 실험 v0 그대로.
-// 닉네임은 여기서 받는다(브라우저에 기억해 다음엔 미리 채움). 건너뛰면 랜덤 캐릭터, 확정하면 그 캐릭터로 고정.
+// 닉네임은 여기서 받는다(브라우저에 기억해 다음엔 미리 채움).
+// 아래 큰 버튼: 확정하기 전에는 '계속 꾸미기'(얼굴 → 머리·털 → 몸·옷 → 소품 탭을 차례로 넘김), 확정하면 '꽃 보내러 가기'. 맨 끝 '소품' 탭 아래에는 처음부터 '꽃 보내러 가기'가 있다.
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
 import { charObj, CHAR_CAM, DEFAULT_LOOK } from '../scene3d/previews.js';
-import { newSpec, randomSpec, mountCharacterOptions, SIX, NAMES } from '../scene3d/characters.js';
+import { newSpec, randomSpec, mountCharacterOptions, SIX, NAMES, TAB_NAMES, getCharacterTab, setCharacterTab } from '../scene3d/characters.js';
 import { state, update, setNickname } from '../state.js';
 
 export default {
@@ -18,26 +19,39 @@ export default {
     const opts = el('div', { class: 'charopts' }), kinds = el('div', { class: 'seg wrap', style: { marginBottom: '8px' } });
     const mount = () => {
       const spec = state.character.look;
-      mountCharacterOptions(opts, spec, obj => { update(s => { s.character.confirmed = false; }); show(obj, true); }, { make: () => charObj(state.character.look, hold()), current: ctx.stage.content });
+      mountCharacterOptions(opts, spec, obj => { update(s => { s.character.confirmed = false; }); show(obj, true); syncBtns(); }, { make: () => charObj(state.character.look, hold()), current: ctx.stage.content, onTab: () => syncBtns() });
       kinds.replaceChildren(...SIX.map(k => el('button', { class: spec.k === k ? 'on' : '', onclick: () => { snap(); update(s => { s.character.look = newSpec(k); s.character.confirmed = false; }); change(); } }, NAMES[k])));
     };
-    const change = () => { show(charObj(state.character.look, hold()), true); mount(); };
+    const change = () => { show(charObj(state.character.look, hold()), true); mount(); syncBtns(); };
     const nick = el('input', { class: 'field', maxlength: 12, placeholder: t('send.character.nicknamePh'), value: state.character.nickname, oninput: e => setNickname(e.target.value) });
     // 되돌리기: 캐릭터를 바꿀 때마다 이전 모습을 쌓아 둠 (패널 바로 위 왼쪽, 패널과 함께 움직임)
     const hist = [];
     const snap = () => { hist.push(JSON.stringify(state.character.look)); undo.disabled = false; };
     const undo = el('button', { class: 'btn undo-float', 'aria-label': t('common.undo'), disabled: true, onclick: () => { const h = hist.pop(); if (h == null) return; update(s => { s.character.look = JSON.parse(h); s.character.confirmed = false; }); undo.disabled = !hist.length; change(); } }, '↶');
     L.float(undo);
-    const nextBtn = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '10px' }, onclick: () => { if (!state.character.confirmed) update(s => { s.character.look = randomSpec(); }); ctx.go('send-4-share'); } }, t('send.character.next'));
-    // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 패널 맨 아래로 스크롤해서 '다음'을 누르도록 이끈다
+    // 아래 큰 버튼 둘: nextBtn(소품 탭이 아닐 때만) = 확정 전 '계속 꾸미기' / 확정 후 '꽃 보내러 가기', sendBtn(소품 탭에서만) = 처음부터 '꽃 보내러 가기'
+    const goSend = () => { update(s => { s.character.confirmed = true; }); ctx.go('send-4-share'); };
+    const bigStyle = { width: '100%', marginTop: '10px' };
+    const nextBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => {
+      if (state.character.confirmed) return goSend();
+      const i = TAB_NAMES.indexOf(getCharacterTab()); setCharacterTab(TAB_NAMES[Math.min(i + 1, TAB_NAMES.length - 1)]);   // 얼굴 → 머리·털 → 몸·옷 → 소품
+      sheetEl.scrollTo({ top: Math.max(0, opts.offsetTop - 10), behavior: 'smooth' });
+    } }, t('send.character.cont'));
+    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: goSend }, t('send.character.go'));
+    const syncBtns = () => {
+      const last = getCharacterTab() === TAB_NAMES[TAB_NAMES.length - 1];
+      sendBtn.style.display = last ? '' : 'none'; nextBtn.style.display = last ? 'none' : '';
+      nextBtn.textContent = state.character.confirmed ? t('send.character.go') : t('send.character.cont');
+    };
+    // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 아래 큰 버튼이 '꽃 보내러 가기'로 바뀐다
     const row = el('div', { class: 'row', style: { margin: '8px 0' } },
       el('button', { class: 'btn', onclick: () => { snap(); update(s => { s.character.look = randomSpec(); s.character.confirmed = false; }); change(); } }, '🎲 ' + t('send.character.random')),
-      el('button', { class: 'btn primary', onclick: () => { update(s => { s.character.confirmed = true; }); toast(t('send.character.confirmed')); sheetEl.scrollTo({ top: sheetEl.scrollHeight, behavior: 'smooth' }); nextBtn.classList.add('nudge'); } }, t('send.character.confirm')),
+      el('button', { class: 'btn primary', onclick: () => { update(s => { s.character.confirmed = true; }); toast(t('send.character.confirmed')); syncBtns(); nextBtn.classList.add('nudge'); } }, t('send.character.confirm')),
       el('span', { class: 'spacer' }),
       el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => { const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click(); } }, '⬇'));
     const sheetEl = L.addSheet([
-      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, kinds, opts, nextBtn]);
-    show(charObj(state.character.look, hold()), false); mount();
+      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, el('div', { class: 'charopts' }, kinds), opts, sendBtn, nextBtn]);   // kinds: 옵션 패널과 같은 칩 모양(charopts) 안에
+    show(charObj(state.character.look, hold()), false); mount(); syncBtns();
     return () => L.dispose();
   },
 };
