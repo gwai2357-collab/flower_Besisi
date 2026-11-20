@@ -9,7 +9,7 @@ export function layout(ctx, bubbleText){
   const spacer = el('div', { class: 'spacer' });
   ctx.root.append(top, spacer);
   let sheetEl = null, ro = null, offTap = null, floats = [];
-  const placeFloats = () => floats.forEach(f => { f.style.bottom = (sheetEl ? sheetEl.offsetHeight : 0) + 6 + 'px'; });
+  const placeFloats = () => floats.forEach(f => { f.style.bottom = (sheetEl ? sheetEl.offsetHeight : 0) + Number(f.dataset.gap ?? 6) + 'px'; });   // data-gap: 패널과의 간격(px). 책갈피처럼 붙이려면 -1
   return {
     top, spacer, bubbleEl: b,
     say(text){ b.say(text); if (!b.isConnected) top.append(b); },
