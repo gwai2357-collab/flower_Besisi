@@ -96,7 +96,7 @@ export default {
       setFocus(focus);   // 안내 글 갱신
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
     const RING = { camera: [0, 0.72, 3.05], target: [0, 0.5, 0] };   // 전체 구도: 카메라를 낮춰 거의 수평으로 보고(위에서 내려다보지 않게), 조금 가까이
-    st.show(g, { ...RING, sway: false, minDistance: 1.2 });
+    st.show(g, { ...RING, sway: false, minDistance: 1.2, fitable: true });
     if (!document.body.classList.contains('storyboard-embed')) st.ditherIn(2200);   // 들어올 때 디더링에서 선명해지며 등장
 
     // 한 명씩 보기: 그 캐릭터가 정면에 오도록 전체를 돌리고 카메라를 가까이. focus -1 = 전체(저절로 돎)
@@ -152,7 +152,7 @@ export default {
         el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, infoBtn, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepMax(-1) }, '▼'), maxOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepMax(1) }, '▲'))),   // ▼ 7일 ▲ / ▼ 5명 ▲
       deadline, title,
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied')); } }, t('send.collect.confirm')),
-    ], { grab: false });
+    ], { tapCollapse: e => !st.pick(e, slots.map(x => x.obj)) });   // 손잡이·빈 곳 탭으로 패널 내리기(캐릭터를 누르는 건 자세히 보기)
     paint();
     // ---- 머리 따라다니는 말풍선: 캐릭터들이 저절로 도는 동안 일정 확률로 하나씩(최대 3개) 나타나 머리를 따라다니다 흐려지며 사라진다. 나올 때마다 틱 소리.
     const V = new THREE.Vector3(), V2 = new THREE.Vector3(), tags = new Set();

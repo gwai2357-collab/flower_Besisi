@@ -321,3 +321,10 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .gearwrap.open .iconcloud button:nth-child(2) { transition-delay: .2s; }
 .gearwrap.open .iconcloud button:nth-child(1) { transition-delay: .26s; }
 .gearwrap .iconcloud button:first-child { width: 40px; }
+
+/* 스크롤이 있는 하단 패널: 늘 보이는 오른쪽 스크롤 막대(아래에 더 있다는 표시) */
+.sheet-bar { position: fixed; z-index: 3; width: 5px; background: rgba(120,80,95,.18); pointer-events: none; display: none; }
+.sheet-bar i { display: block; width: 100%; background: var(--lt75) repeat-x 0 0 / 4px 4px, #7a5b65; background: #7a5b65; }
+
+/* 손잡이는 패널을 스크롤해도 맨 위에 붙어 있다 */
+.sheet .grab { position: sticky; top: -8px; z-index: 2; background: var(--dither), var(--panel); }

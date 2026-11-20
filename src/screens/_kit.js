@@ -8,7 +8,7 @@ export function layout(ctx, bubbleText){
   const top = el('div', { class: 'row', style: { justifyContent: 'center', padding: '4px var(--gutter) 0', minHeight: '0' } }, bubbleText ? b : null);
   const spacer = el('div', { class: 'spacer' });
   ctx.root.append(top, spacer);
-  let sheetEl = null, ro = null, offTap = null, floats = [];
+  let sheetEl = null, ro = null, mo = null, offTap = null, floats = [], barEl = null, paintBarRef = null;
   const placeFloats = () => floats.forEach(f => { f.style.bottom = (sheetEl ? sheetEl.offsetHeight : 0) + Number(f.dataset.gap ?? 6) + 'px'; });   // data-gap: 패널과의 간격(px). 책갈피처럼 붙이려면 -1
   return {
     top, spacer, bubbleEl: b,
@@ -18,7 +18,7 @@ export function layout(ctx, bubbleText){
     // 아래 패널을 붙인다. 3D는 패널이 가린 만큼 위로 올라온다.
     // 패널 내리기: 손잡이를 누르거나 아래로 드래그하거나, (tapCollapse) 3D를 탭하면 완전히 내려가고(손잡이만 남음) 3D(fitable)가 커진다. 손잡이를 위로 끌거나 누르면 다시 올라온다.
     // tapCollapse: true면 3D 아무 데나 탭하면 내려감, 함수 (e) => bool 이면 그 함수가 true일 때만(예: 캐릭터를 눌렀을 때만). tapExpand: 내려가 있을 때 3D 아무 데나 탭하면 다시 올라옴.
-    addSheet(children, { tall = false, grab = true, tapCollapse = true, tapExpand = false } = {}){
+    addSheet(children, { tall = false, grab = true, tapCollapse = true, tapExpand = false, scrollCompact = true } = {}){
       const setCollapsed = c => { sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); };
       const grabBtn = grab ? el('button', { class: 'grab', 'aria-label': 'panel' }) : null;
       sheetEl = el('div', { class: 'sheet' + (tall ? ' tall' : '') }, grabBtn, children);
@@ -34,10 +34,30 @@ export function layout(ctx, bubbleText){
         else if (tapCollapse && (typeof tapCollapse !== 'function' || tapCollapse(e))) setCollapsed(true);
       });
       ctx.root.append(sheetEl);
-      ro = new ResizeObserver(() => { ctx.stage.setInset(Math.max(0, sheetEl.offsetHeight - 24)); placeFloats(); }); ro.observe(sheetEl);
+      // 스크롤을 내리면(비슷한 구성의 화면 모두 같은 규칙): 패널이 위로 올라와 넓어지고(compact) 3D(fitable)는 조금 작아진다. 맨 위로 올리면 원래대로.
+      let compact = false;
+      if (scrollCompact && !tall) sheetEl.addEventListener('scroll', () => {
+        if (sheetEl.classList.contains('collapsed')) return;
+        const long = sheetEl.scrollHeight - sheetEl.clientHeight > sheetEl.clientHeight * 0.6 + 20;   // 넓어진 뒤에도 스크롤이 남을 만큼 긴 패널만(아니면 넓어지자마자 맨 위로 돌아가 도로 줄어듦)
+        const want = compact ? sheetEl.scrollTop > 6 : (long && sheetEl.scrollTop > 50); if (want === compact) return;
+        compact = want; sheetEl.classList.toggle('compact', compact); ctx.stage.setFit(compact ? 0.82 : 1);
+      }, { passive: true });
+      // 스크롤이 있는 패널은 늘 오른쪽에 스크롤 막대를 보여 줘서 아래에 더 있다는 걸 알린다(폰은 기본 막대가 스크롤할 때만 잠깐 보이므로 따로 그림)
+      const bar = el('div', { class: 'sheet-bar' }, el('i')); ctx.root.append(bar);
+      const paintBar = () => {
+        const r = sheetEl.getBoundingClientRect(), over = sheetEl.scrollHeight - sheetEl.clientHeight > 2 && !sheetEl.classList.contains('collapsed');
+        bar.style.display = over ? 'block' : 'none'; if (!over) return;
+        const top = r.top + 26, h = Math.max(20, r.height - 40), k = sheetEl.clientHeight / sheetEl.scrollHeight, th = Math.max(22, h * k), room = sheetEl.scrollHeight - sheetEl.clientHeight;
+        bar.style.top = top + 'px'; bar.style.height = h + 'px'; bar.style.right = Math.max(2, innerWidth - r.right + 3) + 'px';
+        bar.firstChild.style.height = th + 'px'; bar.firstChild.style.transform = `translateY(${(h - th) * (sheetEl.scrollTop / room)}px)`;
+      };
+      sheetEl.addEventListener('scroll', paintBar, { passive: true });
+      mo = new MutationObserver(paintBar); mo.observe(sheetEl, { childList: true, subtree: true, characterData: true });
+      barEl = bar; paintBarRef = paintBar; setTimeout(paintBar, 0);
+      ro = new ResizeObserver(() => { ctx.stage.setInset(Math.max(0, sheetEl.offsetHeight - 24)); placeFloats(); paintBar(); }); ro.observe(sheetEl);
       return sheetEl;
     },
-    dispose(){ ro?.disconnect(); offTap?.(); ctx.stage.setInset(0); },
+    dispose(){ ro?.disconnect(); mo?.disconnect(); barEl?.remove(); offTap?.(); ctx.stage.setInset(0); },
   };
 }
 

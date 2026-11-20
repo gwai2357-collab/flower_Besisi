@@ -26,10 +26,12 @@ export default {
     // 썸네일 박스 바깥은 가림막(액자의 큰 그림자)으로 가리고, 박스 밑에는 링크 미리보기 카드 느낌의 흰 박스
     const show = n => {
       v = (n + variants.length) % variants.length; const o = variants[v]; state.thumb.template = o.id;
-      draw(); label.textContent = `${t('send.share.thumb')} · ${o.name}`;
+      draw(); label.textContent = `${t('send.share.thumb')} · ${o.name} (${v + 1}/${variants.length})`;
     };
     // 3D가 보이는 빈 자리 한가운데에 3:2 액자, 양옆에 ◁ ▷
-    const arrow = (txt, d) => el('button', { class: 'iconbtn', style: { position: 'relative', zIndex: 2 }, onclick: () => show(v + d) }, txt);
+    // 앱 안 브라우저(카톡·인스타)에서 click 이 빠지는 경우를 대비해 pointerup 에서도 넘긴다(같은 누름이 두 번 처리되지 않게 0.35초 안의 중복은 무시)
+    let lastGo = 0; const go = d => { const n = performance.now(); if (n - lastGo < 350) return; lastGo = n; show(v + d); };
+    const arrow = (txt, d) => el('button', { class: 'iconbtn', 'aria-label': d < 0 ? 'prev' : 'next', style: { position: 'relative', zIndex: 5, touchAction: 'manipulation' }, onclick: () => go(d), onpointerup: () => go(d) }, txt);
     L.spacer.replaceWith(el('div', { class: 'spacer', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 var(--gutter)' } },
       arrow('◁', -1), el('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 } }, frame, el('div', { class: 'frame-caption' }, el('b', { style: { display: 'block', padding: '8px 10px 0', fontSize: 'calc(14px * var(--fs))' } }, '???'))), arrow('▷', 1)));
     show(0); sfx.play('sendDone');   // 짜잔! 보내기 완료
@@ -53,7 +55,7 @@ export default {
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, '▶ 받는 사람 화면 미리보기'),
         el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback'))),
-      ditherRow], { grab: false });
+      ditherRow]);
     return () => { thumb.dispose(); L.dispose(); };
   },
 };
