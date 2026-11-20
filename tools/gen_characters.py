@@ -81,5 +81,9 @@ function rebuild(k){ chars[k] = OPTS.make(); OPTS.rebuild(chars[k]); }
 function makeIcons(){}
 '''
 out = head + build_part + '\n' + pose_part + '\n' + anim_part + '\n' + glue + opts_part + tail
+# 옷 색에 검정 추가(맨 뒤에 붙여서 기존 캐릭터의 옷 색 번호는 그대로)
+_old = "cloth: ['#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#f4efe6'],"
+assert _old in out, '옷 색 목록을 못 찾음'
+out = out.replace(_old, "cloth: ['#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#f4efe6','#26262b'],")
 (root / 'src' / 'scene3d' / 'characters.js').write_text(out, encoding='utf-8')
 print('ok', len(out))

@@ -120,7 +120,7 @@ const PALETTE = {
   eye: ['#1f1a1c','#6b4430','#3e6fb0','#3f8a5a','#35b8d6'],
   acc: ['#2f2a28','#f4efe6','#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#c9a06e','#a7aeb5'],   // 악세서리 색
   pat: ['#f4efe6','#2f2a28','#6b4430','#b8692c','#8a8a90','#d9b48a'],   // 무늬 색
-  cloth: ['#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#f4efe6'],
+  cloth: ['#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#f4efe6','#26262b'],
 };
 const ACC = [['hp','헤드폰'],['ep','이어폰'],['hat','니트 모자'],['cap','캡모자'],['g1','동그란 안경'],['g2','무테 사각 안경'],['sg','선글라스'],['rd','루돌프 코·뿔']];
 const ACC_DEFAULT = { hp:3, ep:1, hat:2, cap:3, g1:0, g2:3, sg:0, rd:6 };
