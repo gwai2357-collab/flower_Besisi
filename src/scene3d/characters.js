@@ -141,7 +141,7 @@ const specs = {
   fish:    { k:'fish', fur:0, cloth:1, eye:0, pat:0, fur2:0, amt:0.45, size:0.35, ps:3, wht:0.35 },
   tv:      { k:'tv', fur:0, cloth:4, eye:0 },
   phone:   { k:'phone', fur:0, cloth:1, eye:0 },
-  can:     { k:'can', fur:0, cloth:4, eye:0 },
+  can:     { k:'can', fur:4, cloth:4, eye:0 },
   rose:    { k:'rose', fur:0, cloth:3, eye:0 },
   daisy:   { k:'daisy', fur:0, cloth:2, eye:0 },
   bear:    { k:'bear', fur:0, cloth:3, eye:0, pat:0, fur2:0, amt:0.45, size:0.35, ps:2, wht:0, furStyle:0, fluff:0.5 },
