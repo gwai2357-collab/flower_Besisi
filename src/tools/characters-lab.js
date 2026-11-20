@@ -14,13 +14,13 @@ const msg = el('div', { class: 'msg' });
 const kinds = el('div', { class: 'seg wrap', style: { marginBottom: '8px' } }), opts = el('div', { class: 'charopts' }), box = el('div', { class: 'charopts' });   // charopts: 옵션 패널과 같은 모양(parts.css)
 const sel = el('select', { class: 'field' });
 
-// ---- 화면 조작: 마우스 왼쪽 드래그 = 이동(패닝), 오른쪽 드래그 = 회전, 휠 = 확대. 버튼으로 왼쪽 드래그를 '회전'으로 바꿀 수도 있다(손가락: 한 손가락 회전, 두 손가락 확대·이동).
+// ---- 화면 조작: 마우스 왼쪽 드래그 = 회전(오르빗), 오른쪽 드래그 = 이동(패닝), 휠 = 확대. 버튼으로 왼쪽 드래그를 '이동'으로 바꿀 수도 있다(손가락: 한 손가락 회전, 두 손가락 확대·이동).
 const THREE = stage.THREE, ctl = stage.controls;
 ctl.enablePan = true; ctl.screenSpacePanning = true; ctl.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-let leftPan = true;
+let leftPan = false;
 const setMouse = () => { ctl.mouseButtons = { LEFT: leftPan ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: leftPan ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN }; };
 setMouse();
-const panBtn = el('button', { class: 'btn', onclick: () => { leftPan = !leftPan; setMouse(); panBtn.textContent = leftPan ? '왼쪽 드래그: 이동' : '왼쪽 드래그: 회전'; } }, '왼쪽 드래그: 이동');
+const panBtn = el('button', { class: 'btn', onclick: () => { leftPan = !leftPan; setMouse(); panBtn.textContent = leftPan ? '왼쪽 드래그: 이동' : '왼쪽 드래그: 회전'; } }, '왼쪽 드래그: 회전');
 // ---- PS1 해상도(세로 픽셀) 슬라이더: 기본 300에서 위로 올릴 수 있다. 꼭짓점 흔들림(스냅)도 같은 비율로 맞춘다.
 const resLabel = el('span', {}, String(PS1_DEFAULT.height) + 'p');
 const setRes = h => { const k = h / PS1_DEFAULT.height, sn = {}; for (const key in PS1_DEFAULT.snap) sn[key] = Math.round(PS1_DEFAULT.snap[key] * k); stage.setPS1({ height: h, snap: sn }); resLabel.textContent = h + 'p'; };
