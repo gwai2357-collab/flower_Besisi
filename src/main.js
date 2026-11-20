@@ -3,7 +3,8 @@ import { init, go, back, register, registry } from './router.js';
 import { el, toast } from './ui.js';
 import { t } from './strings.js';
 import { mountDev } from './dev.js';
-import { cloudImage, setBubbleAnchor } from './scene3d/cloud.js';
+import { setBubbleAnchor } from './scene3d/cloud.js';
+import { createCardPop } from './scene3d/cardpop.js';
 import { screens } from './screens/index.js';
 import { decodeGift, seedDemo } from './state.js';
 import { LOGO_SVG } from './logo.js';
@@ -50,16 +51,15 @@ const checkStale = async () => {
 };
 stampEl.addEventListener('click', () => { if (stampEl.classList.contains('stale')) location.reload(); });
 checkStale(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkStale(); });
-// 크레딧 팝업: 가운데 큰 구름 말풍선 + 주변 어두워짐. 열면 배경음악 20%·효과음 50%로 줄었다가 닫으면 원래대로.
+// 크레딧 팝업: 주변이 어두워지고 3D 카드가 위에서 커지며 내려와 펼쳐진다(scene3d/cardpop.js). 열면 배경음악 20%·효과음 50%로 줄었다가 닫으면 원래대로.
 let bgmLevel = 0.5, creditsOpen = false;
 const SFX_VOL = 1.5;
-const creditBox = el('div', { class: 'creditbox' });
-creditBox.innerHTML = `<img class="credit-bg" alt=""><div class="credit-logo">${LOGO_SVG}</div><p>제작: @new___heon_</p><p>클로드</p><p>폰트: 도스 샘물</p><p>음원: </p><h4>제작자의 한 마디</h4><p class="say">이 이야기가 결국에는 꽃집에 가서 소중한 사람을 위한 꽃다발을 사는 것으로 이어지면 좋겠습니다.</p>`;
-const creditOverlay = el('div', { class: 'creditoverlay', onclick: () => closeCredits() }, creditBox);
-document.body.append(creditOverlay);
-new ResizeObserver(() => { const w = creditBox.offsetWidth, h = creditBox.offsetHeight; if (w) creditBox.firstChild.src = cloudImage(w + 22, h + 18, 30); }).observe(creditBox);
-function openCredits(){ creditsOpen = true; creditOverlay.classList.add('show'); setBgmLevel(0.2); sfx.setVolume(SFX_VOL * 0.5); gearWrap.classList.remove('open'); }
-function closeCredits(){ creditsOpen = false; creditOverlay.classList.remove('show'); setBgmLevel(bgmLevel); sfx.setVolume(SFX_VOL); }
+const card = createCardPop();
+const creditDim = el('div', { class: 'creditoverlay', onclick: () => closeCredits() });
+document.body.insertBefore(creditDim, card.canvas);
+card.canvas.addEventListener('click', () => closeCredits());
+function openCredits(){ creditsOpen = true; creditDim.classList.add('show'); card.open(); sfx.play('cardOpen'); setBgmLevel(0.2); sfx.setVolume(SFX_VOL * 0.5); gearWrap.classList.remove('open'); }
+function closeCredits(){ if (!creditsOpen) return; creditsOpen = false; creditDim.classList.remove('show'); card.close(); setBgmLevel(bgmLevel); sfx.setVolume(SFX_VOL); }
 const root = el('div', { id: 'screen' });
 app.append(topbar, root);
 

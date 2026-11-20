@@ -1,0 +1,78 @@
+// 크레딧 카드 팝업: 위에서 작게 내려오며 커지다가 가운데서 펼쳐지는 3D 편지 카드(편지 화면과 같은 카드). 화면 위에 따로 얹은 투명 캔버스에 PS1 효과(낮은 해상도 + 디더링 + 꼭짓점 흔들림)로 그린다.
+import * as THREE from 'three';
+import { makeLetter, CW, CH } from './letter.js';
+import { LOGO_SVG } from '../logo.js';
+
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const FONT = '"DOSSaemmul", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif';
+
+// 펼친 카드 한 장(512×708)에 올릴 그림: 로고 + 크레딧 + 한 마디. 편지지 색은 letterCanvas 가 먼저 칠하므로 여기는 투명 배경.
+function creditsImage(logoImg, done){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 708; const x = c.getContext('2d');
+  x.fillStyle = '#2a1e18'; x.textAlign = 'center'; x.textBaseline = 'top';
+  if (logoImg) x.drawImage(logoImg, 206, 52, 100, 100);
+  x.font = `32px ${FONT}`;
+  ['제작: @new___heon_', '클로드', '폰트: 도스 샘물', '음원: '].forEach((l, i) => x.fillText(l, 256, 176 + i * 40));
+  x.font = `24px ${FONT}`; x.fillStyle = 'rgba(42,30,24,.7)'; x.fillText('제작자의 한 마디', 256, 392);
+  x.fillStyle = '#2a1e18';
+  ['이 이야기가 결국에는 꽃집에 가서', '소중한 사람을 위한 꽃다발을 사는', '것으로 이어지면 좋겠습니다.'].forEach((l, i) => x.fillText(l, 256, 440 + i * 40));
+  const im = new Image(); im.onload = () => done(im); im.src = c.toDataURL('image/png');
+}
+
+export function createCardPop(){
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:81;display:none;image-rendering:pixelated;touch-action:none';
+  document.body.append(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, premultipliedAlpha: true });
+  renderer.setPixelRatio(1); renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.01, 5);
+  const rt = new THREE.WebGLRenderTarget(240, 320, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const postMat = new THREE.ShaderMaterial({
+    uniforms: { tDiffuse: { value: rt.texture }, uSize: { value: new THREE.Vector2(240, 320) }, uLevels: { value: 32 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uSize; uniform float uLevels; varying vec2 vUv;
+      float bayer(vec2 p){ int x=int(mod(p.x,4.0)), y=int(mod(p.y,4.0)); int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return float(m[x+y*4])/16.0-0.5; }
+      void main(){ vec4 s=texture2D(tDiffuse,vUv); gl_FragColor=vec4(s.rgb,1.0);
+        #include <colorspace_fragment>
+        float d=bayer(floor(vUv*uSize))/uLevels; vec3 c=floor((gl_FragColor.rgb+d)*uLevels+0.5)/uLevels; gl_FragColor=vec4(c*s.a,s.a); }`,
+    depthTest: false, depthWrite: false, transparent: false });
+  postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+  const letter = makeLetter({ text: '', paper: '#fbf7ee' });
+  const g = new THREE.Group(); letter.group.position.y = -CH / 2; g.add(letter.group); scene.add(g);
+  letter.open(0);
+  let logo = null;
+  const im = new Image(); im.onload = () => { logo = im; refreshPaper(); }; im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(LOGO_SVG);
+  function refreshPaper(){ creditsImage(logo, img => letter.setPaper({ text: '', paper: '#fbf7ee', drawing: img })); }
+  (document.fonts ? document.fonts.load('32px "DOSSaemmul"').catch(() => {}) : Promise.resolve()).then(() => refreshPaper());
+
+  function resize(){
+    const W = innerWidth, H = innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H;
+    const h = 420, w = Math.max(16, Math.round(h * camera.aspect)); rt.setSize(w, h); postMat.uniforms.uSize.value.set(w, h);
+    const tf = Math.tan(camera.fov * Math.PI / 360);
+    const dH = (CH * 2 * 1.2) / (2 * tf), dW = (CW * 1.25) / (2 * tf * camera.aspect);   // 펼친 카드가 화면에 들어오는 거리
+    camera.position.set(0, 0, Math.max(dH, dW)); camera.updateProjectionMatrix();
+  }
+  let state = 'closed', t0 = 0, raf = 0, onClosed = null;
+  const frame = () => {
+    const e = (performance.now() - t0) / 1000;
+    if (state === 'opening'){
+      const fly = ease(e / 0.55), open = ease((e - 0.5) / 0.8);
+      g.scale.setScalar(0.25 + 0.75 * fly); g.position.y = CH * 2.2 * (1 - fly); g.rotation.z = (1 - fly) * 0.5; letter.open(open);
+      if (e > 1.4) state = 'open';
+    } else if (state === 'closing'){
+      const shut = ease(e / 0.35), up = ease((e - 0.3) / 0.4);
+      letter.open(1 - shut); g.scale.setScalar(1 - 0.75 * up); g.position.y = CH * 2.2 * up; g.rotation.z = up * 0.5;
+      if (e > 0.75){ state = 'closed'; canvas.style.display = 'none'; cancelAnimationFrame(raf); onClosed && onClosed(); return; }
+    }
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.clear(); renderer.render(postScene, postCam);
+    raf = requestAnimationFrame(frame);
+  };
+  return {
+    canvas,
+    get isOpen(){ return state === 'opening' || state === 'open'; },
+    open(){ if (state === 'opening' || state === 'open') return; resize(); canvas.style.display = 'block'; state = 'opening'; t0 = performance.now(); cancelAnimationFrame(raf); frame(); },
+    close(cb){ if (state === 'closing' || state === 'closed') return; state = 'closing'; onClosed = cb; t0 = performance.now(); },
+  };
+}
