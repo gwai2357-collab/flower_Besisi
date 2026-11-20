@@ -3,11 +3,11 @@
 const ROOT = (import.meta.env && import.meta.env.BASE_URL) || '/';
 const URLS = [ROOT + 'audio/bgm-lofi.mp3', ROOT + 'public/audio/bgm-lofi.mp3'];
 let audio = null, level = 0.5, shown = 0.5, fadeTimer = 0;   // level: 목표 음량, shown: 지금 음량
-// 목표 음량을 바꾸면 서서히(초당 약 0.1씩) 따라간다 — 메인 화면 50%, 다른 화면은 25%
+// 목표 음량을 바꾸면 서서히(1.5초에 0.25 만큼(초당 약 0.17씩)) 따라간다 — 메인 화면 50%, 다른 화면은 25%
 export function setBgmLevel(v, instant = false){
   level = v; clearInterval(fadeTimer);
   if (instant || !audio){ shown = v; if (audio) audio.volume = v; return; }
-  fadeTimer = setInterval(() => { const d = level - shown; if (Math.abs(d) < 0.004){ shown = level; audio.volume = shown; clearInterval(fadeTimer); return; } shown += Math.sign(d) * Math.min(Math.abs(d), 0.0025); audio.volume = shown; }, 25);   // 25ms 마다 0.0025 → 초당 0.1
+  fadeTimer = setInterval(() => { const d = level - shown; if (Math.abs(d) < 0.004){ shown = level; audio.volume = shown; clearInterval(fadeTimer); return; } shown += Math.sign(d) * Math.min(Math.abs(d), 0.25 / 1.5 * 0.025); audio.volume = shown; }, 25);   // 25ms 마다 0.25/1.5*0.025 → 50%↔25% 가 1.5초
 }
 async function make(){
   let src = URLS[0];
