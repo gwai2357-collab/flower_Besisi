@@ -15,6 +15,12 @@ export default {
     // 미리보기 목록: 꽃 생성기에서 내보낸 잘 만든 꽃다발 예시(public/flower/examples)로만 채운다. 만들 때마다 새로 짓는 함수들.
     let scenes = [], i = 0, timer = 0, cur = null, alive = true, dragging = false;
     // 새 꽃다발: 정면(0도) 기준 -60°~+20° 사이 무작위 각도로 출발(그 뒤로 천천히 돎). 크기는 기본 110%에 다시 1~1.2배 무작위로 키움(가운데 높이는 그대로)
+    // 말풍선: 소개 글이 나왔다가 작아지면(···) 3초 뒤에 tip 문구가 한 글자씩 나온다 (메인 화면에서만)
+    let tipTimer = 0;
+    const mo = new MutationObserver(() => {
+      if (L.bubbleEl.classList.contains('mini')){ mo.disconnect(); tipTimer = setTimeout(() => { if (alive) L.say(t('send.intro.tip')); }, 3000); }
+    });
+    mo.observe(L.bubbleEl, { attributes: true, attributeFilter: ['class'] });
     const BASE_SCALE = 1.1;
     let order = [];   // 진입할 때 한 번 짠 무작위 순서를 그대로 되풀이해서 재생
     const showAt = n => {
@@ -56,6 +62,6 @@ export default {
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
-    return () => { alive = false; clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
+    return () => { alive = false; mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
   },
 };
