@@ -4,18 +4,18 @@
 // - 설정 구름의 🔊 가 setEnabled 로 켜고 끈다
 import { createSfx } from './sfx.js';
 const raw = createSfx({ volume: 1.5 });
-let lastAt = 0;
+let lastAt = 0, count = 0;   // count: 지금까지 낸 소리 수(클릭 한 번 동안 화면이 소리를 냈는지 알아내는 데 씀)
 export const sfx = {
   tickGain: 1,   // 말풍선 틱(snapTick)에 곱할 배율 — 메인 화면에서는 2배(main.js 가 화면이 바뀔 때 바꿈)
-  play(name, gain = 1, pitch = 1){ lastAt = performance.now(); try { raw.play(name, gain, pitch); } catch (e){ /* 오디오를 못 쓰는 환경 */ } },
+  play(name, gain = 1, pitch = 1){ count++; try { raw.play(name, gain, pitch); lastAt = performance.now(); } catch (e){ /* 오디오를 못 쓰는 환경 */ } },
   unlock(){ try { raw.unlock(); } catch (e){ /* 무시 */ } },
   setEnabled(v){ raw.setEnabled(v); },
   setVolume: v => raw.setVolume(v), setLofi: v => raw.setLofi(v), list: () => raw.list(),
-  get lastAt(){ return lastAt; },
+  get lastAt(){ return lastAt; }, get count(){ return count; },
 };
 // 전체 버튼의 기본 소리(눌렀을 때). 화면이 이미 소리를 냈으면(90ms 안) 겹치지 않게 건너뜀.
 export function installButtonSounds(){
-  let preOn = false;
+  let preOn = false, countAtClick = 0;
   // 휴대폰(특히 아이폰)은 pointerdown 으로는 소리가 안 풀리고 touchend·click 에서만 풀린다. 또 무음 스위치가 켜져 있으면 효과음(WebAudio)이 막히고, 배경음악(audio 태그)을 틀면 '미디어 재생'으로 바뀌어 같이 풀렸다 — 그래서
   // 첫 터치에서 ① 오디오 세션을 '재생'으로 바꾸고(navigator.audioSession) ② 소리 없는 짧은 오디오를 한 번 재생해 미디어 채널을 열고 ③ 컨텍스트를 resume 한다.
   let silentDone = false;
@@ -25,7 +25,7 @@ export function installButtonSounds(){
     sfx.unlock();
   };
   for (const ev of ['pointerdown', 'touchstart', 'touchend', 'click']) addEventListener(ev, unlockAll, { capture: true, passive: true });
-  addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .chip'); preOn = !!(b && b.classList.contains('on')); }, true);   // 누르기 전 상태(칩 해제 소리용)
+  addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .chip'); preOn = !!(b && b.classList.contains('on')); countAtClick = sfx.count; }, true);   // 누르기 전 상태(칩 해제 소리용)
   // 슬라이더를 움직이는 동안: 기본 탭 소리를 값(0~100%)에 따라 음높이를 바꿔 실시간으로 들려준다(낮은 값=낮은 음, 높은 값=높은 음, 약 1.5옥타브). 너무 촘촘하지 않게 40ms 간격으로만.
   let lastSlide = 0;
   addEventListener('input', e => {
@@ -36,7 +36,8 @@ export function installButtonSounds(){
   }, true);
   addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button, .chip'); if (!b || b.disabled || b.classList.contains('locked')) return;
-    if (performance.now() - sfx.lastAt < 90) return;
+    // 이 클릭을 처리하는 동안 화면이 이미 소리를 냈으면 기본 소리는 건너뜀. (시간으로 재면 휴대폰에서 소리 만들기가 느려 90ms 를 넘겨 기본 소리가 같이 나왔다)
+    if (sfx.count !== countAtClick) return;
     let name = 'tap';
     if (b.matches('.undo-float')) name = 'undo';
     else if (b.closest('.tabs')) name = 'tab';
