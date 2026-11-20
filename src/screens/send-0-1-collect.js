@@ -126,19 +126,24 @@ export default {
     const born = new Date();
     const deadline = el('div', { class: 'count', style: { textAlign: 'center' } }), title = el('div', { style: { textAlign: 'center', fontWeight: 600, margin: '8px 0' } });
     const dayOut = el('b', { style: { minWidth: '40px', textAlign: 'center', fontSize: 'calc(16px * var(--fs))' } });
+    const maxOut = el('b', { style: { minWidth: '40px', textAlign: 'center', fontSize: 'calc(16px * var(--fs))' } });
     const paint = () => {
+      maxOut.textContent = (state.collect.max || 5) + '명';
       const end = new Date(born.getTime() + state.collect.days * 864e5);
       dayOut.textContent = state.collect.days + '일';
       deadline.textContent = `${t('send.collect.left', { n: state.collect.days })} · ${end.getMonth() + 1}월 ${end.getDate()}일 ${pad(end.getHours())}시${pad(end.getMinutes())}분 마감`;
       title.textContent = state.collect.to ? t('send.collect.previewTitle', { 이름: state.collect.to }) : t('send.collect.previewTitleEmpty');
     };
     const stepDays = d => { update(s => { s.collect.days = Math.max(1, Math.min(7, s.collect.days + d)); }); paint(); };
+    const stepMax = d => { update(s => { s.collect.max = Math.max(2, Math.min(30, (s.collect.max || 5) + d)); }); paint(); };   // 본인 포함 2~30명
     const to = el('input', { class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
     L.addSheet([
       el('div', { class: 'row', style: { marginBottom: '8px' } }, el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => step(-1) }, '◀'), cap, el('button', { class: 'btn', 'aria-label': 'next', onclick: () => step(1) }, '▶'),
         el('button', { class: 'btn', onclick: () => setFocus(-1) }, '전체')),
       el('div', { class: 'kv' }, el('span', {}, t('send.collect.to')), to, el('span', {}, t('send.collect.until')),
-        el('div', { class: 'row' }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepDays(-1) }, '▼'), dayOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepDays(1) }, '▲'))),   // ▼ 7일 ▲
+        el('div', { class: 'row' }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepDays(-1) }, '▼'), dayOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepDays(1) }, '▲')),
+        el('span', {}, t('send.collect.maxPeople')),
+        el('div', { class: 'row' }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepMax(-1) }, '▼'), maxOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepMax(1) }, '▲'))),   // ▼ 7일 ▲ / ▼ 5명 ▲
       deadline, title,
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied')); } }, t('send.collect.confirm')),
     ], { grab: false });
