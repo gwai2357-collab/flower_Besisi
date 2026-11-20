@@ -58,4 +58,11 @@ export function flowerObj(ex){
   const flowers = [...new Set(Object.values(ex.designs || {}).filter(d => d.template === 'single-head').map(d => String(d.name || '').replace(/\s*[-(（].*$/, '').trim()).filter(Boolean))];
   g.userData = { name: ex.name, count: (ex.items || []).length, flowers, heads: b.userData.heads || [], bouquet: b, update: (dt, t, az) => b.userData.update(dt, t, az) }; return g;
 }
+// 캐릭터가 꽃 생성기 예시(작은 송이다발 등)를 들고 있는 모습. 들고 있는 다발의 리본 꼬리·가방 자르기는 userData.bouquetUpdate(dt, t, az)를 매 프레임 불러야 움직인다.
+export function charFlowerObj(spec, ex, scale = 0.5){
+  const upd = [];
+  const c = makeCharacter(spec, { bouquet: { ...ex, scale }, renderBouquet: e => { const b = renderFlowerBouquet(e); upd.push(b.userData.update); return b; } });
+  c.userData.bouquetUpdate = (dt, t, az) => upd.forEach(f => f(dt, t, az));
+  return c;
+}
 export { THREE };

@@ -3,7 +3,7 @@
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
-import { bouquetObj, charObj, DEMO_BOUQUET, DEMO_SINGLE, DEMO_B, DEMO_C } from '../scene3d/previews.js';
+import { loadFlowerExamples, flowerObj, charFlowerObj } from '../scene3d/previews.js';
 import { newSpec, SIX, NAMES, PALETTE, HAIR_STYLES, POSE_LABELS, accLabel } from '../scene3d/characters.js';
 import { state, update } from '../state.js';
 
@@ -28,14 +28,22 @@ export default {
   id: 'send-0-1-collect', flow: 'send', title: '함께 모으기',
   mount(ctx){
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('send.collect.bubble'));
-    const bq = [DEMO_BOUQUET, DEMO_SINGLE, DEMO_B, DEMO_C], N = bq.length * 2, cast = makeCast(bq.length);
-    const g = new THREE.Group(), slots = [];
-    bq.forEach((items, k) => {
-      const b = bouquetObj(items.map((x, j) => ({ ...x, seed: x.seed + k * 91 + j })), k % 2 ? 'kraft' : 'paper');
-      const a = (2 * k / N) * Math.PI * 2; b.position.set(Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95); b.rotation.y = a; b.scale.setScalar(0.7); g.add(b);
-      const a2 = ((2 * k + 1) / N) * Math.PI * 2, c = charObj(cast[k].spec);
-      c.position.set(Math.sin(a2) * 0.95, 0, Math.cos(a2) * 0.95); c.rotation.y = a2; c.scale.setScalar(0.6); g.add(c); slots.push({ obj: c, a: a2, label: cast[k].label });
-    });
+    const COUNT = 4, N = COUNT * 2;
+    let alive = true;
+    const g = new THREE.Group(), slots = [], upd = [];   // upd: 꽃다발마다 매 프레임 불러 줄 함수(리본 꼬리·가방 자르기)
+    if (new URLSearchParams(location.search).has('dev')) window.__slots = slots;   // 개발 확인용
+    // 꽃 생성기의 꽃다발 예시(public/flower/examples)로 채운다: 바닥의 큰 꽃다발은 풍성한 예시, 캐릭터가 든 미니 꽃다발은 작은 송이다발 예시 (예시를 불러온 뒤에 올림)
+    loadFlowerExamples().then(exs => {
+      if (!alive) return;   // 불러오는 동안 다른 화면으로 갔으면 그만
+      const big = shuffle(exs.filter(e => (e.items || []).length > 6)), small = shuffle(exs.filter(e => (e.items || []).length <= 6)), cast = makeCast(COUNT);
+      for (let k = 0; k < COUNT; k++){
+        const b = flowerObj(big[k % big.length]); upd.push(b.userData.update);
+        const a = (2 * k / N) * Math.PI * 2; b.position.set(Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95); b.rotation.y = a; b.scale.setScalar(0.7); g.add(b);
+        const a2 = ((2 * k + 1) / N) * Math.PI * 2, c = charFlowerObj(cast[k].spec, (small.length ? small : big)[k % (small.length || big.length)], 0.5); upd.push(c.userData.bouquetUpdate);
+        c.position.set(Math.sin(a2) * 0.95, 0, Math.cos(a2) * 0.95); c.rotation.y = a2; c.scale.setScalar(0.6); g.add(c); slots.push({ obj: c, a: a2, label: cast[k].label });
+      }
+      setFocus(focus);   // 안내 글 갱신
+    }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
     const RING = { camera: [0, 1.1, 3.3], target: [0, 0.4, 0] };
     st.show(g, { ...RING, sway: false, minDistance: 1.2 });
 
@@ -44,18 +52,21 @@ export default {
     const cap = el('div', { class: 'count', style: { textAlign: 'center', flex: 1, minHeight: '1.4em' } });
     const setFocus = f => {
       focus = f;
-      if (f >= 0){ const k = Math.round((-slots[f].a - g.rotation.y) / (Math.PI * 2)); want = -slots[f].a - k * Math.PI * 2; cap.textContent = `${f + 1}/${slots.length}  ${slots[f].label}`; }
+      if (f >= 0 && slots[f]){ const k = Math.round((-slots[f].a - g.rotation.y) / (Math.PI * 2)); want = -slots[f].a - k * Math.PI * 2; cap.textContent = `${f + 1}/${slots.length}  ${slots[f].label}`; }
       else cap.textContent = '캐릭터를 눌러 자세히 보기';
     };
     const lerp = (a, b, k) => a + (b - a) * k, cam = st.camera, tg = st.controls.target;
-    const off = st.onFrame(dt => {
+    const off = st.onFrame((dt, tt) => {
+      const now = performance.now() / 1000, az = st.controls.getAzimuthalAngle();
+      for (const s of slots) if (s.obj.userData.charAnim) s.obj.userData.charAnim(now);   // 캐릭터 자세·숨쉬기·눈 깜빡임·귀 (무대는 맨 위 물체의 것만 불러 줘서 여기서 직접)
+      for (const f of upd) f(dt, now, az);   // 꽃다발 리본 꼬리·가방 자르기
       if (focus < 0) g.rotation.y += dt * 0.3;
       else g.rotation.y = lerp(g.rotation.y, want, Math.min(1, dt * 4));
       const goal = focus < 0 ? RING : { camera: [0, 0.75, 2.15], target: [0, 0.45, 0.95] }, k = Math.min(1, dt * 3.5);
       st.controls.target.set(lerp(tg.x, goal.target[0], k), lerp(tg.y, goal.target[1], k), lerp(tg.z, goal.target[2], k));
       if (focus >= 0 || cam.position.z < 3.25) cam.position.set(lerp(cam.position.x, goal.camera[0], k), lerp(cam.position.y, goal.camera[1], k), lerp(cam.position.z, goal.camera[2], k));
     });
-    const step = d => setFocus(focus < 0 ? (d > 0 ? 0 : slots.length - 1) : (focus + d + slots.length) % slots.length);
+    const step = d => !slots.length ? null : setFocus(focus < 0 ? (d > 0 ? 0 : slots.length - 1) : (focus + d + slots.length) % slots.length);
     const offTap = st.onTap(e => { const hit = st.pick(e, slots.map(s => s.obj)); if (hit){ const i = slots.findIndex(s => { let o = hit.object; while (o){ if (o === s.obj) return true; o = o.parent; } return false; }); if (i >= 0) setFocus(i === focus ? -1 : i); } });
     setFocus(-1);
 
@@ -80,6 +91,6 @@ export default {
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied')); } }, t('send.collect.confirm')),
     ], { grab: false });
     paint();
-    return () => { off(); offTap(); L.dispose(); };
+    return () => { alive = false; off(); offTap(); L.dispose(); };
   },
 };
