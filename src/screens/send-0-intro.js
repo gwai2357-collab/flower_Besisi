@@ -38,18 +38,20 @@ export default {
       tipTimer = setTimeout(() => { if (alive){ L.bubbleEl.__autoMs = 7000; L.say(nextTip()); } }, firstDone ? 5000 : 3000); firstDone = true;
     });
     mo.observe(L.bubbleEl, { attributes: true, attributeFilter: ['class'] });
-    const BASE_SCALE = 1.1;
+    const BASE_SCALE = 1.1, SMALL_BOOST = 1.3, SMALL_LIFT = -0.12;   // 송이다발: 확대 ×1.3 가중, 0.12 아래로
     let order = [];   // 진입할 때 한 번 짠 무작위 순서를 그대로 되풀이해서 재생
     const showAt = n => {
       clearTags();   // 꽃다발이 바뀌면 이름표도 모두 사라짐
       i = n % scenes.length; document.documentElement.dataset.introNow = order[i];   // 확인용: 지금 보이는 예시 번호
-      const s = scenes[order[i]](), sc = BASE_SCALE * (1 + Math.random() * 0.2);
+      const s = scenes[order[i]](), small = (s.obj.userData.count || 99) <= 6;   // 꽃 6송이 이하 = 송이다발
+      const sc = BASE_SCALE * (1 + Math.random() * 0.2) * (small ? SMALL_BOOST : 1);   // 송이다발은 확대에 가중치
       // -60°~+20°: 계속 +방향으로 돌아서, 앞(풍성한 쪽)을 지나가는 시간이 길어지게
       s.obj.rotation.y = (-60 + Math.random() * 80) * Math.PI / 180; s.obj.scale.setScalar(sc); cur = s.obj;
       // 작게 보이는 꽃다발(키·폭이 기준보다 작은 것, 특히 종이가방)은 그만큼 화면 위쪽으로 올린다
       s.obj.position.y = 0; s.obj.updateMatrixWorld(true);
       const bx = new THREE.Box3().setFromObject(s.obj), h = bx.max.y - bx.min.y, w = bx.max.x - bx.min.x;
-      const lift = Math.min(0.2, 0.6 * (Math.max(0, 1.08 - h) + 0.8 * Math.max(0, 0.7 - w)));   // 아주 작은 다발(송이다발)이 화면 위로 넘치지 않게 상한
+      let lift = Math.min(0.2, 0.6 * (Math.max(0, 1.08 - h) + 0.8 * Math.max(0, 0.7 - w)));   // 아주 작은 다발이 화면 위로 넘치지 않게 상한
+      if (small) lift = SMALL_LIFT;   // 송이다발은 위로 올리지 않고 조금 내려서, 위쪽 말풍선에 꽃이 가리지 않게
       st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) + lift });
     };
     const next = () => { if (dragging) return; showAt(i + 1); timer = setTimeout(next, 3000 + Math.random() * 2000); };   // 3~5초 간격

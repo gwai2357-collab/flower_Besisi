@@ -56,6 +56,6 @@ export function flowerObj(ex){
   const g = new THREE.Group(), b = renderFlowerBouquet(ex); b.position.y = FLOWER_Y; g.add(b);
   // 이 꽃다발에 들어 있는 꽃 이름(예시 JSON에 설계가 들어 있는 한 송이형 꽃만): 말풍선 팁에 씀
   const flowers = [...new Set(Object.values(ex.designs || {}).filter(d => d.template === 'single-head').map(d => String(d.name || '').replace(/\s*[-(（].*$/, '').trim()).filter(Boolean))];
-  g.userData = { name: ex.name, flowers, heads: b.userData.heads || [], bouquet: b, update: (dt, t, az) => b.userData.update(dt, t, az) }; return g;
+  g.userData = { name: ex.name, count: (ex.items || []).length, flowers, heads: b.userData.heads || [], bouquet: b, update: (dt, t, az) => b.userData.update(dt, t, az) }; return g;
 }
 export { THREE };
