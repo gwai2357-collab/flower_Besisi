@@ -18,7 +18,7 @@ export default {
     // 미리보기 목록: 꽃 생성기에서 내보낸 잘 만든 꽃다발 예시(public/flower/examples)로만 채운다. 만들 때마다 새로 짓는 함수들.
     let burstTimer = 0, scenes = [], i = 0, timer = 0, cur = null, alive = true, dragging = false;
     // 새 꽃다발: 정면(0도) 기준 -60°~+20° 사이 무작위 각도로 출발(그 뒤로 천천히 돎). 크기는 기본 110%에 다시 1~1.2배 무작위로 키움(가운데 높이는 그대로)
-    // 말풍선: 소개 글(4초)이 나왔다가 작아지면(···) 3초 뒤에 TIP 이 한 글자씩 나오고, 그 TIP 이 접히면 11.35초 뒤에 다음 TIP 이 나오는 식으로 계속 돈다(펼쳐지는 주기 = 7초 펼침 + 접힘 + 대기 ≈ 19초, 예전 약 12.7초의 1.5배) (메인 화면에서만).
+    // 말풍선: 소개 글(4초)이 나왔다가 작아지면(···) 3초 뒤에 TIP 이 한 글자씩 나오고, 그 TIP 이 접히면 7.5초 쉬었다가(예전 5초의 1.5배) 다음 TIP 이 나오는 식으로 계속 돈다 (메인 화면에서만).
     // 만들 수 없는 팁(null)은 건너뜀. 말풍선을 눌러 펼쳐 둔 동안은 기다린다.
     // 순서: ① '터치해서 돌려보세요'(링크 이야기 다음 첫 TIP) → ② 이달의 탄생화 → 그다음부터 나머지를 진입할 때 섞은 순서대로 되풀이
     let tipTimer = 0, tipN = 0;
@@ -36,7 +36,7 @@ export default {
     const mo = new MutationObserver(() => {
       if (!L.bubbleEl.classList.contains('mini')){ clearTimeout(tipTimer); return; }   // 사용자가 펼쳤으면 대기 취소(다시 접히면 그때부터 센다)
       clearTimeout(tipTimer);
-      tipTimer = setTimeout(() => { if (alive){ L.bubbleEl.__autoMs = 7000; L.say(nextTip()); } }, firstDone ? 11350 : 4500); firstDone = true;
+      tipTimer = setTimeout(() => { if (alive){ L.bubbleEl.__autoMs = 7000; L.say(nextTip()); } }, firstDone ? 7500 : 4500); firstDone = true;
     });
     mo.observe(L.bubbleEl, { attributes: true, attributeFilter: ['class'] });
     const BASE_SCALE = 1.1, SMALL_BOOST = 1.3, SMALL_LIFT = -0.12;   // 송이다발: 확대 ×1.3 가중, 0.12 아래로
