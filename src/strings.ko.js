@@ -6,7 +6,7 @@ export default {
     back: '뒤로', settings: '설정', next: '다음', confirm: '확정', undo: '되돌리기', close: '닫기', copy: '복사', copied: '복사했어요!',
     feedback: '개발자에게 의견 보내기', feedbackSoon: '의견 보내기는 곧 열려요 (이번 시안에선 화면만)', fakeAction: '이번 시안에선 화면만 있어요',
   },
-  settings: { title: '설정', sfx: '효과음', bgm: 'BGM', vr: 'VR 기울기', soon: '준비 중' },
+  settings: { title: '설정', sfx: '효과음', bgm: 'BGM', vr: '라이브 모드', credits: '크레딧', soon: '준비 중' },
   send: {
     intro: {
       bubble: '꽃을 꾸미고 링크로 전해요',

@@ -3,7 +3,7 @@ import { init, go, back, register, registry } from './router.js';
 import { el, toast } from './ui.js';
 import { t } from './strings.js';
 import { mountDev } from './dev.js';
-import { cloudImage, setBubbleAnchor } from './scene3d/cloud.js';
+import { setBubbleAnchor } from './scene3d/cloud.js';
 import { screens } from './screens/index.js';
 import { decodeGift, seedDemo } from './state.js';
 import { LOGO_SVG } from './logo.js';
@@ -20,12 +20,18 @@ const topbar = el('div', { class: 'topbar' });
 const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => back() }, '뒤로');   // 검정 삼각형(CSS) + 뒤로
 // 설정: 톱니 버튼 하나. 누르면 효과음·BGM·VR 아이콘이 구름 안에서 왼쪽으로 주르륵 펼쳐진다. 이번 시안엔 자리만, BGM 기본 꺼짐.
 const iconCloud = el('div', { class: 'iconcloud' });
-const iconBtn = (txt, label, on, handler) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: handler ? () => handler(b) : () => { b.classList.toggle('off'); toast(t('settings.soon')); } }, txt); return b; };   // handler 가 있으면 '준비 중' 대신 그걸 한다
-const bgmBtn = iconBtn('♪', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast('음악을 켜지 못했어요'); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
+// 설정 아이콘: 로고처럼 네모 픽셀로 만든 흰 기호(12×12 칸). 켜짐=또렷, 꺼짐=흐림
+const ICONS = {
+  sfx: '<path d="M1 4h2v4H1zM3 4l3-3v10L3 8zM8 4h1v4H8zM10 2h1v8h-1z"/>',
+  bgm: '<path d="M7 1h1v8H7zM8 1h3v2H8zM3 8h4v2H3zM4 7h2v4H4z"/>',
+  live: '<g transform="rotate(-18 6 6)"><path fill-rule="evenodd" d="M3 0h6v12H3zM4 1v8h4V1z"/><path d="M5 10h2v1H5z"/></g>',
+  info: '<path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 2 2 4v4l2 2h4l2-2V4L8 2z"/><path d="M5 3h2v2H5zM5 6h2v3H5z"/>',
+};
+const iconBtn = (kind, label, on, handler) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: handler ? () => handler(b) : () => { toast(t('settings.soon')); } }); b.innerHTML = `<svg viewBox="0 0 12 12" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${ICONS[kind]}</svg>`; return b; };   // handler 가 있으면 '준비 중' 대신 그걸 한다   // handler 가 있으면 '준비 중' 대신 그걸 한다
+const bgmBtn = iconBtn('bgm', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast('음악을 켜지 못했어요'); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
 installButtonSounds();   // 첫 터치에서 소리 켜기 + 버튼 기본 효과음
-const sfxBtn = iconBtn('🔊', t('settings.sfx'), true, b => { b.classList.toggle('off'); const on = !b.classList.contains('off'); sfx.setEnabled(on); if (on) sfx.play('chipOn'); });   // 🔊: 효과음 켜기/끄기
-iconCloud.append(sfxBtn, bgmBtn, iconBtn('◎', t('settings.vr'), false));
-new ResizeObserver(() => { const w = iconCloud.offsetWidth, h = iconCloud.offsetHeight; if (w) iconCloud.style.backgroundImage = `url(${cloudImage(w + 16, h + 10)})`; }).observe(iconCloud);
+const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle('off'); const on = !b.classList.contains('off'); sfx.setEnabled(on); if (on) sfx.play('chipOn'); });   // 🔊: 효과음 켜기/끄기
+iconCloud.append(sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => gearWrap.classList.toggle('open') }, '+'));
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)
 topbar.append(el('div', { class: 'left' }, logoSpot, backBtn), gearWrap);
@@ -49,7 +55,7 @@ app.append(topbar, root);
 
 const stage = createStage(document.getElementById('stage3d'));
 stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
-init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; setBgmLevel(def.id === 'send-0-intro' ? 0.5 : 0.2); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
+init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ setBgmLevel(def.id === 'send-0-intro' ? 0.5 : 0.2); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
 window.__ready = true;
