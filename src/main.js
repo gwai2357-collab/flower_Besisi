@@ -20,7 +20,7 @@ const iconBtn = (txt, label, on) => { const b = el('button', { 'aria-label': lab
 iconCloud.append(iconBtn('🔊', t('settings.sfx'), true), iconBtn('♪', t('settings.bgm'), false), iconBtn('◎', t('settings.vr'), false));
 new ResizeObserver(() => { const w = iconCloud.offsetWidth, h = iconCloud.offsetHeight; if (w) iconCloud.style.backgroundImage = `url(${cloudImage(w + 16, h + 10)})`; }).observe(iconCloud);
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => gearWrap.classList.toggle('open') }, '⚙'));
-topbar.append(el('div', { class: 'left' }, backBtn, el('span', { class: 'logo' }, t('app.logo'))), gearWrap);
+topbar.append(el('div', { class: 'left' }, backBtn, el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') })), gearWrap);
 const root = el('div', { id: 'screen' });
 app.append(topbar, root);
 
