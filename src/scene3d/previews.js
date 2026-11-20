@@ -31,10 +31,16 @@ export function preview(kind){
 }
 // ---- 꽃 생성기에서 내보낸 꽃다발 예시(public/flower/examples) — 메인 화면 등에서 쓴다
 const FLOWER_BASE = (import.meta.env && import.meta.env.BASE_URL || '/') + 'flower/';
+// JSON을 받는다. 파일이 없으면 개발 서버(Vite)가 index.html 을 대신 돌려줘서 '<' 오류가 나므로, 그때는 이유를 알기 쉽게 알려 준다.
+async function getJson(url){
+  const r = await fetch(url), txt = await r.text();
+  try { return JSON.parse(txt); } catch (e) { throw new Error(`${url} 를 JSON으로 읽지 못했어요(${r.status}). 파일이 없거나 개발 서버가 public/flower 를 아직 모르는 상태예요 → 개발 서버를 껐다가 다시 켜 보세요.`); }
+}
 export async function loadFlowerExamples(){
+  await getJson(FLOWER_BASE + 'species/index.json');   // 먼저 확인: 없으면 위의 안내 오류
   await initFlowerBouquet(FLOWER_BASE);
-  const names = await (await fetch(FLOWER_BASE + 'examples/index.json')).json();
-  return Promise.all(names.map(async f => (await fetch(FLOWER_BASE + 'examples/' + f)).json()));
+  const names = await getJson(FLOWER_BASE + 'examples/index.json');
+  return Promise.all(names.map(f => getJson(FLOWER_BASE + 'examples/' + f)));
 }
 // 예시 하나를 3D 물체로. userData.update(dt, t, 카메라방위각)를 매 프레임 불러 주면 리본 꼬리·쪽지가 움직인다
 export function flowerObj(ex){
