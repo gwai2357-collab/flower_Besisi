@@ -7,6 +7,7 @@ import { cloudImage, setBubbleAnchor } from './scene3d/cloud.js';
 import { screens } from './screens/index.js';
 import { decodeGift, seedDemo } from './state.js';
 import { LOGO_SVG } from './logo.js';
+import { BUILD_TIME } from './version.js';
 
 const q = new URLSearchParams(location.search);
 const embed = q.has('embed');                      // 스토리보드 안에서 작게 띄운 모습
@@ -23,6 +24,8 @@ new ResizeObserver(() => { const w = iconCloud.offsetWidth, h = iconCloud.offset
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => gearWrap.classList.toggle('open') }, '+'));
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)
 topbar.append(el('div', { class: 'left' }, logoSpot, backBtn), gearWrap);
+// 업데이트 시각(확인용): 모든 화면 위 가운데에 옅은 회색으로. 지우려면 이 줄과 import 를 없애면 된다. tools/stamp.py 가 시각을 갱신.
+document.body.append(el('div', { class: 'buildstamp' }, BUILD_TIME));
 const root = el('div', { id: 'screen' });
 app.append(topbar, root);
 

@@ -262,3 +262,6 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 
 /* 흰 글자·기호 아래의 얇은 짙은 그림자 */
 .backbtn, .gearwrap > .iconbtn.gear { filter: drop-shadow(0 1.5px 0 rgba(23,15,18,.9)); }
+
+/* 업데이트 시각 표시(확인용) */
+.buildstamp { position: fixed; top: 4px; left: 50%; transform: translateX(-50%); z-index: 60; font-size: 10px; letter-spacing: .02em; color: rgba(110,110,110,.55); pointer-events: none; user-select: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
