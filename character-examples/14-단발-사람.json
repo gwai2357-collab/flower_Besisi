@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "단발 사람",
+ "savedAt": "2026-11-20T12:51:56.927Z",
+ "spec": {
+  "k": "human",
+  "skin": 3,
+  "hair": 4,
+  "style": 1,
+  "cloth": 2,
+  "eye": 3,
+  "shape": 0.98,
+  "flen": 0.38,
+  "nose": 0.6,
+  "mst": 0,
+  "mouthY": 0.36,
+  "mouthW": 1,
+  "mole": 1,
+  "mx": 0.38,
+  "my": 0.78,
+  "eyeS": 0.56,
+  "acc": {
+   "cap": 1,
+   "g1": 1,
+   "hp": 1
+  },
+  "accC": {
+   "hat": 0,
+   "cap": 7,
+   "hp": 1
+  },
+  "hold": 1,
+  "bodyW": 0.41,
+  "bodyH": 0.63,
+  "outfit": 2,
+  "beard": 0,
+  "lip": 0
+ }
+}

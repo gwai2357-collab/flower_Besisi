@@ -1327,7 +1327,7 @@ function renderOpts(){
 // ================= 바깥으로 내보내는 부분 =================
 export { build, PALETTE, NAMES, ACC, specs as SPECS, POSES };
 // 꽃망울에서 고를 수 있는 6종 (핸드오프의 "캐릭터 6종")
-export const SIX = ['cat', 'dog', 'bear', 'rabbit', 'fox', 'human', 'hamster', 'bird', 'dino', 'robot', 'elephant', 'giraffe'];   // 처음 6종 + 캐릭터 실험 v0에서 6종 더
+export const SIX = ['cat', 'dog', 'bear', 'rabbit', 'fox', 'human', 'hamster', 'bird', 'dino', 'robot', 'elephant', 'giraffe', 'fish', 'potato', 'sweet', 'dumpling', 'tv', 'phone', 'can', 'rose', 'daisy'];   // 캐릭터 실험 v0의 21종 전부 (이름은 SIX 지만 이제 전체 목록)
 // 화면에 보여 주는 이름들 (옵션 패널과 같은 목록)
 export const HAIR_STYLES = ['짧은','단발','올림','파마','장발','없음','가르마펌','장발 가르마','히메컷','장발 웨이브','땋은머리','묶음 애교머리','올린 컬','긴 옆가르마','반삭'];
 export const POSE_LABELS = ['기본','내밀기','수줍게','짠'];

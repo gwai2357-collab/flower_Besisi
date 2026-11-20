@@ -1,0 +1,37 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "헤드폰 사람",
+ "savedAt": "2026-11-20T12:53:50.463Z",
+ "spec": {
+  "k": "human",
+  "skin": 0,
+  "hair": 2,
+  "style": 13,
+  "cloth": 0,
+  "eye": 1,
+  "shape": 0.33,
+  "flen": 0.25,
+  "nose": 0.1,
+  "mst": 0,
+  "mouthY": 0.8,
+  "mouthW": 1,
+  "mole": 1,
+  "mx": 0.89,
+  "my": 0.68,
+  "eyeS": 0.56,
+  "acc": {
+   "hp": 1,
+   "sg": 1
+  },
+  "accC": {
+   "hp": 1
+  },
+  "hold": 1,
+  "bodyW": 0.41,
+  "bodyH": 0.63,
+  "outfit": 4,
+  "beard": 0,
+  "lip": 0
+ }
+}

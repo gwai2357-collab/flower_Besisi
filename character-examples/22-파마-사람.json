@@ -1,0 +1,37 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "파마 사람",
+ "savedAt": "2026-11-20T12:46:56.335Z",
+ "spec": {
+  "k": "human",
+  "skin": 1,
+  "hair": 0,
+  "style": 3,
+  "cloth": 1,
+  "eye": 0,
+  "shape": 0.13,
+  "flen": 0.12,
+  "nose": 0.18,
+  "mst": 0,
+  "mouthY": 0.81,
+  "mouthW": 0.92,
+  "mole": 1,
+  "mx": 0.2,
+  "my": 0.23,
+  "eyeS": 0.56,
+  "acc": {
+   "ep": 1,
+   "g1": 1
+  },
+  "accC": {
+   "hp": 6,
+   "g2": 0,
+   "g1": 7
+  },
+  "hold": 1,
+  "bodyW": 0.28,
+  "bodyH": 0.22,
+  "outfit": 4
+ }
+}

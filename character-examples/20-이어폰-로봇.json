@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "이어폰 로봇",
+ "savedAt": "2026-11-20T13:01:15.046Z",
+ "spec": {
+  "k": "robot",
+  "fur": 0,
+  "cloth": 4,
+  "eye": 4,
+  "acc": {
+   "ep": 1,
+   "g2": 1
+  },
+  "accC": {
+   "hp": 3,
+   "g2": 3
+  },
+  "hold": 1,
+  "eyeS": 0.33,
+  "bodyW": 0.21,
+  "bodyH": 0.28,
+  "outfit": 1
+ }
+}

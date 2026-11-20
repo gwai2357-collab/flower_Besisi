@@ -1,0 +1,36 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "히메컷 사람",
+ "savedAt": "2026-11-20T12:43:45.951Z",
+ "spec": {
+  "k": "human",
+  "skin": 0,
+  "hair": 0,
+  "style": 8,
+  "cloth": 4,
+  "eye": 0,
+  "shape": 0.13,
+  "flen": 0.12,
+  "nose": 0.18,
+  "mst": 0,
+  "mouthY": 0.81,
+  "mouthW": 0.92,
+  "mole": 1,
+  "mx": 0.7,
+  "my": 0.05,
+  "eyeS": 0.56,
+  "acc": {
+   "hp": 1
+  },
+  "accC": {
+   "hp": 7,
+   "g2": 1,
+   "g1": 1
+  },
+  "hold": 1,
+  "bodyW": 0.28,
+  "bodyH": 0.22,
+  "outfit": 4
+ }
+}

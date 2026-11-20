@@ -1,0 +1,34 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "초록 새",
+ "savedAt": "2026-11-20T12:59:41.510Z",
+ "spec": {
+  "k": "bird",
+  "fur": 3,
+  "cloth": 3,
+  "eye": 4,
+  "beak": 0.98,
+  "pat": 2,
+  "fur2": 0,
+  "amt": 1,
+  "size": 0.45,
+  "ps": 2,
+  "patH": 0.48,
+  "acc": {
+   "g2": 1
+  },
+  "accC": {
+   "sg": 5,
+   "g2": 2
+  },
+  "hold": 1,
+  "bodyW": 0.25,
+  "bodyH": 0.22,
+  "outfit": 2,
+  "beakC": 1,
+  "lash": 0,
+  "style": 5,
+  "hair": 4
+ }
+}
