@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "헤드폰턱시도 고양이",
+ "savedAt": "2026-11-20T12:16:31.758Z",
+ "spec": {
+  "k": "cat",
+  "fur": 0,
+  "cloth": 5,
+  "eye": 0,
+  "pat": 0,
+  "fur2": 1,
+  "amt": 0.5,
+  "size": 0.45,
+  "ps": 1,
+  "wht": 0.81,
+  "furStyle": 0,
+  "fluff": 0.5,
+  "acc": {
+   "sg": 1,
+   "hp": 1
+  },
+  "accC": {
+   "g2": 0,
+   "hp": 2
+  },
+  "hold": 1,
+  "style": 1,
+  "hair": 4,
+  "lash": 1,
+  "outfit": 1
+ }
+}

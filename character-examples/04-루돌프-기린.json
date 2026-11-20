@@ -1,0 +1,30 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "루돌프 기린",
+ "savedAt": "2026-11-20T12:33:34.239Z",
+ "spec": {
+  "k": "giraffe",
+  "fur": 2,
+  "cloth": 0,
+  "eye": 2,
+  "pat": 1,
+  "fur2": 2,
+  "amt": 0.6,
+  "size": 0.35,
+  "ps": 4,
+  "wht": 0,
+  "furStyle": 0,
+  "fluff": 0.5,
+  "acc": {
+   "rd": 1
+  },
+  "accC": {},
+  "hold": 1,
+  "eyeS": 0.47,
+  "bodyW": 0.16,
+  "bodyH": 0.22,
+  "style": 4,
+  "outfit": 1
+ }
+}

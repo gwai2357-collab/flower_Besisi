@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "가르마펌 토끼",
+ "savedAt": "2026-11-20T12:27:42.854Z",
+ "spec": {
+  "k": "rabbit",
+  "fur": 0,
+  "cloth": 5,
+  "eye": 4,
+  "pat": 2,
+  "fur2": 4,
+  "amt": 0.24,
+  "size": 0.26,
+  "ps": 2.2857142857142856,
+  "wht": 0.15,
+  "furStyle": 2,
+  "fluff": 0.18,
+  "acc": {
+   "ep": 1
+  },
+  "accC": {
+   "ep": 1
+  },
+  "hold": 1,
+  "snout": 0.97,
+  "earS": 0.14,
+  "eyeS": 0.46,
+  "bodyH": 0.87,
+  "outfit": 2,
+  "style": 6
+ }
+}

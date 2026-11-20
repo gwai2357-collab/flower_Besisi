@@ -1,0 +1,34 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "헤드폰 여우",
+ "savedAt": "2026-11-20T12:29:27.103Z",
+ "spec": {
+  "k": "fox",
+  "fur": 0,
+  "cloth": 3,
+  "eye": 0,
+  "pat": 0,
+  "fur2": 1,
+  "amt": 0.45,
+  "size": 0.35,
+  "ps": 4,
+  "wht": 0.18,
+  "furStyle": 0,
+  "fluff": 0.5,
+  "snout": 1,
+  "acc": {
+   "cap": 1,
+   "hp": 1
+  },
+  "accC": {
+   "cap": 6,
+   "hp": 7
+  },
+  "hold": 1,
+  "style": 1,
+  "hair": 1,
+  "bodyW": 0.03,
+  "outfit": 0
+ }
+}

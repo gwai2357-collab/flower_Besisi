@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "크림색 강아지",
+ "savedAt": "2026-11-20T12:20:51.798Z",
+ "spec": {
+  "k": "dog",
+  "fur": 1,
+  "cloth": 4,
+  "eye": 0,
+  "pat": 2,
+  "fur2": 0,
+  "amt": 0.45,
+  "size": 0.3,
+  "ps": 3,
+  "wht": 0.15,
+  "furStyle": 1,
+  "fluff": 0.35,
+  "acc": {
+   "ep": 1,
+   "sg": 1
+  },
+  "accC": {
+   "ep": 0
+  },
+  "hold": 1,
+  "snout": 0.2,
+  "eyeS": 0.64,
+  "bodyH": 0.02,
+  "bodyW": 0.11,
+  "outfit": 0
+ }
+}

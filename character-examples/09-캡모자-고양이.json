@@ -1,0 +1,35 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "캡모자 고양이",
+ "savedAt": "2026-11-20T12:12:05.494Z",
+ "spec": {
+  "k": "cat",
+  "fur": 1,
+  "cloth": 2,
+  "eye": 1,
+  "pat": 2,
+  "fur2": 1,
+  "amt": 0.88,
+  "size": 0.42,
+  "ps": 1,
+  "wht": 0.18,
+  "furStyle": 1,
+  "fluff": 0.25,
+  "acc": {
+   "ep": 1,
+   "g1": 1
+  },
+  "accC": {
+   "g1": 1
+  },
+  "hold": 1,
+  "lash": 0,
+  "earS": 1,
+  "outfit": 4,
+  "style": 5,
+  "hair": 2,
+  "bodyW": 0.15,
+  "bodyH": 0.14
+ }
+}

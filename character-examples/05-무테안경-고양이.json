@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "무테안경 고양이",
+ "savedAt": "2026-11-20T12:08:24.134Z",
+ "spec": {
+  "k": "cat",
+  "fur": 2,
+  "cloth": 4,
+  "eye": 4,
+  "pat": 3,
+  "fur2": 1,
+  "amt": 0.5,
+  "size": 0.45,
+  "ps": 1,
+  "wht": 0.18,
+  "furStyle": 2,
+  "fluff": 0.25,
+  "acc": {
+   "hp": 1,
+   "g2": 1
+  },
+  "accC": {
+   "hp": 7,
+   "sg": 3,
+   "g2": 1
+  },
+  "hold": 1,
+  "lash": 1,
+  "earS": 0.28,
+  "outfit": 1
+ }
+}
