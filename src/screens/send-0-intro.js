@@ -111,7 +111,7 @@ export default {
       const vdir = (p.y > p.r.top + p.r.height * 0.45) ? 1 : -1, voff = 60;   // vdir +1: 구름이 꽃 아래에 있고 공은 구름 위쪽에 달림
       // 큰 말풍선처럼 ··· 으로 먼저 나타났다가 넓어지며 글씨가 한 글자씩 나옴
       const el = bubble(h.name, { small: true }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
-      requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick'); });   // 이름표가 나타날 때 틱
+      requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick', sfx.tickGain); });   // 이름표가 나타날 때 틱
       tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 7500 + Math.random() * 3500, sx: p.x, sy: p.y });
     };
     // 이름표는 한꺼번에 몰리지 않고 거품처럼 하나씩 시간차를 두고 나온다: 1.0~2.2초(무작위)마다 하나씩(최대 TAG_MAX=3개까지). 떠 있는 시간도 7.5~11초로 제각각이라 사라지는 때도 어긋난다.

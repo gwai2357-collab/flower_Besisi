@@ -6,7 +6,8 @@ import { createSfx } from './sfx.js';
 const raw = createSfx({ volume: 1.5 });
 let lastAt = 0;
 export const sfx = {
-  play(name){ lastAt = performance.now(); try { raw.play(name); } catch (e){ /* 오디오를 못 쓰는 환경 */ } },
+  tickGain: 1,   // 말풍선 틱(snapTick)에 곱할 배율 — 메인 화면에서는 2배(main.js 가 화면이 바뀔 때 바꿈)
+  play(name, gain = 1){ lastAt = performance.now(); try { raw.play(name, gain); } catch (e){ /* 오디오를 못 쓰는 환경 */ } },
   unlock(){ try { raw.unlock(); } catch (e){ /* 무시 */ } },
   setEnabled(v){ raw.setEnabled(v); },
   setVolume: v => raw.setVolume(v), setLofi: v => raw.setLofi(v), list: () => raw.list(),

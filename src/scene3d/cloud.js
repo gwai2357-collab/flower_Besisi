@@ -197,7 +197,7 @@ export function bubble(html, opts = {}){
     const was = el.classList.contains('mini');
     if (m === was){ if (!m) arm(); return; }
     if (m && el.__collapsing) return;   // 이미 접히는 중
-    if (!el.__small) sfx.play('snapTick');   // 메인 말풍선이 켜지고 꺼질 때 틱(이름표는 나타날 때 따로 냄)
+    if (!el.__small) sfx.play('snapTick', sfx.tickGain);   // 메인 말풍선이 켜지고 꺼질 때 틱(이름표는 나타날 때 따로 냄)
     cancelType && cancelType(); cancelType = null; clearTimeout(timer);
     if (m){ collapse(); return; }
     endCollapse();   // 접히는 도중에 다시 펼치면 거기서 멈추고 현재 크기에서 다시 넓어짐
