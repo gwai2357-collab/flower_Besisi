@@ -152,30 +152,33 @@ export default {
     const V = new THREE.Vector3(), V2 = new THREE.Vector3(), tags = new Set();
     const headPos = o => {   // 캐릭터 머리 위쪽의 화면 좌표(뷰포트 px) + 다발들의 가운데보다 앞쪽인지
       const r = st.canvas.getBoundingClientRect(), hp = o.userData.headPivot;
-      if (hp){ V.set(0, 0.42, 0); hp.localToWorld(V); } else { V.set(0, 1, 0); o.localToWorld(V); }
+      if (hp){ V.set(0, 0.62, 0); hp.localToWorld(V); } else { V.set(0, 1, 0); o.localToWorld(V); }
       const wp = V.clone(); V.project(st.camera); V2.set(0, 0.5, 0); g.localToWorld(V2);
       const front = wp.applyMatrix4(st.camera.matrixWorldInverse).z > V2.applyMatrix4(st.camera.matrixWorldInverse).z;
       return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
     };
-    const okPos = p => p.front && p.x > p.r.left + 24 && p.x < p.r.right - 24 && p.y > p.r.top + 90 && p.y < p.r.bottom - 250;
+    const okPos = p => p.x > p.r.left + 24 && p.x < p.r.right - 24 && p.y > p.r.top + 90 && p.y < p.r.bottom - 250;
     const spawnTag = () => {
-      if (!alive || focus >= 0 || tags.size >= 3 || !slots.length) return;
+      if (!alive || focus >= 0 || tags.size >= 2 || !slots.length) return;
       const free = [], used = [...tags];
       for (const sl of slots){ if (used.some(u => u.sl === sl)) continue; const p = headPos(sl.obj); if (!okPos(p) || used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 70)) continue; free.push({ sl, p }); }
       if (!free.length) return;
-      const { sl, p } = free[Math.floor(Math.random() * free.length)];
+      // 앞쪽 캐릭터 하나 + 뒤(위쪽)에서 돌아가는 캐릭터 하나, 이렇게 최대 2개. 이미 앞쪽에 있으면 뒤쪽을 먼저 고른다.
+      const wantFront = !used.some(u => u.front), side = free.filter(f => f.p.front === wantFront), pickFrom = side.length ? side : free;
+      const { sl, p } = pickFrom[Math.floor(Math.random() * pickFrom.length)];
       const taken = used.map(u => u.text), pool = WARM.filter(w => !taken.includes(w)), text = pool[Math.floor(Math.random() * pool.length)];
-      const estW = text.length * 12 + 24, off = estW * 0.25 + 12, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1, vdir = -1, voff = 56;   // 구름은 머리 위쪽에, 공 사슬 끝이 머리에 닿음
-      const el = bubble(text, { small: true }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
+      const sc = p.front ? 1 : 0.72;   // 뒤에서 도는(작게 보이는) 캐릭터에게는 조그만 말풍선
+      const estW = (text.length * 12 + 24) * sc, off = estW * 0.25 + 12, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1, vdir = -1, voff = 56 * sc;   // 구름은 머리 위쪽에, 공 사슬 끝이 머리에 닿음
+      const el = bubble(text, { small: true }); if (!p.front) el.style.fontSize = '0.72em'; el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
       requestAnimationFrame(() => { if (!alive) return el.remove(); el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick', sfx.tickGain); });
-      tags.add({ el, sl, text, dir, off, vdir, voff, born: performance.now(), life: 6000 + Math.random() * 3000, sx: p.x, sy: p.y });
+      tags.add({ el, sl, text, front: p.front, dir, off, vdir, voff, born: performance.now(), life: 6000 + Math.random() * 3000, sx: p.x, sy: p.y });
     };
     const dropTag = tg => { tg.el.dismiss(); tags.delete(tg); };
     const followTags = () => {
       const now = performance.now();
       for (const tg of [...tags]){
         const p = headPos(tg.sl.obj); tg.sx = p.x; tg.sy = p.y;
-        if (focus >= 0 || now - tg.born > tg.life || !p.front || p.x < p.r.left + 6 || p.x > p.r.right - 6 || p.y < p.r.top + 40 || p.y > p.r.bottom - 220){ dropTag(tg); continue; }
+        if (focus >= 0 || now - tg.born > tg.life || p.front !== tg.front || p.x < p.r.left + 6 || p.x > p.r.right - 6 || p.y < p.r.top + 40 || p.y > p.r.bottom - 220){ dropTag(tg); continue; }
         tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
       }
     };
