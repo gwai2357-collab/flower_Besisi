@@ -3,7 +3,7 @@
 // - 화면이 따로 소리를 내지 않은 버튼 누름은 자동으로 기본 소리(tap/tab/chipOn/chipOff/undo)를 냄
 // - 설정 구름의 🔊 가 setEnabled 로 켜고 끈다
 import { createSfx } from './sfx.js';
-const raw = createSfx({ volume: 1.0 });
+const raw = createSfx({ volume: 1.5 });
 let lastAt = 0;
 export const sfx = {
   play(name){ lastAt = performance.now(); try { raw.play(name); } catch (e){ /* 오디오를 못 쓰는 환경 */ } },
