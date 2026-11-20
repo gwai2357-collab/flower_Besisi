@@ -3,7 +3,8 @@
 // 휴대폰은 첫 터치 전에는 소리가 나지 않으므로, 첫 클릭에서 sfx.unlock()을 한 번 부른다.
 function createSfx(opts = {}) {
   let ctx = null, master = null, lp = null, crush = null, dry = null, wet = null, noiseBuf = null;
-  let boost = 1;   // 이번 한 번만 소리를 키우는 배율(play 의 두 번째 인자)
+  let boost = 1, pitch = 1;   // pitch: 이번 한 번만 음높이를 곱하는 배율(play 의 세 번째 인자)
+  //   // 이번 한 번만 소리를 키우는 배율(play 의 두 번째 인자)
   let volume = opts.volume ?? 0.6, lofi = opts.lofi ?? true, enabled = opts.enabled ?? true;
 
   function crushCurve(steps) {
@@ -39,8 +40,8 @@ function createSfx(opts = {}) {
   // 음 하나: 파형, 시작·끝 주파수, 길이, 크기, 시작 시각(초)
   function tone({ type = 'square', f0 = 440, f1 = null, dur = 0.08, vol = 0.2, at = 0, attack = 0.004, curve = 'exp' }) {
     const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t);
-    if (f1) (curve === 'lin' ? o.frequency.linearRampToValueAtTime(f1, t + dur) : o.frequency.exponentialRampToValueAtTime(f1, t + dur));
+    o.type = type; o.frequency.setValueAtTime(f0 * pitch, t);
+    if (f1) (curve === 'lin' ? o.frequency.linearRampToValueAtTime(f1 * pitch, t + dur) : o.frequency.exponentialRampToValueAtTime(f1 * pitch, t + dur));
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol * boost, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -94,10 +95,10 @@ function createSfx(opts = {}) {
     snapTick: { label: '사진 고르기 (틱)', group: '감사 스냅', fn: () => tone({ f0: 2000, dur: 0.02, vol: 0.08 }) },
   };
 
-  function play(name, gain = 1) {   // gain: 이번 한 번만 곱할 크기(기본 1)
+  function play(name, gain = 1, pit = 1) {   // gain: 이번 한 번만 곱할 크기(기본 1)
     if (!enabled) return;
     init(); if (ctx.state === 'suspended') ctx.resume();
-    const s = SOUNDS[name]; if (s){ boost = gain; try { s.fn(); } finally { boost = 1; } }
+    const s = SOUNDS[name]; if (s){ boost = gain; pitch = pit; try { s.fn(); } finally { boost = 1; pitch = 1; } }
   }
   return { play, unlock, setVolume, setLofi, setEnabled: v => { enabled = v; }, list: () => Object.entries(SOUNDS).map(([k, v]) => ({ name: k, label: v.label, group: v.group })) };
 }
