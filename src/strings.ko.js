@@ -10,7 +10,6 @@ export default {
   send: {
     intro: {
       bubble: '꽃을 꾸미고 링크로 전해요',
-      tip: 'tip: 다음 꽃다발들을 만들어 볼 수 있어요! 터치해서 돌려보세요',
       previews: ['꽃다발', '한 송이', '선물', '스냅사진'],
       ask: '어떻게 마음을 전할까요?',
       single: '한 송이', singleSub: '소요 5분', bouquet: '꽃다발', bouquetSub: '10~15분',

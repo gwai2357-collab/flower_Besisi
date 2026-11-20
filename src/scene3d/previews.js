@@ -54,6 +54,8 @@ export async function loadFlowerExamples(){
 // 예시 하나를 3D 물체로. userData.update(dt, t, 카메라방위각)를 매 프레임 불러 주면 리본 꼬리·쪽지가 움직인다
 export function flowerObj(ex){
   const g = new THREE.Group(), b = renderFlowerBouquet(ex); b.position.y = FLOWER_Y; g.add(b);
-  g.userData = { name: ex.name, update: (dt, t, az) => b.userData.update(dt, t, az) }; return g;
+  // 이 꽃다발에 들어 있는 꽃 이름(예시 JSON에 설계가 들어 있는 한 송이형 꽃만): 말풍선 팁에 씀
+  const flowers = [...new Set(Object.values(ex.designs || {}).filter(d => d.template === 'single-head').map(d => String(d.name || '').replace(/\s*[-(（].*$/, '').trim()).filter(Boolean))];
+  g.userData = { name: ex.name, flowers, update: (dt, t, az) => b.userData.update(dt, t, az) }; return g;
 }
 export { THREE };
