@@ -27,7 +27,7 @@ export default {
 
     const actions = el('div', { class: 'row wrap' },
       el('button', { class: 'btn', onclick: () => { push(); clearFlowers(); } }, t('send.flowers.clear')),
-      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); nextDelay = 320; push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
+      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
       el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { s.items = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_FOLIAGE); }); } }, t('send.flowers.suggest')));
     const tabBar = el('div', { class: 'tabs' });
     const list = el('div', { class: 'chips' });
@@ -62,7 +62,6 @@ export default {
 
     // 3D 꽃다발 다시 만들기는 무거워서(느린 폰·카톡 브라우저에서 수백 ms) 누른 그 순간에 바로 하면, 같은 순간 낸 효과음이 오디오 쪽으로 넘어가기 전에 화면이 멈춰
     // 소리의 앞부분이 잘리고 끝부분만 '톡' 하고 들렸다. → 효과음이 먼저 시작되도록 3D 는 30ms 뒤에 만든다(여러 번 바뀌면 한 번만).
-    // 섞기는 소리(0.3초)가 다 난 뒤에 다시 만든다(nextDelay = 320). 그 사이 화면이 멈추지 않게.
     let r3 = 0, nextDelay = 30;
     const later3d = () => { if (!r3) r3 = setTimeout(() => { r3 = 0; render3d(); }, nextDelay); nextDelay = 30; };
     const off = subscribe(() => { counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? 1 + SINGLE_FOLIAGE : MAX_ITEMS }); if (tab === 'wrap') drawList(); later3d(); });
