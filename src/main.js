@@ -19,9 +19,8 @@ const topbar = el('div', { class: 'topbar' });
 const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => back() }, '뒤로');   // 검정 삼각형(CSS) + 뒤로
 // 설정: 톱니 버튼 하나. 누르면 효과음·BGM·VR 아이콘이 구름 안에서 왼쪽으로 주르륵 펼쳐진다. 이번 시안엔 자리만, BGM 기본 꺼짐.
 const iconCloud = el('div', { class: 'iconcloud' });
-const iconBtn = (txt, label, on) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: () => { b.classList.toggle('off'); toast(t('settings.soon')); } }, txt); return b; };
-const bgmBtn = iconBtn('♪', t('settings.bgm'), false);
-bgmBtn.onclick = async () => { const want = bgmBtn.classList.contains('off'); const ok = await setBgm(want); bgmBtn.classList.toggle('off', !(want && ok)); if (want && !ok) toast('음악을 켜지 못했어요'); };   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
+const iconBtn = (txt, label, on, handler) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: handler ? () => handler(b) : () => { b.classList.toggle('off'); toast(t('settings.soon')); } }, txt); return b; };   // handler 가 있으면 '준비 중' 대신 그걸 한다
+const bgmBtn = iconBtn('♪', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast('음악을 켜지 못했어요'); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
 iconCloud.append(iconBtn('🔊', t('settings.sfx'), true), bgmBtn, iconBtn('◎', t('settings.vr'), false));
 new ResizeObserver(() => { const w = iconCloud.offsetWidth, h = iconCloud.offsetHeight; if (w) iconCloud.style.backgroundImage = `url(${cloudImage(w + 16, h + 10)})`; }).observe(iconCloud);
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => gearWrap.classList.toggle('open') }, '+'));
