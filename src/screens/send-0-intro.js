@@ -82,7 +82,7 @@ export default {
       showAt(0); timer = setTimeout(next, 4000);
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
     // ---- 꽃 이름표: 꽃다발이 도는 동안 작은 말풍선이 (색 없이) 꽃 이름을 달고 특정 꽃을 따라다닌다. 무작위로 나오고 동시에 최대 3개, 작아지지 않고 흐려지며 사라진다.
-    const TAG_MAX = 3, tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
+    const TAG_MAX = 4, tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
     const toScreen = (head, bq) => {   // 꽃머리 → 화면 좌표(뷰포트 px) + 다발 가운데보다 앞쪽인지
       const r = st.canvas.getBoundingClientRect(); V.copy(head.pos); bq.localToWorld(V); const wp = V.clone();
       V.project(st.camera); V2.set(0, 0.5, 0); bq.localToWorld(V2);
@@ -111,8 +111,8 @@ export default {
       requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); });
       tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 3200 + Math.random() * 2300, sx: p.x, sy: p.y });
     };
-    // 3.6초마다 60%로 나오고, 나올 때 35%는 하나 더, 거기서 또 15%는 하나 더(여러 개가 같이 나올 확률을 조금 올림, 최대 TAG_MAX개)
-    const tagLoop = setInterval(() => { if (Math.random() < 0.6){ spawnTag(); if (Math.random() < 0.35){ spawnTag(); if (Math.random() < 0.15) spawnTag(); } } }, 3600);
+    // 3.6초마다 65%로 나오고, 나올 때 40%는 하나 더, 거기서 25%는 또 하나, 거기서 15%는 또 하나(최대 TAG_MAX=4개)
+    const tagLoop = setInterval(() => { if (Math.random() < 0.65){ spawnTag(); if (Math.random() < 0.4){ spawnTag(); if (Math.random() < 0.25){ spawnTag(); if (Math.random() < 0.15) spawnTag(); } } } }, 3600);
     const followTags = () => {
       if (!cur || !cur.userData.bouquet) return; const now = performance.now();
       for (const tg of [...tags]){
