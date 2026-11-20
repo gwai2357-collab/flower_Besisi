@@ -6,6 +6,7 @@ import { layout } from './_kit.js';
 import { loadFlowerExamples, flowerObj } from '../scene3d/previews.js';
 import { setMode } from '../state.js';
 import { TIPS, FIRST_TIP } from '../data/tips.js';
+import { bubble } from '../scene3d/cloud.js';
 
 export default {
   id: 'send-0-intro', flow: 'send', title: '시작',
@@ -40,8 +41,10 @@ export default {
     const BASE_SCALE = 1.1;
     let order = [];   // 진입할 때 한 번 짠 무작위 순서를 그대로 되풀이해서 재생
     const showAt = n => {
+      clearTags();   // 꽃다발이 바뀌면 이름표도 모두 사라짐
       i = n % scenes.length; const s = scenes[order[i]](), sc = BASE_SCALE * (1 + Math.random() * 0.2);
-      s.obj.rotation.y = (-60 + Math.random() * 80) * Math.PI / 180;   // -60°~+20°: 계속 +방향으로 돌아서, 앞(풍성한 쪽)을 지나가는 시간이 길어지게 s.obj.scale.setScalar(sc); cur = s.obj;
+      // -60°~+20°: 계속 +방향으로 돌아서, 앞(풍성한 쪽)을 지나가는 시간이 길어지게
+      s.obj.rotation.y = (-60 + Math.random() * 80) * Math.PI / 180; s.obj.scale.setScalar(sc); cur = s.obj;
       // 작게 보이는 꽃다발(키·폭이 기준보다 작은 것, 특히 종이가방)은 그만큼 화면 위쪽으로 올린다
       s.obj.position.y = 0; s.obj.updateMatrixWorld(true);
       const bx = new THREE.Box3().setFromObject(s.obj), h = bx.max.y - bx.min.y, w = bx.max.x - bx.min.x;
@@ -61,7 +64,45 @@ export default {
       if (only != null){ order = exs.map((_, k) => k); showAt(+only || 0); return; }
       showAt(0); timer = setTimeout(next, 4000);
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
+    // ---- 꽃 이름표: 꽃다발이 도는 동안 작은 말풍선이 (색 없이) 꽃 이름을 달고 특정 꽃을 따라다닌다. 무작위로 나오고 동시에 최대 3개, 작아지지 않고 흐려지며 사라진다.
+    const TAG_MAX = 3, tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
+    const toScreen = (head, bq) => {   // 꽃머리 → 화면 좌표(뷰포트 px) + 다발 가운데보다 앞쪽인지
+      const r = st.canvas.getBoundingClientRect(); V.copy(head.pos); bq.localToWorld(V); const wp = V.clone();
+      V.project(st.camera); V2.set(0, 0.5, 0); bq.localToWorld(V2);
+      const front = wp.applyMatrix4(st.camera.matrixWorldInverse).z > V2.applyMatrix4(st.camera.matrixWorldInverse).z;
+      return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
+    };
+    const clearTags = () => { for (const tg of tags) tg.el.fadeOut(300); tags.clear(); };
+    const spawnTag = () => {
+      if (!cur || tags.size >= TAG_MAX || dragging) return;
+      const bq = cur.userData.bouquet, hs = cur.userData.heads; if (!bq || !hs || !hs.length) return;
+      const used = [...tags], cand = [];
+      for (const h of hs){
+        if (used.some(u => u.h.name === h.name || u.h === h)) continue;
+        const p = toScreen(h, bq), r = p.r;
+        if (!p.front || p.x < r.left + 30 || p.x > r.right - 30 || p.y < r.top + 110 || p.y > r.bottom - 270) continue;   // 화면 안쪽, 위 막대·아래 버튼을 피한 곳
+        if (used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 90)) continue;   // 다른 이름표와 겹치지 않게
+        cand.push({ h, p });
+      }
+      if (!cand.length) return;
+      const { h, p } = cand[Math.floor(Math.random() * cand.length)];
+      // 이름표 자리: 꽃의 오른쪽 위(공은 꽃 쪽으로 늘어짐). 오른쪽에 자리가 모자라면 왼쪽 위로(공도 뒤집어 꽃 쪽으로)
+      const estW = h.name.length * 12 + 24, right = p.x + 28 + estW <= p.r.right - 6, dir = right ? 1 : -1;
+      const el = bubble(h.name, { small: true, flip: !right }); el.style.opacity = '0'; ctx.root.append(el);
+      requestAnimationFrame(() => { el.snapTo(p.x + dir * (28 + estW / 2), p.y - 44); el.style.opacity = ''; });
+      tags.add({ el, h, dir, off: 28 + estW / 2, born: performance.now(), life: 3200 + Math.random() * 2300, sx: p.x, sy: p.y });
+    };
+    const tagLoop = setInterval(() => { if (Math.random() < 0.6) spawnTag(); }, 900);
+    const followTags = () => {
+      if (!cur || !cur.userData.bouquet) return; const now = performance.now();
+      for (const tg of [...tags]){
+        const p = toScreen(tg.h, cur.userData.bouquet); tg.sx = p.x; tg.sy = p.y;
+        if (now - tg.born > tg.life || !p.front || p.x < p.r.left + 20 || p.x > p.r.right - 20 || p.y < p.r.top + 50 || p.y > p.r.bottom - 220){ tg.el.fadeOut(); tags.delete(tg); continue; }
+        tg.el.setFollow(p.x + tg.dir * tg.off, p.y - 44);
+      }
+    };
     const offSpin = st.onFrame(dt => {
+      followTags();
       const c = st.content; if (c) c.rotation.y += dt * 0.35;   // 드래그와 상관없이 계속 도는 전체 움직임
       if (cur && cur.userData.update) cur.userData.update(dt, performance.now() / 1000, st.controls.getAzimuthalAngle());   // 리본 꼬리·쪽지 움직임
     });
@@ -78,6 +119,6 @@ export default {
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
-    return () => { alive = false; mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
+    return () => { alive = false; clearInterval(tagLoop); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
   },
 };

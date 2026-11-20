@@ -76,6 +76,9 @@ html { overflow-x: hidden; max-width: 100%; }
 .bubble.mini .btext { display: none; }
 .bubble.mini .bdots { display: block; }
 .bubble.grow { animation: bob 3.4s ease-in-out infinite, grow .4s cubic-bezier(.2, 1.5, .4, 1); }
+/* 작은 꼬리표 말풍선(꽃 이름): 꽃을 따라다니며 흐려지며 나타나고 사라짐 */
+.bubble.small { position: absolute; left: 0; top: 0; margin: 0; padding: 3px 9px; max-width: none; white-space: nowrap; font-size: calc(11px * var(--fs)); line-height: 1.2; pointer-events: none; cursor: default; z-index: 5; opacity: 1; transition: opacity .4s ease-out; }
+.bubble.small.fading { opacity: 0; }
 @keyframes grow { from { scale: .55; } to { scale: 1; } }
 @keyframes bob { 0%, 100% { translate: var(--sway, 0px) 0; } 50% { translate: var(--sway, 0px) -4px; } }
 

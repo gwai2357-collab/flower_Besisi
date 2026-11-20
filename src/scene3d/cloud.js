@@ -96,14 +96,15 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
       // 구름의 원래(펼친) 자리 = 지금 보이는 위치에서 현재 이동량을 뺀 값
       const r = b.getBoundingClientRect(), hx = r.left + r.width / 2 - b.__tx, hy = r.top + r.height / 2 - b.__ty;
       let gx = 0, gy = 0;
-      if (mini && anchorFn){ const tg = anchorFor(w, h); gx = tg.x - hx; gy = tg.y - hy; }
-      spring(b, '__tx', gx, 14, dt); spring(b, '__ty', gy, 14, dt);
+      if (b.__follow){ gx = b.__follow.x - hx; gy = b.__follow.y - hy; }   // 꼬리표 말풍선: 따라갈 꽃의 화면 자리
+      else if (mini && anchorFn){ const tg = anchorFor(w, h); gx = tg.x - hx; gy = tg.y - hy; }
+      const kb = b.__small ? 10 : 14; spring(b, '__tx', gx, kb, dt); spring(b, '__ty', gy, kb, dt);
       b.style.transform = Math.abs(b.__tx) + Math.abs(b.__ty) < 0.05 ? '' : `translate(${b.__tx.toFixed(2)}px, ${b.__ty.toFixed(2)}px)`;
       // 연결 공: 구름 기본 위치(구름 가운데 + 오프셋)를 목표로, 첫 공은 구름을, 둘째 공은 첫 공을 천천히 뒤따름
       let tgx = b.__tx, tgy = b.__ty;   // 첫 공은 구름의 이동량을, 둘째 공은 첫 공의 이동량을 용수철로 뒤따름 (절대 이동량 기준)
-      if (b.__bs == null) b.__bs = 1; spring(b, '__bs', mini ? 1 : 1.35, 16, dt);   // 말풍선이 펼쳐지면 공도 조금 커지고, 접히면 다시 줄어듦
+      if (b.__bs == null) b.__bs = 1; spring(b, '__bs', mini || b.__small ? 1 : 1.35, 16, dt);   // 말풍선이 펼쳐지면 공도 조금 커지고, 접히면 다시 줄어듦
       b.__balls.forEach((ball, i) => {
-        const base = BALL[i], bx = base.dx * w, by = h / 2 + base.gy, kk = i ? 34 : 46;
+        const base = BALL[i], bx = base.dx * (b.__flip ? -1 : 1) * w, by = h / 2 + base.gy, kk = i ? 34 : 46;
         spring(ball, 'qx', tgx, kk, dt); spring(ball, 'qy', tgy, kk, dt);
         ball.el.style.transform = `translate(${(bx + ball.qx - b.__tx).toFixed(2)}px, ${(by + ball.qy - b.__ty).toFixed(2)}px) scale(${b.__bs.toFixed(3)})`;   // 부모(구름)가 이미 b.__tx 만큼 움직였으니 차이만 더함
         tgx = ball.qx; tgy = ball.qy;
@@ -167,8 +168,9 @@ function eraseInto(node, totalMs = 500){
 // ---------- 말풍선 요소 ----------
 // bubble(html): 펼쳐 있으면 글씨가 보이고, 작아지면(mini) "···"만 남아 3D 물체 옆을 떠다닌다.
 // 누르면: 떠 있던 자리에서 원래 자리로 슉 움직이며 좌우로 넓어지고, 글씨가 한 글자씩 나온다. 처음엔 펼쳐 있다가 7초 뒤 또는 3D를 만지면 접힘.
-export function bubble(html){
-  const el = document.createElement('div'); el.className = 'bubble';
+// opts.small: 작은 꼬리표 말풍선(꽃 이름 등). 접히지 않고, 누를 수 없고, 사라질 땐 작아지지 않고 흐려지며 사라진다(fadeOut). 위치는 setFollow(x, y)로 정한 자리(화면 좌표)를 용수철로 따라다니고, 공은 그 뒤를 따라옴.
+export function bubble(html, opts = {}){
+  const el = document.createElement('div'); el.className = 'bubble' + (opts.small ? ' small' : ''); el.__small = !!opts.small; el.__flip = !!opts.flip;   // flip: 공이 오른쪽 아래로(꽃이 말풍선의 오른쪽에 있을 때)
   const cv = document.createElement('canvas'); cv.className = 'bg3d';
   const text = document.createElement('div'); text.className = 'btext'; text.innerHTML = html;
   const dots = document.createElement('div'); dots.className = 'bdots'; dots.textContent = '···';
@@ -209,8 +211,16 @@ export function bubble(html){
     collapseTimer = setTimeout(() => { endCollapse(); text.innerHTML = html0; el.classList.add('mini'); }, D + 30);
   };
   el.say = h => { html0 = h; text.innerHTML = h; if (el.classList.contains('mini')) el.setMini(false); else { el.type(); arm(); } };
-  el.addEventListener('click', () => el.setMini(!el.classList.contains('mini')));
+  if (el.__small){
+    el.setFollow = (x, y) => { el.__follow = { x, y }; };
+    // 지금 자리에서 가만히 있다가 목표로 가는 게 아니라, 처음부터 목표 자리에 나타나게 함(떠오르듯 흐리게 나타남)
+    el.snapTo = (x, y) => {
+      el.__tx = el.__ty = 0; el.style.transform = ''; const r = el.getBoundingClientRect(); el.__tx = x - (r.left + r.width / 2); el.__ty = y - (r.top + r.height / 2);
+      el.__balls.forEach(b => { b.qx = el.__tx; b.qy = el.__ty; }); el.__follow = { x, y };
+    };
+    el.fadeOut = (ms = 450) => { if (el.__fading) return; el.__fading = true; el.classList.add('fading'); setTimeout(() => { el.remove(); bubbles.delete(el); }, ms); };
+  } else el.addEventListener('click', () => el.setMini(!el.classList.contains('mini')));
   bubbles.add(el);
-  arm();
+  if (!el.__small) arm();
   return el;
 }

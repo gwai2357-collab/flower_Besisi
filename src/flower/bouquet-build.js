@@ -130,11 +130,11 @@ function paperSheet(a0, a1, rBot, rTop, yBot, H0, rng, amp=0.07, mat=PAPER){
 }
 
 const BOUQUET_Y = 0.06;   // 다발을 장면에 놓는 높이. 월드 좌표를 쓰는 클리핑 평면이 이 값을 더해야 가방 바닥과 맞음
-let triCount = 0; const clips = [];
+let triCount = 0; const clips = []; const heads = [];   // 송이마다 꽃머리 자리(다발 좌표). 꽃망울(besisi)의 꽃 이름 말풍선이 따라다닐 때 씀. 모양에는 영향 없음
 function buildBouquet(){
   const group = new THREE.Group(), N = items.length;
   const phiMax = 0.5 + 0.35*Math.min(1, N/45);
-  triCount = 0; CURL = layout.curl; tails.length = 0; clips.length = 0;
+  triCount = 0; CURL = layout.curl; tails.length = 0; clips.length = 0; heads.length = 0;
   const grow = Math.min(1, N/45), roleN = {}, roleI = {};
   for (const it of items) roleN[ROLE[it.species]] = (roleN[ROLE[it.species]]||0) + 1;
   // 같은 종 뭉치기(layout.cluster 0~1, 기본 0 = 예전 배치): 역할 띠 안에서 종마다 자기 '터'(중심)를 정해 주고, 그 종의 꽃들을 그 둘레에 작은 나선으로 모은다.
@@ -224,6 +224,7 @@ function buildBouquet(){
     const bottom = new V3(-d.x*0.04+(rng()-.5)*0.015, TIE.y-0.32, -d.z*0.04+(rng()-.5)*0.015);
     const mid = TIE.clone().addScaledVector(d, L*0.55).addScaledVector(hd, L*0.07*CURL).add(new V3((rng()-.5)*0.03, 0, (rng()-.5)*0.03));
     if (role !== 'back') tipYs.push(tip.y);
+    heads.push({ species: it.species, role, pos: tip.clone() });
     const curve = new THREE.CatmullRomCurve3([bottom, TIE.clone().addScaledVector(d,0.012), mid, tip]);
     const m = T.build(it, rng, curve);
     triCount += m.geometry.attributes.position.count/3;
@@ -242,6 +243,7 @@ function buildBouquet(){
     const clip = new THREE.Plane(new V3(0, 1, 0), -(y0 + 0.004)); clips.push({ plane:clip, local:clip.clone() });   // 클리핑 평면은 월드 좌표: 다발이 BOUQUET_Y만큼 올라가 있으니 더해야 가방 바닥과 맞음
     const bagFl = snappable(new THREE.MeshStandardMaterial({ vertexColors:true, flatShading:true, side:THREE.DoubleSide, roughness:0.85, clippingPlanes:[clip] }));
     group.children.slice().forEach(m => { if (m.isMesh){ m.position.y -= drop; m.material = bagFl; } });
+    heads.forEach(h => { h.pos.y -= drop; });
     const add = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; group.add(m); return m; };
     add(new THREE.PlaneGeometry(bw, bh), bagM, 0, y0 + bh/2, bd/2);                    // 앞
     add(new THREE.PlaneGeometry(bw, bh), bagM, 0, y0 + bh/2, -bd/2);                   // 뒤
@@ -375,9 +377,14 @@ export function renderFlowerBouquet(ex, opts = {}){
   for (const k of Object.keys(layout)) delete layout[k];
   Object.assign(layout, DEFAULT_LAYOUT, LEGACY, ex.layout || {}); if (opts.wrap) layout.wrap = opts.wrap;
   const g = buildBouquet();
+  // 꽃 이름 말풍선용: 송이마다 (이름, 꽃머리 자리). 이름은 색을 뺀 꽃 이름(예: '스카비오사 (와인색)' → '스카비오사'). 소재(잎·풀)는 뺀다.
+  const hs = heads.map(h => { const d = DESIGNS[h.species], T = TYPES[h.species];
+    const isFlower = d ? (d.category === 'flower' || (d.template === 'single-head' && d.category !== 'foliage')) : h.role !== 'back';
+    const name = isFlower ? String((d && d.name) || (T && T.label) || '').replace(/\s*[-(（].*$/, '').trim() : '';
+    return name ? { name, pos: h.pos.clone() } : null; }).filter(Boolean);
   for (const id in saved){ if (saved[id]) registerDesign(saved[id]); else { delete DESIGNS[id]; delete TYPES[id]; delete ROLE[id]; delete headRCache[id]; } }
   const tl = tails.slice(), cl = clips.slice(), nm = noteMesh, tp = tagPivot; let lastAz = null; const windK = opts.wind ?? 0.5;
-  g.userData = { noteMesh:nm, tagPivot:tp, tris:triCount, update(dt, t, az = 0){
+  g.userData = { noteMesh:nm, tagPivot:tp, tris:triCount, heads:hs, update(dt, t, az = 0){
     g.updateWorldMatrix(true, false);
     for (const c of cl) c.plane.copy(c.local).applyMatrix4(g.matrixWorld);   // 가방 아래로 빠진 줄기를 자르는 평면을 다발 좌표에서 월드로
     dt = Math.min(dt, 0.05);

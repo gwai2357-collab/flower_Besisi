@@ -82,9 +82,14 @@ export function renderFlowerBouquet(ex, opts = {}){
   for (const k of Object.keys(layout)) delete layout[k];
   Object.assign(layout, DEFAULT_LAYOUT, LEGACY, ex.layout || {}); if (opts.wrap) layout.wrap = opts.wrap;
   const g = buildBouquet();
+  // 꽃 이름 말풍선용: 송이마다 (이름, 꽃머리 자리). 이름은 색을 뺀 꽃 이름(예: '스카비오사 (와인색)' → '스카비오사'). 소재(잎·풀)는 뺀다.
+  const hs = heads.map(h => { const d = DESIGNS[h.species], T = TYPES[h.species];
+    const isFlower = d ? (d.category === 'flower' || (d.template === 'single-head' && d.category !== 'foliage')) : h.role !== 'back';
+    const name = isFlower ? String((d && d.name) || (T && T.label) || '').replace(/\s*[-(（].*$/, '').trim() : '';
+    return name ? { name, pos: h.pos.clone() } : null; }).filter(Boolean);
   for (const id in saved){ if (saved[id]) registerDesign(saved[id]); else { delete DESIGNS[id]; delete TYPES[id]; delete ROLE[id]; delete headRCache[id]; } }
   const tl = tails.slice(), cl = clips.slice(), nm = noteMesh, tp = tagPivot; let lastAz = null; const windK = opts.wind ?? 0.5;
-  g.userData = { noteMesh:nm, tagPivot:tp, tris:triCount, update(dt, t, az = 0){
+  g.userData = { noteMesh:nm, tagPivot:tp, tris:triCount, heads:hs, update(dt, t, az = 0){
     g.updateWorldMatrix(true, false);
     for (const c of cl) c.plane.copy(c.local).applyMatrix4(g.matrixWorld);   // 가방 아래로 빠진 줄기를 자르는 평면을 다발 좌표에서 월드로
     dt = Math.min(dt, 0.05);
