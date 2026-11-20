@@ -236,3 +236,12 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 
 /* 보내러 갔다 되돌아온 뒤: 포즈도 고칠 수 없다 */
 .charopts.final { display: none; }
+
+/* 기본 닉네임: 회색 + 깜박이는 커서(직접 입력하기 전까지) */
+.nickwrap { position: relative; flex: 1; min-width: 0; }
+.nickwrap .field { width: 100%; }
+.field.auto { color: #a99ea3; }
+.sheet.locked .field.auto { color: var(--ink); -webkit-text-fill-color: var(--ink); opacity: 1; }
+.nick-caret { position: absolute; top: 50%; width: 3px; height: 1.25em; margin-top: -.625em; background: var(--ink); pointer-events: none; animation: nickblink 1s steps(1) infinite; }
+.field:focus + .nick-caret { display: none !important; }
+@keyframes nickblink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
