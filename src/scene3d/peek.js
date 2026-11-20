@@ -9,7 +9,7 @@ const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const easeOut = x => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };   // 감속하며 슬그머니 다가옴(넘치지 않음)
 const easeIn = x => { x = Math.min(1, Math.max(0, x)); return x * x; };   // 퇴장: 점점 빨라지며 휙
 
-export function createPeeker(st, specs, { period = 7500, chance = 0.5, hold = [1500, 2600], max = 2, topChance = 0.15, pairChance = 0.3, boost = () => 1 } = {}){   // boost(): 지금 확률에 곱할 값(예: 송이다발이 나오는 동안 올림)
+export function createPeeker(st, specs, { period = 7500, chance = 0.5, hold = [1500, 2600], max = 2, topChance = 0.15, pairChance = 0.3, boost = () => 1, onTap = null } = {}){   // boost(): 지금 확률에 곱할 값(예: 송이다발이 나오는 동안 올림)
   if (!specs.length) return { dispose(){} };
   const cam = st.camera; if (!cam.parent) st.scene.add(cam);   // 카메라 아래에 달린 물체도 그려지게
   const root = new THREE.Group(); cam.add(root);
@@ -55,6 +55,14 @@ export function createPeeker(st, specs, { period = 7500, chance = 0.5, hold = [1
     }
   });
   // 한 번 나올 때 pairChance 확률로 바로 한 명 더(두 명이 같이 나옴)
+  // 나와 있는 캐릭터를 '톡' 누르면 onTap(캐릭터 목록 번호). 드래그하다가 손이 캐릭터 위에서 떨어진 것은 무대가 탭으로 치지 않으므로(움직임 8px 이상) 자연히 무시된다.
+  const offTap = onTap ? st.onTap(e => {
+    const hit = st.pick(e, list.map(c => c.pivot)); if (!hit) return;
+    let o = hit.object; while (o && !list.some(c => c.pivot === o)) o = o.parent;
+    const c = list.find(x => x.pivot === o); if (!c) return;
+    const t = performance.now() - c.t0; if (t > c.in + c.stay) return;   // 들어가는 중이면 무시
+    onTap(c);
+  }) : () => {};
   const timer = setInterval(() => { const b = boost(); if (list.length < max && Math.random() < Math.min(1, chance * b)){ spawn(); if (list.length < max && Math.random() < Math.min(1, pairChance * b)) spawn(); } }, period);
-  return { dispose(){ clearInterval(timer); off(); while (list.length) dispose1(list.pop()); cam.remove(root); } };
+  return { dispose(){ clearInterval(timer); off(); offTap(); while (list.length) dispose1(list.pop()); cam.remove(root); } };
 }
