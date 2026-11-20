@@ -102,7 +102,7 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
       // 연결 공: 구름 기본 위치(구름 가운데 + 오프셋)를 목표로, 첫 공은 구름을, 둘째 공은 첫 공을 천천히 뒤따름
       let tgx = b.__tx, tgy = b.__ty;   // 첫 공은 구름의 이동량을, 둘째 공은 첫 공의 이동량을 용수철로 뒤따름 (절대 이동량 기준)
       b.__balls.forEach((ball, i) => {
-        const base = BALL[i], bx = base.dx * w, by = h / 2 + base.gy, kk = i ? 11 : 16;
+        const base = BALL[i], bx = base.dx * w, by = h / 2 + base.gy, kk = i ? 22 : 30;
         spring(ball, 'qx', tgx, kk, dt); spring(ball, 'qy', tgy, kk, dt);
         ball.el.style.transform = `translate(${(bx + ball.qx - b.__tx).toFixed(2)}px, ${(by + ball.qy - b.__ty).toFixed(2)}px)`;   // 부모(구름)가 이미 b.__tx 만큼 움직였으니 차이만 더함
         tgx = ball.qx; tgy = ball.qy;
