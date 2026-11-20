@@ -4,7 +4,7 @@ import { el, toast } from './ui.js';
 import { t } from './strings.js';
 import { mountDev } from './dev.js';
 import { setBubbleAnchor } from './scene3d/cloud.js';
-import { createCardPop } from './scene3d/cardpop.js';
+import { createCardPop, LINK_URL } from './scene3d/cardpop.js';
 import { screens } from './screens/index.js';
 import { decodeGift, seedDemo } from './state.js';
 import { LOGO_SVG } from './logo.js';
@@ -28,11 +28,19 @@ const ICONS = {
   live: '<g transform="rotate(-18 6 6)"><path fill-rule="evenodd" d="M3 0h6v12H3zM4 1v8h4V1z"/><path d="M5 10h2v1H5z"/></g>',
   info: '<path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/>',
 };
-const iconBtn = (kind, label, on, handler) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: handler ? () => handler(b) : () => { toast(t('settings.soon')); } }); b.innerHTML = `<svg viewBox="0 0 12 12" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${ICONS[kind]}</svg>`; return b; };   // handler 가 있으면 '준비 중' 대신 그걸 한다   // handler 가 있으면 '준비 중' 대신 그걸 한다
+// 네모 픽셀 글자(5×7 칸) — EN/KR 버튼용
+const GLYPH = { E: ['11111','10000','10000','11110','10000','10000','11111'], N: ['10001','11001','10101','10101','10011','10001','10001'],
+  K: ['10001','10010','10100','11000','10100','10010','10001'], R: ['11110','10001','10001','11110','10100','10010','10001'] };
+const word = w => [...w].map((ch, i) => GLYPH[ch].map((row, y) => [...row].map((v, x) => v === '1' ? `M${i * 6 + x} ${y}h1v1h-1z` : '').join('')).join('')).join('');
+ICONS.en = `<path d="${word('EN')}"/>`; ICONS.kr = `<path d="${word('KR')}"/>`;
+const iconBtn = (kind, label, on, handler) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: handler ? () => handler(b) : () => { toast(t('settings.soon')); } }); b.innerHTML = `<svg viewBox="${kind === 'en' || kind === 'kr' ? '0 0 11 7' : '0 0 12 12'}" width="${kind === 'en' || kind === 'kr' ? 26 : 24}" height="${kind === 'en' || kind === 'kr' ? 17 : 24}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${ICONS[kind]}</svg>`; return b; };   // handler 가 있으면 '준비 중' 대신 그걸 한다   // handler 가 있으면 '준비 중' 대신 그걸 한다
 const bgmBtn = iconBtn('bgm', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast('음악을 켜지 못했어요'); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
 installButtonSounds();   // 첫 터치에서 소리 켜기 + 버튼 기본 효과음
 const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle('off'); const on = !b.classList.contains('off'); sfx.setEnabled(on); if (on) sfx.play('chipOn'); });   // 🔊: 효과음 켜기/끄기
-iconCloud.append(sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
+// EN ↔ KR: 번역 준비용 버튼. 지금은 글자만 바뀌고 문서 언어(lang)와 'langchange' 이벤트만 알림.
+let lang = 'ko';
+const langBtn = iconBtn('en', 'English / 한국어', true, b => { lang = lang === 'ko' ? 'en' : 'ko'; b.firstChild.innerHTML = ICONS[lang === 'ko' ? 'en' : 'kr']; document.documentElement.lang = lang; dispatchEvent(new CustomEvent('langchange', { detail: lang })); sfx.play('tab'); });
+iconCloud.append(langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => gearWrap.classList.toggle('open') }, '+'));
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)
 topbar.append(el('div', { class: 'left' }, logoSpot, backBtn), gearWrap);
@@ -57,7 +65,7 @@ const SFX_VOL = 1.5;
 const card = createCardPop();
 const creditDim = el('div', { class: 'creditoverlay', onclick: () => closeCredits() });
 document.body.insertBefore(creditDim, card.canvas);
-card.canvas.addEventListener('click', () => closeCredits());
+card.canvas.addEventListener('click', e => { if (card.hitLink(e)) window.open(LINK_URL, '_blank', 'noopener'); else closeCredits(); });
 function openCredits(){ creditsOpen = true; creditDim.classList.add('show'); card.open(); sfx.play('cardOpen'); setBgmLevel(0.2); sfx.setVolume(SFX_VOL * 0.5); gearWrap.classList.remove('open'); }
 function closeCredits(){ if (!creditsOpen) return; creditsOpen = false; creditDim.classList.remove('show'); card.close(); setBgmLevel(bgmLevel); sfx.setVolume(SFX_VOL); }
 const root = el('div', { id: 'screen' });

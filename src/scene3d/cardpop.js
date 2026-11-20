@@ -4,15 +4,20 @@ import { makeLetter, CW, CH } from './letter.js';
 import { LOGO_SVG } from '../logo.js';
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+export const LINK_URL = 'https://www.instagram.com/new___heon_?fqnt=MTc5OGVnb2Q3OW50OQ%3D%3D&utm_source=qr';
+const LINK = { x0: 116, y0: 164, x1: 396, y1: 210 };   // 편지 그림 안에서 버튼 자리(512×708 기준)
 const FONT = '"DOSSaemmul", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif';
 
 // 펼친 카드 한 장(512×708)에 올릴 그림: 로고 + 크레딧 + 한 마디. 편지지 색은 letterCanvas 가 먼저 칠하므로 여기는 투명 배경.
 function creditsImage(logoImg, done){
   const c = document.createElement('canvas'); c.width = 512; c.height = 708; const x = c.getContext('2d');
   x.fillStyle = '#2a1e18'; x.textAlign = 'center'; x.textBaseline = 'top';
-  if (logoImg) x.drawImage(logoImg, 206, 52, 100, 100);
+  if (logoImg) x.drawImage(logoImg, 216, 26, 80, 80);
   x.font = `32px ${FONT}`;
-  ['제작: @new___heon_', '클로드', '폰트: 도스 샘물', '음원: '].forEach((l, i) => x.fillText(l, 256, 176 + i * 40));
+  x.fillText('제작:', 256, 120);
+  x.fillStyle = '#2a1e18'; x.fillRect(LINK.x0, LINK.y0, LINK.x1 - LINK.x0, LINK.y1 - LINK.y0);   // @계정 은 누르는 검정 버튼
+  x.fillStyle = '#ffffff'; x.fillText('@new___heon_', 256, LINK.y0 + 6); x.fillStyle = '#2a1e18';
+  ['클로드', '폰트: 도스 샘물', '음원: '].forEach((l, i) => x.fillText(l, 256, 226 + i * 36));
   x.font = `24px ${FONT}`; x.fillStyle = 'rgba(42,30,24,.7)'; x.fillText('제작자의 한 마디', 256, 392);
   x.fillStyle = '#2a1e18';
   ['이 이야기가 결국에는 꽃집에 가서', '소중한 사람을 위한 꽃다발을 사는', '것으로 이어지면 좋겠습니다.'].forEach((l, i) => x.fillText(l, 256, 440 + i * 40));
@@ -42,6 +47,12 @@ export function createCardPop(){
   const letter = makeLetter({ text: '', paper: '#fbf7ee' });
   const g = new THREE.Group(); letter.group.position.y = -CH / 2; g.add(letter.group); scene.add(g);
   letter.open(0);
+  // 표지: 꽃다발 속 카드와 같은 'for you' 면
+  const cvc = document.createElement('canvas'); cvc.width = 512; cvc.height = 352; { const x = cvc.getContext('2d');
+    x.fillStyle = '#fbf7ee'; x.fillRect(0, 0, 512, 352); x.strokeStyle = '#d2c3ae'; x.lineWidth = 10; x.strokeRect(24, 24, 464, 304);
+    x.fillStyle = '#6b5a4e'; x.textAlign = 'center'; x.font = 'italic 600 88px Georgia, serif'; x.fillText('for you', 256, 200); }
+  const coverTex = new THREE.CanvasTexture(cvc); coverTex.colorSpace = THREE.SRGBColorSpace; coverTex.magFilter = THREE.NearestFilter;
+  letter.group.traverse(o => { if (o.isMesh && o.material && !o.material.map){ o.material.map = coverTex; o.material.color.set('#ffffff'); o.material.needsUpdate = true; } });
   let logo = null;
   const im = new Image(); im.onload = () => { logo = im; refreshPaper(); }; im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(LOGO_SVG);
   function refreshPaper(){ creditsImage(logo, img => letter.setPaper({ text: '', paper: '#fbf7ee', drawing: img })); }
@@ -49,7 +60,7 @@ export function createCardPop(){
 
   function resize(){
     const W = innerWidth, H = innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H;
-    const h = 420, w = Math.max(16, Math.round(h * camera.aspect)); rt.setSize(w, h); postMat.uniforms.uSize.value.set(w, h);
+    const h = 640, w = Math.max(16, Math.round(h * camera.aspect)); rt.setSize(w, h); postMat.uniforms.uSize.value.set(w, h);
     const tf = Math.tan(camera.fov * Math.PI / 360);
     const dH = (CH * 2 * 1.2) / (2 * tf), dW = (CW * 1.25) / (2 * tf * camera.aspect);   // 펼친 카드가 화면에 들어오는 거리
     camera.position.set(0, 0, Math.max(dH, dW)); camera.updateProjectionMatrix();
@@ -71,6 +82,19 @@ export function createCardPop(){
   };
   return {
     canvas,
+    // 눌린 자리가 @계정 버튼이면 true (펼쳐진 뒤에만)
+    hitLink(e){
+      if (state !== 'open') return false;
+      const r = canvas.getBoundingClientRect(), ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, camera);
+      for (const h of ray.intersectObject(letter.group, true)){
+        if (!h.uv || !h.object.material.map || h.object.material.map === coverTex) continue;
+        const cx = h.uv.x * 512, top = h.object === letter.group.children[0] ? false : true;   // 첫 자식 = 아래 절반(안쪽), 나머지 중 맵 있는 것 = 위 절반
+        const cy = top ? (1 - (0.5 + 0.5 * h.uv.y)) * 708 : (1 - 0.5 * h.uv.y) * 708;
+        return cx >= LINK.x0 && cx <= LINK.x1 && cy >= LINK.y0 && cy <= LINK.y1;
+      }
+      return false;
+    },
     get isOpen(){ return state === 'opening' || state === 'open'; },
     open(){ if (state === 'opening' || state === 'open') return; resize(); canvas.style.display = 'block'; state = 'opening'; t0 = performance.now(); cancelAnimationFrame(raf); frame(); },
     close(cb){ if (state === 'closing' || state === 'closed') return; state = 'closing'; onClosed = cb; t0 = performance.now(); },
