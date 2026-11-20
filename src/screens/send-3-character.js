@@ -18,7 +18,7 @@ export default {
     // 캐릭터는 살짝 아래로 내려 상반신 경계가 선택 바에 조금 가리게. 드래그·핀치줌으로 확대 가능
     // 몸집이 큰 친구(공룡·코끼리 등)는 아주 조금 줄이고(최대 12%), 하반신 경계(몸 맨 아래)가 아래 패널 위쪽 가장자리에 살짝 가리도록 위아래 자리를 맞춘다.
     const THREE = ctx.stage.THREE;
-    // 스크롤을 내리면(compact) 패널이 낮아지고 캐릭터가 조금(12%) 작아진다. 패널이 낮아지는 동안(0.6초) 캐릭터 맨 아래가 패널 윗선 뒤에 있도록 계속 맞춘다.
+    // 스크롤을 내리면(compact) 패널이 위로 올라와 넓어지고 캐릭터가 조금(20%) 작아진다. 패널이 낮아지는 동안(0.6초) 캐릭터 맨 아래가 패널 윗선 뒤에 있도록 계속 맞춘다.
     let compact = false, compactK = 1, fitUntil = 0, locked = false;
     const sizeScale = obj => { obj.scale.setScalar(1); obj.updateMatrixWorld(true); const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()), m = Math.max(s.y, s.x); return 1 - 0.12 * Math.max(0, Math.min(1, (m - 1.1) / 0.45)); };
     const fitBottom = obj => {
@@ -102,14 +102,16 @@ export default {
     const sheetEl = L.addSheet([
       el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, kinds, opts, sendBtn, nextBtn], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns();
-    sheetEl.addEventListener('scroll', () => {   // 스크롤을 내리면 패널이 낮아지고 캐릭터가 작아짐(위로 되돌아오면 원래대로). 경계값을 두 개 둬서 떨리지 않게
+    // 꽃 보내러 갔다 되돌아왔을 때: 이미 확정한 캐릭터는 다시 바꿀 수 없게 잠금 상태로 연다
+    if (state.character.confirmed){ setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]); lockUI(); syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight }))); }
+    sheetEl.addEventListener('scroll', () => {   // 스크롤을 내리면 패널이 올라오고 캐릭터가 작아짐(위로 되돌아오면 원래대로). 경계값을 두 개 둬서 떨리지 않게
       const y = sheetEl.scrollTop, want = compact ? y > 6 : y > 50; if (want === compact) return;
       compact = want; sheetEl.classList.toggle('compact', compact); fitUntil = performance.now() + 700;
     });
     new MutationObserver(() => { fitUntil = performance.now() + 700; }).observe(sheetEl, { attributes: true, attributeFilter: ['class'] });   // 패널이 내려가거나 올라올 때도 맞춤
     const offFrame = ctx.stage.onFrame(dt => {
       const c = ctx.stage.content; if (!c || c.userData.baseScale == null) return;
-      compactK += ((compact ? 0.88 : 1) - compactK) * Math.min(1, dt * 8); c.scale.setScalar(c.userData.baseScale * compactK);
+      compactK += ((compact ? 0.8 : 1) - compactK) * Math.min(1, dt * 8); c.scale.setScalar(c.userData.baseScale * compactK);
       if (performance.now() < fitUntil) fitBottom(c);
     });
     return () => { offFrame(); cancelAnimationFrame(askRaf); if (askEl) askEl.remove(); L.dispose(); };

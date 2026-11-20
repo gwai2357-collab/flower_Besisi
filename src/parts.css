@@ -185,7 +185,8 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .btn:active::before, .iconbtn:active::before { background: var(--dk25), #f4e8ec; }
 .btn.primary:active::before { background: var(--dk25), #2b1d22; }
 .btn.ghost { clip-path: none; background: none; box-shadow: none; }
-.btn.ghost::before { display: none; }
+.btn.ghost::before { display: none; }
+
 
 /* 되돌리기(↶): 책갈피처럼 패널 윗선에 바로 붙는 탭. 윤곽선 없이 패널과 같은 바탕(디더 포함), 위쪽 모서리만 도트 계단, 아래쪽은 평평해서 패널과 이어진다. */
 .btn.sheet-float { position: absolute; }
@@ -205,9 +206,15 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 
 /* 왼쪽 위 뒤로가기(‹): 클래스(square)가 없는 옛 화면 코드에서도 네모 디더 버튼이 되도록 위치로 지정 */
 .topbar .left .iconbtn { border-radius: 0; clip-path: polygon(0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, calc(100% - 6px) 100%, calc(100% - 6px) calc(100% + 2px), 6px calc(100% + 2px), 6px 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
-.topbar .left .iconbtn::before { clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+.topbar .left .iconbtn::before { clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+
 
 /* 캐릭터 꾸미기: 스크롤을 내리면 패널이 낮아지고(compact), 확정 뒤에는 포즈 선택만 남긴다(locked) */
-.sheet.compact:not(.collapsed) { height: calc(var(--panel-h) * 0.62); }
+.sheet.compact:not(.collapsed) { height: calc(var(--panel-h) * 1.55); }   /* 스크롤을 내리면 하단 패널이 위로 올라와 넓어진다 */
 .charopts.locked .seg.tabs, .charopts.locked .swatches, .charopts.locked .chips, .charopts.locked .row, .charopts.locked .wideBtn, .charopts.locked #reshuffle { display: none; }
 .charopts.locked .lbl:not(.keep-pose), .charopts.locked .seg:not(.keep-pose) { display: none; }
+
+/* 꾸미기 카테고리 막대(얼굴·머리·몸·소품): 전체에 검은 획을 둘러 위계를 나눈다 */
+.charopts .seg.tabs { border: 2px solid #000; border-radius: 10px; padding: 2px; box-shadow: 0 2px 0 #000; }
+.charopts .seg.tabs button { border-radius: 6px; }
+.charopts .seg.tabs button.on { box-shadow: none; outline: 2px solid #000; outline-offset: -2px; }
