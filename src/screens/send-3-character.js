@@ -113,7 +113,7 @@ export default {
     const confirmBtn = el('button', { class: 'btn primary', onclick: () => askConfirm(confirmBtn, doConfirm) }, t('send.character.confirm'));
     // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 아래 큰 버튼이 '꽃 보내러 가기'로 바뀐다
     const row = el('div', { class: 'row', style: { margin: '8px 0' } },
-      el('button', { class: 'btn', onclick: () => { snap(); update(s => { s.character.look = randomSpec(); s.character.confirmed = false; }); change(); } }, '🎲 ' + t('send.character.random')),
+      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); snap(); update(s => { s.character.look = randomSpec(); s.character.confirmed = false; }); change(); } }, '🎲 ' + t('send.character.random')),
       confirmBtn,
       el('span', { class: 'spacer' }),
       el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => saveImage() }, '⬇ ' + t('send.character.save')));
