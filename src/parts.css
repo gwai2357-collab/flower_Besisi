@@ -259,3 +259,6 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .gearwrap > .iconbtn.gear::before { display: none; }
 .gearwrap > .iconbtn.gear:active { transform: none; opacity: .6; }
 .gearwrap.open > .iconbtn.gear { transform: rotate(45deg); }
+
+/* 흰 글자·기호 아래의 얇은 짙은 그림자 */
+.backbtn, .gearwrap > .iconbtn.gear { filter: drop-shadow(0 1.5px 0 rgba(23,15,18,.9)); }

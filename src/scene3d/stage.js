@@ -37,6 +37,8 @@ export function createStage(host, opts = {}){
         // 배경색 → 로고(선명한 원래 해상도) → 3D 물체 순으로 겹친다: 로고가 꽃·캐릭터 뒤에 가려진다(말풍선은 화면 위 DOM 이라 로고 위에 그려진다)
         vec4 s=texture2D(tDiffuse,vUv); vec3 base=uBg;
         if(uLogoOn>0.5){ vec2 q=(vec2(vUv.x*uScreen.x,(1.0-vUv.y)*uScreen.y)-uLogoRect.xy)/uLogoRect.zw;
+          vec2 qs=q-vec2(0.0,2.0/uLogoRect.w);   // 얇은 짙은 그림자: 로고를 2px 아래로 옮겨 먼저 칠한다
+          if(qs.x>=0.0&&qs.x<=1.0&&qs.y>=0.0&&qs.y<=1.0) base=mix(base,vec3(0.005,0.003,0.004),0.9*texture2D(tLogo,vec2(qs.x,1.0-qs.y)).a);
           if(q.x>=0.0&&q.x<=1.0&&q.y>=0.0&&q.y<=1.0) base=mix(base,uLogoCol,texture2D(tLogo,vec2(q.x,1.0-q.y)).a); }
         gl_FragColor=vec4(mix(base,s.rgb,s.a),1.0);
         #include <colorspace_fragment>
