@@ -147,7 +147,8 @@ export default {
     const tipMo = new MutationObserver(() => {
       clearTimeout(tipTimer);
       if (!L.bubbleEl.classList.contains('mini') || opts.classList.contains('final')) return;
-      tipTimer = setTimeout(() => { if (alive && !opts.classList.contains('final')){ L.bubbleEl.__autoMs = 7000; L.say(nextTip()); } }, firstDone ? 22500 : 4500); firstDone = true;
+      const tryTip = () => { if (!alive || opts.classList.contains('final')) return; if (compact){ tipTimer = setTimeout(tryTip, 1500); return; } L.bubbleEl.__autoMs = 7000; L.say(nextTip()); };   // 하단바가 올라와 있는 동안은 TIP 을 띄우지 않고, 내려오면 띄움
+      tipTimer = setTimeout(tryTip, firstDone ? 22500 : 4500); firstDone = true;
     });
     tipMo.observe(L.bubbleEl, { attributes: true, attributeFilter: ['class'] });
     return () => { alive = false; clearTimeout(tipTimer); tipMo.disconnect(); offFrame(); cancelAnimationFrame(askRaf); if (askEl) askEl.remove(); L.dispose(); };

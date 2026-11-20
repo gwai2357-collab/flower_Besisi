@@ -83,7 +83,7 @@ export default {
       showAt(0); timer = setTimeout(next, 4000);
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
     // ---- 꽃 이름표: 꽃다발이 도는 동안 작은 말풍선이 (색 없이) 꽃 이름을 달고 특정 꽃을 따라다닌다. 무작위로 나오고 동시에 최대 3개, 작아지지 않고 흐려지며 사라진다.
-    const TAG_MAX = 4, tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
+    const TAG_MAX = 3, tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
     const toScreen = (head, bq) => {   // 꽃머리 → 화면 좌표(뷰포트 px) + 다발 가운데보다 앞쪽인지
       const r = st.canvas.getBoundingClientRect(); V.copy(head.pos); bq.localToWorld(V); const wp = V.clone();
       V.project(st.camera); V2.set(0, 0.5, 0); bq.localToWorld(V2);
@@ -112,7 +112,7 @@ export default {
       requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); });
       tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 5500 + Math.random() * 3000, sx: p.x, sy: p.y });
     };
-    // 2.5초마다 확인해서 TAG_P[0]로 나오고, 나올 때 TAG_P[1]는 하나 더, 거기서 TAG_P[2]는 또 하나, 거기서 TAG_P[3]는 또 하나(최대 TAG_MAX=4개). 평균 동시에 약 2.5개가 떠 있도록 맞춘 값.
+    // 2.5초마다 확인해서 TAG_P[0]로 나오고, 나올 때 TAG_P[1]는 하나 더, 거기서 TAG_P[2]는 또 하나, 거기서 TAG_P[3]는 또 하나(최대 TAG_MAX=3개로 막음). 평균 동시에 약 2.5개가 떠 있도록 맞춘 값.
     const TAG_P = new URLSearchParams(location.search).get('tagp')?.split(',').map(Number) || [1, 0.85, 0.75, 0.65];   // ?tagp=a,b,c,d 로 시험 가능
     const tagLoop = setInterval(() => { if (Math.random() < TAG_P[0]){ spawnTag(); if (Math.random() < TAG_P[1]){ spawnTag(); if (Math.random() < TAG_P[2]){ spawnTag(); if (Math.random() < TAG_P[3]) spawnTag(); } } } }, 2500);
     const followTags = () => {

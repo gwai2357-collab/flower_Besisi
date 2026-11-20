@@ -247,7 +247,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 @keyframes nickblink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
 /* 로고(왼쪽 위): 3D 무대가 배경과 꽃·캐릭터 사이에 그린다(말풍선은 그 위). 여기 span 은 자리만 잡는다. 그 아래에 ◀ back 글자 버튼 */
-.topbar .left { position: absolute; left: 0; top: 6px; flex-direction: column; align-items: flex-start; gap: 0; }
+.topbar .left { position: absolute; left: var(--gutter); top: 6px; z-index: 6; flex-direction: column; align-items: flex-start; gap: 0; }
 .topbar .logo { display: block; width: 44px; height: 44px; }
 .backbtn { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px 4px 2px; margin-left: -2px; color: #fff; font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; letter-spacing: .02em; }
 .backbtn::before { content: ""; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 10px solid #fff; }
@@ -265,3 +265,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 
 /* 업데이트 시각 표시(확인용) */
 .buildstamp { position: fixed; top: 4px; left: 50%; transform: translateX(-50%); z-index: 60; font-size: 10px; letter-spacing: .02em; color: rgba(110,110,110,.55); pointer-events: none; user-select: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* 쌓는 순서: 메인 말풍선이 가장 위(뒤로 버튼만 그 위), 위 막대의 +·이름표·캐릭터는 그 아래 */
+.topbar { z-index: auto; }
+.bubble:not(.small) { z-index: 4; }

@@ -9,7 +9,7 @@ const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const easeOut = x => { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 3); };   // 감속하며 슬그머니 다가옴(넘치지 않음)
 const easeIn = x => { x = Math.min(1, Math.max(0, x)); return x * x; };   // 퇴장: 점점 빨라지며 휙
 
-export function createPeeker(st, specs, { period = 14000, chance = 0.5, hold = [1000, 1900], max = 2, topChance = 0.15, pairChance = 0.3, boost = () => 1, onTap = null } = {}){   // boost(): 지금 확률에 곱할 값(예: 송이다발이 나오는 동안 올림)
+export function createPeeker(st, specs, { period = 14000, chance = 0.5, hold = [600, 1100], max = 2, topChance = 0.15, pairChance = 0.3, boost = () => 1, onTap = null } = {}){   // boost(): 지금 확률에 곱할 값(예: 송이다발이 나오는 동안 올림)
   if (!specs.length) return { dispose(){} };
   const cam = st.camera; if (!cam.parent) st.scene.add(cam);   // 카메라 아래에 달린 물체도 그려지게
   const root = new THREE.Group(); cam.add(root);
