@@ -247,9 +247,15 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 @keyframes nickblink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
 /* 로고(왼쪽 위): 3D 무대가 배경과 꽃·캐릭터 사이에 그린다(말풍선은 그 위). 여기 span 은 자리만 잡는다. 그 아래에 ◀ back 글자 버튼 */
-.topbar .left { position: absolute; left: var(--gutter); top: 6px; flex-direction: column; align-items: flex-start; gap: 0; }
+.topbar .left { position: absolute; left: 4px; top: 6px; flex-direction: column; align-items: flex-start; gap: 0; }
 .topbar .logo { display: block; width: 44px; height: 44px; }
 .backbtn { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px 4px 2px; margin-left: -2px; color: #170f12; font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; letter-spacing: .02em; }
 .backbtn::before { content: ""; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 10px solid #170f12; }
 .backbtn:active { opacity: .6; }
 .topbar .gearwrap { margin-left: auto; }
+
+/* 설정 버튼: 외곽 없는 검정 + 기호(눌러 펼치면 ×로 돌아감) */
+.gearwrap > .iconbtn.gear { width: 40px; height: 40px; padding: 0; border: 0; clip-path: none; background: none; box-shadow: none; color: #170f12; font-size: calc(34px * var(--fs)); font-weight: 400; line-height: 1; display: grid; place-items: center; }
+.gearwrap > .iconbtn.gear::before { display: none; }
+.gearwrap > .iconbtn.gear:active { transform: none; opacity: .6; }
+.gearwrap.open > .iconbtn.gear { transform: rotate(45deg); }
