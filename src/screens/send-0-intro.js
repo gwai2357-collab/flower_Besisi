@@ -39,9 +39,20 @@ export default {
     });
     mo.observe(L.bubbleEl, { attributes: true, attributeFilter: ['class'] });
     const BASE_SCALE = 1.1, SMALL_BOOST = 1.3, SMALL_LIFT = -0.12;   // 송이다발: 확대 ×1.3 가중, 0.12 아래로
-    let order = [];   // 진입할 때 한 번 짠 무작위 순서를 그대로 되풀이해서 재생
+    let order = [], keys = [];
+    // 무작위 순서 짜기: 완전 무작위(피셔-예이츠)로 섞되, 이름이 같은 종류(해바라기·코스모스 등)가 연달아 나오거나 지난 바퀴의 마지막과 이번 첫 번째가 같은 종류면 다시 섞는다(최대 300번, 그래도 안 되면 위반이 가장 적은 것).
+    const makeOrder = prevLast => {
+      const violations = o => { let v = (prevLast != null && keys[o[0]] === keys[prevLast]) ? 1 : 0; for (let q = 1; q < o.length; q++) if (keys[o[q]] === keys[o[q - 1]]) v++; return v; };
+      let best = null, bestV = 1e9;
+      for (let t = 0; t < 300 && bestV > 0; t++){
+        const o = keys.map((_, k) => k); for (let k = o.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); [o[k], o[r]] = [o[r], o[k]]; }
+        const v = violations(o); if (v < bestV){ best = o; bestV = v; }
+      }
+      return best;
+    };
     const showAt = n => {
       clearTags();   // 꽃다발이 바뀌면 이름표도 모두 사라짐
+      if (n > 0 && n % scenes.length === 0) order = makeOrder(order[order.length - 1]);   // 한 바퀴가 끝나면 순서를 다시 섞음(같은 순서가 되풀이되지 않게)
       i = n % scenes.length; document.documentElement.dataset.introNow = order[i];   // 확인용: 지금 보이는 예시 번호
       const s = scenes[order[i]](), small = (s.obj.userData.count || 99) <= 6;   // 꽃 6송이 이하 = 송이다발
       const sc = BASE_SCALE * (1 + Math.random() * 0.2) * (small ? SMALL_BOOST : 1);   // 송이다발은 확대에 가중치
@@ -62,10 +73,11 @@ export default {
     loadFlowerExamples().then(exs => {
       if (!alive || !exs.length) return;
       scenes = exs.map(ex => () => ({ obj: flowerObj(ex), cam: BIG }));
-      order = exs.map((_, k) => k); for (let k = order.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); [order[k], order[r]] = [order[r], order[k]]; }   // 피셔-예이츠 섞기
+      keys = exs.map(ex => String(ex.name || '').split(/[\s-]/)[0]);   // 같은 종류 판별용: 이름의 첫 낱말(해바라기, 코스모스, …)
+      order = makeOrder(null);
       document.documentElement.dataset.introOrder = order.join(',');   // 확인용: 이번에 짠 재생 순서
       const only = new URLSearchParams(location.search).get('ex');   // ?ex=3 → 개발 확인용: 그 예시 하나만 고정해서 보여 줌
-      if (only != null){ order = exs.map((_, k) => k); showAt(+only || 0); return; }
+      if (only != null){ order = exs.map((_, k) => k); showAt(+only || 0); return; }   // (?ex=번호: 고정 보기)
       showAt(0); timer = setTimeout(next, 4000);
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
     // ---- 꽃 이름표: 꽃다발이 도는 동안 작은 말풍선이 (색 없이) 꽃 이름을 달고 특정 꽃을 따라다닌다. 무작위로 나오고 동시에 최대 3개, 작아지지 않고 흐려지며 사라진다.
