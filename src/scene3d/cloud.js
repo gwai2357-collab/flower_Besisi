@@ -57,10 +57,10 @@ function ballImage(){
   return ballUrl;
 }
 // 정지 그림(dataURL): 상단 설정 아이콘 구름처럼 움직일 필요 없는 곳용
-export function cloudImage(w, h){
-  const o = buildCloud(w, h), key = `${Math.round(w / 8)}x${Math.round(h / 8)}`;
+export function cloudImage(w, h, m = 0){   // m: 사방 여백(px). 0이면 구름에 딱 맞게 잘림, MARGIN 이면 튀어나온 덩어리까지 안 잘림
+  const o = buildCloud(w, h), key = `${Math.round(w / 8)}x${Math.round(h / 8)}m${m}`;
   if (imgCache.has(key)) return imgCache.get(key);
-  const url = draw(o, 0, 0, 0).toDataURL('image/png'); imgCache.set(key, url); return url;
+  const url = draw(o, 0, 0, m).toDataURL('image/png'); imgCache.set(key, url); return url;
 }
 
 // ---------- 스크롤하면 모든 말풍선이 스크롤 방향으로 은은하게 좌우로 흔들림 (--sway) ----------
