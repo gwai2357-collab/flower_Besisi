@@ -100,7 +100,7 @@ const PALETTE = {
   cat:    { fur:['#9a9a9f','#e39a4f','#2f2c31','#f3efe8','#8c7d6b'] },
   fox:    { fur:['#e0803a','#c9622a','#e8c9a0','#9a9aa2','#3a302c'] },
   rabbit: { fur:['#f5f1ea','#cbb59a','#8c8079','#6a4f3c'] },
-  human:  { skin:['#f6d7bf','#e8b893','#c98d63','#8a5a3c'], hair:['#2a2220','#6b4430','#d7b46a','#b5503c'] },
+  human:  { skin:['#f6d7bf','#e8b893','#c98d63','#8a5a3c'], hair:['#2a2220','#6b4430','#d7b46a','#b5503c','#9b9ba1'] },
   dino:   { fur:['#7cc06a','#6fa8dc','#b28ad6','#f0a35c'], spike:['#f2c14b','#f6e27a','#f497a8','#8fd8c8'] },
   robot:  { fur:['#b9c3cb','#8fb3d9','#e9c46a','#e58f80'] },
   elephant:{ fur:['#a7aeb5','#c9b8d9','#9fc2d6','#e8b4c0'] },
