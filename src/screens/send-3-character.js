@@ -107,8 +107,8 @@ export default {
     const sheetEl = L.addSheet([
       el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, kinds, opts, sendBtn, nextBtn], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns(); syncNick();
-    // 꽃 보내러 갔다 되돌아왔을 때: 이미 확정한 캐릭터는 다시 바꿀 수 없게 잠금 상태로 연다
-    if (state.character.confirmed){ setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]); lockUI(); syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight }))); }
+    // 꽃 보내러 갔다 되돌아왔을 때: 포즈까지 포함해 아무것도 바꿀 수 없게(final) 열고 닉네임도 잠근다
+    if (state.character.confirmed){ setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]); lockUI(); opts.classList.add('final'); syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight }))); }
     sheetEl.addEventListener('scroll', () => {   // 스크롤을 내리면 패널이 올라오고 캐릭터가 작아짐(위로 되돌아오면 원래대로). 경계값을 두 개 둬서 떨리지 않게
       const y = sheetEl.scrollTop, want = compact ? y > 6 : y > 50; if (want === compact) return;
       compact = want; sheetEl.classList.toggle('compact', compact); fitUntil = performance.now() + 700;
