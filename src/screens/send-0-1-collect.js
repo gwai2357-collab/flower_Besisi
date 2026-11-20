@@ -154,7 +154,8 @@ export default {
     const V = new THREE.Vector3(), V2 = new THREE.Vector3(), tags = new Set();
     const headPos = o => {   // 캐릭터 머리 위쪽의 화면 좌표(뷰포트 px) + 다발들의 가운데보다 앞쪽인지
       const r = st.canvas.getBoundingClientRect(), hp = o.userData.headPivot;
-      if (hp){ V.set(0, 0.62, 0); hp.localToWorld(V); } else { V.set(0, 1, 0); o.localToWorld(V); }
+      const tr = o.userData.torso;   // 말풍선 꼬리가 닿는 기준점 = 몸 중앙
+      if (tr){ new THREE.Box3().setFromObject(tr).getCenter(V); } else if (hp){ V.set(0, 0.1, 0); hp.localToWorld(V); } else { V.set(0, 0.6, 0); o.localToWorld(V); }
       const wp = V.clone(); V.project(st.camera); V2.set(0, 0.5, 0); g.localToWorld(V2);
       const front = wp.applyMatrix4(st.camera.matrixWorldInverse).z > V2.applyMatrix4(st.camera.matrixWorldInverse).z;
       return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
@@ -167,7 +168,7 @@ export default {
       if (focus >= 0){
         // 한 명씩 자세히 볼 때: 단독샷에 잡히면(카메라가 도착한 뒤) 그 캐릭터에게 말풍선이 나온다
         sl = slots[focus]; if (!sl || performance.now() - focusAt < 150 || used.some(u => u.sl === sl)) return;
-        p = headPos(sl.obj); if (p.x < p.r.left + 24 || p.x > p.r.right - 24 || p.y < p.r.top + 50 || p.y > p.r.bottom - 230) return;
+        p = headPos(sl.obj); if (p.x < p.r.left + 24 || p.x > p.r.right - 24 || p.y < p.r.top + 50 || p.y > p.r.bottom - 120) return;
         p.front = true;
       } else {
         if (tags.size >= 2) return;
@@ -195,8 +196,10 @@ export default {
       const now = performance.now();
       for (const tg of [...tags]){
         const p = headPos(tg.sl.obj); tg.sx = p.x; tg.sy = p.y;
-        if ((focus >= 0 ? tg.sl !== slots[focus] : p.front !== tg.front) || now - tg.born > tg.life || p.x < p.r.left + 6 || p.x > p.r.right - 6 || p.y < p.r.top + 40 || p.y > p.r.bottom - 220){ dropTag(tg); continue; }
-        tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
+        if ((focus >= 0 ? tg.sl !== slots[focus] : p.front !== tg.front) || now - tg.born > tg.life || p.x < p.r.left + 6 || p.x > p.r.right - 6 || p.y < p.r.top + 40 || p.y > p.r.bottom - (focus >= 0 ? 100 : 220)){ dropTag(tg); continue; }
+        // 단독샷: 구름이 아래 패널 뒤로 들어가지 않게 패널 위에서 멈춘다(그러면 꼬리는 아래에서 몸으로 올라감)
+        let cy = p.y + tg.vdir * tg.voff, vd = tg.vdir; if (focus >= 0 && cy > p.r.bottom - 250){ cy = p.r.bottom - 250; vd = cy < p.y ? -1 : 1; }
+        tg.el.setFollow(p.x + tg.dir * tg.off, cy, p.x, p.y, vd);
       }
     };
     let tagTimer = 0;

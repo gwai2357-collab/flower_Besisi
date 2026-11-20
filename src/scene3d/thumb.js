@@ -1,0 +1,69 @@
+// 공유 썸네일: 템플릿 JSON(배치) + 캐릭터 + 꽃다발 → 1200×630 이미지 한 장. 무대와 따로 만든 작은 렌더러로 낮은 해상도(pixel 값)로 그린 뒤 확대하고 바이어 디더를 입힌다(핸드오프: docs/references/share-thumbnail-handoff).
+import * as THREE from 'three';
+import { makeCharacter } from './characters.js';
+import { renderBouquet, snappable } from './bouquet-v0.js';
+import { SNAP } from './stage.js';
+
+const rad = d => d * Math.PI / 180;
+
+export function createThumb(){
+  const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 630;
+  canvas.style.cssText = 'display:block;width:100%;height:100%;image-rendering:pixelated';
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(1200, 630, false);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1200 / 630, 0.01, 50);
+  scene.add(new THREE.HemisphereLight('#fffaf2', '#c9d6c4', 1.5));
+  const key = new THREE.DirectionalLight('#fff4e6', 1.9); key.position.set(1.2, 2.2, 2.0); scene.add(key);
+  const fill = new THREE.DirectionalLight('#ffffff', 0.5); fill.position.set(-1.5, 0.6, 1.5); scene.add(fill);
+  const ledge = new THREE.Mesh(new THREE.BoxGeometry(12, 4, 1.6), snappable(new THREE.MeshStandardMaterial({ color: '#9a7b6b', flatShading: true, roughness: 0.9 }), SNAP.bouquet)); scene.add(ledge);
+  const charWrap = new THREE.Group(), bqWrap = new THREE.Group(); scene.add(charWrap, bqWrap);
+  const rt = new THREE.WebGLRenderTarget(300, 158, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const postMat = new THREE.ShaderMaterial({
+    uniforms: { tDiffuse: { value: rt.texture }, uSize: { value: new THREE.Vector2(300, 158) }, uLevels: { value: 16 }, uStrength: { value: 1 }, uOn: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uSize; uniform float uLevels,uStrength,uOn; varying vec2 vUv;
+      float bayer(vec2 p){ int x=int(mod(p.x,4.0)), y=int(mod(p.y,4.0)); int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return float(m[x+y*4])/16.0-0.5; }
+      void main(){ gl_FragColor=vec4(texture2D(tDiffuse,vUv).rgb,1.0);
+        #include <colorspace_fragment>
+        if(uOn>0.5){ float d=bayer(floor(vUv*uSize))/uLevels*uStrength; gl_FragColor.rgb=floor((gl_FragColor.rgb+d)*uLevels+0.5)/uLevels; } }`,
+    depthTest: false, depthWrite: false });
+  postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+  let charObj = null, bqObj = null;
+  const drop = (wrap, o) => { if (o){ wrap.remove(o); o.traverse(x => x.geometry && x.geometry.dispose()); } };
+  const api = {
+    canvas,
+    // 캐릭터(spec)와 꽃다발({items, wrap})을 바꿔 끼운다
+    setData({ spec, items, wrap }){
+      drop(charWrap, charObj); drop(bqWrap, bqObj); charObj = bqObj = null;
+      if (spec){ charObj = makeCharacter({ ...spec, hold: 1, pose: 0 }); charWrap.add(charObj); }
+      if (items) { bqObj = renderBouquet({ items, wrap: wrap || 'paper' }); bqWrap.add(bqObj); }
+    },
+    // dither: true/false 로 템플릿의 디더 켬/끔을 덮어쓴다(null 이면 템플릿 값)
+    render(T, dither = null){
+      const [W, H] = T.size, p = Math.max(1, T.pixel | 0), w = Math.ceil(W / p), h = Math.ceil(H / p);
+      rt.setSize(w, h); postMat.uniforms.uSize.value.set(w, h);
+      postMat.uniforms.uLevels.value = T.dither.levels; postMat.uniforms.uStrength.value = T.dither.strength; postMat.uniforms.uOn.value = (dither == null ? T.dither.on : dither) ? 1 : 0;
+      scene.background = new THREE.Color(T.bg);
+      camera.position.set(0, T.camera.y, T.camera.dist); camera.lookAt(0, T.camera.y, 0); camera.updateProjectionMatrix();
+      ledge.material.color.set(T.ledge.color); ledge.position.set(0, T.ledge.y - 2, 0.3); ledge.rotation.z = rad(T.ledge.tilt);
+      const c = T.character; charWrap.visible = c.enabled !== false && !!charObj;
+      charWrap.position.set(c.x, c.y, 0); charWrap.rotation.set(0, rad(c.yaw), rad(c.tilt)); charWrap.scale.setScalar(c.scale);
+      if (charObj){
+        const u = charObj.userData; u.poseN = Math.round(c.pose);
+        charObj.userData.charAnim(c.poseT - u.phase);   // 포즈 안의 시각 poseT 에 맞춰 자세를 잡은 뒤 머리·상체를 템플릿 값만큼 더 기울인다
+        u.headPivot.rotation.x += rad(c.headPitch); u.headPivot.rotation.y += rad(c.headYaw); u.headPivot.rotation.z += rad(c.headRoll);
+        u.poseG.rotation.z += rad(c.lean);
+      }
+      const b = T.bouquet; bqWrap.visible = !!bqObj;
+      bqWrap.position.set(b.x, b.y, 0); bqWrap.rotation.set(0, rad(b.yaw), rad(b.tilt)); bqWrap.scale.setScalar(b.scale);
+      // 꼭짓점 흔들림 격자: 무대와 같은 값을 쓰는 물체라 그리는 동안만 바꾸고 돌려 놓는다
+      const keep = SNAP.bouquet.uRes.value.clone(); SNAP.bouquet.uRes.value.set(Math.round(b.snap * W / H), b.snap);
+      renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+      SNAP.bouquet.uRes.value.copy(keep);
+    },
+    dispose(){ drop(charWrap, charObj); drop(bqWrap, bqObj); rt.dispose(); renderer.dispose(); canvas.remove(); },
+  };
+  return api;
+}
