@@ -111,8 +111,8 @@ export default {
       requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); });
       tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 3200 + Math.random() * 2300, sx: p.x, sy: p.y });
     };
-    // 3.6초마다 65%로 나오고, 나올 때 40%는 하나 더, 거기서 25%는 또 하나, 거기서 15%는 또 하나(최대 TAG_MAX=4개)
-    const tagLoop = setInterval(() => { if (Math.random() < 0.65){ spawnTag(); if (Math.random() < 0.4){ spawnTag(); if (Math.random() < 0.25){ spawnTag(); if (Math.random() < 0.15) spawnTag(); } } } }, 3600);
+    // 2.5초마다 확인해서 40%로 나오고, 나올 때 25%는 하나 더, 거기서 15%는 또 하나, 거기서 8%는 또 하나(최대 TAG_MAX=4개)
+    const tagLoop = setInterval(() => { if (Math.random() < 0.4){ spawnTag(); if (Math.random() < 0.25){ spawnTag(); if (Math.random() < 0.15){ spawnTag(); if (Math.random() < 0.08) spawnTag(); } } } }, 2500);
     const followTags = () => {
       if (!cur || !cur.userData.bouquet) return; const now = performance.now();
       for (const tg of [...tags]){
