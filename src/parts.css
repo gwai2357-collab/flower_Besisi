@@ -217,4 +217,19 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 /* 꾸미기 카테고리 막대(얼굴·머리·몸·소품): 전체에 검은 획을 둘러 위계를 나눈다 */
 .charopts .seg.tabs { border: 2px solid #000; border-radius: 10px; padding: 2px; box-shadow: 0 2px 0 #000; }
 .charopts .seg.tabs button { border-radius: 6px; }
-.charopts .seg.tabs button.on { box-shadow: none; outline: 2px solid #000; outline-offset: -2px; }
+
+/* 선택된 카테고리 탭: 흰 버튼 대신 검정(확정 버튼) 스타일 — 디더 띠 + 계단 모서리 */
+.charopts .seg.tabs button.on { background: var(--lt75) repeat-x 0 0 / 4px 4px, var(--lt50) repeat-x 0 4px / 4px 4px, var(--lt25) repeat-x 0 8px / 4px 4px, var(--dk50) repeat-x 0 100% / 4px 4px, #3b2b32; color: #fff; font-weight: 600; box-shadow: none; border-radius: 0;
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+
+/* 색상 칩: 편지지 칩처럼 사각형 박스 */
+.charopts .swatches { gap: 8px; }
+.charopts .swatches button { width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: 0; box-shadow: 2px 2px 0 rgba(43,29,34,.55); }
+.charopts .swatches button.on { border: 2px solid var(--ink); outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 슬라이더: 디더링 막대 + 디더링 원, 길이는 패널 폭의 70% */
+.charopts input[type=range] { -webkit-appearance: none; appearance: none; width: 70%; height: 24px; margin: 2px 0; background: transparent; cursor: pointer; }
+.charopts input[type=range]::-webkit-slider-runnable-track { height: 10px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 0; background: var(--dk75), #dcc8d0; }
+.charopts input[type=range]::-moz-range-track { height: 10px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 0; background: var(--dk75), #dcc8d0; }
+.charopts input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; border: 2px solid var(--ink); background: var(--dk50), #fff; box-shadow: 0 2px 0 var(--ink); }
+.charopts input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink); background: var(--dk50), #fff; box-shadow: 0 2px 0 var(--ink); }
