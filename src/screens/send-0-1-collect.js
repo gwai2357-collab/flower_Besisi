@@ -55,7 +55,7 @@ export default {
       }
       setFocus(focus);   // 안내 글 갱신
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
-    const RING = { camera: [0, 1.1, 3.3], target: [0, 0.4, 0] };
+    const RING = { camera: [0, 0.72, 3.05], target: [0, 0.5, 0] };   // 전체 구도: 카메라를 낮춰 거의 수평으로 보고(위에서 내려다보지 않게), 조금 가까이
     st.show(g, { ...RING, sway: false, minDistance: 1.2 });
 
     // 한 명씩 보기: 그 캐릭터가 정면에 오도록 전체를 돌리고 카메라를 가까이. focus -1 = 전체(저절로 돎)
@@ -75,7 +75,7 @@ export default {
       else g.rotation.y = lerp(g.rotation.y, want, Math.min(1, dt * 4));
       const goal = focus < 0 ? RING : { camera: [0, 0.75, 2.15], target: [0, 0.45, 0.95] }, k = Math.min(1, dt * 3.5);
       st.controls.target.set(lerp(tg.x, goal.target[0], k), lerp(tg.y, goal.target[1], k), lerp(tg.z, goal.target[2], k));
-      if (focus >= 0 || cam.position.z < 3.25) cam.position.set(lerp(cam.position.x, goal.camera[0], k), lerp(cam.position.y, goal.camera[1], k), lerp(cam.position.z, goal.camera[2], k));
+      if (focus >= 0 || cam.position.z < RING.camera[2] - 0.05) cam.position.set(lerp(cam.position.x, goal.camera[0], k), lerp(cam.position.y, goal.camera[1], k), lerp(cam.position.z, goal.camera[2], k));
     });
     const step = d => !slots.length ? null : setFocus(focus < 0 ? (d > 0 ? 0 : slots.length - 1) : (focus + d + slots.length) % slots.length);
     const offTap = st.onTap(e => { const hit = st.pick(e, slots.map(s => s.obj)); if (hit){ const i = slots.findIndex(s => { let o = hit.object; while (o){ if (o === s.obj) return true; o = o.parent; } return false; }); if (i >= 0) setFocus(i === focus ? -1 : i); } });
