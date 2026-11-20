@@ -27,7 +27,7 @@ const root = el('div', { id: 'screen' });
 app.append(topbar, root);
 
 const stage = createStage(document.getElementById('stage3d'));
-stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot });
+stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
 init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; });
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
