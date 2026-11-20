@@ -22,13 +22,14 @@ export default {
     // 스크롤을 내리면(compact) 패널이 위로 올라와 넓어지고 캐릭터가 조금(20%) 작아진다. 패널이 낮아지는 동안(0.6초) 캐릭터 맨 아래가 패널 윗선 뒤에 있도록 계속 맞춘다.
     let compact = false, compactK = 1, fitUntil = 0, locked = false;
     const sizeScale = obj => { obj.scale.setScalar(1); obj.updateMatrixWorld(true); const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()), m = Math.max(s.y, s.x); return 1 - 0.12 * Math.max(0, Math.min(1, (m - 1.1) / 0.45)); };
-    const fitBottom = obj => {
+    const fitBottom = (obj, wantY) => {
       if (typeof sheetEl === 'undefined' || !obj.parent) return;
       const r = ctx.stage.canvas.getBoundingClientRect(), cam = ctx.stage.camera, sheetTop = sheetEl.getBoundingClientRect().top;
+      if (wantY == null) wantY = sheetTop + 24;
       obj.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(obj), b = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2);
       const py = v => r.top + (1 - v.clone().project(cam).y) / 2 * r.height, y0 = py(b), perUnit = (py(b.clone().add(new THREE.Vector3(0, -0.1, 0))) - y0) / 0.1;
       if (!isFinite(perUnit) || perUnit <= 0) return;
-      obj.position.y -= (sheetTop + 24 - y0) / perUnit;   // 맨 아래가 패널 윗선에서 24px 아래(= 살짝 가려짐)에 오도록
+      obj.position.y -= (wantY - y0) / perUnit;   // 맨 아래가 패널 윗선에서 24px 아래(= 살짝 가려짐)에 오도록
     };
     const show = (obj, keep) => {
       const k = sizeScale(obj); obj.userData.baseScale = k; obj.scale.setScalar(k * compactK);
@@ -113,7 +114,16 @@ export default {
       el('button', { class: 'btn', onclick: () => { snap(); update(s => { s.character.look = randomSpec(); s.character.confirmed = false; }); change(); } }, '🎲 ' + t('send.character.random')),
       confirmBtn,
       el('span', { class: 'spacer' }),
-      el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => { const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click(); } }, '⬇'));
+      el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => saveImage() }, '⬇ ' + t('send.character.save')));
+    // 이미지로 저장: 사진에서는 캐릭터가 아래쪽(몸 맨 아래가 사진 높이의 약 92% 지점)에 오도록 저장하는 순간만 잠깐 내렸다가 되돌린다
+    let saving = false;
+    const saveImage = async () => {
+      const c = ctx.stage.content; if (!c || saving) return; saving = true;
+      const y0 = c.position.y, r = ctx.stage.canvas.getBoundingClientRect(), frame = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+      fitUntil = 0; c.position.y = y0; fitBottom(c, r.top + r.height * 0.92); await frame();
+      const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click();
+      c.position.y = y0; saving = false;
+    };
     const sheetEl = L.addSheet([
       el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nickWrap), row, kinds, opts, sendBtn, nextBtn], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns(); syncNick();
@@ -127,7 +137,7 @@ export default {
     const offFrame = ctx.stage.onFrame(dt => {
       const c = ctx.stage.content; if (!c || c.userData.baseScale == null) return;
       compactK += ((compact ? 0.8 : 1) - compactK) * Math.min(1, dt * 8); c.scale.setScalar(c.userData.baseScale * compactK);
-      if (performance.now() < fitUntil) fitBottom(c);
+      if (!saving && performance.now() < fitUntil) fitBottom(c);
     });
     // 말풍선 TIP: 처음 말풍선이 접히면 4.5초 뒤 첫 TIP, 그 뒤로는 접힐 때마다 22.5초(7.5초의 3배) 쉬었다가 다음 TIP(7초 펼침). 캐릭터 화면을 누르면 바로 접히고(구름 공통 동작), 아래 패널을 눌러도 영향 없이 시간이 되면 접힌다.
     let tipTimer = 0, tipN = 0, alive = true, firstDone = false;
