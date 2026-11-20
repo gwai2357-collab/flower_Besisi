@@ -27,7 +27,7 @@ export default {
 
     const actions = el('div', { class: 'row wrap' },
       el('button', { class: 'btn', onclick: () => { push(); clearFlowers(); } }, t('send.flowers.clear')),
-      el('button', { class: 'btn', onclick: () => { push(); shuffleFlowers(); sfx.play('shuffle'); } }, t('send.flowers.shuffle')),
+      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
       el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { s.items = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_FOLIAGE); }); } }, t('send.flowers.suggest')));
     const tabBar = el('div', { class: 'tabs' });
     const list = el('div', { class: 'chips' });
@@ -37,7 +37,8 @@ export default {
       push();
       if (single && f.tab !== 'foliage') update(s => { s.items = s.items.filter(i => byId[i.flower].tab === 'foliage'); });   // 한 송이: 메인 꽃은 1송이
       if (single && f.tab === 'foliage' && state.items.filter(i => byId[i.flower].tab === 'foliage').length >= SINGLE_FOLIAGE){ hist.pop(); sfx.play('full'); return toast(t('send.flowers.full', { max: SINGLE_FOLIAGE })); }
-      if (!addFlower(f.id)){ hist.pop(); sfx.play(f.pending ? 'blocked' : 'full'); toast(f.pending ? t('send.flowers.pendingHint') : t('send.flowers.full', { max: MAX_ITEMS })); } else sfx.play('flowerAdd');
+      let added = false; try { added = addFlower(f.id); } finally { sfx.play(added ? 'flowerAdd' : f.pending ? 'blocked' : 'full'); }   // 3D 다시 만들기 중 오류가 나도 소리는 나게 finally 에서
+      if (!added){ hist.pop(); toast(f.pending ? t('send.flowers.pendingHint') : t('send.flowers.full', { max: MAX_ITEMS })); }
     }
     function drawList(){
       tabBar.replaceChildren(...tabs.map(k => el('button', { class: k === tab ? 'on' : '', onclick: () => { tab = k; drawList(); } }, t('send.flowers.tabs.' + k))));
