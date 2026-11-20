@@ -3,7 +3,8 @@
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
-import { loadFlowerExamples, flowerObj } from '../scene3d/previews.js';
+import { loadFlowerExamples, loadCharacterExamples, flowerObj } from '../scene3d/previews.js';
+import { createPeeker } from '../scene3d/peek.js';
 import { setMode } from '../state.js';
 import { TIPS, FIRST_TIP } from '../data/tips.js';
 import { bubble } from '../scene3d/cloud.js';
@@ -119,6 +120,10 @@ export default {
         tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
       }
     };
+    // 캐릭터 예시가 화면 옆에서 불쑥 나왔다 들어감(꽃다발 없이): 6초마다 55% 확률
+    let peeker = null;
+    const peekOpts = new URLSearchParams(location.search).has('peek') ? { period: 1200, chance: 1 } : { period: 6000, chance: 0.55 };   // ?peek=1: 확인용(자주 나옴)
+    loadCharacterExamples().then(cs => { if (alive) peeker = createPeeker(st, cs, peekOpts); }).catch(e => console.warn('캐릭터 예시 불러오기 실패', e));
     const offSpin = st.onFrame(dt => {
       followTags();
       const c = st.content; if (c) c.rotation.y += dt * 0.35;   // 드래그와 상관없이 계속 도는 전체 움직임
@@ -137,6 +142,6 @@ export default {
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
-    return () => { alive = false; clearInterval(tagLoop); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
+    return () => { alive = false; if (peeker) peeker.dispose(); clearInterval(tagLoop); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
   },
 };
