@@ -16,7 +16,15 @@ export const sfx = {
 // 전체 버튼의 기본 소리(눌렀을 때). 화면이 이미 소리를 냈으면(90ms 안) 겹치지 않게 건너뜀.
 export function installButtonSounds(){
   let preOn = false;
-  addEventListener('pointerdown', () => sfx.unlock(), true);
+  // 휴대폰(특히 아이폰)은 pointerdown 으로는 소리가 안 풀리고 touchend·click 에서만 풀린다. 또 무음 스위치가 켜져 있으면 효과음(WebAudio)이 막히고, 배경음악(audio 태그)을 틀면 '미디어 재생'으로 바뀌어 같이 풀렸다 — 그래서
+  // 첫 터치에서 ① 오디오 세션을 '재생'으로 바꾸고(navigator.audioSession) ② 소리 없는 짧은 오디오를 한 번 재생해 미디어 채널을 열고 ③ 컨텍스트를 resume 한다.
+  let silentDone = false;
+  const unlockAll = () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e){ /* 미지원 */ }
+    if (!silentDone){ silentDone = true; try { const a = new Audio(silentWav()); a.play().catch(() => { silentDone = false; }); } catch (e){ silentDone = false; } }
+    sfx.unlock();
+  };
+  for (const ev of ['pointerdown', 'touchstart', 'touchend', 'click']) addEventListener(ev, unlockAll, { capture: true, passive: true });
   addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .chip'); preOn = !!(b && b.classList.contains('on')); }, true);   // 누르기 전 상태(칩 해제 소리용)
   // 슬라이더를 움직이는 동안: 기본 탭 소리를 값(0~100%)에 따라 음높이를 바꿔 실시간으로 들려준다(낮은 값=낮은 음, 높은 값=높은 음, 약 1.5옥타브). 너무 촘촘하지 않게 40ms 간격으로만.
   let lastSlide = 0;
@@ -36,4 +44,15 @@ export function installButtonSounds(){
     else if (b.closest('.seg, .paper-chips')) name = 'chipOn';
     sfx.play(name);
   });
+}
+
+// 소리 없는 0.1초짜리 WAV(8비트 무음)를 그 자리에서 만들어 주소로 돌려준다
+let silentUrl = null;
+function silentWav(){
+  if (silentUrl) return silentUrl;
+  const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  b.fill(128, 44);   // 8비트 무음 = 128
+  return (silentUrl = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
 }
