@@ -163,8 +163,8 @@ export default {
     const V = new THREE.Vector3(), V2 = new THREE.Vector3(), tags = new Set();
     const headPos = o => {   // 캐릭터 머리 위쪽의 화면 좌표(뷰포트 px) + 다발들의 가운데보다 앞쪽인지
       const r = st.canvas.getBoundingClientRect(), hp = o.userData.headPivot;
-      const tr = o.userData.torso;   // 말풍선 꼬리가 닿는 기준점 = 몸 중앙
-      if (tr){ new THREE.Box3().setFromObject(tr).getCenter(V); } else if (hp){ V.set(0, 0.1, 0); hp.localToWorld(V); } else { V.set(0, 0.6, 0); o.localToWorld(V); }
+      const tr = o.userData.torso;   // 말풍선 꼬리가 닿는 기준점: 단독샷은 몸 중앙, 단체샷(돌아가는 중)은 머리 끝
+      if (focus < 0 && hp){ V.set(0, 0.62, 0); hp.localToWorld(V); } else if (tr){ new THREE.Box3().setFromObject(tr).getCenter(V); } else if (hp){ V.set(0, 0.1, 0); hp.localToWorld(V); } else { V.set(0, 0.6, 0); o.localToWorld(V); }
       const wp = V.clone(); V.project(st.camera); V2.set(0, 0.5, 0); g.localToWorld(V2);
       const front = wp.applyMatrix4(st.camera.matrixWorldInverse).z > V2.applyMatrix4(st.camera.matrixWorldInverse).z;
       return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
