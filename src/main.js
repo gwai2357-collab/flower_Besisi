@@ -8,6 +8,7 @@ import { screens } from './screens/index.js';
 import { decodeGift, seedDemo } from './state.js';
 import { LOGO_SVG } from './logo.js';
 import { BUILD_TIME } from './version.js';
+import { setBgm } from './bgm.js';
 
 const q = new URLSearchParams(location.search);
 const embed = q.has('embed');                      // 스토리보드 안에서 작게 띄운 모습
@@ -19,7 +20,9 @@ const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'),
 // 설정: 톱니 버튼 하나. 누르면 효과음·BGM·VR 아이콘이 구름 안에서 왼쪽으로 주르륵 펼쳐진다. 이번 시안엔 자리만, BGM 기본 꺼짐.
 const iconCloud = el('div', { class: 'iconcloud' });
 const iconBtn = (txt, label, on) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: () => { b.classList.toggle('off'); toast(t('settings.soon')); } }, txt); return b; };
-iconCloud.append(iconBtn('🔊', t('settings.sfx'), true), iconBtn('♪', t('settings.bgm'), false), iconBtn('◎', t('settings.vr'), false));
+const bgmBtn = iconBtn('♪', t('settings.bgm'), false);
+bgmBtn.onclick = async () => { const want = bgmBtn.classList.contains('off'); const ok = await setBgm(want); bgmBtn.classList.toggle('off', !(want && ok)); if (want && !ok) toast('음악을 켜지 못했어요'); };   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
+iconCloud.append(iconBtn('🔊', t('settings.sfx'), true), bgmBtn, iconBtn('◎', t('settings.vr'), false));
 new ResizeObserver(() => { const w = iconCloud.offsetWidth, h = iconCloud.offsetHeight; if (w) iconCloud.style.backgroundImage = `url(${cloudImage(w + 16, h + 10)})`; }).observe(iconCloud);
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => gearWrap.classList.toggle('open') }, '+'));
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)
