@@ -247,7 +247,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 @keyframes nickblink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
 /* 로고(왼쪽 위): 3D 무대가 배경과 꽃·캐릭터 사이에 그린다(말풍선은 그 위). 여기 span 은 자리만 잡는다. 그 아래에 ◀ back 글자 버튼 */
-.topbar .left { position: absolute; left: 4px; top: 6px; flex-direction: column; align-items: flex-start; gap: 0; }
+.topbar .left { position: absolute; left: 0; top: 6px; flex-direction: column; align-items: flex-start; gap: 0; }
 .topbar .logo { display: block; width: 44px; height: 44px; }
 .backbtn { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px 4px 2px; margin-left: -2px; color: #fff; font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; letter-spacing: .02em; }
 .backbtn::before { content: ""; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 10px solid #fff; }
