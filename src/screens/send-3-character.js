@@ -17,11 +17,12 @@ export default {
     if (!state.character.look) update(s => { s.character.look = DEFAULT_LOOK(); });
     const hold = () => ({ items: state.items, wrap: state.wrap, scale: 0.85, single: state.mode === 'single' });   // 꽃다발은 크게(캐릭터 실험 v0처럼)
     // 캐릭터는 살짝 아래로 내려 상반신 경계가 선택 바에 조금 가리게. 드래그·핀치줌으로 확대 가능
-    // 몸집이 큰 친구(공룡·코끼리 등)는 아주 조금 줄이고(최대 12%), 하반신 경계(몸 맨 아래)가 아래 패널 위쪽 가장자리에 살짝 가리도록 위아래 자리를 맞춘다.
+    // 몸집이 큰 친구(공룡·코끼리 등)는 줄이고(최대 40%), 하반신 경계(몸 맨 아래)가 아래 패널 위쪽 가장자리에 살짝 가리도록 위아래 자리를 맞춘다.
     const THREE = ctx.stage.THREE;
     // 스크롤을 내리면(compact) 패널이 위로 올라와 넓어지고 캐릭터가 조금(20%) 작아진다. 패널이 낮아지는 동안(0.6초) 캐릭터 맨 아래가 패널 윗선 뒤에 있도록 계속 맞춘다.
     let compact = false, compactK = 1, fitUntil = 0, locked = false;
-    const sizeScale = obj => { obj.scale.setScalar(1); obj.updateMatrixWorld(true); const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()), m = Math.max(s.y, s.x); return 1 - 0.12 * Math.max(0, Math.min(1, (m - 1.1) / 0.45)); };
+    // 포즈를 취하면(팔·꽃다발이 앞으로·위로 나옴) 실제 차지하는 크기가 커지므로, 포즈를 적용한 상태로 재서 큰 친구는 더 줄인다(최대 40%).
+    const sizeScale = obj => { obj.scale.setScalar(1); if (obj.userData.charAnim) obj.userData.charAnim(1.3); obj.updateMatrixWorld(true); const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()), m = Math.max(s.y, s.x); return 1 - 0.4 * Math.max(0, Math.min(1, (m - 1.1) / 0.6)); };
     const fitBottom = (obj, wantY) => {
       if (typeof sheetEl === 'undefined' || !obj.parent) return;
       const r = ctx.stage.canvas.getBoundingClientRect(), cam = ctx.stage.camera, sheetTop = sheetEl.getBoundingClientRect().top;
