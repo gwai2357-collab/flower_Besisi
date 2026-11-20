@@ -187,11 +187,11 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .btn.ghost { clip-path: none; background: none; box-shadow: none; }
 .btn.ghost::before { display: none; }
 
-/* 되돌리기(↶): 버튼 디더링 이후 .btn 의 position:relative 와 속 채움이 덮어써서 패널 한가운데로 올라오던 것을 되돌림 → 패널 바로 위 왼쪽에 붙어 패널과 함께 움직이는 흰 화살표 */
+/* 되돌리기(↶, 패널 위 왼쪽에 붙음): 네모 디더 버튼. (.btn 의 position:relative 가 패널에 붙는 absolute 를 덮지 않게 다시 지정) */
 .btn.sheet-float { position: absolute; }
-.btn.undo-float { clip-path: none; box-shadow: none; background: none; }
-.btn.undo-float::before { display: none; }
-.btn.undo-float:active { transform: none; }
+.btn.undo-float { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; font-size: calc(22px * var(--fs)); line-height: 1; color: var(--ink); text-shadow: none;
+  border: 2px solid transparent !important; background: var(--ink) !important; box-shadow: 0 2px 0 var(--ink) !important; }
+.btn.undo-float[disabled] { opacity: .55; }
 
 /* 뒤로가기(‹)처럼 네모난 아이콘 버튼: 둥근 도트 팔각형 대신 일반 버튼과 같은 계단 모서리(사각형) */
 .iconbtn.square { border-radius: 0; clip-path: polygon(0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, calc(100% - 6px) 100%, calc(100% - 6px) calc(100% + 2px), 6px calc(100% + 2px), 6px 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
