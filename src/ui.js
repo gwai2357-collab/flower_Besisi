@@ -14,10 +14,10 @@ export function el(tag, attrs, ...kids){
 }
 
 let toastTimer = 0;
-export function toast(msg){
+export function toast(msg, ms = 2200){
   document.querySelector('.toast')?.remove();
   const t = el('div', { class: 'toast' }, msg); document.body.append(t);
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), ms);
 }
 
 export async function copyText(text){

@@ -138,16 +138,9 @@ export default {
     };
     const stepDays = d => { if (d > 0 && state.collect.days >= 7) sfx.play('full'); update(s => { s.collect.days = Math.max(1, Math.min(7, s.collect.days + d)); }); paint(); };
     const stepMax = d => { if (d > 0 && (state.collect.max || 5) >= 20) sfx.play('full'); update(s => { s.collect.max = Math.max(2, Math.min(20, (s.collect.max || 5) + d)); }); paint(); };   // 본인 포함 2~20명
-    // i 버튼: 사각 버튼 없이 와인색(안내 글과 같은 색) 픽셀 i. 누르면 i 에서 작은 말풍선이 나온다(다시 누르거나 4.5초 뒤 사라짐).
-    let infoPop = null, infoTimer = 0;
-    const closeInfo = () => { clearTimeout(infoTimer); if (infoPop){ infoPop.dismiss(); infoPop = null; } };
-    const infoBtn = el('button', { 'aria-label': '안내', style: { width: '30px', height: '30px', padding: 0, border: 0, background: 'none', color: 'var(--muted)', display: 'grid', placeItems: 'center' }, onclick: e => {
-      if (infoPop){ closeInfo(); return; }
-      const r = e.currentTarget.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const el2 = bubble('회원가입 시 최대 40인', { small: true }); el2.classList.add('mini'); el2.style.visibility = 'hidden'; ctx.root.append(el2); infoPop = el2;
-      requestAnimationFrame(() => { el2.snapTo(Math.min(cx, innerWidth - 110), cy - 62, cx, cy - 8, -1); el2.style.visibility = ''; el2.setMini(false); sfx.play('snapTick'); });
-      infoTimer = setTimeout(closeInfo, 4500);
-    } });
+    // i 버튼: 사각 버튼 없이 와인색(안내 글과 같은 색) 픽셀 i. 누르면 아래쪽에 짙은 알약 팝업(다른 화면의 안내 팝업과 같은 스타일)이 잠시 뜬다.
+    const closeInfo = () => {};
+    const infoBtn = el('button', { 'aria-label': '안내', style: { width: '30px', height: '30px', padding: 0, border: 0, background: 'none', color: 'var(--muted)', display: 'grid', placeItems: 'center' }, onclick: () => { sfx.play('snapTick'); toast('회원가입 시 최대 40인까지 동시 모집 가능해요', 3200); } });
     infoBtn.innerHTML = '<svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/></svg>';
     const to = el('input', { class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
     L.addSheet([
