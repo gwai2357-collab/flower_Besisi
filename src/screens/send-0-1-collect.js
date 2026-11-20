@@ -44,19 +44,26 @@ export default {
     const g = new THREE.Group(), slots = [], upd = [];   // upd: 꽃다발마다 매 프레임 불러 줄 함수(리본 꼬리·가방 자르기)
     if (new URLSearchParams(location.search).has('dev')) { window.__slots = slots; window.__st = st; }   // 개발 확인용
     // 꽃 생성기의 꽃다발 예시(public/flower/examples)를 가리지 않고 자유롭게 섞어서 채운다: 바닥의 꽃다발도, 캐릭터가 든 다발도 (예시를 불러온 뒤에 올림). 든 다발은 어떤 예시든 비슷한 크기로 맞춤.
-    Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]).then(([exs, charExs]) => {
+    // 한꺼번에 만들면 진입할 때 화면이 잠시 멈추므로, 꽃다발 하나씩 프레임을 나눠 만든다(만드는 동안 화면은 계속 움직임).
+    const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+    Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]).then(async ([exs, charExs]) => {
       if (!alive) return;   // 불러오는 동안 다른 화면으로 갔으면 그만
       const pool = shuffle(exs), held = shuffle(exs), cast = makeCast(COUNT, charExs);
+      await nextFrame();
       for (let k = 0; k < COUNT; k++){
+        if (!alive) return;
         const b = flowerObj(pool[k % pool.length]); upd.push(b.userData.update);
         const a = (2 * k / N) * Math.PI * 2; b.position.set(Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95); b.rotation.y = a; b.scale.setScalar(0.7); g.add(b);
+        await nextFrame(); if (!alive) return;
         const a2 = ((2 * k + 1) / N) * Math.PI * 2, c = charFlowerObj(cast[k].spec, held[k % held.length]); upd.push(c.userData.bouquetUpdate);
         c.position.set(Math.sin(a2) * 0.95, 0, Math.cos(a2) * 0.95); c.rotation.y = a2; c.scale.setScalar(0.6); g.add(c); slots.push({ obj: c, a: a2, label: cast[k].label });
+        await nextFrame();
       }
       setFocus(focus);   // 안내 글 갱신
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
     const RING = { camera: [0, 0.72, 3.05], target: [0, 0.5, 0] };   // 전체 구도: 카메라를 낮춰 거의 수평으로 보고(위에서 내려다보지 않게), 조금 가까이
     st.show(g, { ...RING, sway: false, minDistance: 1.2 });
+    if (!document.body.classList.contains('storyboard-embed')) st.ditherIn(2200);   // 들어올 때 디더링에서 선명해지며 등장
 
     // 한 명씩 보기: 그 캐릭터가 정면에 오도록 전체를 돌리고 카메라를 가까이. focus -1 = 전체(저절로 돎)
     let focus = -1, want = 0;

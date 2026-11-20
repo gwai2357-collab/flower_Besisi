@@ -9,7 +9,7 @@ const LINK = { x0: 96, y0: 160, x1: 416, y1: 216 };   // 편지 그림 안에서
 const FONT = '"DOSSaemmul", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif';
 
 // 펼친 카드 한 장(512×708)에 올릴 그림: 로고 + 크레딧 + 한 마디. 편지지 색은 letterCanvas 가 먼저 칠하므로 여기는 투명 배경.
-function creditsImage(logoImg, done){
+function creditsImage(logoImg, done, pressed = false){
   const c = document.createElement('canvas'); c.width = 512; c.height = 708; const x = c.getContext('2d');
   x.fillStyle = '#2a1e18'; x.textAlign = 'center'; x.textBaseline = 'top';
   if (logoImg) x.drawImage(logoImg, 216, 26, 80, 80);
@@ -19,18 +19,19 @@ function creditsImage(logoImg, done){
   const { x0, y0, x1 } = LINK, yb = LINK.y1 - 8;   // yb: 버튼 윗면의 아래 끝
   const step = (c, a, b, w, h, k) => { x.fillStyle = c; x.fillRect(a + k, b, w - 2 * k, h); x.fillRect(a, b + k, w, h - 2 * k); };
   step('#a99a8e', x0, y0 + 8, x1 - x0, yb - y0, 6);          // 바닥 그림자(두께)
+  x.save(); x.translate(0, pressed ? 6 : 0);   // 눌리면 버튼 윗면이 바닥 그림자 쪽으로 내려앉음
   step('#1a1210', x0, y0, x1 - x0, yb - y0, 6);               // 바깥 윤곽
   step('#8a7a70', x0 + 3, y0 + 3, x1 - x0 - 6, yb - y0 - 6, 5);   // 밝은 윗면 테두리
   step('#2a1e18', x0 + 3, y0 + 7, x1 - x0 - 6, yb - y0 - 14, 4);   // 어두운 안쪽 면
   x.fillStyle = '#ffffff'; x.fillText('@new___heon_', 276, y0 + 9);
   // 인스타그램을 떠올리게 하는 사각형 + 원 + 점(9×9 칸 픽셀 그림)
   ['.1111111.', '11.....11', '1..111.11', '1.1...1.1', '1.1...1.1', '1.1...1.1', '1..111..1', '11.....11', '.1111111.'].forEach((row, j) => [...row].forEach((v, i) => { if (v === '1') x.fillRect(x0 + 18 + i * 4, y0 + 6 + j * 4, 4, 4); }));
-  x.fillStyle = '#2a1e18';
+  x.restore(); x.fillStyle = '#2a1e18';
   ['클로드', '폰트: 도스 샘물', '음원: '].forEach((l, i) => x.fillText(l, 256, 232 + i * 36));
   x.font = `24px ${FONT}`; x.fillStyle = 'rgba(42,30,24,.7)'; x.fillText('제작자의 한 마디', 256, 392);
   x.fillStyle = '#2a1e18';
   ['이 이야기가 결국에는 꽃집에 가서', '소중한 사람을 위한 꽃다발을 사는', '것으로 이어지면 좋겠습니다.'].forEach((l, i) => x.fillText(l, 256, 440 + i * 40));
-  const im = new Image(); im.onload = () => done(im); im.src = c.toDataURL('image/png');
+  c.complete = true; done(c);   // letterCanvas 는 .complete 인 그림을 그대로 그림 (바로 그려서 눌림이 즉시 보임)
 }
 
 export function createCardPop(){
@@ -64,7 +65,8 @@ export function createCardPop(){
   letter.group.traverse(o => { if (o.isMesh && o.material && !o.material.map){ o.material.map = coverTex; o.material.color.set('#ffffff'); o.material.needsUpdate = true; } });
   let logo = null;
   const im = new Image(); im.onload = () => { logo = im; refreshPaper(); }; im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(LOGO_SVG);
-  function refreshPaper(){ creditsImage(logo, img => letter.setPaper({ text: '', paper: '#fbf7ee', drawing: img })); }
+  let pressed = false;
+  function refreshPaper(){ creditsImage(logo, img => letter.setPaper({ text: '', paper: '#fbf7ee', drawing: img }), pressed); }
   (document.fonts ? document.fonts.load('32px "DOSSaemmul"').catch(() => {}) : Promise.resolve()).then(() => refreshPaper());
 
   function resize(){
@@ -92,6 +94,8 @@ export function createCardPop(){
   return {
     canvas,
     // 눌린 자리가 @계정 버튼이면 true (펼쳐진 뒤에만)
+    // 버튼 위에서 누르는 동안 눌린 모양으로(손을 떼거나 벗어나면 원래대로)
+    press(on){ if (pressed === on) return; pressed = on; if (state === 'open') refreshPaper(); },
     hitLink(e){
       if (state !== 'open') return false;
       const r = canvas.getBoundingClientRect(), ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);

@@ -65,6 +65,8 @@ const SFX_VOL = 1.5;
 const card = createCardPop();
 const creditDim = el('div', { class: 'creditoverlay', onclick: () => closeCredits() });
 document.body.insertBefore(creditDim, card.canvas);
+card.canvas.addEventListener('pointerdown', e => { if (card.hitLink(e)) card.press(true); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) card.canvas.addEventListener(ev, () => card.press(false));
 card.canvas.addEventListener('click', e => { if (card.hitLink(e)) window.open(LINK_URL, '_blank', 'noopener'); else closeCredits(); });
 function openCredits(){ creditsOpen = true; creditDim.classList.add('show'); card.open(); sfx.play('cardOpen'); setBgmLevel(0.2); sfx.setVolume(SFX_VOL * 0.5); gearWrap.classList.remove('open'); }
 function closeCredits(){ if (!creditsOpen) return; creditsOpen = false; creditDim.classList.remove('show'); card.close(); setBgmLevel(bgmLevel); sfx.setVolume(SFX_VOL); }
