@@ -1,5 +1,6 @@
 // S0 진입: 3D 미리보기(꽃 생성기에서 만든 잘 만든 꽃다발 예시들)가 3~5초 간격으로 저절로 넘어가고 계속 천천히 돈다.
 // 드래그하면 눈앞의 꽃다발을 돌려 볼 수 있지만, 전체가 도는 움직임은 멈추지 않는다. 하단은 박스 없이 버튼이 3D 위에 바로 떠 있다(글씨는 밝은 색).
+import { sfx } from '../sound.js';
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
@@ -109,7 +110,7 @@ export default {
       const vdir = (p.y > p.r.top + p.r.height * 0.45) ? 1 : -1, voff = 60;   // vdir +1: 구름이 꽃 아래에 있고 공은 구름 위쪽에 달림
       // 큰 말풍선처럼 ··· 으로 먼저 나타났다가 넓어지며 글씨가 한 글자씩 나옴
       const el = bubble(h.name, { small: true }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
-      requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); });
+      requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick'); });   // 이름표가 나타날 때 틱
       tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 7500 + Math.random() * 3500, sx: p.x, sy: p.y });
     };
     // 2.5초마다 확인해서 TAG_P[0]로 나오고, 나올 때 TAG_P[1]는 하나 더, 거기서 TAG_P[2]는 또 하나, 거기서 TAG_P[3]는 또 하나(최대 TAG_MAX=3개로 막음). 평균 동시에 약 2.5개가 떠 있도록 맞춘 값.

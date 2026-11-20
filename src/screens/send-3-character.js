@@ -1,6 +1,7 @@
 // S3 캐릭터 (스케치: 말풍선 + 다발을 든 캐릭터 + 기본/랜덤/확정 + 옵션 패널). 캐릭터와 옵션은 캐릭터 실험 v0 그대로.
 // 닉네임은 여기서 받는다(브라우저에 기억해 다음엔 미리 채움).
 // 아래 큰 버튼: 확정하기 전에는 '계속 꾸미기'(얼굴 → 머리·털 → 몸·옷 → 소품 탭을 차례로 넘김), 확정하면 '꽃 보내러 가기'. 맨 끝 '소품' 탭 아래에는 처음부터 '꽃 보내러 가기'가 있다.
+import { sfx } from '../sound.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
@@ -92,7 +93,7 @@ export default {
       el0.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; if (b.dataset.a === 'y'){ closeAsk(); onYes(); } else closeAsk(); });
       const place = first => {   // 확정 버튼 위에 구름, 공 사슬의 끝은 확정 버튼 위
         if (askEl !== el0) return; const r = anchor.getBoundingClientRect(), cx = r.left + r.width / 2, tx = cx, ty = r.top + r.height * 0.25, bx = Math.min(innerWidth - 110, Math.max(110, cx + 40)), by = ty - 62;
-        if (first){ el0.snapTo(bx, by, tx, ty, -1); el0.style.visibility = ''; el0.setMini(false); } else el0.setFollow(bx, by, tx, ty, -1);
+        if (first){ el0.snapTo(bx, by, tx, ty, -1); el0.style.visibility = ''; el0.setMini(false); sfx.play('snapTick'); } else el0.setFollow(bx, by, tx, ty, -1);
         askRaf = requestAnimationFrame(() => place(false));
       };
       requestAnimationFrame(() => place(true));
