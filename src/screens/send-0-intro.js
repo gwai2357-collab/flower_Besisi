@@ -14,8 +14,14 @@ export default {
     const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] };
     // 미리보기 목록: 꽃 생성기에서 내보낸 잘 만든 꽃다발 예시(public/flower/examples)로만 채운다. 만들 때마다 새로 짓는 함수들.
     let scenes = [], i = 0, timer = 0, cur = null, alive = true, dragging = false;
-    // 새 꽃다발은 늘 무작위 각도에서 출발한다(그 뒤로 천천히 돎)
-    const showAt = n => { i = n % scenes.length; const s = scenes[i](); s.obj.rotation.y = Math.random() * Math.PI * 2; cur = s.obj; st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9 }); };
+    // 새 꽃다발: 정면(0도)에서 좌우 30도 안의 무작위 각도로 출발(그 뒤로 천천히 돎). 크기는 기본 125%에 다시 1~1.4배 무작위로 키움(가운데 높이는 그대로)
+    const BASE_SCALE = 1.25;
+    let order = [];   // 진입할 때 한 번 짠 무작위 순서를 그대로 되풀이해서 재생
+    const showAt = n => {
+      i = n % scenes.length; const s = scenes[order[i]](), sc = BASE_SCALE * (1 + Math.random() * 0.4);
+      s.obj.rotation.y = (Math.random() * 2 - 1) * Math.PI / 6; s.obj.scale.setScalar(sc); cur = s.obj;
+      st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) });
+    };
     const next = () => { if (dragging) return; showAt(i + 1); timer = setTimeout(next, 3000 + Math.random() * 2000); };   // 3~5초 간격
     // 꽃다발을 드래그하는 동안은 시간이 지나도 다른 꽃다발로 넘어가지 않고, 손을 떼면 1초쯤 뒤에 넘어간다
     const hold = () => { dragging = true; clearTimeout(timer); };
@@ -24,8 +30,9 @@ export default {
     loadFlowerExamples().then(exs => {
       if (!alive || !exs.length) return;
       scenes = exs.map(ex => () => ({ obj: flowerObj(ex), cam: BIG }));
+      order = exs.map((_, k) => k); for (let k = order.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); [order[k], order[r]] = [order[r], order[k]]; }   // 피셔-예이츠 섞기
       const only = new URLSearchParams(location.search).get('ex');   // ?ex=3 → 개발 확인용: 그 예시 하나만 고정해서 보여 줌
-      if (only != null){ showAt(+only || 0); return; }
+      if (only != null){ order = exs.map((_, k) => k); showAt(+only || 0); return; }
       showAt(0); timer = setTimeout(next, 4000);
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
     const offSpin = st.onFrame(dt => {
