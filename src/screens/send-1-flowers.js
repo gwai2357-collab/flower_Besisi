@@ -60,8 +60,12 @@ export default {
     L.addSheet([actions, tabBar, list, el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '10px' } }, counter,
       single ? el('span', { class: 'note' }, t('send.flowers.wrapFixed')) : null), next]);
 
-    const off = subscribe(() => { counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? 1 + SINGLE_FOLIAGE : MAX_ITEMS }); if (tab === 'wrap') drawList(); render3d(); });
+    // 3D 꽃다발 다시 만들기는 무거워서(느린 폰·카톡 브라우저에서 수백 ms) 누른 그 순간에 바로 하면, 같은 순간 낸 효과음이 오디오 쪽으로 넘어가기 전에 화면이 멈춰
+    // 소리의 앞부분이 잘리고 끝부분만 '톡' 하고 들렸다. → 효과음이 먼저 시작되도록 3D 는 30ms 뒤에 만든다(여러 번 바뀌면 한 번만).
+    let r3 = 0;
+    const later3d = () => { if (!r3) r3 = setTimeout(() => { r3 = 0; render3d(); }, 30); };
+    const off = subscribe(() => { counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? 1 + SINGLE_FOLIAGE : MAX_ITEMS }); if (tab === 'wrap') drawList(); later3d(); });
     drawList(); counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? 1 + SINGLE_FOLIAGE : MAX_ITEMS }); render3d();
-    return () => { off(); L.dispose(); };
+    return () => { off(); clearTimeout(r3); L.dispose(); };
   },
 };
