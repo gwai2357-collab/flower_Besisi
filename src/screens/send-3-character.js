@@ -18,6 +18,8 @@ export default {
     // 캐릭터는 살짝 아래로 내려 상반신 경계가 선택 바에 조금 가리게. 드래그·핀치줌으로 확대 가능
     // 몸집이 큰 친구(공룡·코끼리 등)는 아주 조금 줄이고(최대 12%), 하반신 경계(몸 맨 아래)가 아래 패널 위쪽 가장자리에 살짝 가리도록 위아래 자리를 맞춘다.
     const THREE = ctx.stage.THREE;
+    // 스크롤을 내리면(compact) 패널이 낮아지고 캐릭터가 조금(12%) 작아진다. 패널이 낮아지는 동안(0.6초) 캐릭터 맨 아래가 패널 윗선 뒤에 있도록 계속 맞춘다.
+    let compact = false, compactK = 1, fitUntil = 0, locked = false;
     const sizeScale = obj => { obj.scale.setScalar(1); obj.updateMatrixWorld(true); const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()), m = Math.max(s.y, s.x); return 1 - 0.12 * Math.max(0, Math.min(1, (m - 1.1) / 0.45)); };
     const fitBottom = obj => {
       if (typeof sheetEl === 'undefined' || !obj.parent) return;
@@ -28,14 +30,14 @@ export default {
       obj.position.y -= (sheetTop + 24 - y0) / perUnit;   // 맨 아래가 패널 윗선에서 24px 아래(= 살짝 가려짐)에 오도록
     };
     const show = (obj, keep) => {
-      const k = sizeScale(obj); obj.scale.setScalar(k);
+      const k = sizeScale(obj); obj.userData.baseScale = k; obj.scale.setScalar(k * compactK);
       ctx.stage.show(obj, { target: [0, 0.55, 0], camera: [0, 0.68, 1.95], keepCamera: keep, minDistance: 0.8 });
       fitBottom(obj); requestAnimationFrame(() => requestAnimationFrame(() => fitBottom(obj)));   // 패널 높이가 정해진 뒤 한 번 더
     };
     const opts = el('div', { class: 'charopts' }), kinds = el('div', { class: 'seg wrap', style: { marginBottom: '8px' } });
     const mount = () => {
       const spec = state.character.look;
-      mountCharacterOptions(opts, spec, obj => { update(s => { s.character.confirmed = false; }); show(obj, true); syncBtns(); }, { make: () => charObj(state.character.look, hold()), current: ctx.stage.content, onTab: () => syncBtns() });
+      mountCharacterOptions(opts, spec, obj => { if (!locked) update(s => { s.character.confirmed = false; }); show(obj, true); syncBtns(); }, { make: () => charObj(state.character.look, hold()), current: ctx.stage.content, onTab: () => syncBtns() });
       kinds.replaceChildren(...SIX.map(k => el('button', { class: spec.k === k ? 'on' : '', onclick: () => { snap(); update(s => { s.character.look = newSpec(k); s.character.confirmed = false; }); change(); } }, NAMES[k])));
     };
     const change = () => { show(charObj(state.character.look, hold()), true); mount(); syncBtns(); };
@@ -47,16 +49,22 @@ export default {
     undo.dataset.gap = '-1';   // 책갈피처럼 패널 윗선에 딱 붙임(1px 겹쳐서 틈이 안 보이게)
     L.float(undo);
     // 아래 큰 버튼 둘: nextBtn(소품 탭이 아닐 때만) = 확정 전 '계속 꾸미기' / 확정 후 '꽃 보내러 가기', sendBtn(소품 탭에서만) = 처음부터 '꽃 보내러 가기'
-    const goSend = () => { update(s => { s.character.confirmed = true; }); ctx.go('send-4-share'); };
+    const goSend = () => { update(s => { s.character.confirmed = true; }); ctx.go('send-4-share'); };   // 지금 고른 포즈(state.character.look.pose)가 그대로 최종 포즈로 저장된다
     const bigStyle = { width: '100%', marginTop: '10px' };
     // 패널 안에서 꾸미기 탭 막대가 맨 위에 오도록 스크롤(= 지금 카테고리의 맨 위)
     const toCategoryTop = () => { const top = sheetEl.scrollTop + opts.getBoundingClientRect().top - sheetEl.getBoundingClientRect().top - 6; sheetEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); };
     // 확정: '확정하시겠습니까? 예 아니오' 작은 말풍선이 확정 버튼 위에 뜨고, 예를 누르면 확정 + 소품 탭 맨 밑('꽃 보내러 가기')까지 자동으로 스크롤
     let askEl = null, askRaf = 0;
     const closeAsk = () => { cancelAnimationFrame(askRaf); if (askEl){ askEl.dismiss(); askEl = null; } };
+    // 잠금: 포즈(소품 탭의 '포즈' 제목·버튼)와 '꽃 보내러 가기'만 남기고, 종류·랜덤·확정·저장·되돌리기·탭·다른 옵션 버튼을 모두 숨긴다. 보내는 순간의 포즈가 최종 포즈가 된다.
+    const lockUI = () => {
+      locked = true; opts.classList.add('locked'); sheetEl.classList.add('locked');
+      for (const n of [kinds, row, undo]) n.style.display = 'none';
+    };
     const doConfirm = () => {
       closeAsk(); update(s => { s.character.confirmed = true; }); toast(t('send.character.confirmed'));
       setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]);   // 소품
+      lockUI();   // 확정하면 포즈 선택 말고는 선택 버튼을 모두 없앤다
       syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight, behavior: 'smooth' })));
     };
     // anchor: 말풍선이 가리킬 버튼, onYes: '예'를 눌렀을 때 할 일(확정 버튼은 doConfirm, 확정 없이 '꽃 보내러 가기'를 눌렀을 땐 확정 후 이동)
@@ -73,7 +81,7 @@ export default {
       requestAnimationFrame(() => place(true));
     };
     const nextBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => {
-      if (state.character.confirmed) return goSend();
+      if (state.character.confirmed || locked) return goSend();
       const i = TAB_NAMES.indexOf(getCharacterTab()); setCharacterTab(TAB_NAMES[Math.min(i + 1, TAB_NAMES.length - 1)]);   // 얼굴 → 머리·털 → 몸·옷 → 소품
       toCategoryTop();   // 다음 카테고리의 맨 위(탭 막대)로
     } }, t('send.character.cont'));
@@ -92,8 +100,18 @@ export default {
       el('span', { class: 'spacer' }),
       el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => { const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click(); } }, '⬇'));
     const sheetEl = L.addSheet([
-      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, kinds, opts, sendBtn, nextBtn]);
+      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nick), row, kinds, opts, sendBtn, nextBtn], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns();
-    return () => { cancelAnimationFrame(askRaf); if (askEl) askEl.remove(); L.dispose(); };
+    sheetEl.addEventListener('scroll', () => {   // 스크롤을 내리면 패널이 낮아지고 캐릭터가 작아짐(위로 되돌아오면 원래대로). 경계값을 두 개 둬서 떨리지 않게
+      const y = sheetEl.scrollTop, want = compact ? y > 6 : y > 50; if (want === compact) return;
+      compact = want; sheetEl.classList.toggle('compact', compact); fitUntil = performance.now() + 700;
+    });
+    new MutationObserver(() => { fitUntil = performance.now() + 700; }).observe(sheetEl, { attributes: true, attributeFilter: ['class'] });   // 패널이 내려가거나 올라올 때도 맞춤
+    const offFrame = ctx.stage.onFrame(dt => {
+      const c = ctx.stage.content; if (!c || c.userData.baseScale == null) return;
+      compactK += ((compact ? 0.88 : 1) - compactK) * Math.min(1, dt * 8); c.scale.setScalar(c.userData.baseScale * compactK);
+      if (performance.now() < fitUntil) fitBottom(c);
+    });
+    return () => { offFrame(); cancelAnimationFrame(askRaf); if (askEl) askEl.remove(); L.dispose(); };
   },
 };

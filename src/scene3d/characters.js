@@ -1324,6 +1324,7 @@ function renderOpts(){
   
   tab('소품');
   seg('포즈 (건네기)', ['기본','내밀기','수줍게','짠'], 'pose');
+  box.lastElementChild.classList.add('keep-pose'); box.lastElementChild.previousElementSibling.classList.add('keep-pose');   // 확정 뒤에는 이 둘(포즈 제목·버튼)만 남기고 나머지는 숨김(.charopts.locked)
 }
 // ================= 바깥으로 내보내는 부분 =================
 export { build, PALETTE, NAMES, ACC, specs as SPECS, POSES };

@@ -32,7 +32,7 @@ assert 'OPTS.el' in opts_part
 # 포즈는 '소품' 탭으로(소품 칩 뒤에 이어서 나옴)
 _pose = "seg('포즈 (건네기)', ['기본','내밀기','수줍게','짠'], 'pose');"
 assert opts_part.count(_pose) == 1, '포즈 줄을 못 찾음'
-opts_part = opts_part.replace(_pose, "tab('소품');" + chr(10) + '  ' + _pose)
+opts_part = opts_part.replace(_pose, "tab('소품');" + chr(10) + '  ' + _pose + chr(10) + "  box.lastElementChild.classList.add('keep-pose'); box.lastElementChild.previousElementSibling.classList.add('keep-pose');   // 확정 뒤에는 이 둘(포즈 제목·버튼)만 남기고 나머지는 숨김(.charopts.locked)")
 # '들고 있는 꽃' 항목은 개발용이라 옵션에서 뺀다(캐릭터는 화면이 정한 값으로 꽃을 든다)
 _hold = "seg('들고 있는 꽃', ['한 송이','작은 다발','큰 다발'], 'hold');"
 assert opts_part.count(_hold) == 1, '들고 있는 꽃 줄을 못 찾음'
