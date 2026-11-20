@@ -18,7 +18,7 @@ export default {
     // 캐릭터가 왼쪽으로 빠지는 연출 (처음 들어올 때만)
     let ch = null;
     if (!rx.cardRead){
-      ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap }); ch.position.set(-0.1, 0, 0.9); ch.scale.setScalar(1.0); scene.add(ch);
+      ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, single: d.mode === 'single' }); ch.position.set(-0.1, 0, 0.9); ch.scale.setScalar(1.0); scene.add(ch);
       const t0 = performance.now(); const off0 = st.onFrame(() => { const k = Math.min(1, (performance.now() - t0) / 1600); ch.position.x = -0.1 - 2.2 * k * k; if (k >= 1){ scene.remove(ch); off0(); } });
     }
     st.show(scene, { target: [0.12, 0.55, 0], camera: [0.25, 0.8, 2.2], sway: false, minDistance: 0.8 });

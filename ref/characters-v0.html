@@ -271,7 +271,8 @@ function hairToShape(head, from, B, cyl, hatOn){
 
 function build(spec){
   const root = new THREE.Group(), headPivot = new THREE.Group(), head = new THREE.Group();
-  headPivot.position.set(0, NECK_Y, 0); head.position.set(0, -NECK_Y, 0); headPivot.add(head); root.add(headPivot);
+  headPivot.position.set(0, NECK_Y, 0); head.position.set(0, -NECK_Y + (spec.k === 'giraffe' ? 0.14 : 0), 0); headPivot.add(head);   // 기린: 고개를 기울이는 축을 목 밑동(몸과 만나는 곳)에 둬서 접합부가 어긋나지 않게 머리만 그만큼 위로 올림
+   root.add(headPivot);
   const isH = spec.k === 'human';
   const skin = isH ? PALETTE.human.skin[spec.skin] : spec.k === 'dumpling' && spec.grill ? '#' + new THREE.Color(PALETTE.dumpling.fur[spec.fur]).lerp(new THREE.Color('#e9b867'), 0.4).getHexString() : PALETTE[spec.k].fur[spec.fur];
   const cloth = PALETTE.cloth[spec.cloth];
@@ -369,7 +370,7 @@ function build(spec){
       B.add(mesh(new THREE.IcosahedronGeometry(sz*0.7, 0), shade(c, -0.12), [x, y + sz*0.45, z + sz*0.2], [i*3, i, 0]));
       if (i % 3 === 0) B.add(mesh(new THREE.ConeGeometry(0.025, 0.11, 3), '#5c8f45', [x*1.15, y - 0.03, z - 0.04], [0.3, a, Math.cos(a)*0.9], [1,1,0.3]));
     }
-    if (big && !(spec.pose > 0)){ B.rotation.z = 0.36; peek = { rz:-0.36, dx:0, dy:0, lean:-0.1 }; }   // 목 밑동(옷깃)을 축으로 고개만 돌리고, 상체도 같은 쪽으로 살짝 기울임   // 다발을 조금 낮게·왼쪽으로, 머리는 더 기울여 빼꼼   // 다발은 왼쪽으로 기울고, 머리는 오른쪽으로 빼꼼
+    if (big && !spec.noTilt && !(spec.pose > 0)){ B.rotation.z = 0.36; peek = { rz:-0.36, dx:0, dy:0, lean:-0.1 }; }   // 목 밑동(옷깃)을 축으로 고개만 돌리고, 상체도 같은 쪽으로 살짝 기울임   // 다발을 조금 낮게·왼쪽으로, 머리는 더 기울여 빼꼼   // 다발은 왼쪽으로 기울고, 머리는 오른쪽으로 빼꼼
     FG.add(B);
   }
 
@@ -1221,9 +1222,9 @@ function build(spec){
   const SIZE = { dog:0.8, cat:0.8, fox:0.8, rabbit:0.8, bird:0.8, fish:0.8, rose:0.8, daisy:0.8, elephant:1.2, dino:1.2, bear:0.9, potato:0.85, sweet:0.85, dumpling:0.8 };   // 종별 기본 크기(사람·기린·사물은 1)
   const tiny = K === 'hamster' ? 0.4 + 0.4*(spec.tiny ?? 0.5) : (SIZE[K] ?? 1);   // 햄스터: 기본이 아주 작고(0.6배), 더 작게(0.4배)도 가능
   pose.scale.setScalar(tiny);
-  body.scale.set(wx, hy, wx); const neckY = NECK_Y*hy + LIFT; headPivot.position.y = neckY;
+  body.scale.set(wx, hy, wx); const neckY = NECK_Y*hy + LIFT; headPivot.position.y = neckY - LIFT;
   FACE_DEFORM = null;
-  root.userData = { arm: { sh, hand, parts: armParts, hands: handMs }, F, HP0, big: hold === 2, poseG: pose, poseN: spec.pose || 0, iconTop: (iconTop + neckY - NECK_Y)*tiny, neckY, peek, furMat, headPivot, eyes, ears, torso, phase: Math.random()*10, spec };
+  root.userData = { arm: { sh, hand, parts: armParts, hands: handMs }, F, HP0, big: hold === 2, poseG: pose, poseN: spec.pose || 0, iconTop: (iconTop + neckY - NECK_Y)*tiny, neckY: neckY - LIFT, peek, furMat, headPivot, eyes, ears, torso, phase: Math.random()*10, spec };
   root.traverse(o => { if (o.isMesh) o.userData.ownGeo = true; });
   return root;
 }

@@ -9,7 +9,7 @@ export default {
   mount(ctx){
     const d = getData(ctx), st = ctx.stage;
     const L = layout(ctx, t('receive.arrive', { 이름: senderName(d) }));
-    const ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap });
+    const ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, single: d.mode === 'single' });
     st.show(ch, { ...CHAR_CAM, sway: false, minDistance: 1.2 });
     st.ditherIn();
     const off = st.onTap(e => { if (st.pick(e, [ch])) ctx.go('receive-1-look'); });

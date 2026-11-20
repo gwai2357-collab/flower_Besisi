@@ -18,7 +18,7 @@ export const BOUQUET_CAM = { target: [0, 0.62, 0], camera: [0.25, 0.8, 2.15] };
 export const DEFAULT_LOOK = () => newSpec('cat', { fur: 4, cloth: 3, eye: 3 });   // 스케치의 고양이
 
 // 캐릭터가 (미니 버전의) 다발을 들고 있는 모습
-export const charObj = (spec, bouquet) => makeCharacter(spec, { bouquet, renderBouquet });
+export const charObj = (spec, bouquet) => makeCharacter(spec, { bouquet: bouquet && { ...bouquet, single: bouquet.single ?? bouquet.items === DEMO_SINGLE }, renderBouquet });   // single: 한 송이를 들고 있으면 고개 갸우뚱 없음
 export const CHAR_CAM = { target: [0, 0.5, 0], camera: [0, 0.75, 2.7] };
 
 export function parcelObj(scale = 0.4){ const p = makeParcel(); p.scale.setScalar(scale); return p; }

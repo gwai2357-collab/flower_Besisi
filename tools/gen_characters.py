@@ -74,7 +74,7 @@ export function randomSpec(){
 }
 // 캐릭터 만들기. bouquet({items, wrap})가 있으면 들고 있는 다발을 그 다발의 미니 버전으로 바꿔 끼운다(hold=2: 큰 다발).
 export function makeCharacter(spec, { bouquet, renderBouquet } = {}){
-  const s = { ...spec, hold: bouquet ? 2 : (spec.hold ?? 0) };
+  const s = { ...spec, hold: bouquet ? 2 : (spec.hold ?? 0), noTilt: !!(bouquet && bouquet.single) };   // 한 송이를 들면 고개 갸우뚱 없음
   const root = build(s);
   if (bouquet && renderBouquet){
     const FG = root.userData.F.children[0], B = FG.children[FG.children.length - 1];   // build가 마지막에 FG.add(B)
