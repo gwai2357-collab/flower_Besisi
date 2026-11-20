@@ -168,7 +168,7 @@ function eraseInto(node, totalMs = 500){
 // ---------- 말풍선 요소 ----------
 // bubble(html): 펼쳐 있으면 글씨가 보이고, 작아지면(mini) "···"만 남아 3D 물체 옆을 떠다닌다.
 // 누르면: 떠 있던 자리에서 원래 자리로 슉 움직이며 좌우로 넓어지고, 글씨가 한 글자씩 나온다. 처음엔 펼쳐 있다가 7초 뒤 또는 3D를 만지면 접힘.
-// opts.small: 작은 꼬리표 말풍선(꽃 이름 등). 접히지 않고, 누를 수 없고, 사라질 땐 작아지지 않고 흐려지며 사라진다(fadeOut). 위치는 setFollow(x, y)로 정한 자리(화면 좌표)를 용수철로 따라다니고, 공은 그 뒤를 따라옴.
+// opts.small: 작은 꼬리표 말풍선(꽃 이름 등). 큰 말풍선과 같은 움직임: ···에서 넓어지며 글씨가 한 글자씩 나오고, 사라질 땐(dismiss) 글씨가 뒤에서부터 지워지며 줄어들어 ···이 된 뒤 없어진다. 스스로 접히지 않고 누를 수 없다. 위치는 setFollow(x, y)로 정한 자리(화면 좌표)를 용수철로 따라다니고, 공은 그 뒤를 따라옴.
 export function bubble(html, opts = {}){
   const el = document.createElement('div'); el.className = 'bubble' + (opts.small ? ' small' : ''); el.__small = !!opts.small; el.__flip = !!opts.flip;   // flip: 공이 오른쪽 아래로(꽃이 말풍선의 오른쪽에 있을 때)
   const cv = document.createElement('canvas'); cv.className = 'bg3d';
@@ -179,7 +179,7 @@ export function bubble(html, opts = {}){
   el.__balls = BALL.map(bb => { const i = document.createElement('img'); i.className = 'tball'; i.src = ballImage(); i.style.width = i.style.height = bb.size + 'px'; i.style.margin = (-bb.size / 2) + 'px 0 0 ' + (-bb.size / 2) + 'px'; el.append(i); return { el: i, qx: 0, qy: 0 }; });
   el.__cv = cv; el.__ph = Math.random() * 6; el.__openedAt = performance.now(); el.__tx = el.__ty = 0;
   let timer = 0, cancelType = null, html0 = html;
-  const arm = () => { clearTimeout(timer); timer = setTimeout(() => el.setMini(true), el.__autoMs ?? 7000); };   // 펼쳐 있는 시간(ms): 기본 7초, 화면이 el.__autoMs 로 바꿀 수 있음
+  const arm = () => { if (el.__small) return; clearTimeout(timer); timer = setTimeout(() => el.setMini(true), el.__autoMs ?? 7000); };   // 펼쳐 있는 시간(ms): 기본 7초, 화면이 el.__autoMs 로 바꿀 수 있음
   el.type = () => { cancelType && cancelType(); cancelType = typeInto(text); };
   // m=true: 접기. m=false: 펼치기(작은 크기 → 자연 크기로 넓어지며 글씨가 나옴)
   el.setMini = m => {
@@ -204,7 +204,7 @@ export function bubble(html, opts = {}){
   const collapse = () => {
     const w0 = el.offsetWidth, h0 = el.offsetHeight;
     el.classList.add('mini'); el.style.width = el.style.height = ''; const wm = el.offsetWidth, hm = el.offsetHeight; el.classList.remove('mini');   // 접힌 크기를 미리 잼
-    const D = Math.min(900, Math.max(520, (text.textContent || '').length * 24));
+    const D = Math.min(900, Math.max(520, (text.textContent || '').length * 24)); el.__collapseMs = D;
     el.__collapsing = true; el.style.width = w0 + 'px'; el.style.height = h0 + 'px'; void el.offsetWidth;
     el.style.transition = `width ${D}ms ease-in, height ${D}ms ease-in`; el.style.width = wm + 'px'; el.style.height = hm + 'px';
     eraseCancel = eraseInto(text, D * 0.92);
@@ -218,7 +218,7 @@ export function bubble(html, opts = {}){
       el.__tx = el.__ty = 0; el.style.transform = ''; const r = el.getBoundingClientRect(); el.__tx = x - (r.left + r.width / 2); el.__ty = y - (r.top + r.height / 2);
       el.__balls.forEach(b => { b.qx = el.__tx; b.qy = el.__ty; }); el.__follow = { x, y };
     };
-    el.fadeOut = (ms = 450) => { if (el.__fading) return; el.__fading = true; el.classList.add('fading'); setTimeout(() => { el.remove(); bubbles.delete(el); }, ms); };
+    el.dismiss = () => { if (el.__dismissed) return; el.__dismissed = true; el.setMini(true); setTimeout(() => { el.remove(); bubbles.delete(el); }, (el.__collapseMs || 0) + 120); };
   } else el.addEventListener('click', () => el.setMini(!el.classList.contains('mini')));
   bubbles.add(el);
   if (!el.__small) arm();

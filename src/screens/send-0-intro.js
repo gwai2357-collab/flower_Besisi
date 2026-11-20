@@ -72,7 +72,7 @@ export default {
       const front = wp.applyMatrix4(st.camera.matrixWorldInverse).z > V2.applyMatrix4(st.camera.matrixWorldInverse).z;
       return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
     };
-    const clearTags = () => { for (const tg of tags) tg.el.fadeOut(300); tags.clear(); };
+    const clearTags = () => { for (const tg of tags) tg.el.dismiss(); tags.clear(); };
     const spawnTag = () => {
       if (!cur || tags.size >= TAG_MAX || dragging) return;
       const bq = cur.userData.bouquet, hs = cur.userData.heads; if (!bq || !hs || !hs.length) return;
@@ -88,16 +88,17 @@ export default {
       const { h, p } = cand[Math.floor(Math.random() * cand.length)];
       // 이름표 자리: 꽃의 오른쪽 위(공은 꽃 쪽으로 늘어짐). 오른쪽에 자리가 모자라면 왼쪽 위로(공도 뒤집어 꽃 쪽으로)
       const estW = h.name.length * 12 + 24, right = p.x + 28 + estW <= p.r.right - 6, dir = right ? 1 : -1;
-      const el = bubble(h.name, { small: true, flip: !right }); el.style.opacity = '0'; ctx.root.append(el);
-      requestAnimationFrame(() => { el.snapTo(p.x + dir * (28 + estW / 2), p.y - 44); el.style.opacity = ''; });
+      // 큰 말풍선처럼 ··· 으로 먼저 나타났다가 넓어지며 글씨가 한 글자씩 나옴
+      const el = bubble(h.name, { small: true, flip: !right }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
+      requestAnimationFrame(() => { el.snapTo(p.x + dir * (28 + estW / 2), p.y - 44); el.style.visibility = ''; el.setMini(false); });
       tags.add({ el, h, dir, off: 28 + estW / 2, born: performance.now(), life: 3200 + Math.random() * 2300, sx: p.x, sy: p.y });
     };
-    const tagLoop = setInterval(() => { if (Math.random() < 0.6) spawnTag(); }, 900);
+    const tagLoop = setInterval(() => { if (Math.random() < 0.7) spawnTag(); }, 2200);   // 2.2초마다 70% (평균 3초 남짓에 하나씩)
     const followTags = () => {
       if (!cur || !cur.userData.bouquet) return; const now = performance.now();
       for (const tg of [...tags]){
         const p = toScreen(tg.h, cur.userData.bouquet); tg.sx = p.x; tg.sy = p.y;
-        if (now - tg.born > tg.life || !p.front || p.x < p.r.left + 20 || p.x > p.r.right - 20 || p.y < p.r.top + 50 || p.y > p.r.bottom - 220){ tg.el.fadeOut(); tags.delete(tg); continue; }
+        if (now - tg.born > tg.life || !p.front || p.x < p.r.left + 20 || p.x > p.r.right - 20 || p.y < p.r.top + 50 || p.y > p.r.bottom - 220){ tg.el.dismiss(); tags.delete(tg); continue; }
         tg.el.setFollow(p.x + tg.dir * tg.off, p.y - 44);
       }
     };
