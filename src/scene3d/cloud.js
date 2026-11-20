@@ -92,7 +92,7 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
       if (!b.isConnected){ if (b.__seen) bubbles.delete(b); continue; }
       const w = b.offsetWidth, h = b.offsetHeight; if (!w || !h) continue;
       if (!b.__seen){ b.__seen = true; b.type(); }   // 화면에 처음 나올 때 한 글자씩
-      const mini = b.classList.contains('mini');
+      const mini = b.classList.contains('mini') || !!b.__collapsing;   // 접히는 중에도 물체 옆 자리로 이동하기 시작
       // 구름의 원래(펼친) 자리 = 지금 보이는 위치에서 현재 이동량을 뺀 값
       const r = b.getBoundingClientRect(), hx = r.left + r.width / 2 - b.__tx, hy = r.top + r.height / 2 - b.__ty;
       let gx = 0, gy = 0;
@@ -101,10 +101,11 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
       b.style.transform = Math.abs(b.__tx) + Math.abs(b.__ty) < 0.05 ? '' : `translate(${b.__tx.toFixed(2)}px, ${b.__ty.toFixed(2)}px)`;
       // 연결 공: 구름 기본 위치(구름 가운데 + 오프셋)를 목표로, 첫 공은 구름을, 둘째 공은 첫 공을 천천히 뒤따름
       let tgx = b.__tx, tgy = b.__ty;   // 첫 공은 구름의 이동량을, 둘째 공은 첫 공의 이동량을 용수철로 뒤따름 (절대 이동량 기준)
+      if (b.__bs == null) b.__bs = 1; spring(b, '__bs', mini ? 1 : 1.35, 16, dt);   // 말풍선이 펼쳐지면 공도 조금 커지고, 접히면 다시 줄어듦
       b.__balls.forEach((ball, i) => {
-        const base = BALL[i], bx = base.dx * w, by = h / 2 + base.gy, kk = i ? 22 : 30;
+        const base = BALL[i], bx = base.dx * w, by = h / 2 + base.gy, kk = i ? 34 : 46;
         spring(ball, 'qx', tgx, kk, dt); spring(ball, 'qy', tgy, kk, dt);
-        ball.el.style.transform = `translate(${(bx + ball.qx - b.__tx).toFixed(2)}px, ${(by + ball.qy - b.__ty).toFixed(2)}px)`;   // 부모(구름)가 이미 b.__tx 만큼 움직였으니 차이만 더함
+        ball.el.style.transform = `translate(${(bx + ball.qx - b.__tx).toFixed(2)}px, ${(by + ball.qy - b.__ty).toFixed(2)}px) scale(${b.__bs.toFixed(3)})`;   // 부모(구름)가 이미 b.__tx 만큼 움직였으니 차이만 더함
         tgx = ball.qx; tgy = ball.qy;
       });
       if (draw24){
@@ -148,6 +149,21 @@ function typeInto(node, ms = 34){
   return () => { stop = true; for (const [n, str] of parts) n.nodeValue = str; };
 }
 
+// typeInto 의 반대: 글자를 뒤에서부터 한 글자씩 지운다 (ms 동안 전부). 취소하면 글자를 되돌려 놓는다.
+function eraseInto(node, totalMs = 500){
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), parts = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) parts.push([n, n.nodeValue]);
+  const total = parts.reduce((s, p) => s + p[1].length, 0); let stop = false; const t0 = performance.now();
+  const tick = () => {
+    if (stop) return;
+    const keep = Math.max(0, total - Math.floor((performance.now() - t0) / totalMs * total)); let left = keep;
+    for (const [n, str] of parts){ const c = Math.min(left, str.length); n.nodeValue = str.slice(0, c); left -= c; }
+    if (keep > 0) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return () => { stop = true; for (const [n, str] of parts) n.nodeValue = str; };
+}
+
 // ---------- 말풍선 요소 ----------
 // bubble(html): 펼쳐 있으면 글씨가 보이고, 작아지면(mini) "···"만 남아 3D 물체 옆을 떠다닌다.
 // 누르면: 떠 있던 자리에서 원래 자리로 슉 움직이며 좌우로 넓어지고, 글씨가 한 글자씩 나온다. 처음엔 펼쳐 있다가 7초 뒤 또는 3D를 만지면 접힘.
@@ -167,8 +183,10 @@ export function bubble(html){
   el.setMini = m => {
     const was = el.classList.contains('mini');
     if (m === was){ if (!m) arm(); return; }
+    if (m && el.__collapsing) return;   // 이미 접히는 중
     cancelType && cancelType(); cancelType = null; clearTimeout(timer);
-    if (m){ el.style.width = el.style.height = ''; el.classList.add('mini'); el.classList.remove('grow'); void el.offsetWidth; el.classList.add('grow'); text.innerHTML = html0; return; }
+    if (m){ collapse(); return; }
+    endCollapse();   // 접히는 도중에 다시 펼치면 거기서 멈추고 현재 크기에서 다시 넓어짐
     const wm = el.offsetWidth, hm = el.offsetHeight;   // 접힌 크기 기록 → 펼친 자연 크기 측정 → 접힌 크기에서 시작해 자연 크기로 transition
     el.classList.remove('mini'); el.style.width = el.style.height = ''; text.innerHTML = html0;
     const wn = el.offsetWidth, hn = el.offsetHeight;
@@ -177,6 +195,18 @@ export function bubble(html){
     el.type();
     setTimeout(() => { el.style.width = el.style.height = ''; el.classList.remove('expanding'); }, 520);
     el.__openedAt = performance.now(); arm();
+  };
+  // 접기: 펼치기의 거꾸로. 글자가 뒤에서부터 한 글자씩 지워지면서, 말풍선 덩어리가 천천히 작아지다가 ··· 이 된다. (공도 같이 줄어듦: 아래 loop)
+  let collapseTimer = 0, eraseCancel = null;
+  const endCollapse = () => { clearTimeout(collapseTimer); eraseCancel && eraseCancel(); eraseCancel = null; el.__collapsing = false; el.style.transition = ''; el.style.width = el.style.height = ''; };
+  const collapse = () => {
+    const w0 = el.offsetWidth, h0 = el.offsetHeight;
+    el.classList.add('mini'); el.style.width = el.style.height = ''; const wm = el.offsetWidth, hm = el.offsetHeight; el.classList.remove('mini');   // 접힌 크기를 미리 잼
+    const D = Math.min(900, Math.max(520, (text.textContent || '').length * 24));
+    el.__collapsing = true; el.style.width = w0 + 'px'; el.style.height = h0 + 'px'; void el.offsetWidth;
+    el.style.transition = `width ${D}ms ease-in, height ${D}ms ease-in`; el.style.width = wm + 'px'; el.style.height = hm + 'px';
+    eraseCancel = eraseInto(text, D * 0.92);
+    collapseTimer = setTimeout(() => { endCollapse(); text.innerHTML = html0; el.classList.add('mini'); }, D + 30);
   };
   el.say = h => { html0 = h; text.innerHTML = h; if (el.classList.contains('mini')) el.setMini(false); else { el.type(); arm(); } };
   el.addEventListener('click', () => el.setMini(!el.classList.contains('mini')));
