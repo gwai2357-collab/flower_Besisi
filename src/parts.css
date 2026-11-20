@@ -151,8 +151,9 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 /* 연결 공: 구름 가운데를 기준으로 loop가 옮김 */
 .bubble .tball { position: absolute; left: 50%; top: 50%; margin: -7px 0 0 -7px; image-rendering: pixelated; pointer-events: none; z-index: -1; }
 
-/* ===== 버튼 디더링 (2026-11-20): 부드러운 그라데이션 대신 PS1처럼 2px 점이 계단식으로 짙어지는 띠로 입체감 ===== */
-/* 4px 높이 띠 세 단(성긴 → 체크 → 촘촘)을 아랫면에 쌓아 올리는 그림자, 어두운 버튼은 윗면에 같은 식의 하이라이트 */
+/* ===== 버튼: 디더링 + 도트 윤곽 (2026-11-20) ===== */
+/* 부드러운 그라데이션 대신 PS1처럼 2px 점이 계단식으로 짙어지는 띠로 입체감을 주고, 모서리는 둥근 선 대신 2px 계단(도트)으로 깎는다. */
+/* 윤곽: 바깥 계단 모양으로 자른 '윤곽색 바탕' 위에, 2px 안쪽의 계단 모양 ::before 가 속(디더 띠)을 채운다 → 윤곽선도 계단이 된다. 아랫면 2px 두께는 box-shadow(바깥 모양에 포함). */
 :root {
   --dk25: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%232b1d22' fill-opacity='.17'/></svg>");
   --dk50: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%232b1d22' fill-opacity='.17'/><rect x='2' y='2' width='2' height='2' fill='%232b1d22' fill-opacity='.17'/></svg>");
@@ -161,24 +162,27 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
   --lt50: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%23fff' fill-opacity='.2'/><rect x='2' y='2' width='2' height='2' fill='%23fff' fill-opacity='.2'/></svg>");
   --lt75: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='2' height='2' fill='%23fff' fill-opacity='.2'/><rect x='2' y='2' width='2' height='2' fill='%23fff' fill-opacity='.2'/><rect x='2' width='2' height='2' fill='%23fff' fill-opacity='.2'/></svg>");
 }
-.btn, .iconbtn {
+.btn, .iconbtn { position: relative; isolation: isolate; border: 2px solid transparent; border-radius: 0; background: var(--ink); box-shadow: 0 2px 0 var(--ink);
+  clip-path: polygon(0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, calc(100% - 6px) 100%, calc(100% - 6px) calc(100% + 2px), 6px calc(100% + 2px), 6px 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+.iconbtn { clip-path: polygon(0 10px, 2px 10px, 2px 8px, 4px 8px, 4px 6px, 6px 6px, 6px 4px, 8px 4px, 8px 2px, 10px 2px, 10px 0, calc(100% - 10px) 0, calc(100% - 10px) 2px, calc(100% - 8px) 2px, calc(100% - 8px) 4px, calc(100% - 6px) 4px, calc(100% - 6px) 6px, calc(100% - 4px) 6px, calc(100% - 4px) 8px, calc(100% - 2px) 8px, calc(100% - 2px) 10px, 100% 10px, 100% calc(100% - 8px), calc(100% - 2px) calc(100% - 8px), calc(100% - 2px) calc(100% - 6px), calc(100% - 4px) calc(100% - 6px), calc(100% - 4px) calc(100% - 4px), calc(100% - 6px) calc(100% - 4px), calc(100% - 6px) calc(100% - 2px), calc(100% - 8px) calc(100% - 2px), calc(100% - 8px) 100%, calc(100% - 10px) 100%, calc(100% - 10px) calc(100% + 2px), 10px calc(100% + 2px), 10px 100%, 8px 100%, 8px calc(100% - 2px), 6px calc(100% - 2px), 6px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 6px), 2px calc(100% - 6px), 2px calc(100% - 8px), 0 calc(100% - 8px)); }
+.btn.primary { background: #170f12; box-shadow: 0 2px 0 #170f12; }
+.btn::before, .iconbtn::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
   background:
     var(--dk25) repeat-x 0 calc(100% - 8px) / 4px 4px,
     var(--dk50) repeat-x 0 calc(100% - 4px) / 4px 4px,
     var(--dk75) repeat-x 0 100% / 4px 4px,
-    #fdf6f8;
-  background-color: #fdf6f8;
-}
-.btn.primary {
+    #fdf6f8; }
+.iconbtn::before { clip-path: polygon(0 8px, 2px 8px, 2px 6px, 4px 6px, 4px 4px, 6px 4px, 6px 2px, 8px 2px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 2px, calc(100% - 6px) 2px, calc(100% - 6px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 6px, calc(100% - 2px) 6px, calc(100% - 2px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 2px) calc(100% - 8px), calc(100% - 2px) calc(100% - 6px), calc(100% - 4px) calc(100% - 6px), calc(100% - 4px) calc(100% - 4px), calc(100% - 6px) calc(100% - 4px), calc(100% - 6px) calc(100% - 2px), calc(100% - 8px) calc(100% - 2px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 2px), 6px calc(100% - 2px), 6px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 6px), 2px calc(100% - 6px), 2px calc(100% - 8px), 0 calc(100% - 8px)); }
+.btn.primary::before {
   background:
     var(--lt75) repeat-x 0 0 / 4px 4px,
     var(--lt50) repeat-x 0 4px / 4px 4px,
     var(--lt25) repeat-x 0 8px / 4px 4px,
     var(--dk50) repeat-x 0 100% / 4px 4px,
-    #3b2b32;
-  background-color: #3b2b32;
-}
-/* 눌렀을 때: 띠를 걷어내고 납작하게(눌린 느낌) */
-.btn:active, .iconbtn:active { background: var(--dk25), #f4e8ec; background-color: #f4e8ec; }
-.btn.primary:active { background: var(--dk25), #2b1d22; background-color: #2b1d22; }
-.btn.ghost { background: none; }
+    #3b2b32; }
+/* 눌렀을 때: 띠를 걷어내고 납작하게 + 아랫면 두께가 사라지며 2px 내려감 */
+.btn:active, .iconbtn:active { transform: translateY(2px); box-shadow: none; }
+.btn:active::before, .iconbtn:active::before { background: var(--dk25), #f4e8ec; }
+.btn.primary:active::before { background: var(--dk25), #2b1d22; }
+.btn.ghost { clip-path: none; background: none; box-shadow: none; }
+.btn.ghost::before { display: none; }
