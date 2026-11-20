@@ -16,7 +16,7 @@ export default {
     // 꽃을 훨씬 크게, 조금 아래로: 위아래가 조금 잘려도 꽃 머리가 크게 보이게 가까이서 비춤
     const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] };
     // 미리보기 목록: 꽃 생성기에서 내보낸 잘 만든 꽃다발 예시(public/flower/examples)로만 채운다. 만들 때마다 새로 짓는 함수들.
-    let scenes = [], i = 0, timer = 0, cur = null, alive = true, dragging = false;
+    let burstTimer = 0, scenes = [], i = 0, timer = 0, cur = null, alive = true, dragging = false;
     // 새 꽃다발: 정면(0도) 기준 -60°~+20° 사이 무작위 각도로 출발(그 뒤로 천천히 돎). 크기는 기본 110%에 다시 1~1.2배 무작위로 키움(가운데 높이는 그대로)
     // 말풍선: 소개 글(4초)이 나왔다가 작아지면(···) 3초 뒤에 TIP 이 한 글자씩 나오고, 그 TIP 이 접히면 5초 뒤에 다음 TIP 이 나오는 식으로 계속 돈다 (메인 화면에서만).
     // 만들 수 없는 팁(null)은 건너뜀. 말풍선을 눌러 펼쳐 둔 동안은 기다린다.
@@ -53,6 +53,7 @@ export default {
     };
     const showAt = n => {
       clearTags();   // 꽃다발이 바뀌면 이름표도 모두 사라짐
+      clearTimeout(burstTimer); burstTimer = setTimeout(() => { const n = 3 + Math.floor(Math.random() * 2); for (let q = 0; q < n; q++) spawnTag(); }, 800);   // 새 꽃다발이 자리 잡으면 곧바로 3~4개가 나옴(꽃이 모자라면 있는 만큼)(꽃다발이 3~5초마다 바뀌어서 이름표가 쌓일 틈이 없기 때문에 평균 개수를 맞추려는 것)
       if (n > 0 && n % scenes.length === 0) order = makeOrder(order[order.length - 1]);   // 한 바퀴가 끝나면 순서를 다시 섞음(같은 순서가 되풀이되지 않게)
       i = n % scenes.length; document.documentElement.dataset.introNow = order[i];   // 확인용: 지금 보이는 예시 번호
       const s = scenes[order[i]](), small = (s.obj.userData.count || 99) <= 6;   // 꽃 6송이 이하 = 송이다발
@@ -98,7 +99,7 @@ export default {
         if (used.some(u => u.h.name === h.name || u.h === h)) continue;
         const p = toScreen(h, bq), r = p.r;
         if (!p.front || p.x < r.left + 30 || p.x > r.right - 30 || p.y < r.top + 110 || p.y > r.bottom - 270) continue;   // 화면 안쪽, 위 막대·아래 버튼을 피한 곳
-        if (used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 90)) continue;   // 다른 이름표와 겹치지 않게
+        if (used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 65)) continue;   // 다른 이름표와 겹치지 않게
         cand.push({ h, p });
       }
       if (!cand.length) return;
@@ -109,10 +110,11 @@ export default {
       // 큰 말풍선처럼 ··· 으로 먼저 나타났다가 넓어지며 글씨가 한 글자씩 나옴
       const el = bubble(h.name, { small: true }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
       requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); });
-      tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 3200 + Math.random() * 2300, sx: p.x, sy: p.y });
+      tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 5500 + Math.random() * 3000, sx: p.x, sy: p.y });
     };
-    // 2.5초마다 확인해서 60%로 나오고, 나올 때 45%는 하나 더, 거기서 30%는 또 하나, 거기서 20%는 또 하나(최대 TAG_MAX=4개)
-    const tagLoop = setInterval(() => { if (Math.random() < 0.6){ spawnTag(); if (Math.random() < 0.45){ spawnTag(); if (Math.random() < 0.3){ spawnTag(); if (Math.random() < 0.2) spawnTag(); } } } }, 2500);
+    // 2.5초마다 확인해서 TAG_P[0]로 나오고, 나올 때 TAG_P[1]는 하나 더, 거기서 TAG_P[2]는 또 하나, 거기서 TAG_P[3]는 또 하나(최대 TAG_MAX=4개). 평균 동시에 약 2.5개가 떠 있도록 맞춘 값.
+    const TAG_P = new URLSearchParams(location.search).get('tagp')?.split(',').map(Number) || [1, 0.85, 0.75, 0.65];   // ?tagp=a,b,c,d 로 시험 가능
+    const tagLoop = setInterval(() => { if (Math.random() < TAG_P[0]){ spawnTag(); if (Math.random() < TAG_P[1]){ spawnTag(); if (Math.random() < TAG_P[2]){ spawnTag(); if (Math.random() < TAG_P[3]) spawnTag(); } } } }, 2500);
     const followTags = () => {
       if (!cur || !cur.userData.bouquet) return; const now = performance.now();
       for (const tg of [...tags]){
@@ -121,11 +123,11 @@ export default {
         tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
       }
     };
-    // 캐릭터 예시가 화면 옆에서 불쑥 나왔다 들어감(꽃다발 없이): 10초마다 50% 확률(송이다발이 나오는 동안엔 ×1.8), 나올 때 30%는 두 명이 같이
+    // 캐릭터 예시가 화면 옆에서 불쑥 나왔다 들어감(꽃다발 없이): 14초마다 50% 확률(송이다발이 나오는 동안엔 ×1.8), 나올 때 30%는 두 명이 같이
     let peeker = null;
     const pk = new URLSearchParams(location.search).get('peek');   // ?peek=1: 확인용(자주 나옴), ?peek=top: 위에서 거꾸로 나오는 것만
     const goCollect = () => ctx.go('send-0-1-collect');   // 나온 캐릭터를 톡 누르면 함께 모으기(모집) 페이지로
-    const peekOpts = pk == null ? { onTap: goCollect, period: 10000, chance: 0.5, pairChance: 0.3, boost: () => ((cur && cur.userData.count) || 99) <= 6 ? 1.8 : 1 } :   // 송이다발(꽃 6송이 이하)이 나오는 동안만 등장 확률 ×1.8 (50% → 90%)
+    const peekOpts = pk == null ? { onTap: goCollect, period: 14000, chance: 0.5, pairChance: 0.3, boost: () => ((cur && cur.userData.count) || 99) <= 6 ? 1.8 : 1 } :   // 송이다발(꽃 6송이 이하)이 나오는 동안만 등장 확률 ×1.8 (50% → 90%)
        { onTap: goCollect, period: 1200, chance: 1, ...(pk === 'top' ? { topChance: 1 } : {}) };
     loadCharacterExamples().then(cs => { if (alive) peeker = createPeeker(st, cs, peekOpts); }).catch(e => console.warn('캐릭터 예시 불러오기 실패', e));
     const offSpin = st.onFrame(dt => {
@@ -146,6 +148,6 @@ export default {
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
-    return () => { alive = false; if (peeker) peeker.dispose(); clearInterval(tagLoop); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
+    return () => { alive = false; clearTimeout(burstTimer); if (peeker) peeker.dispose(); clearInterval(tagLoop); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
   },
 };
