@@ -42,13 +42,14 @@ export default {
     let order = [];   // 진입할 때 한 번 짠 무작위 순서를 그대로 되풀이해서 재생
     const showAt = n => {
       clearTags();   // 꽃다발이 바뀌면 이름표도 모두 사라짐
-      i = n % scenes.length; const s = scenes[order[i]](), sc = BASE_SCALE * (1 + Math.random() * 0.2);
+      i = n % scenes.length; document.documentElement.dataset.introNow = order[i];   // 확인용: 지금 보이는 예시 번호
+      const s = scenes[order[i]](), sc = BASE_SCALE * (1 + Math.random() * 0.2);
       // -60°~+20°: 계속 +방향으로 돌아서, 앞(풍성한 쪽)을 지나가는 시간이 길어지게
       s.obj.rotation.y = (-60 + Math.random() * 80) * Math.PI / 180; s.obj.scale.setScalar(sc); cur = s.obj;
       // 작게 보이는 꽃다발(키·폭이 기준보다 작은 것, 특히 종이가방)은 그만큼 화면 위쪽으로 올린다
       s.obj.position.y = 0; s.obj.updateMatrixWorld(true);
       const bx = new THREE.Box3().setFromObject(s.obj), h = bx.max.y - bx.min.y, w = bx.max.x - bx.min.x;
-      const lift = 0.6 * (Math.max(0, 1.08 - h) + 0.8 * Math.max(0, 0.7 - w));
+      const lift = Math.min(0.2, 0.6 * (Math.max(0, 1.08 - h) + 0.8 * Math.max(0, 0.7 - w)));   // 아주 작은 다발(송이다발)이 화면 위로 넘치지 않게 상한
       st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) + lift });
     };
     const next = () => { if (dragging) return; showAt(i + 1); timer = setTimeout(next, 3000 + Math.random() * 2000); };   // 3~5초 간격
@@ -60,6 +61,7 @@ export default {
       if (!alive || !exs.length) return;
       scenes = exs.map(ex => () => ({ obj: flowerObj(ex), cam: BIG }));
       order = exs.map((_, k) => k); for (let k = order.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); [order[k], order[r]] = [order[r], order[k]]; }   // 피셔-예이츠 섞기
+      document.documentElement.dataset.introOrder = order.join(',');   // 확인용: 이번에 짠 재생 순서
       const only = new URLSearchParams(location.search).get('ex');   // ?ex=3 → 개발 확인용: 그 예시 하나만 고정해서 보여 줌
       if (only != null){ order = exs.map((_, k) => k); showAt(+only || 0); return; }
       showAt(0); timer = setTimeout(next, 4000);
