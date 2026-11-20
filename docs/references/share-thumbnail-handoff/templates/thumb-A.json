@@ -1,0 +1,46 @@
+{
+ "id": "A",
+ "name": "A · 선반 위로 빼꼼",
+ "size": [
+  1200,
+  630
+ ],
+ "bg": "#b9cdb8",
+ "pixel": 32,
+ "dither": {
+  "on": true,
+  "strength": 0.8,
+  "levels": 21
+ },
+ "camera": {
+  "y": 0.64,
+  "dist": 2.8
+ },
+ "ledge": {
+  "y": -0.13,
+  "tilt": -1,
+  "color": "#9a7b6b"
+ },
+ "character": {
+  "x": 0.18,
+  "y": -0.83,
+  "scale": 2.08,
+  "tilt": -3,
+  "yaw": 16,
+  "pose": 2,
+  "poseT": 0,
+  "headRoll": -22,
+  "headYaw": 6,
+  "headPitch": -9,
+  "lean": -9,
+  "snap": 630
+ },
+ "bouquet": {
+  "x": -0.74,
+  "y": -0.69,
+  "scale": 1.88,
+  "tilt": -5,
+  "yaw": -10,
+  "snap": 550
+ }
+}

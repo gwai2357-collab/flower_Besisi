@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꽃망울 · 공유 썸네일 템플릿 v1</title>
+<style>
+:root{--bg:#d9829c;--ink:#2b1d22;--muted:#7a5b65;--panel:#FFFAFB;--line:#d9c3ca;--seg:#f1e4e8;--acc:#c9506f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:860px){.wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border-radius:16px;padding:14px;border:1px solid var(--line)}
+h1{font-size:16px;margin:0 0 2px}.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+h2{font-size:13px;margin:14px 0 6px;color:var(--muted);font-weight:700}
+.stage{background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+canvas#view{display:block;width:100%;height:auto}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--seg);font-size:16px;cursor:pointer}
+.nav .name{flex:1;text-align:center;font-weight:700}
+.row{display:grid;grid-template-columns:96px 1fr 46px;gap:8px;align-items:center;margin:3px 0}
+.row label{font-size:12px;color:var(--muted)}.row output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.seg{display:inline-flex;background:var(--seg);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:5px 14px;border-radius:999px;font:inherit;cursor:pointer;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px #0002}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btns button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer}
+textarea{width:100%;height:200px;border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.5 ui-monospace,Menlo,monospace;background:#fff;color:var(--ink);resize:vertical}
+textarea.bad{border-color:#d33;background:#fff0f0}
+.kk{margin-top:10px;width:min(100%,300px);border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.kk img{display:block;width:100%;height:auto}
+.kk div{padding:8px 10px;font-size:12px}.kk b{display:block;font-size:13px}.kk span{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+.ok{font-size:12px;color:#3d7a4a;margin:2px 0}.err{font-size:12px;color:#c33;margin:2px 0}
+details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted);margin:12px 0 6px}
+#msg{position:absolute;inset:0;display:none}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="wrap">
+ <div>
+  <div class="card">
+   <h1>꽃망울 · 공유 썸네일 템플릿 v1</h1>
+   <p class="sub">템플릿 JSON(배치) + 캐릭터 JSON + 꽃다발 JSON → 이미지 한 장. 슬라이더와 JSON은 서로 연결돼요.</p>
+   <div class="nav"><button id="prev">◁</button><div class="name" id="tname">A</div><button id="next">▷</button></div>
+   <div class="stage"><canvas id="view" width="1200" height="630"></canvas></div>
+   <div id="status" class="hint">불러오는 중…</div>
+   <h2>카톡에서 보이는 모양(JPG로 압축해서 작게)</h2>
+   <div class="kk"><img id="kkimg" alt=""><div><b>지우의 생일 꽃망울이 도착했어요</b><span>kkotmangul.example</span></div></div>
+   <div class="btns"><button id="png">PNG 보기 (1200×630)</button><button id="copy">템플릿 JSON 복사</button><button id="reset">이 템플릿 처음 값으로</button></div>
+   <div id="pngout"></div>
+  </div>
+ </div>
+ <div>
+  <div class="card">
+   <h2 style="margin-top:0">디더링 · 픽셀</h2>
+   <div class="seg" id="dsw"><button data-v="1">켬</button><button data-v="0">끔</button></div>
+   <div id="dsl"></div>
+   <h2>캐릭터 포즈 · 높이</h2><div class="seg" id="esw"><button data-v="1">캐릭터 사용</button><button data-v="0">사용 안 함</button></div><div id="csl"></div>
+   <h2>꽃다발</h2><div id="bsl"></div>
+   <h2>선반 · 카메라</h2><div id="lsl"></div>
+   <details open><summary>템플릿 JSON</summary><textarea id="json" spellcheck="false"></textarea></details>
+   <details><summary>캐릭터 JSON (붙여넣기)</summary><div id="cmsg" class="hint"></div><textarea id="cjson" spellcheck="false"></textarea></details>
+   <details><summary>꽃다발 JSON (붙여넣기)</summary><div id="bmsg" class="hint"></div><textarea id="bjson" spellcheck="false"></textarea></details>
+   <p class="hint">꽃다발 종은 지금 v0 코드의 10종으로 가장 비슷한 것에 맞춰 그려요(예: 에델바이스·프리지아 → 리시안셔스/장미, 칼라 → 데이지). 색·시드·배치·포장 색은 JSON 그대로예요.</p>
+  </div>
+ </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import * as C from './char.js';
+import * as B from './bq.js';
+
+const TEMPLATES=[
+{id:"A",name:"A · 선반 위로 빼꼼",size:[1200,630],bg:"#b9cdb8",pixel:32,
+ dither:{on:true,strength:0.8,levels:21},
+ camera:{y:0.64,dist:2.8},
+ ledge:{y:-0.13,tilt:-1,color:"#9a7b6b"},
+ character:{x:0.18,y:-0.83,scale:2.08,tilt:-3,yaw:16,pose:2,poseT:0,headRoll:-22,headYaw:6,headPitch:-9,lean:-9,snap:630},
+ bouquet:{x:-0.74,y:-0.69,scale:1.88,tilt:-5,yaw:-10,snap:550}},
+{id:"B",name:"B · 얼굴 가까이",size:[1200,630],bg:"#b9cdb8",pixel:4,
+ dither:{on:true,strength:1,levels:16},
+ camera:{y:0.75,dist:2.4},
+ ledge:{y:-0.25,tilt:-7,color:"#9a7b6b"},
+ character:{x:-0.4,y:-1.15,scale:2.5,tilt:-10,yaw:22,pose:0,poseT:0,headRoll:0,headYaw:0,headPitch:0,lean:0,snap:550},
+ bouquet:{x:1.37,y:-0.74,scale:2.03,tilt:16,yaw:-25,snap:550}},
+{id:"C",name:"C · 다발만 (캐릭터 없음)",size:[1200,630],bg:"#b9cdb8",pixel:4,
+ dither:{on:true,strength:1,levels:16},
+ camera:{y:0.75,dist:2.4},
+ ledge:{y:-0.6,tilt:-7,color:"#9a7b6b"},
+ character:{enabled:false,x:2,y:-0.5,scale:1.5,tilt:-10,yaw:22,pose:0,poseT:0,headRoll:0,headYaw:0,headPitch:0,lean:0,snap:550},
+ bouquet:{x:0.15,y:0.04,scale:1.4,tilt:16,yaw:-25,snap:550}}
+];
+const SLIDERS={
+ dsl:[["pixel","픽셀 크기",2,32,1],["dither.strength","디더 강도",0,1.5,0.05],["dither.levels","색 단계",2,32,1]],
+ csl:[["character.y","캐릭터 높이",-1.2,0.8,0.01],["character.x","캐릭터 좌우",-2,2,0.01],["character.scale","캐릭터 크기",0.5,2.5,0.01],
+   ["character.pose","포즈 종류(0~3)",0,3,1],["character.poseT","포즈 진행(초)",0,4.2,0.05],
+   ["character.headRoll","고개 갸웃(°)",-30,30,1],["character.headYaw","고개 돌림(°)",-45,45,1],["character.headPitch","고개 끄덕(°)",-25,25,1],
+   ["character.lean","상체 기울임(°)",-25,25,1],["character.tilt","전체 기울기(°)",-30,30,1],["character.yaw","몸 돌림(°)",-60,60,1],["character.snap","꼭짓점 흔들림",100,1200,10]],
+ bsl:[["bouquet.y","다발 높이",-1.2,0.8,0.01],["bouquet.x","다발 좌우",-2,2.4,0.01],["bouquet.scale","다발 크기",0.4,2.2,0.01],["bouquet.tilt","다발 기울기(°)",-40,40,1],["bouquet.yaw","다발 돌림(°)",-90,90,1],["bouquet.snap","꼭짓점 흔들림",100,1200,10]],
+ lsl:[["ledge.y","선반 높이",-0.6,1.2,0.01],["ledge.tilt","선반 기울기(°)",-15,15,0.5],["camera.y","카메라 높이",0,1.6,0.01],["camera.dist","카메라 거리",1.2,6,0.05]]
+};
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const getp=(o,p)=>p.split('.').reduce((a,k)=>a[k],o);
+const setp=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v};
+
+/* ---------- 장면 ---------- */
+const view=$('view');
+const renderer=new THREE.WebGLRenderer({canvas:view,antialias:false,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(1200,630,false);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1200/630,0.01,50);
+scene.add(new THREE.HemisphereLight('#fffaf2','#c9d6c4',1.5));
+const key=new THREE.DirectionalLight('#fff4e6',1.9);key.position.set(1.2,2.2,2.0);scene.add(key);
+const fill=new THREE.DirectionalLight('#ffffff',0.5);fill.position.set(-1.5,0.6,1.5);scene.add(fill);
+const ledgeMesh=new THREE.Mesh(new THREE.BoxGeometry(12,4,1.6),C.snappable(new THREE.MeshStandardMaterial({color:'#9a7b6b',flatShading:true,roughness:0.9})));
+scene.add(ledgeMesh);
+const charWrap=new THREE.Group(),bqWrap=new THREE.Group();scene.add(charWrap,bqWrap);
+const rt=new THREE.WebGLRenderTarget(300,158,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const postMat=new THREE.ShaderMaterial({
+ uniforms:{tDiffuse:{value:rt.texture},uSize:{value:new THREE.Vector2(300,158)},uLevels:{value:16},uStrength:{value:1},uOn:{value:1}},
+ vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
+ fragmentShader:`uniform sampler2D tDiffuse; uniform vec2 uSize; uniform float uLevels,uStrength,uOn; varying vec2 vUv;
+  float bayer(vec2 p){ int x=int(mod(p.x,4.0)), y=int(mod(p.y,4.0)); int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return float(m[x+y*4])/16.0-0.5; }
+  void main(){ gl_FragColor=vec4(texture2D(tDiffuse,vUv).rgb,1.0);
+   #include <colorspace_fragment>
+   if(uOn>0.5){ float d=bayer(floor(vUv*uSize))/uLevels*uStrength; gl_FragColor.rgb=floor((gl_FragColor.rgb+d)*uLevels+0.5)/uLevels; } }`,
+ depthTest:false,depthWrite:false});
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat));
+
+let T=null,idx=0,charSpec=null,bqData=null,charObj=null,bqObj=null,pending=false;
+const rad=d=>d*Math.PI/180;
+
+function buildChar(){
+ if(charObj){charWrap.remove(charObj);charObj.traverse(o=>o.geometry&&o.geometry.dispose())}
+ if(!charSpec){charObj=null;return}
+ charObj=C.build(charSpec);charWrap.add(charObj);
+}
+function buildBq(){
+ if(bqObj){bqWrap.remove(bqObj);bqObj.traverse(o=>o.geometry&&o.geometry.dispose())}
+ if(!bqData){bqObj=null;return}
+ B.setBouquet(bqData);bqObj=B.buildBouquet();bqWrap.add(bqObj);
+}
+function applyScene(){
+ const[W,H]=T.size,p=Math.max(1,T.pixel|0),w=Math.ceil(W/p),h=Math.ceil(H/p);
+ rt.setSize(w,h);postMat.uniforms.uSize.value.set(w,h);
+ postMat.uniforms.uLevels.value=T.dither.levels;postMat.uniforms.uStrength.value=T.dither.strength;postMat.uniforms.uOn.value=T.dither.on?1:0;
+ scene.background=new THREE.Color(T.bg);
+ // 카메라
+ camera.position.set(0,T.camera.y,T.camera.dist);camera.lookAt(0,T.camera.y,0);camera.updateProjectionMatrix();
+ // 선반 (윗면이 높이)
+ ledgeMesh.material.color.set(T.ledge.color);
+ ledgeMesh.position.set(0,T.ledge.y-2,0.3);ledgeMesh.rotation.z=rad(T.ledge.tilt);
+ // 선반이 기울면 윗면이 높이에서 벗어나므로 중심선 기준으로 보정
+ // 캐릭터
+ const c=T.character;charWrap.visible=c.enabled!==false;
+ charWrap.position.set(c.x,c.y,0);charWrap.rotation.set(0,rad(c.yaw),rad(c.tilt));charWrap.scale.setScalar(c.scale);
+ C.PS1.uRes.value.set(c.snap*W/H,c.snap);
+ if(charObj){
+  const u=charObj.userData;u.poseN=Math.round(c.pose);
+  const S=C.applyPose(u,c.poseT);
+  u.headPivot.rotation.set(S.hd[0]+rad(c.headPitch),S.hd[1]+rad(c.headYaw),u.peek.rz+S.hd[2]+rad(c.headRoll));
+  u.headPivot.position.set(u.peek.dx,u.neckY+u.peek.dy,0);
+  u.poseG.rotation.set(S.lx,0,(u.peek.lean||0)+S.lz+rad(c.lean));
+  const k=charSpec.k;
+  if(u.ears&&u.ears.length){const e=u.ears;
+   if(k==='dog')e.forEach((m,i)=>m.rotation.z=(i?1:-1)*0.42);
+   else if(['cat','fox','bear','hamster'].includes(k))e.forEach((m,i)=>m.rotation.z=-(i?1:-1)*(k==='cat'?0.35:0.3));
+  }
+ }
+ // 다발
+ const b=T.bouquet;
+ bqWrap.position.set(b.x,b.y,0);bqWrap.rotation.set(0,rad(b.yaw),rad(b.tilt));bqWrap.scale.setScalar(b.scale);
+ B.PS1.uRes.value.set(b.snap*W/H,b.snap);
+}
+function draw(){
+ applyScene();
+ renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCam);
+ $('kkimg').src=view.toDataURL('image/jpeg',0.8);
+}
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}
+
+/* ---------- UI ---------- */
+const jsonEl=$('json');
+function writeJson(){jsonEl.value=JSON.stringify(T,null,1);jsonEl.classList.remove('bad')}
+function buildSliders(){
+ for(const id of Object.keys(SLIDERS)){
+  const box=$(id);box.innerHTML='';
+  SLIDERS[id].forEach(([path,label,min,max,step])=>{
+   const r=document.createElement('div');r.className='row';
+   r.innerHTML=`<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}"><output></output>`;
+   const inp=r.querySelector('input'),out=r.querySelector('output');inp.dataset.path=path;
+   inp.oninput=()=>{const v=parseFloat(inp.value);setp(T,path,v);out.textContent=v;writeJson();schedule()};
+   box.appendChild(r)})}
+}
+function syncUI(){
+ document.querySelectorAll('input[type=range]').forEach(i=>{const v=getp(T,i.dataset.path);i.value=v;i.nextElementSibling.textContent=v});
+ document.querySelectorAll('#dsw button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===T.dither.on));
+ document.querySelectorAll('#esw button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===(T.character.enabled!==false)));
+ $('tname').textContent=T.name;
+}
+function load(i){idx=(i+TEMPLATES.length)%TEMPLATES.length;T=clone(TEMPLATES[idx]);syncUI();writeJson();schedule()}
+$('prev').onclick=()=>load(idx-1);$('next').onclick=()=>load(idx+1);$('reset').onclick=()=>load(idx);
+document.querySelectorAll('#dsw button').forEach(b=>b.onclick=()=>{T.dither.on=b.dataset.v==='1';syncUI();writeJson();schedule()});
+document.querySelectorAll('#esw button').forEach(b=>b.onclick=()=>{T.character.enabled=b.dataset.v==='1';syncUI();writeJson();schedule()});
+jsonEl.oninput=()=>{try{const o=JSON.parse(jsonEl.value);['size','character','bouquet','ledge','dither','camera'].forEach(k=>{if(!o[k])throw 0});T=o;jsonEl.classList.remove('bad');syncUI();schedule()}catch(e){jsonEl.classList.add('bad')}};
+$('copy').onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(T,null,2))}catch(_){jsonEl.select();try{document.execCommand('copy')}catch(__){}}e.target.textContent='복사됨!';setTimeout(()=>e.target.textContent='템플릿 JSON 복사',1200)};
+$('png').onclick=()=>{draw();$('pngout').innerHTML='<p class="hint">이미지를 길게 누르거나 오른쪽 클릭으로 저장하세요.</p><img style="width:100%;border-radius:8px" src="'+view.toDataURL('image/png')+'">'};
+
+function setChar(txt){
+ const m=$('cmsg');
+ try{const o=JSON.parse(txt);if(!o.spec||!o.spec.k)throw new Error('spec.k가 없어요');charSpec=o.spec;buildChar();m.className='ok';m.textContent='캐릭터: '+(o.name||o.spec.k)+' ('+o.spec.k+')';$('cjson').classList.remove('bad');schedule()}
+ catch(e){m.className='err';m.textContent='캐릭터 JSON을 읽지 못했어요: '+e.message;$('cjson').classList.add('bad')}
+}
+function setBq(txt){
+ const m=$('bmsg');
+ try{const o=JSON.parse(txt);if(!Array.isArray(o.items))throw new Error('items가 없어요');bqData=o;buildBq();m.className='ok';m.textContent='꽃다발: '+(o.name||'')+' · '+o.items.length+'송이';$('bjson').classList.remove('bad');schedule()}
+ catch(e){m.className='err';m.textContent='꽃다발 JSON을 읽지 못했어요: '+e.message;$('bjson').classList.add('bad')}
+}
+$('cjson').oninput=e=>setChar(e.target.value);
+$('bjson').oninput=e=>setBq(e.target.value);
+buildSliders();load(0);
+try{
+ const [c,b]=await Promise.all([fetch('./character-example.json').then(r=>r.text()),fetch('./bouquet-example.json').then(r=>r.text())]);
+ $('cjson').value=c;$('bjson').value=b;setChar(c);setBq(b);$('status').textContent='';
+}catch(e){$('status').textContent='예시 JSON을 불러오지 못했어요. 아래 칸에 직접 붙여넣어 주세요.'}
+window.__ready=true;
+</script>
+</body>
+</html>
