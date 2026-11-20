@@ -6,7 +6,11 @@ import { layout } from './_kit.js';
 import { loadFlowerExamples, loadCharacterExamples, flowerObj, charFlowerObj } from '../scene3d/previews.js';
 import { newSpec, SIX, NAMES, PALETTE, HAIR_STYLES, POSE_LABELS, accLabel } from '../scene3d/characters.js';
 import { state, update } from '../state.js';
+import { bubble } from '../scene3d/cloud.js';
+import { sfx } from '../sound.js';
 
+// 캐릭터 머리를 따라다니는 짧고 따뜻한 한마디(메인 화면의 꽃 이름표와 같은 작은 말풍선)
+const WARM = ['생일 축하해', '고마워', '축하해!', '늘 응원해', '수고했어, 오늘도', '네가 있어 다행이야', '보고 싶었어', '행복하길 바라', '사랑해', '덕분이야', '잘 지내고 있지?', '함께라서 좋아', '정말 고마웠어', '멋지다, 너', '오래오래 건강해', '곁에 있을게'];
 const pad = n => String(n).padStart(2, '0');
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const ri = n => Math.floor(Math.random() * n);
@@ -139,6 +143,41 @@ export default {
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied')); } }, t('send.collect.confirm')),
     ], { grab: false });
     paint();
-    return () => { alive = false; off(); offTap(); L.dispose(); };
+    // ---- 머리 따라다니는 말풍선: 캐릭터들이 저절로 도는 동안 일정 확률로 하나씩(최대 3개) 나타나 머리를 따라다니다 흐려지며 사라진다. 나올 때마다 틱 소리.
+    const V = new THREE.Vector3(), V2 = new THREE.Vector3(), tags = new Set();
+    const headPos = o => {   // 캐릭터 머리 위쪽의 화면 좌표(뷰포트 px) + 다발들의 가운데보다 앞쪽인지
+      const r = st.canvas.getBoundingClientRect(), hp = o.userData.headPivot;
+      if (hp){ V.set(0, 0.42, 0); hp.localToWorld(V); } else { V.set(0, 1, 0); o.localToWorld(V); }
+      const wp = V.clone(); V.project(st.camera); V2.set(0, 0.5, 0); g.localToWorld(V2);
+      const front = wp.applyMatrix4(st.camera.matrixWorldInverse).z > V2.applyMatrix4(st.camera.matrixWorldInverse).z;
+      return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
+    };
+    const okPos = p => p.front && p.x > p.r.left + 24 && p.x < p.r.right - 24 && p.y > p.r.top + 90 && p.y < p.r.bottom - 250;
+    const spawnTag = () => {
+      if (!alive || focus >= 0 || tags.size >= 3 || !slots.length) return;
+      const free = [], used = [...tags];
+      for (const sl of slots){ if (used.some(u => u.sl === sl)) continue; const p = headPos(sl.obj); if (!okPos(p) || used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 70)) continue; free.push({ sl, p }); }
+      if (!free.length) return;
+      const { sl, p } = free[Math.floor(Math.random() * free.length)];
+      const taken = used.map(u => u.text), pool = WARM.filter(w => !taken.includes(w)), text = pool[Math.floor(Math.random() * pool.length)];
+      const estW = text.length * 12 + 24, off = estW * 0.25 + 12, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1, vdir = -1, voff = 56;   // 구름은 머리 위쪽에, 공 사슬 끝이 머리에 닿음
+      const el = bubble(text, { small: true }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
+      requestAnimationFrame(() => { if (!alive) return el.remove(); el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick', sfx.tickGain); });
+      tags.add({ el, sl, text, dir, off, vdir, voff, born: performance.now(), life: 6000 + Math.random() * 3000, sx: p.x, sy: p.y });
+    };
+    const dropTag = tg => { tg.el.dismiss(); tags.delete(tg); };
+    const followTags = () => {
+      const now = performance.now();
+      for (const tg of [...tags]){
+        const p = headPos(tg.sl.obj); tg.sx = p.x; tg.sy = p.y;
+        if (focus >= 0 || now - tg.born > tg.life || !p.front || p.x < p.r.left + 6 || p.x > p.r.right - 6 || p.y < p.r.top + 40 || p.y > p.r.bottom - 220){ dropTag(tg); continue; }
+        tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
+      }
+    };
+    let tagTimer = 0;
+    const tagStep = () => { if (!alive) return; if (Math.random() < 0.7) spawnTag(); tagTimer = setTimeout(tagStep, 1100 + Math.random() * 1300); };   // 1.1~2.4초마다 70% 확률
+    tagTimer = setTimeout(tagStep, 2200);
+    const offTags = st.onFrame(followTags);
+    return () => { alive = false; off(); offTap(); offTags(); clearTimeout(tagTimer); for (const tg of tags) tg.el.remove(); tags.clear(); L.dispose(); };
   },
 };
