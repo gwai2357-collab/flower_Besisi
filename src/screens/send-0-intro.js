@@ -54,7 +54,8 @@ export default {
     };
     const showAt = n => {
       clearTags();   // 꽃다발이 바뀌면 이름표도 모두 사라짐
-      clearTimeout(burstTimer); burstTimer = setTimeout(() => { const n = 3 + Math.floor(Math.random() * 2); for (let q = 0; q < n; q++) spawnTag(); }, 800);   // 새 꽃다발이 자리 잡으면 곧바로 3~4개가 나옴(꽃이 모자라면 있는 만큼)(꽃다발이 3~5초마다 바뀌어서 이름표가 쌓일 틈이 없기 때문에 평균 개수를 맞추려는 것)
+      // 새 꽃다발이 자리 잡으면 이름표를 한꺼번에가 아니라 0.5~1.5초 간격으로 하나씩(최대 3개, 꽃이 모자라면 있는 만큼) 거품처럼 띄운다
+      clearTimeout(burstTimer); let left = 3; const step = () => { if (!alive || left-- <= 0) return; spawnTag(); burstTimer = setTimeout(step, 500 + Math.random() * 1000); }; burstTimer = setTimeout(step, 800);
       if (n > 0 && n % scenes.length === 0) order = makeOrder(order[order.length - 1]);   // 한 바퀴가 끝나면 순서를 다시 섞음(같은 순서가 되풀이되지 않게)
       i = n % scenes.length; document.documentElement.dataset.introNow = order[i];   // 확인용: 지금 보이는 예시 번호
       const s = scenes[order[i]](), small = (s.obj.userData.count || 99) <= 6;   // 꽃 6송이 이하 = 송이다발
@@ -113,9 +114,10 @@ export default {
       requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick'); });   // 이름표가 나타날 때 틱
       tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 7500 + Math.random() * 3500, sx: p.x, sy: p.y });
     };
-    // 2.5초마다 확인해서 TAG_P[0]로 나오고, 나올 때 TAG_P[1]는 하나 더, 거기서 TAG_P[2]는 또 하나, 거기서 TAG_P[3]는 또 하나(최대 TAG_MAX=3개로 막음). 평균 동시에 약 2.5개가 떠 있도록 맞춘 값.
-    const TAG_P = new URLSearchParams(location.search).get('tagp')?.split(',').map(Number) || [1, 0.95, 0.9, 0.9];   // ?tagp=a,b,c,d 로 시험 가능
-    const tagLoop = setInterval(() => { if (Math.random() < TAG_P[0]){ spawnTag(); if (Math.random() < TAG_P[1]){ spawnTag(); if (Math.random() < TAG_P[2]){ spawnTag(); if (Math.random() < TAG_P[3]) spawnTag(); } } } }, 2000);
+    // 이름표는 한꺼번에 몰리지 않고 거품처럼 하나씩 시간차를 두고 나온다: 1.0~2.2초(무작위)마다 하나씩(최대 TAG_MAX=3개까지). 떠 있는 시간도 7.5~11초로 제각각이라 사라지는 때도 어긋난다.
+    let tagTimer = 0;
+    const tagStep = () => { if (!alive) return; spawnTag(); tagTimer = setTimeout(tagStep, 1000 + Math.random() * 1200); };
+    tagTimer = setTimeout(tagStep, 1000);
     const followTags = () => {
       if (!cur || !cur.userData.bouquet) return; const now = performance.now();
       for (const tg of [...tags]){
@@ -149,6 +151,6 @@ export default {
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
-    return () => { alive = false; clearTimeout(burstTimer); if (peeker) peeker.dispose(); clearInterval(tagLoop); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
+    return () => { alive = false; clearTimeout(burstTimer); if (peeker) peeker.dispose(); clearTimeout(tagTimer); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
   },
 };
