@@ -94,7 +94,7 @@ export default {
       requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); });
       tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 3200 + Math.random() * 2300, sx: p.x, sy: p.y });
     };
-    const tagLoop = setInterval(() => { if (Math.random() < 0.6) spawnTag(); }, 2200);   // 2.2초마다 60%
+    const tagLoop = setInterval(() => { if (Math.random() < 0.6) spawnTag(); }, 3600);   // 3.6초마다 60% (평균 6초 남짓에 하나씩)
     const followTags = () => {
       if (!cur || !cur.userData.bouquet) return; const now = performance.now();
       for (const tg of [...tags]){
