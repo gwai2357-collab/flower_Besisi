@@ -14,6 +14,7 @@ export default {
   id: 'send-0-intro', flow: 'send', title: '시작',
   mount(ctx){
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('send.intro.bubble'));
+    if (!document.body.classList.contains('storyboard-embed')) st.ditherIn(2200);   // 메인에 들어올 때마다(처음·뒤로가기 모두) 디더링에서 선명해지며 등장
     // 꽃을 훨씬 크게, 조금 아래로: 위아래가 조금 잘려도 꽃 머리가 크게 보이게 가까이서 비춤
     const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] };
     // 미리보기 목록: 꽃 생성기에서 내보낸 잘 만든 꽃다발 예시(public/flower/examples)로만 채운다. 만들 때마다 새로 짓는 함수들.

@@ -50,5 +50,5 @@ if (embed || q.has('demo')) seedDemo();
 const hashCode = (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
 let start = q.get('s') || (hashCode && decodeGift(hashCode) ? 'receive-0-arrive' : 'send-0-intro');
 go(start, { code: hashCode });
-if (!embed && start !== 'receive-0-arrive') stage.ditherIn(2200);   // 웹에 처음 들어올 때만 디더링에서 선명해지며 등장 (받기 R0는 자체 연출)
+if (!embed && start !== 'receive-0-arrive' && start !== 'send-0-intro') stage.ditherIn(2200);   // 웹에 처음 들어올 때 디더링에서 선명해지며 등장 (받기 R0는 자체 연출, 메인은 화면이 들어올 때마다 스스로 함)
 if (embed) setTimeout(() => stage.freeze(), 1800);
