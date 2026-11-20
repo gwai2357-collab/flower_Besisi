@@ -17,11 +17,16 @@ export default {
     let scenes = [], i = 0, timer = 0, cur = null, alive = true, dragging = false;
     // 새 꽃다발: 정면(0도) 기준 -60°~+20° 사이 무작위 각도로 출발(그 뒤로 천천히 돎). 크기는 기본 110%에 다시 1~1.2배 무작위로 키움(가운데 높이는 그대로)
     // 말풍선: 소개 글(4초)이 나왔다가 작아지면(···) 3초 뒤에 TIP 이 한 글자씩 나오고, 그 TIP 이 접히면 5초 뒤에 다음 TIP 이 나오는 식으로 계속 돈다 (메인 화면에서만).
-    // 처음 TIP 은 고정(터치해서 돌려보세요), 그다음부터는 진입할 때 섞은 순서대로. 만들 수 없는 팁(null)은 건너뜀. 말풍선을 눌러 펼쳐 둔 동안은 기다린다.
-    let tipTimer = 0, tipN = -1, tipOrder = TIPS.map((_, k) => k).sort(() => Math.random() - 0.5);
+    // 만들 수 없는 팁(null)은 건너뜀. 말풍선을 눌러 펼쳐 둔 동안은 기다린다.
+    // 순서: ① 탄생화 → ② '터치해서 돌려보세요' → 그다음부터 나머지를 진입할 때 섞은 순서대로 되풀이
+    let tipTimer = 0, tipN = 0;
+    const rest = TIPS.map((_, k) => k).slice(1).sort(() => Math.random() - 0.5);
+    const ctxNow = () => ({ date: new Date(), flowers: cur && cur.userData.flowers });
     const nextTip = () => {
-      if (tipN < 0){ tipN = 0; return FIRST_TIP; }
-      for (let k = 0; k < tipOrder.length; k++){ const txt = TIPS[tipOrder[tipN++ % tipOrder.length]]({ date: new Date(), flowers: cur && cur.userData.flowers }); if (txt) return txt; }
+      const n = tipN++;
+      if (n === 0) return TIPS[0](ctxNow());
+      if (n === 1) return FIRST_TIP;
+      for (let k = 0; k < rest.length; k++){ const txt = TIPS[rest[(n - 2 + k) % rest.length]](ctxNow()); if (txt) return txt; }
       return FIRST_TIP;
     };
     L.bubbleEl.__autoMs = 4000; L.bubbleEl.setMini(false);   // 맨 처음 말풍선은 4초 뒤에 작아짐(이미 펼쳐 있어서 타이머만 다시 맞춤)
