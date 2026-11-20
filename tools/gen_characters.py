@@ -88,6 +88,6 @@ out = out.replace(_old, "cloth: ['#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#f4efe
 # 머리 색에 회색 추가(맨 뒤에 붙여서 기존 캐릭터의 머리 색 번호는 그대로)
 _oldh = "hair:['#2a2220','#6b4430','#d7b46a','#b5503c'] },"
 assert _oldh in out, '머리 색 목록을 못 찾음'
-out = out.replace(_oldh, "hair:['#2a2220','#6b4430','#d7b46a','#b5503c','#9b9ba1'] },")
+out = out.replace(_oldh, "hair:['#2a2220','#6b4430','#d7b46a','#b5503c','#e4e4e8'] },")
 (root / 'src' / 'scene3d' / 'characters.js').write_text(out, encoding='utf-8')
 print('ok', len(out))
