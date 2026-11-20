@@ -86,20 +86,21 @@ export default {
       }
       if (!cand.length) return;
       const { h, p } = cand[Math.floor(Math.random() * cand.length)];
-      // 이름표 자리: 꽃의 오른쪽 위(공은 꽃 쪽으로 늘어짐). 오른쪽에 자리가 모자라면 왼쪽 위로(공도 뒤집어 꽃 쪽으로)
-      const estW = h.name.length * 12 + 24, right = p.x + 28 + estW <= p.r.right - 6, dir = right ? 1 : -1;
+      // 이름표 자리: 구름은 꽃에서 조금 떨어진 위(화면 아래쪽 꽃이면 아래)에 두고, 공 사슬의 끝(작은 공)이 그 꽃 위에 닿는다. 오른쪽에 자리가 모자라면 왼쪽으로 비껴 앉는다.
+      const estW = h.name.length * 12 + 24, off = estW * 0.25 + 12, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1;
+      const vdir = (p.y > p.r.top + p.r.height * 0.45) ? 1 : -1, voff = 60;   // vdir +1: 구름이 꽃 아래에 있고 공은 구름 위쪽에 달림
       // 큰 말풍선처럼 ··· 으로 먼저 나타났다가 넓어지며 글씨가 한 글자씩 나옴
-      const el = bubble(h.name, { small: true, flip: !right }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
-      requestAnimationFrame(() => { el.snapTo(p.x + dir * (28 + estW / 2), p.y - 44); el.style.visibility = ''; el.setMini(false); });
-      tags.add({ el, h, dir, off: 28 + estW / 2, born: performance.now(), life: 3200 + Math.random() * 2300, sx: p.x, sy: p.y });
+      const el = bubble(h.name, { small: true }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
+      requestAnimationFrame(() => { el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); });
+      tags.add({ el, h, dir, off, vdir, voff, born: performance.now(), life: 3200 + Math.random() * 2300, sx: p.x, sy: p.y });
     };
-    const tagLoop = setInterval(() => { if (Math.random() < 0.7) spawnTag(); }, 2200);   // 2.2초마다 70% (평균 3초 남짓에 하나씩)
+    const tagLoop = setInterval(() => { if (Math.random() < 0.6) spawnTag(); }, 2200);   // 2.2초마다 60%
     const followTags = () => {
       if (!cur || !cur.userData.bouquet) return; const now = performance.now();
       for (const tg of [...tags]){
         const p = toScreen(tg.h, cur.userData.bouquet); tg.sx = p.x; tg.sy = p.y;
         if (now - tg.born > tg.life || !p.front || p.x < p.r.left + 20 || p.x > p.r.right - 20 || p.y < p.r.top + 50 || p.y > p.r.bottom - 220){ tg.el.dismiss(); tags.delete(tg); continue; }
-        tg.el.setFollow(p.x + tg.dir * tg.off, p.y - 44);
+        tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
       }
     };
     const offSpin = st.onFrame(dt => {

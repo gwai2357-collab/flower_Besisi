@@ -101,6 +101,15 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
       const kb = b.__small ? 10 : 14; spring(b, '__tx', gx, kb, dt); spring(b, '__ty', gy, kb, dt);
       b.style.transform = Math.abs(b.__tx) + Math.abs(b.__ty) < 0.05 ? '' : `translate(${b.__tx.toFixed(2)}px, ${b.__ty.toFixed(2)}px)`;
       // 연결 공: 구름 기본 위치(구름 가운데 + 오프셋)를 목표로, 첫 공은 구름을, 둘째 공은 첫 공을 천천히 뒤따름
+      if (b.__small && b.__tip){
+        // 꼬리표 말풍선: 공 사슬의 '끝'(작은 공)은 따라갈 꽃 자리에 바로 붙어 있고, 구름은 용수철로 느긋하게 뒤따르며, 가운데 공은 구름 가장자리와 끝 공 사이를 이어 줌
+        const cx = hx + b.__tx, cy = hy + b.__ty, ax = cx, ay = cy - b.__vdir * (h / 2 + 2);
+        const tip = b.__balls[1], mid = b.__balls[0];
+        if (tip.ax == null){ tip.ax = b.__tip.x; tip.ay = b.__tip.y; mid.ax = ax; mid.ay = ay; }
+        spring(tip, 'ax', b.__tip.x, 70, dt); spring(tip, 'ay', b.__tip.y, 70, dt);
+        spring(mid, 'ax', ax + (tip.ax - ax) * 0.45, 46, dt); spring(mid, 'ay', ay + (tip.ay - ay) * 0.45, 46, dt);
+        for (const ball of [mid, tip]) ball.el.style.transform = `translate(${(ball.ax - cx).toFixed(2)}px, ${(ball.ay - cy).toFixed(2)}px)`;
+      } else {
       let tgx = b.__tx, tgy = b.__ty;   // 첫 공은 구름의 이동량을, 둘째 공은 첫 공의 이동량을 용수철로 뒤따름 (절대 이동량 기준)
       if (b.__bs == null) b.__bs = 1; spring(b, '__bs', mini || b.__small ? 1 : 1.35, 16, dt);   // 말풍선이 펼쳐지면 공도 조금 커지고, 접히면 다시 줄어듦
       b.__balls.forEach((ball, i) => {
@@ -109,6 +118,7 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
         ball.el.style.transform = `translate(${(bx + ball.qx - b.__tx).toFixed(2)}px, ${(by + ball.qy - b.__ty).toFixed(2)}px) scale(${b.__bs.toFixed(3)})`;   // 부모(구름)가 이미 b.__tx 만큼 움직였으니 차이만 더함
         tgx = ball.qx; tgy = ball.qy;
       });
+      }
       if (draw24){
         const amp = mini ? 1 : 0.35;   // 펼친 상태는 차분하게, 접힌 상태(···)는 살짝 더 출렁
         const cv = b.__cv, o = buildCloud(w + 22, h + 18);
@@ -212,11 +222,12 @@ export function bubble(html, opts = {}){
   };
   el.say = h => { html0 = h; text.innerHTML = h; if (el.classList.contains('mini')) el.setMini(false); else { el.type(); arm(); } };
   if (el.__small){
-    el.setFollow = (x, y) => { el.__follow = { x, y }; };
+    // (x, y): 구름이 있을 자리, (tx, ty): 공 사슬의 끝이 닿아야 할 자리(따라갈 꽃), vdir: -1이면 구름이 꽃 위에(공은 구름 아래로 늘어짐), +1이면 구름이 꽃 아래에(공은 구름 위로)
+    el.setFollow = (x, y, tx, ty, vdir) => { el.__follow = { x, y }; el.__tip = { x: tx, y: ty }; el.__vdir = vdir || -1; };
     // 지금 자리에서 가만히 있다가 목표로 가는 게 아니라, 처음부터 목표 자리에 나타나게 함(떠오르듯 흐리게 나타남)
-    el.snapTo = (x, y) => {
+    el.snapTo = (x, y, tx, ty, vdir) => {
       el.__tx = el.__ty = 0; el.style.transform = ''; const r = el.getBoundingClientRect(); el.__tx = x - (r.left + r.width / 2); el.__ty = y - (r.top + r.height / 2);
-      el.__balls.forEach(b => { b.qx = el.__tx; b.qy = el.__ty; }); el.__follow = { x, y };
+      el.__balls.forEach(b => { b.qx = el.__tx; b.qy = el.__ty; b.ax = tx; b.ay = ty; }); el.setFollow(x, y, tx, ty, vdir);
     };
     el.dismiss = () => { if (el.__dismissed) return; el.__dismissed = true; el.setMini(true); setTimeout(() => { el.remove(); bubbles.delete(el); }, (el.__collapseMs || 0) + 120); };
   } else el.addEventListener('click', () => el.setMini(!el.classList.contains('mini')));
