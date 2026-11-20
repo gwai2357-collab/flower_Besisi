@@ -36,7 +36,7 @@ app.append(topbar, root);
 
 const stage = createStage(document.getElementById('stage3d'));
 stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
-init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; setBgmLevel(def.id === 'send-0-intro' ? 0.5 : 0.25); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 25%까지
+init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; setBgmLevel(def.id === 'send-0-intro' ? 0.5 : 0.2); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
 window.__ready = true;
