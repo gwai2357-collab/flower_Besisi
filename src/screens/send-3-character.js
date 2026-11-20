@@ -16,7 +16,22 @@ export default {
     if (!state.character.look) update(s => { s.character.look = DEFAULT_LOOK(); });
     const hold = () => ({ items: state.items, wrap: state.wrap, scale: 0.85 });   // 꽃다발은 크게(캐릭터 실험 v0처럼)
     // 캐릭터는 살짝 아래로 내려 상반신 경계가 선택 바에 조금 가리게. 드래그·핀치줌으로 확대 가능
-    const show = (obj, keep) => ctx.stage.show(obj, { target: [0, 0.55, 0], camera: [0, 0.68, 1.95], keepCamera: keep, minDistance: 0.8 });
+    // 몸집이 큰 친구(공룡·코끼리 등)는 아주 조금 줄이고(최대 12%), 하반신 경계(몸 맨 아래)가 아래 패널 위쪽 가장자리에 살짝 가리도록 위아래 자리를 맞춘다.
+    const THREE = ctx.stage.THREE;
+    const sizeScale = obj => { obj.scale.setScalar(1); obj.updateMatrixWorld(true); const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()), m = Math.max(s.y, s.x); return 1 - 0.12 * Math.max(0, Math.min(1, (m - 1.1) / 0.45)); };
+    const fitBottom = obj => {
+      if (typeof sheetEl === 'undefined' || !obj.parent) return;
+      const r = ctx.stage.canvas.getBoundingClientRect(), cam = ctx.stage.camera, sheetTop = sheetEl.getBoundingClientRect().top;
+      obj.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(obj), b = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2);
+      const py = v => r.top + (1 - v.clone().project(cam).y) / 2 * r.height, y0 = py(b), perUnit = (py(b.clone().add(new THREE.Vector3(0, -0.1, 0))) - y0) / 0.1;
+      if (!isFinite(perUnit) || perUnit <= 0) return;
+      obj.position.y -= (sheetTop + 24 - y0) / perUnit;   // 맨 아래가 패널 윗선에서 24px 아래(= 살짝 가려짐)에 오도록
+    };
+    const show = (obj, keep) => {
+      const k = sizeScale(obj); obj.scale.setScalar(k);
+      ctx.stage.show(obj, { target: [0, 0.55, 0], camera: [0, 0.68, 1.95], keepCamera: keep, minDistance: 0.8 });
+      fitBottom(obj); requestAnimationFrame(() => requestAnimationFrame(() => fitBottom(obj)));   // 패널 높이가 정해진 뒤 한 번 더
+    };
     const opts = el('div', { class: 'charopts' }), kinds = el('div', { class: 'seg wrap', style: { marginBottom: '8px' } });
     const mount = () => {
       const spec = state.character.look;
@@ -43,13 +58,14 @@ export default {
       setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]);   // 소품
       syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight, behavior: 'smooth' })));
     };
-    const askConfirm = () => {
+    // anchor: 말풍선이 가리킬 버튼, onYes: '예'를 눌렀을 때 할 일(확정 버튼은 doConfirm, 확정 없이 '꽃 보내러 가기'를 눌렀을 땐 확정 후 이동)
+    const askConfirm = (anchor = confirmBtn, onYes = doConfirm) => {
       if (askEl) return;
       const el0 = bubble(`${t('send.character.ask')}<button class="btn" data-a="y">${t('send.character.yes')}</button><button class="btn" data-a="n">${t('send.character.no')}</button>`, { small: true });
       el0.classList.add('mini', 'ask'); el0.style.visibility = 'hidden'; ctx.root.append(el0); askEl = el0;
-      el0.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; if (b.dataset.a === 'y') doConfirm(); else closeAsk(); });
+      el0.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; if (b.dataset.a === 'y'){ closeAsk(); onYes(); } else closeAsk(); });
       const place = first => {   // 확정 버튼 위에 구름, 공 사슬의 끝은 확정 버튼 위
-        if (askEl !== el0) return; const r = confirmBtn.getBoundingClientRect(), cx = r.left + r.width / 2, tx = cx, ty = r.top + r.height * 0.25, bx = Math.min(innerWidth - 110, Math.max(110, cx + 40)), by = ty - 62;
+        if (askEl !== el0) return; const r = anchor.getBoundingClientRect(), cx = r.left + r.width / 2, tx = cx, ty = r.top + r.height * 0.25, bx = Math.min(innerWidth - 110, Math.max(110, cx + 40)), by = ty - 62;
         if (first){ el0.snapTo(bx, by, tx, ty, -1); el0.style.visibility = ''; el0.setMini(false); } else el0.setFollow(bx, by, tx, ty, -1);
         askRaf = requestAnimationFrame(() => place(false));
       };
@@ -60,13 +76,14 @@ export default {
       const i = TAB_NAMES.indexOf(getCharacterTab()); setCharacterTab(TAB_NAMES[Math.min(i + 1, TAB_NAMES.length - 1)]);   // 얼굴 → 머리·털 → 몸·옷 → 소품
       toCategoryTop();   // 다음 카테고리의 맨 위(탭 막대)로
     } }, t('send.character.cont'));
-    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: goSend }, t('send.character.go'));
+    // 확정하지 않고 소품까지 와서 누르면 먼저 '확정하시겠습니까?'를 묻고, 예면 확정하고 넘어간다(이미 확정했으면 바로 넘어감)
+    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => (state.character.confirmed ? goSend() : askConfirm(sendBtn, goSend)) }, t('send.character.go'));
     const syncBtns = () => {
       const last = getCharacterTab() === TAB_NAMES[TAB_NAMES.length - 1];
       sendBtn.style.display = last ? '' : 'none'; nextBtn.style.display = last ? 'none' : '';
       nextBtn.textContent = state.character.confirmed ? t('send.character.go') : t('send.character.cont');
     };
-    const confirmBtn = el('button', { class: 'btn primary', onclick: askConfirm }, t('send.character.confirm'));
+    const confirmBtn = el('button', { class: 'btn primary', onclick: () => askConfirm(confirmBtn, doConfirm) }, t('send.character.confirm'));
     // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 아래 큰 버튼이 '꽃 보내러 가기'로 바뀐다
     const row = el('div', { class: 'row', style: { margin: '8px 0' } },
       el('button', { class: 'btn', onclick: () => { snap(); update(s => { s.character.look = randomSpec(); s.character.confirmed = false; }); change(); } }, '🎲 ' + t('send.character.random')),

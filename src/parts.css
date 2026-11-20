@@ -199,3 +199,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 /* 확정 확인 말풍선(예/아니오): 작은 말풍선인데 안의 버튼을 누를 수 있다 */
 .bubble.small.ask { pointer-events: auto; }
 .bubble.small.ask .btn { padding: 2px 9px; margin-left: 6px; font-size: calc(11px * var(--fs)); }
+
+/* 왼쪽 위 뒤로가기(‹): 클래스(square)가 없는 옛 화면 코드에서도 네모 디더 버튼이 되도록 위치로 지정 */
+.topbar .left .iconbtn { border-radius: 0; clip-path: polygon(0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, calc(100% - 6px) 100%, calc(100% - 6px) calc(100% + 2px), 6px calc(100% + 2px), 6px 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+.topbar .left .iconbtn::before { clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }

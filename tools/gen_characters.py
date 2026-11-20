@@ -33,6 +33,10 @@ assert 'OPTS.el' in opts_part
 _pose = "seg('포즈 (건네기)', ['기본','내밀기','수줍게','짠'], 'pose');"
 assert opts_part.count(_pose) == 1, '포즈 줄을 못 찾음'
 opts_part = opts_part.replace(_pose, "tab('소품');" + chr(10) + '  ' + _pose)
+# '들고 있는 꽃' 항목은 개발용이라 옵션에서 뺀다(캐릭터는 화면이 정한 값으로 꽃을 든다)
+_hold = "seg('들고 있는 꽃', ['한 송이','작은 다발','큰 다발'], 'hold');"
+assert opts_part.count(_hold) == 1, '들고 있는 꽃 줄을 못 찾음'
+opts_part = opts_part.replace(_hold, '')
 # 탭을 바꿀 때 바깥(화면)에 알리기: 탭 막대에서 눌러도 바깥의 '계속 꾸미기' 버튼이 따라가도록
 _tab = "b.onclick = () => { optTab = t; renderOpts(); }; bar.append(b); });"
 assert opts_part.count(_tab) == 1, '탭 버튼 줄을 못 찾음'
