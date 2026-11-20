@@ -5,6 +5,7 @@ import { el, copyText, toast, sparkles } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
 import { DEFAULT_LOOK } from '../scene3d/previews.js';
+import { drawQr } from '../qrstyle.js';
 import { createThumb } from '../scene3d/thumb.js';
 import { THUMB_TEMPLATES } from '../data/thumb-templates.js';
 import { state, encodeGift } from '../state.js';
@@ -44,18 +45,28 @@ export default {
     // 디더(픽셀 뭉개기) 켬/끔: 끄면 색은 그대로 두고 픽셀만 거칠게, 켜면 점무늬가 보인다
     const ditherBtns = [[true, '켬'], [false, '끔']].map(([val, txt]) => el('button', { class: state.thumb.dither === val ? 'on' : '', onclick: () => { state.thumb.dither = val; ditherBtns.forEach((b, i) => b.classList.toggle('on', [true, false][i] === val)); draw(); } }, txt));
     const ditherRow = el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '10px' } }, el('span', {}, t('send.share.dither')), el('div', { class: 'seg' }, ...ditherBtns));
+    // 깜짝 선물 QR: 가운데 와이파이 로고 + 'scan it'. 어두운 배경 위에 카드로 띄우고, 누르면 닫힘.
+    let qrPop = null;
+    const closeQr = () => { qrPop?.remove(); qrPop = null; };
+    const openQr = () => {
+      let cv; try { cv = drawQr(link()); } catch (e){ toast(e.message); return; }
+      cv.style.cssText = 'display:block;width:min(78vw,320px);height:auto;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+      const save = el('a', { class: 'btn', href: cv.toDataURL('image/png'), download: 'kkotmangul-qr.png', style: { marginTop: '12px', display: 'inline-block' }, onclick: e => e.stopPropagation() }, '이미지로 저장');
+      qrPop = el('div', { style: { position: 'fixed', inset: 0, zIndex: 85, background: 'rgba(10,6,14,.62)', display: 'grid', placeItems: 'center', textAlign: 'center' }, onclick: closeQr }, el('div', {}, cv, save));
+      document.body.append(qrPop); sfx.play('reveal');
+    };
     L.addSheet([label, el('p', { class: 'note', style: { textAlign: 'center' } }, t('send.share.thumbNote')),
       el('div', { class: 'row', style: { marginTop: '8px' } },
         el('input', { class: 'field', readonly: true, value: '…' + link().slice(-26), style: { flex: 1 } }),
         el('button', { class: 'iconbtn', 'aria-label': t('send.share.copyLink'), onclick: copy }, '⧉'),
         el('button', { class: 'iconbtn', 'aria-label': t('send.share.share'), onclick: share }, '⇪')),
       el('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } },
-        el('button', { class: 'btn', onclick: () => toast(t('send.share.qrSoon')) }, '▦ ' + t('send.share.qr'))),
+        el('button', { class: 'btn', onclick: () => openQr() }, '▦ ' + t('send.share.qr'))),
       el('p', { class: 'note', style: { textAlign: 'right' } }, t('send.share.qrSub')),
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, '▶ 받는 사람 화면 미리보기'),
         el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback'))),
       ditherRow]);
-    return () => { thumb.dispose(); L.dispose(); };
+    return () => { closeQr(); thumb.dispose(); L.dispose(); };
   },
 };
