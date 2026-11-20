@@ -28,11 +28,17 @@ export function createStage(host, opts = {}){
   const rt = new THREE.WebGLRenderTarget(320, 240, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const postMat = new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: rt.texture }, uSize: { value: new THREE.Vector2(320, 240) }, uLevels: { value: 32 } },
+    uniforms: { tDiffuse: { value: rt.texture }, uSize: { value: new THREE.Vector2(320, 240) }, uLevels: { value: 32 },
+      uBg: { value: new THREE.Color('#bce1da') }, tLogo: { value: null }, uLogoOn: { value: 0 }, uLogoRect: { value: new THREE.Vector4() }, uScreen: { value: new THREE.Vector2(1, 1) }, uLogoCol: { value: new THREE.Color('#170f12') } },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uSize; uniform float uLevels; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse, tLogo; uniform vec2 uSize, uScreen; uniform float uLevels, uLogoOn; uniform vec3 uBg, uLogoCol; uniform vec4 uLogoRect; varying vec2 vUv;
       float bayer(vec2 p){ int x=int(mod(p.x,4.0)), y=int(mod(p.y,4.0)); int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return float(m[x+y*4])/16.0-0.5; }
-      void main(){ gl_FragColor=vec4(texture2D(tDiffuse,vUv).rgb,1.0);
+      void main(){
+        // 배경색 → 로고(선명한 원래 해상도) → 3D 물체 순으로 겹친다: 로고가 꽃·캐릭터 뒤에 가려진다(말풍선은 화면 위 DOM 이라 로고 위에 그려진다)
+        vec4 s=texture2D(tDiffuse,vUv); vec3 base=uBg;
+        if(uLogoOn>0.5){ vec2 q=(vec2(vUv.x*uScreen.x,(1.0-vUv.y)*uScreen.y)-uLogoRect.xy)/uLogoRect.zw;
+          if(q.x>=0.0&&q.x<=1.0&&q.y>=0.0&&q.y<=1.0) base=mix(base,uLogoCol,texture2D(tLogo,vec2(q.x,1.0-q.y)).a); }
+        gl_FragColor=vec4(mix(base,s.rgb,s.a),1.0);
         #include <colorspace_fragment>
         float d=bayer(floor(vUv*uSize))/uLevels; gl_FragColor.rgb=floor((gl_FragColor.rgb+d)*uLevels+0.5)/uLevels; }`,
     depthTest: false, depthWrite: false });
@@ -46,6 +52,7 @@ export function createStage(host, opts = {}){
   }
   function resize(){
     W = host.clientWidth || 1; H = host.clientHeight || 1;
+    postMat.uniforms.uScreen.value.set(W, H);
     renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W / H < 1 ? 46 : 35;
     applyInset(); sizePS1();
   }
@@ -56,7 +63,7 @@ export function createStage(host, opts = {}){
   }
   new ResizeObserver(resize).observe(host); resize();
 
-  let fitNow = 1, fitTarget = 1;
+  let fitNow = 1, fitTarget = 1, bgObj = new THREE.Color('#bce1da'), logoAnchor = null;
   let content = null, contentOpts = {}, frozen = false, framesLeft = 0, listeners = [], t0 = performance.now();
   const clock = new THREE.Clock();
   function show(obj, o = {}){
@@ -82,8 +89,9 @@ export function createStage(host, opts = {}){
     if (ud && ud.charAnim) ud.charAnim(t);
     for (const f of listeners) f(dt, t);
     controls.update();
-    if (ps1.on){ renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
-    else renderer.render(scene, camera);
+    if (logoAnchor){ const r = logoAnchor.getBoundingClientRect(); postMat.uniforms.uLogoRect.value.set(r.left, r.top, r.width, r.height); }
+    if (ps1.on){ scene.background = null; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }   // 배경은 후처리에서 칠한다(로고를 물체 뒤에 두려고)
+    else { scene.background = bgObj; renderer.render(scene, camera); }
   });
 
   // 탭(드래그가 아닌 짧은 누름)으로 물체 고르기
@@ -127,7 +135,16 @@ export function createStage(host, opts = {}){
     },
     refreshBackground(){
       const c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#bce1da';
-      scene.background = new THREE.Color(c); framesLeft = 3;
+      bgObj = new THREE.Color(c); scene.background = bgObj; postMat.uniforms.uBg.value.copy(bgObj); framesLeft = 3;
+    },
+    // 로고: 배경과 3D 물체 사이에 그린다. anchor(DOM 요소)의 자리·크기에 맞춰 매 프레임 따라간다. svg 는 검정 한 색 SVG 문자열(알파만 씀)
+    setLogo({ svg, anchor, color = '#170f12' }){
+      const img = new Image(); img.onload = () => {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 512; cv.getContext('2d').drawImage(img, 0, 0, 512, 512);
+        const tex = new THREE.CanvasTexture(cv); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+        postMat.uniforms.tLogo.value = tex; postMat.uniforms.uLogoOn.value = 1; postMat.uniforms.uLogoCol.value.set(color); framesLeft = 3;
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); logoAnchor = anchor;
     },
     setPS1(o){ Object.assign(ps1, o, o.snap ? { snap: { ...ps1.snap, ...o.snap } } : {}); heightNow = ps1.height; for (const k in SNAP) SNAP[k].uSnap.value = ps1.on ? 1 : 0; sizePS1(); framesLeft = 3; },
     // 디더링이 풀리며 선명해지는 연출(받기 R0): 낮은 해상도 → 기본 해상도
