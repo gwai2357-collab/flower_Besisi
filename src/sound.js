@@ -1,0 +1,30 @@
+// 효과음 공용: 화면 어디서든 import { sfx } from '../sound.js'; sfx.play('이름') 으로 쓴다. (소리 만들기는 sfx.js)
+// - 첫 터치에서 unlock(휴대폰은 첫 터치 전에는 소리가 안 남)
+// - 화면이 따로 소리를 내지 않은 버튼 누름은 자동으로 기본 소리(tap/tab/chipOn/chipOff/undo)를 냄
+// - 설정 구름의 🔊 가 setEnabled 로 켜고 끈다
+import { createSfx } from './sfx.js';
+const raw = createSfx({ volume: 0.6 });
+let lastAt = 0;
+export const sfx = {
+  play(name){ lastAt = performance.now(); try { raw.play(name); } catch (e){ /* 오디오를 못 쓰는 환경 */ } },
+  unlock(){ try { raw.unlock(); } catch (e){ /* 무시 */ } },
+  setEnabled(v){ raw.setEnabled(v); },
+  setVolume: v => raw.setVolume(v), setLofi: v => raw.setLofi(v), list: () => raw.list(),
+  get lastAt(){ return lastAt; },
+};
+// 전체 버튼의 기본 소리(눌렀을 때). 화면이 이미 소리를 냈으면(90ms 안) 겹치지 않게 건너뜀.
+export function installButtonSounds(){
+  let preOn = false;
+  addEventListener('pointerdown', () => sfx.unlock(), true);
+  addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .chip'); preOn = !!(b && b.classList.contains('on')); }, true);   // 누르기 전 상태(칩 해제 소리용)
+  addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button, .chip'); if (!b || b.disabled || b.classList.contains('locked')) return;
+    if (performance.now() - sfx.lastAt < 90) return;
+    let name = 'tap';
+    if (b.matches('.undo-float')) name = 'undo';
+    else if (b.closest('.tabs')) name = 'tab';
+    else if (b.closest('.chips, .swatches, .chip')) name = preOn ? 'chipOff' : 'chipOn';
+    else if (b.closest('.seg, .paper-chips')) name = 'chipOn';
+    sfx.play(name);
+  });
+}

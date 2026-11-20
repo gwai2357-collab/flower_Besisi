@@ -9,6 +9,7 @@ import { decodeGift, seedDemo } from './state.js';
 import { LOGO_SVG } from './logo.js';
 import { BUILD_TIME } from './version.js';
 import { setBgm } from './bgm.js';
+import { sfx, installButtonSounds } from './sound.js';
 
 const q = new URLSearchParams(location.search);
 const embed = q.has('embed');                      // 스토리보드 안에서 작게 띄운 모습
@@ -21,7 +22,9 @@ const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'),
 const iconCloud = el('div', { class: 'iconcloud' });
 const iconBtn = (txt, label, on, handler) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: handler ? () => handler(b) : () => { b.classList.toggle('off'); toast(t('settings.soon')); } }, txt); return b; };   // handler 가 있으면 '준비 중' 대신 그걸 한다
 const bgmBtn = iconBtn('♪', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast('음악을 켜지 못했어요'); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
-iconCloud.append(iconBtn('🔊', t('settings.sfx'), true), bgmBtn, iconBtn('◎', t('settings.vr'), false));
+installButtonSounds();   // 첫 터치에서 소리 켜기 + 버튼 기본 효과음
+const sfxBtn = iconBtn('🔊', t('settings.sfx'), true, b => { b.classList.toggle('off'); const on = !b.classList.contains('off'); sfx.setEnabled(on); if (on) sfx.play('chipOn'); });   // 🔊: 효과음 켜기/끄기
+iconCloud.append(sfxBtn, bgmBtn, iconBtn('◎', t('settings.vr'), false));
 new ResizeObserver(() => { const w = iconCloud.offsetWidth, h = iconCloud.offsetHeight; if (w) iconCloud.style.backgroundImage = `url(${cloudImage(w + 16, h + 10)})`; }).observe(iconCloud);
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => gearWrap.classList.toggle('open') }, '+'));
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)

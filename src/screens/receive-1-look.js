@@ -1,5 +1,6 @@
 // R1 바라보기: 캐릭터는 옆으로 쏙 빠지고, 다발(카드 꽂힘) 옆에 소포가 처음부터 놓여 있다.
 // 카드를 먼저 눌러 보게 이끈다: 카드를 열기 전에 소포를 누르면 안내만 나오고 열리지 않는다.
+import { sfx } from '../sound.js';
 import * as THREE from 'three';
 import { el } from '../ui.js';
 import { t } from '../strings.js';
@@ -25,10 +26,10 @@ export default {
     scene.userData = { noteMesh: bq.userData.noteMesh, tagPivot: bq.userData.tagPivot };   // 카드가 살짝 움직여 눌러 보라고 알려 줌
 
     const off = st.onTap(e => {
-      if (bq.userData.noteMesh && st.pick(e, [bq.userData.noteMesh])) return ctx.go('receive-1-1-card');
+      if (bq.userData.noteMesh && st.pick(e, [bq.userData.noteMesh])){ sfx.play('cardOpen'); return ctx.go('receive-1-1-card'); }
       if (parcel && st.pick(e, [parcel])){
-        if (!rx.cardRead) return L.say(t('receive.cardFirst', { 이름: name }));
-        ctx.go('receive-1-2-parcel');
+        if (!rx.cardRead){ sfx.play('blocked'); return L.say(t('receive.cardFirst', { 이름: name })); }
+        sfx.play('parcelZoom'); ctx.go('receive-1-2-parcel');
       }
     });
     // 카드를 읽었고(선물이 없거나 이미 열었으면) 보관하기 버튼이 나옴

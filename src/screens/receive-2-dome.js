@@ -1,4 +1,5 @@
 // R2 유리돔: 받침대가 올라오고 돔이 덮인다. 남은 날이 줄수록 김이 서린다. 가입 유도는 이 화면에서만(이번엔 가짜 동작).
+import { sfx } from '../sound.js';
 import * as THREE from 'three';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
@@ -12,6 +13,7 @@ export default {
   id: 'receive-2-dome', flow: 'receive', title: '유리돔',
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, left = rx.daysLeft;
+    sfx.play('domeClose');   // 돔이 덮이는 소리
     const L = layout(ctx, left <= 1 ? t('receive.dome.last') : t('receive.dome.bubble', { n: left }));
     const g = new THREE.Group(), dome = makeDome(frostFor(left)), bq = bouquetObj(d.items, d.wrap);
     bq.scale.setScalar(0.62); bq.position.y = dome.userData.base; dome.add(bq);

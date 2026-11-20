@@ -1,4 +1,5 @@
 // R1-2 소포: 크게 보이는 소포를 한 번 누르면 개봉선 띠가 말리며 뜯기고, 선물이 튀어나온다. (선물 오브젝트 v11 그대로)
+import { sfx } from '../sound.js';
 import * as THREE from 'three';
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
@@ -33,10 +34,10 @@ export default {
         el('p', { class: 'note' }, '• ' + t('receive.parcel.note1')), el('p', { class: 'note', style: { marginTop: '2px' } }, '• ' + t('receive.parcel.note2')),
         el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '10px' }, onclick: () => { rx.giftOpened = true; ctx.go('receive-2-dome'); } }, t('receive.keep'))], { grab: false });
     };
-    const off = st.onTap(e => { if (phase === 'closed' && g && st.pick(e, [parcel])){ phase = 'peel'; t0 = performance.now(); L.say(''); rx.giftOpened = true; } });
+    const off = st.onTap(e => { if (phase === 'closed' && g && st.pick(e, [parcel])){ phase = 'peel'; t0 = performance.now(); L.say(''); rx.giftOpened = true; sfx.play('tear'); } });
     const off2 = st.onFrame(() => {
       const e = (performance.now() - t0) / 1000;
-      if (phase === 'peel'){ parcel.userData.setFlaps(Math.min(2.15, ease(e / 1.5) * 2.15)); if (e > 1.5){ phase = 'pop'; t0 = performance.now(); } }
+      if (phase === 'peel'){ parcel.userData.setFlaps(Math.min(2.15, ease(e / 1.5) * 2.15)); if (e > 1.5){ phase = 'pop'; t0 = performance.now(); sfx.play('giftPop'); } }
       else if (phase === 'pop' && gift){ const k = e / 0.9; gift.scale.setScalar(0.0001 + 0.4 * bounce(k)); gift.position.y = 0.35 + 0.35 * Math.sin(Math.min(1, k) * Math.PI) * (1 - Math.min(1, k) * 0.3); gift.rotation.y += 0.04; if (k >= 1){ phase = 'done'; show(); } }
       else if (phase === 'done' && gift){ gift.rotation.y += 0.01; }
     });

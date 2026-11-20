@@ -1,4 +1,5 @@
 // S1 꽃 꾸미기: 위는 3D 다발 + 말풍선 + 되돌리기, 아래는 패널(버튼 줄 / 탭 / 오늘의 꽃 / 칩 / 개수)
+import { sfx } from '../sound.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, chip } from './_kit.js';
@@ -26,7 +27,7 @@ export default {
 
     const actions = el('div', { class: 'row wrap' },
       el('button', { class: 'btn', onclick: () => { push(); clearFlowers(); } }, t('send.flowers.clear')),
-      el('button', { class: 'btn', onclick: () => { push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
+      el('button', { class: 'btn', onclick: () => { push(); shuffleFlowers(); sfx.play('shuffle'); } }, t('send.flowers.shuffle')),
       el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { s.items = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_FOLIAGE); }); } }, t('send.flowers.suggest')));
     const tabBar = el('div', { class: 'tabs' });
     const list = el('div', { class: 'chips' });
@@ -35,8 +36,8 @@ export default {
     function pickFlower(f){
       push();
       if (single && f.tab !== 'foliage') update(s => { s.items = s.items.filter(i => byId[i.flower].tab === 'foliage'); });   // 한 송이: 메인 꽃은 1송이
-      if (single && f.tab === 'foliage' && state.items.filter(i => byId[i.flower].tab === 'foliage').length >= SINGLE_FOLIAGE){ hist.pop(); return toast(t('send.flowers.full', { max: SINGLE_FOLIAGE })); }
-      if (!addFlower(f.id)){ hist.pop(); toast(f.pending ? t('send.flowers.pendingHint') : t('send.flowers.full', { max: MAX_ITEMS })); }
+      if (single && f.tab === 'foliage' && state.items.filter(i => byId[i.flower].tab === 'foliage').length >= SINGLE_FOLIAGE){ hist.pop(); sfx.play('full'); return toast(t('send.flowers.full', { max: SINGLE_FOLIAGE })); }
+      if (!addFlower(f.id)){ hist.pop(); sfx.play(f.pending ? 'blocked' : 'full'); toast(f.pending ? t('send.flowers.pendingHint') : t('send.flowers.full', { max: MAX_ITEMS })); } else sfx.play('flowerAdd');
     }
     function drawList(){
       tabBar.replaceChildren(...tabs.map(k => el('button', { class: k === tab ? 'on' : '', onclick: () => { tab = k; drawList(); } }, t('send.flowers.tabs.' + k))));

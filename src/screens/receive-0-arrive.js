@@ -1,4 +1,5 @@
 // R0 도착: 디더링이 풀리며 선명해지고, 캐릭터가 다발을 내민다. 다발(캐릭터)을 눌러야 받는다.
+import { sfx } from '../sound.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
 import { charObj, CHAR_CAM } from '../scene3d/previews.js';
@@ -11,8 +12,8 @@ export default {
     const L = layout(ctx, t('receive.arrive', { 이름: senderName(d) }));
     const ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, single: d.mode === 'single' });
     st.show(ch, { ...CHAR_CAM, sway: false, minDistance: 1.2 });
-    st.ditherIn();
-    const off = st.onTap(e => { if (st.pick(e, [ch])) ctx.go('receive-1-look'); });
+    st.ditherIn(); sfx.play('reveal');
+    const off = st.onTap(e => { if (st.pick(e, [ch])){ sfx.play('receive'); ctx.go('receive-1-look'); } });
     return () => { off(); L.dispose(); };
   },
 };
