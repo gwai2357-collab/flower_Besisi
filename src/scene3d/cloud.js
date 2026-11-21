@@ -63,19 +63,11 @@ export function cloudImage(w, h, m = 0){   // m: 사방 여백(px). 0이면 구�
   const url = draw(o, 0, 0, m).toDataURL('image/png'); imgCache.set(key, url); return url;
 }
 
-// ---------- 스크롤하면 모든 말풍선이 스크롤 방향으로 은은하게 좌우로 흔들림 (--sway) ----------
-let swayT = 0; const lastTop = new WeakMap();
 const bubbles = new Set(); const ptr = { x: 0, y: 0 };
-// --sway 는 문서 맨 위가 아니라 말풍선에만 건다: 맨 위 변수가 바뀌면 문서 전체의 스타일을 다시 계산해서 스크롤이 무거웠다. 값이 그대로면 다시 쓰지 않는다.
-let swayVal = '';
-const setSway = v => { if (v === swayVal) return; swayVal = v; bubbles.forEach(b => b.style.setProperty('--sway', v)); };
-function nudge(dir){ setSway(dir * 9 + 'px'); clearTimeout(swayT); swayT = setTimeout(() => setSway('0px'), 260); }
 // 사용자가 3D를 만지거나 스크롤하면 열려 있던 말풍선은 작아져서 화면을 덜 가린다
 const shrinkAll = () => bubbles.forEach(b => { if (performance.now() - b.__openedAt > 1500) b.setMini(true); });
 if (typeof window !== 'undefined' && !window.__bubbleOn){
   window.__bubbleOn = true;
-  addEventListener('scroll', e => { const t = e.target; if (!t || t.scrollTop == null) return; const d = t.scrollTop - (lastTop.get(t) || 0); lastTop.set(t, t.scrollTop); if (Math.abs(d) > 1) nudge(d > 0 ? 1 : -1); }, true);
-  addEventListener('wheel', e => nudge(e.deltaY > 0 ? 1 : -1), { passive: true });
   addEventListener('pointermove', e => { ptr.x = (e.clientX / innerWidth - 0.5) * 2; ptr.y = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
   addEventListener('deviceorientation', e => { if (e.gamma == null) return; ptr.x = Math.max(-1, Math.min(1, e.gamma / 25)); ptr.y = Math.max(-1, Math.min(1, (e.beta - 45) / 25)); });
   // 3D 캔버스를 눌러 드래그하기 시작하면 말풍선을 접음
@@ -240,7 +232,6 @@ export function bubble(html, opts = {}){
     };
     el.dismiss = () => { if (el.__dismissed) return; el.__dismissed = true; el.setMini(true); setTimeout(() => { el.remove(); bubbles.delete(el); }, (el.__collapseMs || 0) + 120); };
   } else el.addEventListener('click', () => el.setMini(!el.classList.contains('mini')));   // 눌러서 켜고 끄기(틱은 setMini 안에서)
-  if (swayVal) el.style.setProperty('--sway', swayVal);
   bubbles.add(el);
   if (!el.__small) arm();
   return el;

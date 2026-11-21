@@ -63,7 +63,7 @@ html { overflow-x: hidden; max-width: 100%; }
 .iconbtn { border: 2px solid var(--ink); background: var(--dither), linear-gradient(#fff, #f0e4e8); box-shadow: 0 2px 0 var(--ink); }
 
 /* 말풍선: 둥둥 떠 있는 느낌(위아래로 천천히) + 연결 동그라미 + 스크롤 방향으로 좌우 흔들림 */
-.bubble { position: relative; isolation: isolate; background: none !important; padding: 11px 26px; margin: -4px 0 32px; translate: var(--sway, 0px) 0; transition: translate .8s ease-out; animation: bob 3.4s ease-in-out infinite;
+.bubble { position: relative; isolation: isolate; background: none !important; padding: 11px 26px; margin: -4px 0 32px; animation: bob 3.4s ease-in-out infinite;
   cursor: pointer; }
 /* 구름 그림(로우폴리 3D로 그려 둔 것) + 아래로 달리는 연결 공: 글씨 둘레로 살짝 삐져나옴 */
 /* 3D 구름은 글씨 뒤의 캔버스에 매 프레임 그려짐 (cloud.js). 작아지면(mini) 글씨는 숨고 ··· 만 남는다 */
@@ -80,7 +80,7 @@ html { overflow-x: hidden; max-width: 100%; }
 .bubble.small { position: absolute; left: 0; top: 0; margin: 0; padding: 3px 9px; max-width: none; white-space: nowrap; font-size: calc(11px * var(--fs)); line-height: 1.2; pointer-events: none; cursor: default; z-index: 5; }
 .bubble.small.mini { margin: 0; padding: 3px 11px; }
 @keyframes grow { from { scale: .55; } to { scale: 1; } }
-@keyframes bob { 0%, 100% { translate: var(--sway, 0px) 0; } 50% { translate: var(--sway, 0px) -4px; } }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 
 /* 설정: 톱니 하나 → 누르면 아이콘들이 왼쪽으로 주르륵 */
 .gearwrap { display: flex; align-items: center; gap: 4px; }
