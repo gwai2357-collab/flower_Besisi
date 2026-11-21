@@ -2,6 +2,7 @@
 // 글자 쓰기·그림 그리기는 편지지 위에 맞춰 얹은 입력 칸(HTML)으로 하고, 끝나면 3D 편지지에 반영된다.
 import { PS1_DEFAULT } from '../scene3d/stage.js';
 import { el, toast } from '../ui.js';
+import { sfx } from '../sound.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
 import { parcelObj } from '../scene3d/previews.js';
@@ -21,7 +22,7 @@ export default {
     letter.group.position.y = -CH / 2;   // 펼친 편지는 [-CH/2, 3CH/2] 구간이라 가운데(0)에 오도록 내림
     const sheetG = new THREE.Group(); sheetG.add(letter.group); group.add(parcel, sheetG);
     st.setPS1({ height: 480 });   // 편지 글씨가 잘 보이게 이 화면만 PS1 효과(해상도 낮춤)를 줄임
-    st.show(group, { fitable: true, camera: [0, 0.037, 0.43], target: [0, 0.037, 0], minDistance: 0.1, controls: false, sway: false, y: 0.0 });
+    st.show(group, { fitable: true, camera: [0, 0.037, 0.41], target: [0, 0.037, 0], minDistance: 0.1, controls: false, sway: false, y: 0.0 });
     let img = null;
     let penMode = false;   // 펜 모드에서는 3D 편지지에 그림을 빼고(겹쳐 보이는 옛 그림 방지) 위에 얹은 그리기 칸만 보임
     const refresh = () => letter.setPaper({ text: lt.text, paper: paperColor(), drawing: penMode ? null : img, hint: t('send.card.textPh') });
@@ -69,8 +70,41 @@ export default {
       onclick: () => { update(s => { s.letter.paper = c; }); drawDots(); paintPaper(); } })));
     const tool = (txt, label, fn) => el('button', { class: 'btn', 'aria-label': label, onclick: fn }, txt);
     const confirmBtn = el('button', { class: 'btn primary', disabled: true, onclick: () => { mode(null); ctx.go('send-3-character'); } }, t('common.confirm'));   // 아래 선물 유무(✓/✗)를 고르면 눌러지고, 누르면 다음으로
+    // ---- 보이스메모(화면만, 실제 녹음은 아직): 마이크 → 녹음 중(정지 ■ + 시간 + 흐르는 파형) → 재생 ▶ (+ 다시 녹음)
+    //   idle: 마이크 / rec: 정지 사각형 / ready: 재생 ▶ / play: 정지 사각형(재생 중)
+    let vstate = lt.voice ? 'ready' : 'idle', vsec = lt.voiceLen || 0, vbars = lt.voiceBars || [], vt0 = 0, vtimer = 0, vraf = 0;
+    const MAXV = 15, NB = 36, fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+    const wave = el('canvas', { width: NB * 6, height: 28, class: 'vwave' }), vtime = el('span', { class: 'vtime' }, '0:00'), recDot = el('i', { class: 'recdot' });
+    const reBtn = el('button', { class: 'btn', onclick: () => { stopAll(); startRec(); } }, '↻ 다시 녹음');
+    const voiceBar = el('div', { class: 'voicebar', hidden: vstate === 'idle' }, recDot, wave, vtime, reBtn);
+    const micBtn = el('button', { class: 'btn', 'aria-label': t('send.card.tools.mic'), onclick: () => { sfx.play('tab'); if (vstate === 'idle') startRec(); else if (vstate === 'rec') stopRec(); else if (vstate === 'ready') startPlay(); else stopPlay(); } });
+    const paintMic = () => {   // 마이크 / 정지 사각형 / 재생 삼각형(네모 픽셀 느낌의 CSS 모양)
+      micBtn.replaceChildren(vstate === 'idle' ? '🎙' : vstate === 'ready' ? el('i', { class: 'vi play' }) : el('i', { class: 'vi stop' }));
+      voiceBar.hidden = vstate === 'idle'; reBtn.hidden = vstate !== 'ready'; recDot.style.visibility = vstate === 'rec' ? 'visible' : 'hidden';
+    };
+    const drawWave = prog => {   // 가운데 선 기준 위아래로 뻗는 막대. 재생 중에는 지나간 만큼 진하게
+      const x = wave.getContext('2d'); x.clearRect(0, 0, wave.width, wave.height);
+      const src = vstate === 'rec' ? vbars.slice(-NB) : Array.from({ length: NB }, (_, i) => vbars[Math.floor(i / NB * vbars.length)] ?? 0.15);
+      src.forEach((a, i) => { const h = Math.max(2, Math.round(a * 24 / 2) * 2), on = vstate === 'play' ? i / NB <= prog : true; x.fillStyle = on ? '#2b1d22' : 'rgba(43,29,34,.28)'; x.fillRect((vstate === 'rec' ? i + NB - src.length : i) * 6, (28 - h) / 2, 4, h); });
+    };
+    const stopAll = () => { clearInterval(vtimer); cancelAnimationFrame(vraf); };
+    const startRec = () => {
+      stopAll(); vstate = 'rec'; vbars = []; vt0 = performance.now(); paintMic();
+      vtimer = setInterval(() => {   // 시간이 가는 것과 함께 막대가 오른쪽에서 왼쪽으로 흐른다
+        const s = (performance.now() - vt0) / 1000, ph = s * 7; vbars.push(Math.min(1, 0.18 + Math.abs(Math.sin(ph) * Math.sin(ph * 0.37 + 1)) * 0.6 + Math.random() * 0.25));
+        vtime.textContent = fmt(s); drawWave(); if (s >= MAXV) stopRec();
+      }, 90);
+    };
+    const stopRec = () => { const s = Math.min(MAXV, (performance.now() - vt0) / 1000); stopAll(); vsec = Math.max(0.5, s); vstate = 'ready'; vtime.textContent = fmt(vsec); update(x => { x.letter.voice = true; x.letter.voiceLen = vsec; x.letter.voiceBars = vbars; }); paintMic(); drawWave(1); };
+    const startPlay = () => {
+      stopAll(); vstate = 'play'; vt0 = performance.now(); paintMic();
+      const step = () => { const s = (performance.now() - vt0) / 1000; vtime.textContent = fmt(Math.min(s, vsec)); drawWave(s / vsec); if (s >= vsec){ stopPlay(); return; } vraf = requestAnimationFrame(step); };
+      step();
+    };
+    const stopPlay = () => { stopAll(); vstate = 'ready'; vtime.textContent = fmt(vsec); paintMic(); drawWave(1); };
+    paintMic(); if (vstate === 'ready'){ vtime.textContent = fmt(vsec); drawWave(1); }
     const tools = el('div', { class: 'row wrap' },
-      tool('🎙', t('send.card.tools.mic'), () => toast(t('send.card.micSoon'))),
+      micBtn,
       tool('T', t('send.card.tools.text'), () => mode('text')),
       tool('✎', t('send.card.tools.pen'), () => mode('pen')),
       el('span', { class: 'spacer' }), count,
@@ -80,7 +114,7 @@ export default {
     const giftBox = el('div', { hidden: true, style: { marginTop: '10px', animation: 'fade .35s' } }, giftSection(() => ctx.go('send-3-character')));
     const yes = el('button', { class: 'btn' + (state.gift.has ? ' primary' : ''), onclick: () => { update(s => { s.gift.has = true; }); confirmBtn.disabled = false; giftBox.hidden = false; yes.classList.add('primary'); no.classList.remove('primary'); sheet.classList.add('tall'); } }, '✓');
     const no = el('button', { class: 'btn' + (!state.gift.has ? ' primary' : ''), onclick: () => { update(s => { s.gift.has = false; }); confirmBtn.disabled = false; giftBox.hidden = true; no.classList.add('primary'); yes.classList.remove('primary'); } }, '✗');
-    const sheet = L.addSheet([tools,
+    const sheet = L.addSheet([tools, voiceBar,
       el('div', { class: 'row', style: { marginTop: '8px' } }, el('b', {}, t('send.card.to')), to),
       el('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 0' } }, el('span', {}, t('send.card.giftAsk')), el('div', { class: 'row' }, yes, no)),
       giftBox, rel], { tapCollapse: false });   // 종이를 누르면 글쓰기가 열리므로 3D 탭으로는 패널을 내리지 않음(손잡이 누르기·드래그로만)
@@ -92,6 +126,6 @@ export default {
     const move = e => { tx = (e.clientX / innerWidth - 0.5) * 1.2; ty = (e.clientY / innerHeight - 0.5) * 1.2; };
     window.addEventListener('deviceorientation', tilt); window.addEventListener('pointermove', move);
     const off2 = st.onFrame((dt, tm) => { sheetG.rotation.y += (tx * 0.22 - sheetG.rotation.y) * 0.1; sheetG.rotation.x += (ty * 0.14 - sheetG.rotation.x) * 0.1; parcel.rotation.z = 0.25 + Math.sin(tm * 0.8) * 0.03; });
-    return () => { st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
+    return () => { stopAll(); st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
   },
 };

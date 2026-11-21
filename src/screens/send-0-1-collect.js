@@ -165,6 +165,7 @@ export default {
       return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
     };
     const okPos = p => p.x > p.r.left + 24 && p.x < p.r.right - 24 && p.y > p.r.top + 90 && p.y < p.r.bottom - 250;
+    const panelTop = () => { const sh = ctx.root.querySelector('.sheet'); return sh ? sh.getBoundingClientRect().top : innerHeight; };   // 하단바 윗선
     const spawnTag = () => {
       if (!alive || !slots.length) return;
       const used = [...tags];
@@ -186,13 +187,14 @@ export default {
       const taken = used.map(u => u.text), pool = WARM.filter(w => !taken.includes(w)), text = pool[Math.floor(Math.random() * pool.length)];
       const sc = p.front ? 1 : 0.72;   // 뒤에서 도는(작게 보이는) 캐릭터에게는 조그만 말풍선
       const estW = (text.length * 12 + 24) * sc;
-      let off = estW * 0.25 + 12, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1, vdir = -1, voff = 56 * sc;
+      // 말풍선은 하단바 위쪽에서 멈추고, 옆으로 비켜 앉는다(시작 자리도 캐릭터에서 좌우로 일정 거리). 오른쪽에 자리가 모자라면 왼쪽으로.
+      let off = estW * 0.5 + 40 * sc, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1, vdir = -1, voff = 56 * sc;
       if (focus >= 0){   // 단독샷: 말풍선 본체는 캐릭터 아래쪽의 왼쪽·가운데·오른쪽 중 한 곳(꼬리는 머리로)
-        const spots = [-1, 0, 1].filter(k => p.x + k * 95 - estW / 2 > p.r.left + 6 && p.x + k * 95 + estW / 2 < p.r.right - 6), k = spots.length ? spots[Math.floor(Math.random() * spots.length)] : 0;
-        dir = k < 0 ? -1 : 1; off = Math.abs(k) * 95; vdir = 1; voff = 110;
+        const gap = estW / 2 + 70, spots = [-1, 1].filter(k => p.x + k * gap - estW / 2 > p.r.left + 6 && p.x + k * gap + estW / 2 < p.r.right - 6), k = spots.length ? spots[Math.floor(Math.random() * spots.length)] : (p.x > innerWidth / 2 ? -1 : 1);   // 가운데 대신 좌우 중 한 곳
+        dir = k < 0 ? -1 : 1; off = gap; vdir = 1; voff = 90;
       }   // 구름은 머리 위쪽에, 공 사슬 끝이 머리에 닿음
       const el = bubble(text, { small: true }); if (!p.front) el.style.fontSize = '0.72em'; el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el);
-      requestAnimationFrame(() => { if (!alive) return el.remove(); el.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick', sfx.tickGain); });
+      requestAnimationFrame(() => { if (!alive) return el.remove(); el.snapTo(p.x + dir * off, Math.min(p.y + vdir * voff, panelTop() - 30), p.x, p.y, (p.y + vdir * voff > panelTop() - 30 && panelTop() - 30 < p.y) ? -1 : vdir); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick', sfx.tickGain); });
       tags.add({ el, sl, text, front: p.front, dir, off, vdir, voff, born: performance.now(), life: focus >= 0 ? 5500 + Math.random() * 2500 : 6000 + Math.random() * 3000, sx: p.x, sy: p.y });
     };
     const dropTag = tg => { tg.el.dismiss(); tags.delete(tg); };
@@ -202,7 +204,7 @@ export default {
         const p = headPos(tg.sl.obj); tg.sx = p.x; tg.sy = p.y;
         if ((focus >= 0 ? tg.sl !== slots[focus] : p.front !== tg.front) || now - tg.born > tg.life || p.x < p.r.left + 6 || p.x > p.r.right - 6 || p.y < p.r.top + 40 || p.y > p.r.bottom - (focus >= 0 ? 100 : 220)){ dropTag(tg); continue; }
         // 단독샷: 구름이 아래 패널 뒤로 들어가지 않게 패널 위에서 멈춘다(그러면 꼬리는 아래에서 몸으로 올라감)
-        let cy = p.y + tg.vdir * tg.voff, vd = tg.vdir; if (focus >= 0 && cy > p.r.bottom - 250){ cy = p.r.bottom - 250; vd = cy < p.y ? -1 : 1; }
+        let cy = p.y + tg.vdir * tg.voff, vd = tg.vdir; const lim = panelTop() - 30; if (cy > lim){ cy = lim; vd = cy < p.y ? -1 : 1; }   // 하단바를 침범하지 않게
         tg.el.setFollow(p.x + tg.dir * tg.off, cy, p.x, p.y, vd);
       }
     };

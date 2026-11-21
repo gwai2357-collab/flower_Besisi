@@ -377,3 +377,15 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 /* 메인 안내 글·함께 링크: 흰색 + 연한 그림자 */
 .gearwrap .morehint { color: #fff; text-shadow: 0 1px 0 rgba(23,15,18,.3); }
 .btn.ghost.together { color: #fff; text-shadow: 0 1px 0 rgba(23,15,18,.3); text-decoration-color: #fff; }
+
+/* 보이스메모 줄: 파형 + 시간 + 다시 녹음 */
+.voicebar { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; padding: 6px 8px; border: 1px solid var(--ink); border-radius: 6px; background: var(--dither), #fff; }
+.voicebar[hidden] { display: none; }
+.vwave { flex: 1; min-width: 0; height: 28px; image-rendering: pixelated; }
+.vtime { font-variant-numeric: tabular-nums; font-size: calc(12px * var(--fs)); min-width: 34px; text-align: right; }
+.recdot { width: 8px; height: 8px; background: #d03040; border-radius: 50%; animation: nickblink 1s steps(1) infinite; }
+.voicebar .btn { padding: 4px 8px; font-size: calc(11px * var(--fs)); white-space: nowrap; }
+.voicebar .btn[hidden] { display: none; }
+.vi { display: inline-block; width: 12px; height: 12px; }
+.vi.stop { background: currentColor; }
+.vi.play { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }

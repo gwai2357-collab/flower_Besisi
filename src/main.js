@@ -54,7 +54,11 @@ const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle
 let lang = 'ko';
 const langBtn = iconBtn('en', 'English / 한국어', true, b => { lang = lang === 'ko' ? 'en' : 'ko'; b.firstChild.innerHTML = ICONS[lang === 'ko' ? 'en' : 'kr']; document.documentElement.lang = lang; dispatchEvent(new CustomEvent('langchange', { detail: lang })); sfx.play('tab'); });
 iconCloud.append(langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
-const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, '더욱 재미있게 즐길 수 있어요 →'), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => gearWrap.classList.toggle('open') }, '+'));
+// '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 한 번 누르면 다시 안 보임(브라우저에 기억).
+const PLUS_KEY = 'besisi.plusSeen';
+const plusSeen = () => { try { return localStorage.getItem(PLUS_KEY) === '1'; } catch (e) { return false; } };
+const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, '더욱 재미있게 즐길 수 있어요 →'), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); try { localStorage.setItem(PLUS_KEY, '1'); } catch (e) { /* 무시 */ } } }, '+'));
+if (!plusSeen()) gearWrap.classList.add('showhint');
 const stepEl = el('div', { class: 'stepnote' });   // 뒤로 버튼 밑: 꽃·카드·캐릭터 3단계 중 어디까지 왔는지
 const STEP = { 'send-1-flowers': 1, 'send-2-card': 2, 'send-2-1-gift': 2, 'send-3-character': 3 };
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)
@@ -94,7 +98,7 @@ app.append(topbar, root);
 const stage = createStage(document.getElementById('stage3d'));
 stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
 stage.onTap(e => { if (creditsOpen || !stage.content || bgmLevel >= 0.4 || !stage.pick(e, [stage.content])) return; bgmLevel = 0.4; setBgmLevel(0.4, false, 1); });
-init({ root, stage }, (def, canBack) => { curScreen = def.id; stepEl.textContent = STEP[def.id] ? `step ${STEP[def.id]}/3` : ''; gearWrap.classList.toggle('showhint', def.id === 'send-0-intro'); if (closeBackAsk){ closeBackAsk(); } backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = screenLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
+init({ root, stage }, (def, canBack) => { curScreen = def.id; stepEl.textContent = STEP[def.id] ? `step ${STEP[def.id]}/3` : '';  if (closeBackAsk){ closeBackAsk(); } backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = screenLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
 window.__ready = true;
