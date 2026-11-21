@@ -21,7 +21,7 @@ export default {
     const label = el('div', { class: 'hint' });
     const frame = el('div', { class: 'frame', style: { aspectRatio: '1200 / 630', overflow: 'hidden', boxShadow: 'none' } });   // 큰 그림자 가림막은 없앰: 무대의 디더링 배경이 그대로 보이게
     const thumb = createThumb(); frame.append(thumb.canvas);
-    thumb.setData({ spec: state.character.look || DEFAULT_LOOK(), items: state.items, wrap: state.wrap });
+    thumb.setData({ spec: state.character.look || DEFAULT_LOOK(), items: state.items, wrap: state.wrap, deco: state.deco });
     ctx.stage.show(null, { controls: false });   // 무대는 비워 두고 썸네일은 액자 안의 이미지로
     const draw = () => { try { thumb.render(variants[v], state.thumb.dither); } catch (e){ console.error(e); toast('썸네일을 그리지 못했어요: ' + (e && e.message || e)); } };
     // 썸네일 박스 바깥은 가림막(액자의 큰 그림자)으로 가리고, 박스 밑에는 링크 미리보기 카드 느낌의 흰 박스

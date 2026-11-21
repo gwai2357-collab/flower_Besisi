@@ -89,6 +89,8 @@ export function createStage(host, opts = {}){
     if (ud && ud.tagPivot){ ud.tagPivot.rotation.z = Math.sin(t * 1.4) * 0.16; ud.tagPivot.rotation.x = -0.1 + Math.sin(t * 1.1 + 0.6) * 0.08; }
     else if (ud && ud.noteMesh) ud.noteMesh.scale.setScalar(1 + Math.sin(t * 2.6) * 0.035);
     if (ud && ud.charAnim) ud.charAnim(t);
+    if (ud && ud.autoUpdate && ud.update) ud.update(dt, t, controls.getAzimuthalAngle());       // 꽃 생성기 꽃다발: 리본 꼬리·쪽지 움직임
+    if (ud && ud.autoBq && ud.bouquetUpdate) ud.bouquetUpdate(dt, t, controls.getAzimuthalAngle());   // 꽃다발을 든 캐릭터
     for (const f of listeners) f(dt, t);
     controls.update();
     if (logoAnchor){ const r = logoAnchor.getBoundingClientRect(); postMat.uniforms.uLogoRect.value.set(r.left, r.top, r.width, r.height); }

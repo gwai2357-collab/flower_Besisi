@@ -4,6 +4,7 @@ import { el, toast } from './ui.js';
 import { t } from './strings.js';
 import { mountDev } from './dev.js';
 import { setBubbleAnchor } from './scene3d/cloud.js';
+import { ensureFlower } from './scene3d/previews.js';
 import { createCardPop, LINK_URL } from './scene3d/cardpop.js';
 import { screens } from './screens/index.js';
 import { decodeGift, seedDemo } from './state.js';
@@ -83,6 +84,7 @@ window.__besisi = { stage, go, registry };       // 시험·스크린샷용
 
 if (q.has('dev')) mountDev(stage);
 
+try { await ensureFlower(); } catch (e){ window.__showErr && window.__showErr('꽃 불러오기 실패: ' + (e && e.message || e)); }   // 꽃 종·재질·꽃 목록을 먼저 불러옴
 if (embed || q.has('demo')) seedDemo();
 
 // 시작 화면: ?s=화면id 로 바로 열기, #r=코드가 있으면 받기, 아니면 보내기 첫 화면

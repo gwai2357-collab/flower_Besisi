@@ -3,22 +3,43 @@ import * as THREE from 'three';
 import { renderBouquet, rollItem } from './bouquet-v0.js';
 import { makeParcel } from './parcel.js';
 import { makeCharacter, newSpec } from './characters.js';
-import { byId } from '../data/flowers.js';
+import { byId, fillCatalog } from '../data/flowers.js';
+import * as FC from '../flower/flower-core.js';
 import { initFlowerBouquet, renderFlowerBouquet, FLOWER_Y } from '../flower/bouquet-build.js';
 
 // 시연용 다발 (고정 시드라 늘 같은 모습)
-const demo = ids => ids.map((id, k) => ({ ...rollItem(byId[id].type), seed: 1000 + k * 37, flower: id }));
+const V0 = { roseRed: 'roseRed', rose: 'rose', lisianthus: 'lisianthus', daisy: 'daisy', marigold: 'marigold', asclepias: 'asclepias', delphSpray: 'delphSpray', delphSpike: 'delphSpike', eucalyptus: 'eucalyptus', bori: 'bori' };
+const demo = ids => ids.map((id, k) => { const { type, ...it } = rollItem(V0[id]); return { ...it, seed: 1000 + k * 37, flower: id }; });   // 시연용 목록(옛 이름은 꽃 생성기가 별칭으로 알아봄)
 export const DEMO_BOUQUET = demo(['roseRed', 'roseRed', 'lisianthus', 'daisy', 'marigold', 'asclepias', 'delphSpray', 'eucalyptus', 'eucalyptus', 'bori', 'eucalyptus']);
 export const DEMO_SINGLE = demo(['roseRed', 'eucalyptus', 'bori']);
 export const DEMO_B = demo(['daisy', 'daisy', 'marigold', 'lisianthus', 'asclepias', 'delphSpike', 'eucalyptus', 'bori']);
 export const DEMO_C = demo(['rose', 'rose', 'lisianthus', 'delphSpray', 'delphSpray', 'eucalyptus', 'eucalyptus', 'bori', 'bori']);
 
-export const bouquetObj = (items, wrap = 'paper') => renderBouquet({ items, wrap });
+// 선물 데이터(items·wrap·deco) → 꽃 생성기의 꽃다발. deco: 포장 꾸미기 { inner, outer, ribbon, bagColor }(없으면 예전 모습)
+const layoutFor = (wrap, deco) => { const layout = { wrap: wrap || 'paper' }; if (deco){ layout.deco = { inner: deco.inner || null, outer: deco.outer, ribbon: deco.ribbon }; if (deco.bagColor) layout.bagColor = deco.bagColor; } return layout; };
+const exampleFor = (items, wrap, deco) => ({ items: items.map(i => ({ species: i.flower, hue: i.hue, lightness: i.lightness, seed: i.seed })), layout: layoutFor(wrap, deco) });
+export function giftBouquet(items, wrap = 'paper', deco = null){
+  const g = flowerObj(exampleFor(items, wrap, deco)), b = g.userData.bouquet.userData;
+  g.userData.noteMesh = b.noteMesh; g.userData.tagPivot = b.tagPivot; g.userData.autoUpdate = true;   // 무대가 매 프레임 리본 꼬리 등을 움직임
+  return g;
+}
+export const bouquetObj = giftBouquet;
 export const BOUQUET_CAM = { target: [0, 0.62, 0], camera: [0.25, 0.8, 2.15] };
 export const DEFAULT_LOOK = () => newSpec('cat', { fur: 4, cloth: 3, eye: 3 });   // 스케치의 고양이
 
 // 캐릭터가 (미니 버전의) 다발을 들고 있는 모습
-export const charObj = (spec, bouquet) => makeCharacter(spec, { bouquet: bouquet && { ...bouquet, single: bouquet.single ?? bouquet.items === DEMO_SINGLE }, renderBouquet });   // single: 한 송이를 들고 있으면 고개 갸우뚱 없음
+export function charObj(spec, bouquet){
+  const upd = [];
+  const c = makeCharacter(spec, { bouquet: bouquet && { ...bouquet, scale: bouquet.scale ?? 1.0, single: bouquet.single ?? bouquet.items === DEMO_SINGLE },   // 꽃 생성기 다발의 기본 크기는 1.0(캐릭터가 든 모습)
+    renderBouquet: e => { const b = renderFlowerBouquet(exampleFor(e.items, e.wrap, e.deco)); upd.push(b.userData.update); return b; } });
+  c.userData.bouquetUpdate = (dt, t, az) => upd.forEach(f => f(dt, t, az)); c.userData.autoBq = true;
+  return c;
+}
+let ensured = null;
+// 꽃 생성기의 종·재질을 한 번 불러오고 꽃 목록(CATALOG)을 채운다. 화면을 열기 전에 기다린다.
+export function ensureFlower(){
+  return ensured || (ensured = (async () => { const base = await findFlowerBase(); await initFlowerBouquet(base); fillCatalog(await FC.loadSpecies(base + 'species/')); })());
+}
 export const CHAR_CAM = { target: [0, 0.5, 0], camera: [0, 0.75, 2.7] };
 
 export function parcelObj(scale = 0.4){ const p = makeParcel(); p.scale.setScalar(scale); return p; }

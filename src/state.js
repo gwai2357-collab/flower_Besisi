@@ -1,5 +1,6 @@
 // 화면과 분리된 데이터. 화면은 state를 읽고 update()로만 고친다. (나중에 저장·앱 껍데기에서 그대로 재사용)
 import { rollItem } from './scene3d/bouquet-v0.js';
+import * as FC from './flower/flower-core.js';
 import { byId, MAX_ITEMS } from './data/flowers.js';
 
 const NICK_KEY = 'besisi.nickname';
@@ -8,10 +9,12 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 export const PAPER_COLORS = ['#fbf7ee', '#fde8ee', '#e8f2fb', '#eef6e6', '#fff1d6'];
 
+export function defaultDeco(){ return { inner: null, outer: { kind: 'paper', color: '#f3efe7' }, ribbon: '#9aa98a', bagColor: '#dcc59a' }; }
 export const state = {
   mode: 'bouquet',                 // 'bouquet' | 'single'
-  items: [],                       // [{ type, hue, lightness, seed, flower(id) }]
-  wrap: 'paper',                   // 'paper' | 'kraft'
+  items: [],                       // [{ flower(꽃 생성기 종 id), hue, lightness, seed }]
+  wrap: 'paper',                   // 'paper' | 'kraft' | 'bag'
+  deco: defaultDeco(),             // 포장 꾸미기: 속지·겉지(종류·색)·리본·종이가방 색
   letter: { to: '', text: '', paper: null /* null이면 다발 색으로 자동 */, relation: 'friend', drawing: null, voice: false },
   gift: { has: false, kind: '', mystery: '', code: '', ask: '' },
   character: { nickname: lsGet(NICK_KEY), look: null /* 캐릭터 스펙(characters.js) */, confirmed: false },
@@ -27,26 +30,29 @@ export function setNickname(n){ lsSet(NICK_KEY, n); update(s => { s.character.ni
 // ---- 꽃 담기 ----
 export const count = () => state.items.length;
 export const full = () => state.items.length >= MAX_ITEMS;
+// 꽃 한 송이(색·모양 시드는 종 JSON 의 색 범위에서 뽑음)
+export const newFlowerItem = id => { const seed = (Math.random() * 2 ** 31) >>> 0; return { flower: id, ...FC.rollColor(byId[id].design, seed), seed }; };
 export function addFlower(id){
-  const f = byId[id]; if (!f || !f.type || full()) return false;
-  update(s => { s.items.push({ ...rollItem(f.type), flower: id }); });
+  const f = byId[id]; if (!f || full()) return false;
+  update(s => { s.items.push(newFlowerItem(f.id)); });
   return true;
 }
 export const clearFlowers = () => update(s => { s.items = []; });
 export const shuffleFlowers = () => update(s => { s.items = s.items.map(it => ({ ...it, seed: (it.seed * 1664525 + 1013904223) >>> 1 })); });
 export function setSuggested(){
-  update(s => { s.items = ['roseRed', 'roseRed', 'lisianthus', 'daisy', 'asclepias', 'delphSpray', 'eucalyptus', 'eucalyptus', 'bori'].map(id => ({ ...rollItem(byId[id].type), flower: id })); });
+  update(s => { s.items = ['rose-red', 'rose-red', 'lisianthus', 'daisy', 'gypsophila-white', 'delphinium-spray', 'eucalyptus', 'eucalyptus', 'bori'].filter(id => byId[id]).map(newFlowerItem); });
 }
 export function setMode(mode){
   update(s => {
     s.mode = mode; s.items = [];
-    if (mode === 'single'){ s.wrap = 'kraft'; }
+    s.wrap = mode === 'single' ? 'kraft' : 'paper';   // 꽃다발은 종이 포장이 기본, 한 송이는 크라프트 미니
+    s.deco = defaultDeco();
   });
 }
 
 // ---- 편지지 색: 다발의 주된 색(가장 많은 꽃의 색 계열)으로 자동 ----
 export function autoPaper(){
-  const hues = state.items.filter(i => byId[i.flower]?.tab !== 'foliage');
+  const hues = state.items.filter(i => byId[i.flower] && byId[i.flower].tab !== 'foliage');
   if (!hues.length) return PAPER_COLORS[0];
   const h = hues.reduce((a, i) => a + i.hue, 0) / hues.length;
   return `hsl(${Math.round(h)} 70% 93%)`;
@@ -55,7 +61,7 @@ export const paperColor = () => state.letter.paper || autoPaper();
 
 // ---- 링크에 담기 (저장 없이 시험): 선물 데이터를 # 뒤에 JSON으로. 그림 편지는 너무 길어 제외(같은 기기에서만) ----
 export function encodeGift(s = state){
-  const data = { v: 1, mode: s.mode, wrap: s.wrap, items: s.items.map(i => [i.flower, i.hue, i.lightness, i.seed]),
+  const data = { v: 2, mode: s.mode, wrap: s.wrap, deco: s.deco, items: s.items.map(i => [i.flower, i.hue, i.lightness, i.seed]),
     letter: { to: s.letter.to, text: s.letter.text, paper: s.letter.paper, relation: s.letter.relation },
     gift: s.gift.has ? { kind: s.gift.kind, mystery: s.gift.mystery, code: s.gift.code, ask: s.gift.ask } : null,
     from: { nick: s.character.nickname, look: s.character.look } };
@@ -64,7 +70,7 @@ export function encodeGift(s = state){
 export function decodeGift(str){
   try {
     const b = str.replace(/-/g, '+').replace(/_/g, '/'), d = JSON.parse(decodeURIComponent(escape(atob(b + '='.repeat((4 - b.length % 4) % 4)))));
-    d.items = d.items.map(([flower, hue, lightness, seed]) => ({ flower, type: byId[flower]?.type, hue, lightness, seed })).filter(i => i.type);
+    d.items = d.items.map(([flower, hue, lightness, seed]) => ({ flower, hue, lightness, seed }));   // 옛 이름(roseRed 등)은 꽃 생성기가 별칭으로 알아본다
     return d;
   } catch (e) { return null; }
 }

@@ -15,7 +15,7 @@ export default {
     const d = getData(ctx), st = ctx.stage, left = rx.daysLeft;
     sfx.play('domeClose');   // 돔이 덮이는 소리
     const L = layout(ctx, left <= 1 ? t('receive.dome.last') : t('receive.dome.bubble', { n: left }));
-    const g = new THREE.Group(), dome = makeDome(frostFor(left)), bq = bouquetObj(d.items, d.wrap);
+    const g = new THREE.Group(), dome = makeDome(frostFor(left)), bq = bouquetObj(d.items, d.wrap, d.deco);
     bq.scale.setScalar(0.62); bq.position.y = dome.userData.base; dome.add(bq);
     g.add(dome);
     // 받침대가 올라오고 돔이 덮이는 연출

@@ -1,7 +1,8 @@
 // 공유 썸네일: 템플릿 JSON(배치) + 캐릭터 + 꽃다발 → 1200×630 이미지 한 장. 무대와 따로 만든 작은 렌더러로 낮은 해상도(pixel 값)로 그린 뒤 확대하고 바이어 디더를 입힌다(핸드오프: docs/references/share-thumbnail-handoff).
 import * as THREE from 'three';
 import { makeCharacter } from './characters.js';
-import { renderBouquet, snappable } from './bouquet-v0.js';
+import { snappable } from './bouquet-v0.js';
+import { giftBouquet } from './previews.js';
 import { SNAP } from './stage.js';
 
 const rad = d => d * Math.PI / 180;
@@ -35,10 +36,10 @@ export function createThumb(){
   const api = {
     canvas,
     // 캐릭터(spec)와 꽃다발({items, wrap})을 바꿔 끼운다
-    setData({ spec, items, wrap }){
+    setData({ spec, items, wrap, deco }){
       drop(charWrap, charObj); drop(bqWrap, bqObj); charObj = bqObj = null;
       if (spec){ charObj = makeCharacter({ ...spec, hold: 1, pose: 0 }); charWrap.add(charObj); }
-      if (items) { bqObj = renderBouquet({ items, wrap: wrap || 'paper' }); bqWrap.add(bqObj); }
+      if (items) { bqObj = giftBouquet(items, wrap || 'paper', deco); bqWrap.add(bqObj); }
     },
     // crush: true 면 템플릿의 pixel·디더 그대로(뭉개기), false 면 T.plain 값(원본: 픽셀 안 깨지고 디더 없음)
     render(T, crush = true){

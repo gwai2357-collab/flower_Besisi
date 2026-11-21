@@ -61,6 +61,6 @@ export function layout(ctx, bubbleText){
   };
 }
 
-export const chip = (label, { dot, on, cls = '', onclick, info } = {}) =>
-  el('span', { class: 'chip ' + cls, onclick, style: { cursor: 'pointer' } }, dot ? el('i', { class: 'dot', style: { background: dot } }) : null, label,
+export const chip = (label, { dot, on, cls = '', onclick, info, thumb } = {}) =>
+  el('span', { class: 'chip ' + cls, onclick, style: { cursor: 'pointer' } }, thumb ? el('img', { class: 'thumb', src: thumb, alt: '' }) : dot ? el('i', { class: 'dot', style: { background: dot } }) : null, label,
     info ? el('button', { class: 'info', 'aria-label': 'info', onclick: e => { e.stopPropagation(); info(); } }, 'ⓘ') : null);

@@ -5,7 +5,7 @@ import { t } from '../strings.js';
 import { layout, chip } from './_kit.js';
 import { bouquetObj, charObj, DEFAULT_LOOK, DEMO_SINGLE } from '../scene3d/previews.js';
 import { CATALOG, byId } from '../data/flowers.js';
-import { rollItem } from '../scene3d/bouquet-v0.js';
+import { newFlowerItem } from '../state.js';
 import { state } from '../state.js';
 import { getData, rx } from './receive-kit.js';
 
@@ -22,7 +22,7 @@ export default {
       [0, 1].forEach(k => { const b = bouquetObj(d.items.map((x, j) => ({ ...x, seed: x.seed + k * 13 + j })), d.wrap); b.scale.setScalar(0.55); b.position.set(0.15 + k * 0.55, 0, 0.1); g.add(b); });
       return g;
     };
-    const flowerObj = id => { const f = byId[id]; const b = bouquetObj([{ ...rollItem(f.type), flower: id }], 'kraft'); b.scale.setScalar(1.3); return b; };
+    const flowerObj = id => { const f = byId[id]; const b = bouquetObj([newFlowerItem(f.id)], 'kraft'); b.scale.setScalar(1.3); return b; };
     function draw(){
       tabs.replaceChildren(...['bouquet', 'book', 'wall'].map(k => el('button', { class: k === tab ? 'on' : '', onclick: () => { tab = k; cur = null; draw(); } }, t('receive.box.tabs.' + k))));
       body.replaceChildren();
@@ -34,7 +34,7 @@ export default {
       } else if (tab === 'book'){
         const pick = id => { cur = id; draw(); };
         if (cur){
-          const f = byId[cur], list = CATALOG.filter(x => x.type), i = list.findIndex(x => x.id === cur);
+          const f = byId[cur], list = CATALOG.slice(0, 24), i = list.findIndex(x => x.id === cur);
           st.show(flowerObj(cur), { target: [0, 0.35, 0], camera: [0.1, 0.55, 1.5], sway: true, minDistance: 0.6 });
           L.say(t('receive.box.meaning', { 뜻: `${f.meaning}` }));
           body.append(el('div', { class: 'row', style: { justifyContent: 'space-between' } },
@@ -44,7 +44,7 @@ export default {
         } else {
           st.show(shelf(), { target: [0.1, 0.45, 0], camera: [0.2, 0.7, 2.6], sway: false, minDistance: 1 });
           body.append(el('b', {}, t('receive.box.book', { total, n: owned.size })), el('div', { class: 'chips', style: { marginTop: '8px' } },
-            ...CATALOG.map(f => chip(f.name, { dot: f.dot, cls: owned.has(f.id) ? '' : 'locked', onclick: () => owned.has(f.id) && f.type ? pick(f.id) : toast(t('send.flowers.lockedHint')) }))));
+            ...CATALOG.slice(0, 24).map(f => chip(f.name, { dot: f.dot, cls: owned.has(f.id) ? '' : 'locked', onclick: () => owned.has(f.id) ? pick(f.id) : toast(t('send.flowers.lockedHint')) }))));
         }
       } else {
         st.show(shelf(), { target: [0.1, 0.45, 0], camera: [0.2, 0.7, 2.6], sway: false, minDistance: 1 });

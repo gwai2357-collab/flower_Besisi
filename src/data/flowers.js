@@ -1,41 +1,47 @@
-// 꽃 목록. 나중에 꽃 생성기(flower-core.js)의 species/ 목록으로 바꿔 끼울 자리.
+// 꽃 목록: 꽃 생성기의 종(public/flower/species/*.json)에서 만든다(ensureFlower 가 불러온 뒤 채워짐).
 //   tab: 화면의 탭 (flower1 = 메인 꽃, flower2 = 서브 꽃, foliage = 소재). 화면에는 "메인/필링"이라고 쓰지 않는다.
-//   type: bouquet-v0.js의 꽃 종류 이름. pending이면 아직 3D가 없어 버튼만.
-//   basic: 누구나 항상 쓸 수 있는 기본 꽃.
+//   dot: 그 꽃의 대표색(종 JSON 의 ui.dot, 없으면 color 범위의 가운데). basic: 누구나 항상 쓸 수 있는 기본 꽃.
 import { mulberry32 } from '../scene3d/bouquet-v0.js';
 
 export const MAX_ITEMS = 30;   // 소재 포함
 export const SINGLE_FOLIAGE = 3;
 
-export const CATALOG = [
-  { id: 'roseRed',    name: '장미',         tab: 'flower1', type: 'roseRed',    basic: true, dot: '#c0283a', meaning: '열렬한 사랑' },
-  { id: 'tulip',      name: '튤립',         tab: 'flower1', type: null,         basic: true, dot: '#e8556d', meaning: '사랑의 고백', pending: true },
-  { id: 'rose',       name: '하늘색 장미',   tab: 'flower1', type: 'rose',       dot: '#9cc8ec', meaning: '기적, 불가능한 것의 실현' },
-  { id: 'lisianthus', name: '리시안셔스',    tab: 'flower1', type: 'lisianthus', dot: '#f4f1ea', meaning: '변치 않는 사랑' },
-  { id: 'daisy',      name: '데이지',        tab: 'flower1', type: 'daisy',      dot: '#ffffff', meaning: '순수, 희망' },
-  { id: 'marigold',   name: '메리골드',      tab: 'flower1', type: 'marigold',   dot: '#f0a020', meaning: '반드시 오고야 말 행복' },
-  { id: 'gypsophila', name: '안개꽃',        tab: 'flower2', type: null,         basic: true, dot: '#f7f3fa', meaning: '맑은 마음, 사랑의 성공', pending: true },
-  { id: 'asclepias',  name: '아스클레피아스', tab: 'flower2', type: 'asclepias',  dot: '#c9d39a', meaning: '마음의 평안' },
-  { id: 'delphSpray', name: '델피늄(가지형)', tab: 'flower2', type: 'delphSpray', dot: '#3f63d8', meaning: '당신은 행복을 가져다 줘요' },
-  { id: 'delphSpike', name: '델피늄(꽃대형)', tab: 'flower2', type: 'delphSpike', dot: '#6f9be8', meaning: '당신은 행복을 가져다 줘요' },
-  { id: 'eucalyptus', name: '유칼립투스',    tab: 'foliage', type: 'eucalyptus', basic: true, dot: '#8fa89b', meaning: '추억, 새로운 시작' },
-  { id: 'bori',       name: '보리사초',      tab: 'foliage', type: 'bori',       dot: '#9bb06a', meaning: '소박한 기쁨' },
-];
-// 잠긴 꽃 자리(탭마다 10칸): 아직 3D가 없는 꽃 이름만 있는 자리. 회원가입 후 도감을 채우면 열리는 꽃을 미리 보여 줌.
-const LOCKED = {
-  flower1: ['작약', '프리지아', '수국', '라넌큘러스', '카네이션', '백합', '해바라기', '거베라', '아네모네', '스타티스'],
-  flower2: ['스토크', '리모니움', '왁스플라워', '스카비오사', '니겔라', '설유화', '조팝', '미스티블루', '캄파눌라', '꽃양귀비'],
-  foliage: ['루스커스', '레몬잎', '미리오', '자작나무잎', '아이비', '실버달러', '아스파라거스', '율마', '청지각', '네프롤레피스'],
+export const CATALOG = [];
+export const byId = {};   // 종 id 와 옛 이름(별칭, 예: roseRed)으로 찾는다
+const BASIC = ['rose-red', 'gypsophila-white', 'eucalyptus'];
+// 꽃말: 종 JSON 에는 없어서 여기서 따로 둔다(아는 것만. 없으면 화면에 '준비 중'으로 안내)
+const MEANING = {
+  'rose-red': '열렬한 사랑', 'rose-sky': '기적, 불가능한 것의 실현', lisianthus: '변치 않는 사랑', daisy: '순수, 희망', marigold: '반드시 오고야 말 행복',
+  'delphinium-spray': '당신은 행복을 가져다 줘요', 'delphinium-spike': '당신은 행복을 가져다 줘요', eucalyptus: '추억, 새로운 시작', bori: '소박한 기쁨',
+  'gypsophila-white': '맑은 마음, 사랑의 성공', carnation: '사랑, 감사', calla: '순결, 열정', hydrangea: '진심', 'hydrangea-white': '진심',
+  'cosmos-pink': '순정, 소녀의 마음', 'cosmos-white': '순정, 소녀의 마음', 'cosmos-peach': '순정, 소녀의 마음', 'cosmos-chocolate': '순정, 소녀의 마음',
 };
-for (const [tab, names] of Object.entries(LOCKED)) names.forEach((name, i) => CATALOG.push({ id: `soon-${tab}-${i}`, name, tab, type: null, dot: '#cfc8cb', meaning: '', soon: true }));
-export const byId = Object.fromEntries(CATALOG.map(f => [f.id, f]));
+const hsl = c => { const h = c.hue ? (c.hue[0] + c.hue[c.hue.length - 1]) / 2 : 0, l = c.lightness ? (c.lightness[0] + c.lightness[c.lightness.length - 1]) / 2 : 0.5, s = c.saturation ?? 0.6; return `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round((l <= 1 ? l * 100 : l))}%)`; };
 
-// 오늘 꽃시장에 들어온 꽃: 날짜로 정해지는 3~4종(기본 꽃 제외), 그중 하나를 강조
-export function openToday(date = new Date(), owned = []){
-  const key = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
-  const rng = mulberry32(key);
-  const pool = CATALOG.filter(f => !f.basic && !f.pending && !f.soon);
-  const pick = [...pool].sort(() => rng() - 0.5).slice(0, 3 + (key % 2));
-  return { open: new Set([...pick.map(f => f.id), ...owned]), highlight: pick[0]?.id };
+export function fillCatalog(lib){
+  CATALOG.length = 0; for (const k of Object.keys(byId)) delete byId[k];
+  for (const id of Object.keys(lib)){
+    const d = lib[id]; if (!d || !d.name) continue;
+    const foliage = d.category === 'foliage', tab = foliage ? 'foliage' : (d.role === 'front' ? 'flower1' : 'flower2');
+    const f = { id, name: d.name, tab, design: d, basic: BASIC.includes(id), dot: (d.ui && d.ui.dot) || (d.color ? hsl(d.color) : '#cfc8cb'),
+      meaning: MEANING[id] || (d.aliases || []).map(a => MEANING[a]).find(Boolean) || '' };
+    CATALOG.push(f); byId[id] = f; for (const a of d.aliases || []) byId[a] = f;
+  }
+  visit = null;
 }
-export const isOpen = (f, today) => !f.soon && (f.basic || today.open.has(f.id));
+
+// 지금 꽃시장에 나온 꽃: 접속(페이지를 연) 때마다 무작위로 정해져서 탭마다 일부만 보여 준다. 기본 꽃은 늘 포함. 나머지는 '더 있다'는 안내만 남긴다.
+//   반환: { open: Set(쓸 수 있는 id), shown: { 탭: [id…] }, highlight, total: { 탭: 전체 개수 } }
+let visit = null;
+const SHOW = { flower1: 8, flower2: 8, foliage: 6 };
+export function openToday(date = new Date(), owned = []){
+  if (visit) return visit;
+  const rng = mulberry32((Math.random() * 2 ** 31) >>> 0), shown = {}, total = {}, open = new Set(owned);
+  for (const tab of Object.keys(SHOW)){
+    const all = CATALOG.filter(f => f.tab === tab), basics = all.filter(f => f.basic), rest = all.filter(f => !f.basic).sort(() => rng() - 0.5);
+    const pick = [...basics, ...rest].slice(0, SHOW[tab]); shown[tab] = pick.map(f => f.id); total[tab] = all.length; pick.forEach(f => open.add(f.id));
+  }
+  const cand = Object.values(shown).flat().filter(id => !byId[id].basic && byId[id].tab !== 'foliage');
+  return (visit = { open, shown, total, highlight: cand[Math.floor(rng() * cand.length)] });
+}
+export const isOpen = (f, today) => f.basic || today.open.has(f.id);

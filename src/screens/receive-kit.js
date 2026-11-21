@@ -13,7 +13,7 @@ export function getData(ctx){
   if (ctx.params?.code){ const d = decodeGift(ctx.params.code); if (d){ rx.d = d; rx.cardRead = false; rx.giftOpened = false; } }
   if (!rx.d){
     const items = state.items.length ? state.items : DEMO_BOUQUET;
-    rx.d = { items, wrap: state.wrap, letter: { ...state.letter, paper: state.letter.paper },
+    rx.d = { items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, paper: state.letter.paper },
       gift: state.gift.has ? { ...state.gift } : { kind: 'cake', ask: '이 상자 안에 뭐가 들었을까요?', code: 'GF4K-82QT-7735-NX09' },
       from: { nick: state.character.nickname || '하나', look: state.character.look || DEFAULT_LOOK() } };
   }

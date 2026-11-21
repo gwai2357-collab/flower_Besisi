@@ -16,7 +16,7 @@ export default {
   mount(ctx){
     const L = layout(ctx, t('send.character.bubble'));
     if (!state.character.look) update(s => { s.character.look = DEFAULT_LOOK(); });
-    const hold = () => ({ items: state.items, wrap: state.wrap, scale: 0.85, single: state.mode === 'single' });   // 꽃다발은 크게(캐릭터 실험 v0처럼)
+    const hold = () => ({ items: state.items, wrap: state.wrap, deco: state.deco, scale: 0.85, single: state.mode === 'single' });   // 꽃다발은 크게(캐릭터 실험 v0처럼)
     // 캐릭터는 살짝 아래로 내려 상반신 경계가 선택 바에 조금 가리게. 드래그·핀치줌으로 확대 가능
     // 몸집이 큰 친구(공룡·코끼리 등)는 줄이고(최대 40%), 하반신 경계(몸 맨 아래)가 아래 패널 위쪽 가장자리에 살짝 가리도록 위아래 자리를 맞춘다.
     const THREE = ctx.stage.THREE;
