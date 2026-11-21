@@ -17,15 +17,6 @@ import { getData, senderName, rx } from './receive-kit.js';
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const bounce = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3) * Math.cos(x * 9);   // 튀어나온 뒤 살짝 출렁
 
-// 땅에 드리우는 부드러운 그림자(검은 원이 가장자리로 갈수록 흐려짐)
-function shadowObj(r){
-  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d');
-  const gr = c.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(40,25,30,.5)'); gr.addColorStop(0.55, 'rgba(40,25,30,.28)'); gr.addColorStop(1, 'rgba(40,25,30,0)');
-  c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
-  const tex = new THREE.CanvasTexture(cv);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.y = 0.004; m.renderOrder = -1; return m;
-}
 // 네 갈래 별(반짝이)
 const starTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c = cv.getContext('2d'); c.fillStyle = '#fff';
   c.beginPath(); c.moveTo(16, 0); c.lineTo(19, 13); c.lineTo(32, 16); c.lineTo(19, 19); c.lineTo(16, 32); c.lineTo(13, 19); c.lineTo(0, 16); c.lineTo(13, 13); c.closePath(); c.fill();
@@ -37,8 +28,7 @@ export default {
     const d = getData(ctx), st = ctx.stage, name = senderName(d), hasGift = !!d.gift, g = d.gift;
     const L = layout(ctx, hasGift ? t('receive.look') : t('receive.lookNoGift'));
     const scene = new THREE.Group(), bq = bouquetObj(d.items, d.wrap, d.deco); scene.add(bq);
-    { const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; }   // 다발 맨 아래가 땅(소포와 같은 높이)에 닿게
-    scene.add(shadowObj(0.42));
+    { const bb = new THREE.Box3().setFromObject(bq); bq.position.y += 0.06 - bb.min.y; }   // 꽃 생성기처럼 다발은 땅에서 조금(0.06) 떠 있고, 해 방향의 진짜 그림자가 땅에 진다
     // 소포는 꽃다발 바로 옆(앞 오른쪽)에 가까이
     const PS = 0.22, K = PS / 0.42;   // K: 소포 확대 장면의 비율(예전 소포 화면은 0.42)
     let parcel = null, gift = null, stars = null;
@@ -60,7 +50,7 @@ export default {
       const t0 = performance.now(); const off0 = st.onFrame(() => { const k = Math.min(1, (performance.now() - t0) / 1600); ch.position.x = -0.1 - 2.2 * k * k; if (k >= 1){ scene.remove(ch); off0(); } });
     }
     const HOME = { target: [0.1, 0.46, 0], camera: [0.15, 0.82, 2.15] };
-    st.show(scene, { ...HOME, sway: false, minDistance: 0.5 });
+    st.show(scene, { ...HOME, sway: false, minDistance: 0.5 }); st.setGroundShadow(true);
     scene.userData = { noteMesh: bq.userData.noteMesh, tagPivot: bq.userData.tagPivot };   // 카드가 살짝 움직여 눌러 보라고 알려 줌
 
     // ---------- 카메라 이동(소포로 다가가기 / 돌아오기) ----------
@@ -150,6 +140,6 @@ export default {
       else if (phase === 'done' && gift) gift.rotation.y += 0.01;
     });
     showKeepIfReady();
-    return () => { if (cardOn && cardClose) cardClose(); off(); off2(); offCam(); backBtn.remove(); L.dispose(); st.controls.enabled = true; };
+    return () => { st.setGroundShadow(false); if (cardOn && cardClose) cardClose(); off(); off2(); offCam(); backBtn.remove(); L.dispose(); st.controls.enabled = true; };
   },
 };

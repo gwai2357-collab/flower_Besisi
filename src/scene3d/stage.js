@@ -23,6 +23,10 @@ export function createStage(host, opts = {}){
   scene.add(new THREE.HemisphereLight('#fff6f2', '#f0d0d8', 1.3));
   const fill = new THREE.DirectionalLight('#ffffff', 0.6); fill.position.set(0, 0.4, 2); scene.add(fill);
   const sun = new THREE.DirectionalLight('#fff4e6', 2.0); sun.position.set(1.2, 2.6, 1.4); scene.add(sun);
+  // 그림자: 꽃 생성기와 같은 해(sun)의 방향으로 진짜 그림자를 드리운다. 평소엔 꺼 두고, 필요한 화면(받기 바라보기)만 setGroundShadow(true)로 켠다.
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 6; Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1.2, bottom: -1, near: 0.5, far: 7 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: 0.2 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.visible = false; scene.add(ground);
 
   // PS1 후처리: 낮은 해상도로 그린 뒤 최근접으로 늘리고 바이어 디더링
   const rt = new THREE.WebGLRenderTarget(320, 240, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
@@ -113,6 +117,12 @@ export function createStage(host, opts = {}){
   });
 
   const api = {
+    // 땅 그림자 켜기/끄기: 켜면 content 안의 모든 메시가 그림자를 드리운다(content 를 바꾼 뒤에 부를 것)
+    setGroundShadow(on){
+      sun.castShadow = ground.visible = !!on;
+      if (content) content.traverse(o => { if (o.isMesh) o.castShadow = !!on; });
+      scene.traverse(o => { if (o.isMesh && o.material) o.material.needsUpdate = true; }); framesLeft = 3;
+    },
     THREE, scene, camera, renderer, controls, canvas, ps1, show, pick, resize,
     get content(){ return content; },
     onFrame(f){ listeners.push(f); return () => { listeners = listeners.filter(x => x !== f); }; },
