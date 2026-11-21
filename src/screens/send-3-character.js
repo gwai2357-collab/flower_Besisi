@@ -139,7 +139,8 @@ export default {
     // 꽃 보내러 갔다 되돌아왔을 때: 포즈까지 포함해 아무것도 바꿀 수 없게(final) 열고 닉네임도 잠근다
     if (state.character.confirmed){ setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]); lockUI(); opts.classList.add('final'); syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight }))); }
     sheetEl.addEventListener('scroll', () => {   // 스크롤을 내리면 패널이 올라오고 캐릭터가 작아짐(위로 되돌아오면 원래대로). 경계값을 두 개 둬서 떨리지 않게
-      const y = sheetEl.scrollTop, want = compact ? y > 6 : y > 50; if (want === compact) return;
+      const y = sheetEl.scrollTop, over = sheetEl.scrollHeight - sheetEl.clientHeight, long = over > sheetEl.clientHeight * 0.55 + 10;   // 넓어진 뒤에도 스크롤이 남을 만큼 긴 탭만 넓힘(데이지·장미처럼 짧은 탭은 넓어지자마자 맨 위로 되돌아가 계속 오르락내리락해 스크롤이 안 됐다)
+      const want = compact ? (y > 6 || over <= 8) : (long && y > 50); if (want === compact) return;
       compact = want; sheetEl.classList.toggle('compact', compact); fitUntil = performance.now() + 700;
     });
     new MutationObserver(() => { fitUntil = performance.now() + 700; }).observe(sheetEl, { attributes: true, attributeFilter: ['class'] });   // 패널이 내려가거나 올라올 때도 맞춤

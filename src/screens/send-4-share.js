@@ -40,19 +40,25 @@ export default {
     // 픽셀화 끔/켬
     const ditherBtns = [[true, '켬'], [false, '끔']].map(([val, txt]) => el('button', { class: 'btn' + (state.thumb.dither === val ? ' primary' : ''), onclick: () => { state.thumb.dither = val; ditherBtns.forEach((b, i) => b.classList.toggle('primary', [true, false][i] === val)); draw(); } }, txt));
     const ditherRow = el('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '10px', marginTop: '6px', pointerEvents: 'auto' } }, el('span', { class: 'hint' }, t('send.share.pixelate')), ...ditherBtns);
+    // 시안 확정: 확정하면 시안 고르기·픽셀화 버튼이 모두 사라진다. 확정 전에 링크를 복사하면 A 시안(픽셀화 없는 기본)으로 만들어진다.
+    const confirmRow = el('div', { style: { textAlign: 'center', marginTop: '10px', pointerEvents: 'auto' } }, el('div', { class: 'hint' }, '해당 시안으로 썸네일을 확정할까요?'), el('button', { class: 'btn primary', style: { marginTop: '6px', minWidth: '90px' }, onclick: () => lockThumb() }, '확정'));
+    const arrows = [];
+    const lockThumb = () => { state.thumbConfirmed = true; for (const n of [...arrows, ditherRow, confirmRow]) n.style.display = 'none'; sfx.play('chipOn'); };
+    const ensureThumb = () => { if (state.thumbConfirmed) return; state.thumb.template = 'A'; state.thumb.dither = false; show(variants.findIndex(x => x.id === 'A')); lockThumb(); };
     const card = el('div', { style: { boxShadow: '0 6px 16px rgba(23,15,18,.3)', borderRadius: '6px', overflow: 'hidden' } }, frame,
       el('div', { class: 'frame-caption', style: { border: 0, borderRadius: 0 } }, el('b', { style: { display: 'block', padding: '8px 10px 0', fontSize: 'calc(14px * var(--fs))' } }, '???')));
+    arrows.push(arrow(-1), arrow(1));
     L.spacer.replaceWith(el('div', { class: 'spacer', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 var(--gutter)' } },
-      arrow(-1), el('div', { style: { flex: 1, minWidth: 0 } }, card, label, ditherRow), arrow(1)));
-    show(0); sfx.play('sendDone');   // 짜잔! 보내기 완료
+      arrows[0], el('div', { style: { flex: 1, minWidth: 0 } }, card, label, ditherRow, confirmRow), arrows[1]));
+    show(Math.max(0, v)); if (state.thumbConfirmed) lockThumb(); sfx.play('sendDone');   // 짜잔! 보내기 완료
     // 짜잔! 마지막 화면의 임팩트: 썸네일이 톡 튀어나오고 반짝이가 터짐. (말풍선에는 pop 을 주지 않는다: 줄었을 때 다른 화면처럼 우측 상단으로 가게)
     card.classList.add('pop');
     setTimeout(() => sparkles(innerWidth / 2, innerHeight * 0.3), 250); setTimeout(() => sparkles(innerWidth / 2, innerHeight * 0.3, 20), 900);
     // 30초마다 TIP
     let tipOrder = []; const tipTimer = setInterval(() => { if (!tipOrder.length) tipOrder = [...SHARE_TIPS].sort(() => Math.random() - 0.5); L.bubbleEl.__autoMs = 7000; L.say(tipOrder.pop()); }, 30000);
     const link = () => `${location.origin}${location.pathname}#r=${encodeGift()}`;
-    const copy = async () => { await copyText(link()); sfx.play('copy'); toast(t('common.copied')); };
-    const share = async () => { if (navigator.share){ try { await navigator.share({ title: t('app.name'), url: link() }); } catch (e) {} } else await copy(); };
+    const copy = async () => { ensureThumb(); await copyText(link()); sfx.play('copy'); toast(t('common.copied')); };
+    const share = async () => { ensureThumb(); if (navigator.share){ try { await navigator.share({ title: t('app.name'), url: link() }); } catch (e) {} } else await copy(); };
     // ---- QR: 기본(장식 없이 QR 만) / 와이파이(가운데 로고) 중에서 고르고, 이미지 저장·전체화면
     let qrPop = null, fullPop = null;
     const closeQr = () => { qrPop?.remove(); qrPop = null; };
