@@ -4,6 +4,8 @@ import { el, toast } from './ui.js';
 import { t } from './strings.js';
 import { mountDev } from './dev.js';
 import { setBubbleAnchor } from './scene3d/cloud.js';
+import { askConfirm } from './screens/_kit.js';
+import { state, update } from './state.js';
 import { ensureFlower } from './scene3d/previews.js';
 import { createCardPop, LINK_URL } from './scene3d/cardpop.js';
 import { screens } from './screens/index.js';
@@ -19,7 +21,17 @@ if (embed) document.body.classList.add('storyboard-embed');
 
 const app = document.getElementById('app');
 const topbar = el('div', { class: 'topbar' });
-const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => back() }, '뒤로');   // 검정 삼각형(CSS) + 뒤로
+// 꽃을 확정한 뒤 편지 쓰기에서 뒤로 가면 꽃이 저장되지 않는다 → '뒤로 가면 꽃이 저장되지 않아요 예/아니오' 구름 팝업으로 먼저 묻는다
+let curScreen = '', closeBackAsk = null;
+const goBack = () => {
+  if (state.bouquetConfirmed && curScreen === 'send-2-card'){
+    if (closeBackAsk) return;
+    closeBackAsk = askConfirm({ root }, backBtn, () => { update(s => { s.items = []; s.bouquetConfirmed = false; }); back(); }, { text: '뒤로 가면 꽃이 저장되지 않아요', below: true, onClose: () => { closeBackAsk = null; } });
+    return;
+  }
+  back();
+};
+const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => goBack() }, '뒤로');   // 검정 삼각형(CSS) + 뒤로
 // 설정: 톱니 버튼 하나. 누르면 효과음·BGM·VR 아이콘이 구름 안에서 왼쪽으로 주르륵 펼쳐진다. 이번 시안엔 자리만, BGM 기본 꺼짐.
 const iconCloud = el('div', { class: 'iconcloud' });
 // 설정 아이콘: 로고처럼 네모 픽셀로 만든 흰 기호(12×12 칸). 켜짐=또렷, 꺼짐=흐림
@@ -80,7 +92,7 @@ app.append(topbar, root);
 const stage = createStage(document.getElementById('stage3d'));
 stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
 stage.onTap(e => { if (creditsOpen || !stage.content || bgmLevel >= 0.4 || !stage.pick(e, [stage.content])) return; bgmLevel = 0.4; setBgmLevel(0.4, false, 1); });
-init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = screenLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
+init({ root, stage }, (def, canBack) => { curScreen = def.id; if (closeBackAsk){ closeBackAsk(); } backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = screenLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
 window.__ready = true;
