@@ -1,0 +1,396 @@
+{
+ "v": 1,
+ "kind": "bouquet-example",
+ "name": "코스모스 꽃다발",
+ "savedAt": "2026-11-19T20:17:39.089Z",
+ "meta": {
+  "count": 10,
+  "species": [
+   "new-flower-9",
+   "myrio",
+   "bori",
+   "new-flower-copy-3"
+  ],
+  "wrap": "paper"
+ },
+ "items": [
+  {
+   "species": "new-flower-9",
+   "hue": 340,
+   "lightness": 65,
+   "seed": 853316992
+  },
+  {
+   "species": "new-flower-9",
+   "hue": 341,
+   "lightness": 62,
+   "seed": 2121848704
+  },
+  {
+   "species": "new-flower-9",
+   "hue": 331,
+   "lightness": 63,
+   "seed": 1478291968
+  },
+  {
+   "species": "myrio",
+   "hue": 105,
+   "lightness": 40,
+   "seed": 34552320
+  },
+  {
+   "species": "myrio",
+   "hue": 106,
+   "lightness": 36,
+   "seed": 1613226552
+  },
+  {
+   "species": "myrio",
+   "hue": 100,
+   "lightness": 38,
+   "seed": 1194889728
+  },
+  {
+   "species": "bori",
+   "hue": 90,
+   "lightness": 43,
+   "seed": 2073188864
+  },
+  {
+   "species": "bori",
+   "hue": 85,
+   "lightness": 42,
+   "seed": 1354531328
+  },
+  {
+   "species": "new-flower-copy-3",
+   "hue": 332,
+   "lightness": 68,
+   "seed": 1541376512
+  },
+  {
+   "species": "new-flower-copy-3",
+   "hue": 337,
+   "lightness": 70,
+   "seed": 1983508992
+  }
+ ],
+ "layout": {
+  "mode": "facade",
+  "variation": 0.25,
+  "curl": 0,
+  "sizeVar": 0.25,
+  "wrap": "paper",
+  "mainDepth": 0.6,
+  "sideGreens": true,
+  "avoid": true,
+  "bow": 0.35,
+  "deco": {
+   "inner": {
+    "kind": "vinyl",
+    "color": "#d3f3f1"
+   },
+   "outer": {
+    "kind": "cloth",
+    "color": "#4e4d4b"
+   },
+   "ribbon": "#c4eee3"
+  },
+  "ribbonTail": "short"
+ },
+ "ps1": {
+  "on": true,
+  "height": 350
+ },
+ "note": "여기에 편지를 적어 주세요.\n\n꽃다발의 쪽지를 누르면\n이 글이 열려요.",
+ "designs": {
+  "new-flower-9": {
+   "id": "new-flower-9",
+   "version": 1,
+   "name": "코스모스-분홍",
+   "template": "single-head",
+   "role": "front",
+   "ui": {
+    "dot": "#ffffff"
+   },
+   "color": {
+    "hue": [
+     330,
+     345
+    ],
+    "lightness": [
+     0.62,
+     0.72
+    ],
+    "saturation": 0.7
+   },
+   "stem": {
+    "length": 0.485,
+    "radius": 0.0032,
+    "sides": 5,
+    "bend": 0.11,
+    "material": "stem",
+    "zigzag": 0.38
+   },
+   "center": {
+    "shape": "dome",
+    "radius": 0.0115
+   },
+   "layers": [
+    {
+     "count": 6,
+     "length": 0.06,
+     "width": 0.038,
+     "lift": 0.19,
+     "curl": -0.05,
+     "crease": 0.16,
+     "ruffle": 0,
+     "serrate": 0,
+     "spiral": "even",
+     "phase": 0.3,
+     "offset": 0.004,
+     "y": 0,
+     "yAlt": 0,
+     "profile": {
+      "shape": "smooth",
+      "base": 0.72,
+      "widest": 0.79,
+      "tip": 0.72
+     },
+     "segments": [
+      5,
+      2
+     ],
+     "jitter": {
+      "length": 0.08,
+      "angle": 0.07,
+      "lift": 0.135,
+      "curl": 0.175,
+      "color": 0
+     },
+     "material": "petal",
+     "shape": "toothed",
+     "teeth": 5,
+     "toothDepth": 0.05
+    }
+   ],
+   "sepals": {
+    "count": 0
+   },
+   "leaves": [],
+   "materials": {
+    "petal": {
+     "kind": "vertex-gradient",
+     "axis": "along",
+     "stops": [
+      {
+       "at": 0,
+       "color": {
+        "l": -0.16
+       }
+      },
+      {
+       "at": 0.6,
+       "color": {
+        "dh": 9,
+        "sm": 1.69,
+        "l": -0.34
+       }
+      }
+     ]
+    },
+    "center": {
+     "kind": "vertex-solid",
+     "color": [
+      44,
+      0.8,
+      0.5
+     ]
+    },
+    "stem": {
+     "kind": "vertex-solid",
+     "color": [
+      83,
+      0.45,
+      0.3
+     ]
+    },
+    "sepal": {
+     "kind": "vertex-solid",
+     "color": [
+      105,
+      0.45,
+      0.3
+     ]
+    },
+    "leaf": {
+     "kind": "vertex-gradient",
+     "axis": "along",
+     "stops": [
+      {
+       "at": 0,
+       "color": [
+        110,
+        0.42,
+        0.26
+       ]
+      },
+      {
+       "at": 1,
+       "color": [
+        110,
+        0.42,
+        0.34
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "new-flower-copy-3": {
+   "id": "new-flower-copy-3",
+   "version": 1,
+   "name": "코스모스-초코",
+   "template": "single-head",
+   "role": "front",
+   "ui": {
+    "dot": "#ffffff"
+   },
+   "color": {
+    "hue": [
+     330,
+     345
+    ],
+    "lightness": [
+     0.62,
+     0.72
+    ],
+    "saturation": 0.7
+   },
+   "stem": {
+    "length": 0.485,
+    "radius": 0.0032,
+    "sides": 5,
+    "bend": 0.11,
+    "material": "stem",
+    "zigzag": 0.68
+   },
+   "center": {
+    "shape": "dome",
+    "radius": 0.0115
+   },
+   "layers": [
+    {
+     "count": 6,
+     "length": 0.06,
+     "width": 0.038,
+     "lift": 0.19,
+     "curl": -0.05,
+     "crease": 0.16,
+     "ruffle": 0,
+     "serrate": 0,
+     "spiral": "even",
+     "phase": 0.3,
+     "offset": 0.004,
+     "y": 0,
+     "yAlt": 0,
+     "profile": {
+      "shape": "smooth",
+      "base": 0.72,
+      "widest": 0.79,
+      "tip": 0.72
+     },
+     "segments": [
+      5,
+      2
+     ],
+     "jitter": {
+      "length": 0.08,
+      "angle": 0.07,
+      "lift": 0.135,
+      "curl": 0.175,
+      "color": 0
+     },
+     "material": "petal",
+     "shape": "strip",
+     "toothDepth": 0.05,
+     "wrap": 0.53,
+     "teeth": 5
+    }
+   ],
+   "sepals": {
+    "count": 0
+   },
+   "leaves": [],
+   "materials": {
+    "petal": {
+     "kind": "vertex-gradient",
+     "axis": "along",
+     "stops": [
+      {
+       "at": 0,
+       "color": {
+        "l": -0.6,
+        "dh": 24
+       }
+      },
+      {
+       "at": 0.6,
+       "color": {
+        "dh": 41,
+        "sm": 1.69,
+        "l": -0.61
+       }
+      }
+     ]
+    },
+    "center": {
+     "kind": "vertex-solid",
+     "color": [
+      44,
+      0.8,
+      0
+     ]
+    },
+    "stem": {
+     "kind": "vertex-solid",
+     "color": [
+      83,
+      0.45,
+      0.3
+     ]
+    },
+    "sepal": {
+     "kind": "vertex-solid",
+     "color": [
+      105,
+      0.45,
+      0.3
+     ]
+    },
+    "leaf": {
+     "kind": "vertex-gradient",
+     "axis": "along",
+     "stops": [
+      {
+       "at": 0,
+       "color": [
+        110,
+        0.42,
+        0.26
+       ]
+      },
+      {
+       "at": 1,
+       "color": [
+        110,
+        0.42,
+        0.34
+       ]
+      }
+     ]
+    }
+   }
+  }
+ }
+}

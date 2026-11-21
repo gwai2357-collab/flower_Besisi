@@ -22,6 +22,7 @@ export function fillCatalog(lib){
   CATALOG.length = 0; for (const k of Object.keys(byId)) delete byId[k];
   for (const id of Object.keys(lib)){
     const d = lib[id]; if (!d || !d.name) continue;
+    if (d.name.includes('부품')) continue;   // '…(부품)' 종은 꽃다발 조립용 부품이라 선택기에 표시하지 않는다(예시 꽃다발에서는 그대로 쓰임)
     const foliage = d.category === 'foliage', tab = foliage ? 'foliage' : (d.role === 'front' ? 'flower1' : 'flower2');
     const f = { id, name: d.name, tab, design: d, basic: BASIC.includes(id), dot: (d.ui && d.ui.dot) || (d.color ? hsl(d.color) : '#cfc8cb'),
       meaning: MEANING[id] || (d.aliases || []).map(a => MEANING[a]).find(Boolean) || '' };
