@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "kind": "gift-example",
+ "name": "책",
+ "gift": {
+  "template": "book",
+  "main": 2,
+  "acc": 2,
+  "label": "",
+  "size": 0.67
+ },
+ "resolved": {
+  "main": "#5E9C5A",
+  "acc": "#9CC3E8"
+ },
+ "view": {
+  "combo": false,
+  "bqMul": 2
+ },
+ "ps1": {
+  "res": 300,
+  "jitter": {
+   "bouquet": 550,
+   "parcel": 350,
+   "gift": 820
+  }
+ }
+}

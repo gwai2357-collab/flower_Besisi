@@ -1,0 +1,1 @@
+{"v":1,"kind":"gift-example","name":"상품권","gift":{"template":"voucher","main":0,"acc":0,"label":"","size":0.79},"resolved":{"main":"#FBF6EC","acc":"#B83A5E"},"view":{"combo":false,"bqMul":2},"ps1":{"res":300,"jitter":{"bouquet":550,"parcel":350,"gift":820}}}

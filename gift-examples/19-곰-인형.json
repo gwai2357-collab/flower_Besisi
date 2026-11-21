@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "kind": "gift-example",
+ "name": "곰 인형",
+ "gift": {
+  "template": "doll",
+  "main": 2,
+  "acc": 1,
+  "label": "",
+  "size": 0.67
+ },
+ "resolved": {
+  "main": "#8A5A3B",
+  "acc": "#9CC3E8"
+ },
+ "view": {
+  "combo": false,
+  "bqMul": 2
+ },
+ "ps1": {
+  "res": 300,
+  "jitter": {
+   "bouquet": 550,
+   "parcel": 350,
+   "gift": 820
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "kind": "gift-example",
+ "name": "텀블러",
+ "gift": {
+  "template": "tumbler",
+  "main": 0,
+  "acc": 0,
+  "label": "",
+  "size": 0.79
+ },
+ "resolved": {
+  "main": "#9CC3E8",
+  "acc": "#FBF6EC"
+ },
+ "view": {
+  "combo": false,
+  "bqMul": 2
+ },
+ "ps1": {
+  "res": 300,
+  "jitter": {
+   "bouquet": 550,
+   "parcel": 350,
+   "gift": 820
+  }
+ }
+}

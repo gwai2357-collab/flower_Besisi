@@ -476,10 +476,10 @@ const TEMPLATES = [
     } }
 ];
 export const GIFT_TEMPLATES = TEMPLATES.map(t => ({ id: t.id, name: t.name, cat: t.cat }));
-// 선물 하나를 만든다. 크기는 원본 단위(키 약 1)라서 쓰는 쪽에서 scale로 줄인다. variant: 색 고르기 번호(0~3)
-export function makeGiftObject(id, variant = 0){
+// 선물 하나를 만든다. 크기는 원본 단위(키 약 1)라서 쓰는 쪽에서 scale로 줄인다. variant: 색 고르기 번호(0~3). colors: { main, acc } 색을 직접 주면(선물 예시 JSON 의 resolved) 번호 대신 그 색을 쓴다
+export function makeGiftObject(id, variant = 0, colors = null){
   const t = TEMPLATES.find(x => x.id === id) || TEMPLATES[0];
-  const g = t.build({ main: t.main[variant % t.main.length], acc: t.acc[variant % t.acc.length] });
+  const g = t.build(colors && colors.main ? { main: colors.main, acc: colors.acc || t.acc[0] } : { main: t.main[variant % t.main.length], acc: t.acc[variant % t.acc.length] });
   const w = new THREE.Group(); w.add(g); w.userData = { template: t.id };
   return w;
 }

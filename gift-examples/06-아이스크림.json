@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "kind": "gift-example",
+ "name": "아이스크림",
+ "gift": {
+  "template": "icecream",
+  "main": 0,
+  "acc": 0,
+  "label": "",
+  "size": 0.79
+ },
+ "resolved": {
+  "main": "#F7C6D0",
+  "acc": "#FBF6EC"
+ },
+ "view": {
+  "combo": false,
+  "bqMul": 2
+ },
+ "ps1": {
+  "res": 300,
+  "jitter": {
+   "bouquet": 550,
+   "parcel": 350,
+   "gift": 820
+  }
+ }
+}

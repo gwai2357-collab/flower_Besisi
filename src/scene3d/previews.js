@@ -45,12 +45,28 @@ export function charObj(spec, bouquet){
 let ensured = null;
 // 꽃 생성기의 종·재질을 한 번 불러오고 꽃 목록(CATALOG)을 채운다. 화면을 열기 전에 기다린다.
 export function ensureFlower(){
-  return ensured || (ensured = (async () => { const base = await findFlowerBase(); await initFlowerBouquet(base); fillCatalog(await FC.loadSpecies(base + 'species/')); })());
+  const run = async () => { const base = await findFlowerBase(); await Promise.all([initFlowerBouquet(base).then(async () => fillCatalog(await FC.loadSpecies(base + 'species/'))), loadGiftExamples()]); };
+  // 네트워크가 잠깐 끊겨도(Failed to fetch) 한 번은 다시 시도한다
+  return ensured || (ensured = run().catch(async e => { await new Promise(r => setTimeout(r, 500)); return run().catch(e2 => { ensured = null; throw e2; }); }));
 }
 // 선물 종류 미리보기: 선물 3D(scene3d/gifts.js, ref/gift-objects-v11.html 에서 옮긴 25종)를 키 0.55 로 맞춰 바닥을 y=0 에 놓는다
+// 선물 예시(public/gifts/examples, gift-examples/ 에서 sync_gifts.py 로 올림): 선물 종류(template)마다 고른 색(resolved)·크기(size). 못 불러오면 빈 목록(기본 색 사용)
+export const GIFT_EXAMPLES = {};   // template id → { name, colors:{main,acc}, size }
+export async function loadGiftExamples(){
+  for (const b of [ROOT + 'gifts/examples/', ROOT + 'public/gifts/examples/']){
+    try {
+      const names = JSON.parse(await (await fetch(b + 'index.json')).text()); if (!Array.isArray(names)) continue;
+      const list = await Promise.all(names.map(async n => JSON.parse(await (await fetch(b + n)).text())));
+      for (const d of list){ if (d && d.gift && d.gift.template) GIFT_EXAMPLES[d.gift.template] = { name: d.name, colors: d.resolved || null, size: d.gift.size || 0.79 }; }
+      return GIFT_EXAMPLES;
+    } catch (e) { /* 다음 후보 */ }
+  }
+  return GIFT_EXAMPLES;
+}
+export const giftColors = id => (GIFT_EXAMPLES[id] && GIFT_EXAMPLES[id].colors) || null;
 export function giftObj(id, variant = 0){
-  const g = makeGiftObject(id, variant), box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3());
-  const k = Math.min(0.34 / (sz.y || 1), 0.6 / (Math.max(sz.x, sz.z) || 1));   // 위 화면은 낮고 넓으므로 키 0.34·폭 0.6 안에 들어오게
+  const ex = GIFT_EXAMPLES[id], g = makeGiftObject(id, variant, ex && ex.colors), box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3());
+  const k = Math.min(0.34 / (sz.y || 1), 0.6 / (Math.max(sz.x, sz.z) || 1)) * (ex ? ex.size / 0.79 : 1);   // 예시의 상대 크기(0.79 가 가장 큼)   // 위 화면은 낮고 넓으므로 키 0.34·폭 0.6 안에 들어오게
   g.scale.setScalar(k); box.setFromObject(g); const c = box.getCenter(new THREE.Vector3()); g.position.set(-c.x, -box.min.y, -c.z);
   const w = new THREE.Group(); w.add(g); return w;
 }

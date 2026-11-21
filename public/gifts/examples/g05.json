@@ -1,0 +1,1 @@
+{"v":1,"kind":"gift-example","name":"치킨","gift":{"template":"chicken","main":1,"acc":3,"label":"","size":0.79},"resolved":{"main":"#C99A6B","acc":"#D9334A"},"view":{"combo":false,"bqMul":2},"ps1":{"res":300,"jitter":{"bouquet":550,"parcel":350,"gift":820}}}
