@@ -437,5 +437,5 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 /* 받기 바라보기: 카드를 열면 주변이 어두워지고, 카드 아래에 보이스메모 */
 .rx-dim { position: absolute; inset: 0; z-index: 5; pointer-events: auto; }   /* 투명: 카드 밖을 누르면 닫히게 터치만 받는다(어둡게 하는 건 3D 안의 판) */
 .rx-hint { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 74px); z-index: 6; text-align: center; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); font-size: calc(13px * var(--fs)); pointer-events: none; }
-.rx-voice { position: absolute; left: 50%; bottom: calc(21.5% + 14px); transition: opacity .25s; transform: translateX(-50%); z-index: 7; pointer-events: auto; }
-.rx-back { position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; pointer-events: auto; }
+.rx-voice { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(21.5% + 14px); transition: opacity .25s; z-index: 7; pointer-events: auto; }
+.rx-back { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 4; pointer-events: auto; }
