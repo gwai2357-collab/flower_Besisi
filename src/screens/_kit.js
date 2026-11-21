@@ -1,6 +1,8 @@
 // 화면에서 같이 쓰는 부품: 위쪽 말풍선 + 가운데 빈 자리(3D) + 아래 패널. 절대 위치 대신 세로로 쌓는다.
 import { el } from '../ui.js';
 import { bubble } from '../scene3d/cloud.js';
+import { sfx } from '../sound.js';
+import { t } from '../strings.js';
 
 // 반환: { top, say(text), spacer, addSheet(children, opts), float(el) }
 export function layout(ctx, bubbleText){
@@ -64,6 +66,22 @@ export function layout(ctx, bubbleText){
 
 // 동그란 픽셀 − 버튼(다른 아이콘처럼 네모 픽셀로 그린 원): 안은 흰색, 윤곽·막대는 먹색
 const MINUS_SVG = '<svg viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M4 0h4l4 4v4l-4 4H4L0 8V4z"/><path fill="currentColor" fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path fill="currentColor" d="M3 5h6v2H3z"/></svg>';
+// '확정하시겠습니까? 예 아니오' 구름 팝업(캐릭터 꾸미기와 같은 모양): anchor 버튼 위에 작은 말풍선이 뜨고, 예를 누르면 onYes. 반환: 닫기 함수
+export function askConfirm(ctx, anchor, onYes){
+  const el0 = bubble(`${t('send.character.ask')}<button class="btn" data-a="y">${t('send.character.yes')}</button><button class="btn" data-a="n">${t('send.character.no')}</button>`, { small: true });
+  el0.classList.add('mini', 'ask'); el0.style.visibility = 'hidden'; ctx.root.append(el0);
+  let raf = 0, open = true;
+  const close = () => { if (!open) return; open = false; cancelAnimationFrame(raf); el0.dismiss(); };
+  el0.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; close(); if (b.dataset.a === 'y') onYes(); });
+  const place = first => {
+    if (!open) return; const r = anchor.getBoundingClientRect(), cx = r.left + r.width / 2, tx = cx, ty = r.top + r.height * 0.25, bx = Math.min(innerWidth - 110, Math.max(110, cx + 40)), by = ty - 62;
+    if (first){ el0.snapTo(bx, by, tx, ty, -1); el0.style.visibility = ''; el0.setMini(false); sfx.play('snapTick'); } else el0.setFollow(bx, by, tx, ty, -1);
+    raf = requestAnimationFrame(() => place(false));
+  };
+  requestAnimationFrame(() => place(true));
+  return close;
+}
+
 export const chip = (label, { dot, on, cls = '', onclick, info, minus } = {}) =>
   el('span', { class: 'chip ' + cls, onclick, style: { cursor: 'pointer' } }, dot ? el('i', { class: 'dot', style: { background: dot } }) : null, label,
     minus ? (() => { const b = el('button', { class: 'minus', 'aria-label': 'remove', onclick: e => { e.stopPropagation(); minus(); } }); b.innerHTML = MINUS_SVG; return b; })() : null,

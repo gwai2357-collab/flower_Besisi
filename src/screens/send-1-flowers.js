@@ -2,7 +2,7 @@
 import { sfx } from '../sound.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout, chip } from './_kit.js';
+import { layout, chip, askConfirm } from './_kit.js';
 import { bouquetObj, BOUQUET_CAM } from '../scene3d/previews.js';
 import { CATALOG, byId, MAX_ITEMS, SINGLE_TOTAL, SINGLE_FLOWERS, openToday, isOpen } from '../data/flowers.js';
 import { state, update, subscribe, addFlower, clearFlowers, shuffleFlowers, setSuggested } from '../state.js';
@@ -89,7 +89,14 @@ export default {
       if (state.wrap === 'paper') list.append(row(t('send.flowers.ribbon'), sw(visitPalette('ribbon'), d.ribbon, c => update(s => { s.deco.ribbon = c; }))));   // 끈 색(크라프트 미니·종이가방) 옵션은 없앰
       list.append(el('p', { class: 'note', style: { width: '100%', margin: '6px 0 0' } }, single ? t('send.flowers.wrapFixed') : t('send.flowers.freeColor')));   // 송이다발: 포장은 미니로 정해져 있다는 안내를 이 탭에
     }
-    const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => state.items.length ? ctx.go('send-2-card') : toast(t('send.flowers.empty')) }, t('send.flowers.next'));
+    // 카드 쓰러 가기: 처음엔 '확정하시겠습니까? 예/아니오' 구름 팝업 → 예면 확정(다시 들어오면 고칠 수 있는 옵션이 모두 사라짐)하고 넘어간다
+    let closeAsk = null;
+    const goCard = () => { state.bouquetConfirmed = true; ctx.go('send-2-card'); };
+    const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => {
+      if (!state.items.length) return toast(t('send.flowers.empty'));
+      if (state.bouquetConfirmed) return goCard();
+      if (closeAsk) return; next.scrollIntoView({ block: 'nearest' }); closeAsk = askConfirm(ctx, next, () => { closeAsk = null; goCard(); });
+    } }, t('send.flowers.next'));
     L.addSheet([el('div', { class: 'stickyhead' }, actions, tabBar), list, el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '10px' } }, counter,
       null), next]);
 
@@ -98,7 +105,9 @@ export default {
     let r3 = 0, nextDelay = 30;
     const later3d = () => { if (!r3) r3 = setTimeout(() => { r3 = 0; render3d(); }, nextDelay); nextDelay = 30; };
     const off = subscribe(() => { counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? SINGLE_TOTAL : MAX_ITEMS }); drawList(); later3d(); });
+    // 확정한 뒤 다시 들어왔다면 옵션(버튼 줄·카테고리·꽃 칩·되돌리기)은 모두 숨기고 3D 와 '카드 쓰러 가기'만 남긴다
+    if (state.bouquetConfirmed){ for (const n of [actions.parentElement, list, undo]) if (n) n.style.display = 'none'; counter.style.display = 'none'; }
     drawList(); counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? SINGLE_TOTAL : MAX_ITEMS }); render3d();
-    return () => { off(); clearTimeout(r3); L.dispose(); };
+    return () => { off(); clearTimeout(r3); closeAsk && closeAsk(); L.dispose(); };
   },
 };

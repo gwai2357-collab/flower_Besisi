@@ -14,6 +14,7 @@ export const state = {
   mode: 'bouquet',                 // 'bouquet' | 'single'
   items: [],                       // [{ flower(꽃 생성기 종 id), hue, lightness, seed }]
   wrap: 'paper',                   // 'paper' | 'kraft' | 'bag'
+  bouquetConfirmed: false,         // '확정하시겠습니까? 예'를 누르면 true: 꽃 꾸미기에 다시 들어와도 고칠 수 있는 옵션이 없다
   deco: defaultDeco(),             // 포장 꾸미기: 속지·겉지(종류·색)·리본·종이가방 색
   letter: { to: '', text: '', paper: null /* null이면 다발 색으로 자동 */, relation: 'friend', drawing: null, voice: false },
   gift: { has: false, kind: '', mystery: '', code: '', ask: '' },
@@ -53,7 +54,7 @@ export function setSuggested(){
 }
 export function setMode(mode){
   update(s => {
-    s.mode = mode; s.items = [];
+    s.mode = mode; s.items = []; s.bouquetConfirmed = false;
     s.wrap = mode === 'single' ? 'kraft' : 'paper';   // 꽃다발은 종이 포장이 기본, 한 송이는 크라프트 미니
     s.deco = defaultDeco();
   });
