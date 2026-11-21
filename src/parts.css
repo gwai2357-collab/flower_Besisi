@@ -390,3 +390,8 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .vi.stop { background: currentColor; }
 .vi.play { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .btn[hidden] { display: none; }
+
+/* 카드: 선물 있어요/없어요는 둘 다 흰색(고른 쪽만 윤곽 굵게), 동그라미 i */
+.btn.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+.infoicon { border: 0; background: none; padding: 0; color: var(--muted); display: inline-grid; place-items: center; }
+.infoicon svg { display: block; }

@@ -68,11 +68,15 @@ export function layout(ctx, bubbleText){
 const PIX = {
   mic:   ['....1111....', '...111111...', '...111111...', '...111111...', '...111111...', '1..111111..1', '1...1111...1', '.1........1.', '..11....11..', '....1111....', '.....11.....', '...111111...'],
   t:     ['............', '.1111111111.', '.1111111111.', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '............', '............'],
-  pen:   ['..........11', '.........111', '........1111', '.......1111.', '......1111..', '.....1111...', '....1111....', '...1111.....', '..1111......', '.1111.......', '1111........', '111.........'],
+  pen:   ['.........22.', '........2222', '.......2222.', '......3333..', '.....1111...', '....1111....', '...1111.....', '..1111......', '.1111.......', '1111........', '111.........', '11..........'],   // 2=지우개(연한), 3=금속 띠(중간), 1=몸통, 끝은 뾰족한 펜심
+  x:     ['............', '.11......11.', '..11....11..', '...11..11...', '....1111....', '.....11.....', '....1111....', '...11..11...', '..11....11..', '.11......11.', '............', '............'],
   check: ['............', '..........11', '.........111', '........111.', '1......111..', '11....111...', '111..111....', '.111111.....', '..1111......', '...11.......', '............', '............'],
 };
-export const pixIcon = (name, size = 20) => { const rows = PIX[name], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `0 0 12 ${rows.length}`); s.setAttribute('width', size); s.setAttribute('height', size * rows.length / 12); s.setAttribute('shape-rendering', 'crispEdges'); s.setAttribute('fill', 'currentColor'); s.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', rows.map((r, y) => [...r].map((v, x) => v === '1' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')); s.append(p); return s; };
+export const pixIcon = (name, size = 20) => { const rows = PIX[name], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');   /* 숫자 2·3 은 연한 색(지우개·띠) */ s.setAttribute('viewBox', `0 0 12 ${rows.length}`); s.setAttribute('width', size); s.setAttribute('height', size * rows.length / 12); s.setAttribute('shape-rendering', 'crispEdges'); s.setAttribute('fill', 'currentColor'); s.setAttribute('aria-hidden', 'true');
+  for (const [ch, op] of [['1', 1], ['2', 0.35], ['3', 0.6]]){ const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('opacity', op); p.setAttribute('d', rows.map((r, y) => [...r].map((v, x) => v === ch ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')); s.append(p); }
+  return s; };
+// 동그라미 i 아이콘 SVG(문자열)
+export const INFO_SVG = '<svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/></svg>';
 
 // 되돌리기 아이콘(네모 픽셀로 그린 ↶). 글자 대신 쓴다: undoIcon() → 버튼 안에 넣을 SVG 노드
 const UNDO_ROWS = ['..1.........', '.111........', '11111111111.', '.111......11', '..1.......11', '..........11', '.........11.', '...11111111.', '....1111....'];

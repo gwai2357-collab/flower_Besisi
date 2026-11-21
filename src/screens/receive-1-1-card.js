@@ -15,7 +15,7 @@ export default {
     const d = getData(ctx), st = ctx.stage, lt = d.letter || {};
     const L = layout(ctx, '');
     const paper = lt.paper || 'hsl(340 70% 93%)';
-    const letter = makeLetter({ text: lt.text || '', paper, drawing: null });
+    const letter = makeLetter({ text: lt.text || '', paper, drawing: null, to: (lt.to || '').trim() });
     // 그림 편지는 같은 기기에서만 보임(링크에 담기지 않음)
     if (state.letter.drawing){ const im = new Image(); im.onload = () => letter.setPaper({ text: lt.text || '', paper, drawing: im }); im.src = state.letter.drawing; }
     letter.group.position.y = -CH / 2;

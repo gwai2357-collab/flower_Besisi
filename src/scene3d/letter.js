@@ -17,8 +17,8 @@ function wrapText(x, text, maxW){
   return out;
 }
 // 펼친 편지 한 장(512×708): 편지지 색 + 접힌 자국 + 그림 + 글씨
-export function letterCanvas({ text = '', paper = '#fbf7ee', drawing = null, hint = '' } = {}, cv){
-  const c = cv || document.createElement('canvas'); c.width = 512; c.height = 708; const x = c.getContext('2d');
+export function letterCanvas({ text = '', paper = '#fbf7ee', drawing = null, hint = '', to = '', res = 1 } = {}, cv){   // res: 해상도 배율(2면 1024×1416: 글씨가 또렷). to: 있으면 위쪽에 'TO 이름'
+  const c = cv || document.createElement('canvas'); c.width = 512 * res; c.height = 708 * res; const x = c.getContext('2d'); x.scale(res, res);
   x.fillStyle = paper; x.fillRect(0, 0, 512, 708);
   x.strokeStyle = 'rgba(120,100,80,.22)'; x.lineWidth = 6; x.strokeRect(16, 16, 480, 676);
   x.strokeStyle = 'rgba(150,130,110,.28)'; x.lineWidth = 2; x.beginPath(); x.moveTo(24, 354); x.lineTo(488, 354); x.stroke();   // 접힌 자국
@@ -30,16 +30,18 @@ export function letterCanvas({ text = '', paper = '#fbf7ee', drawing = null, hin
     if (lines.length * size * 1.75 <= 600) break;
   }
   x.fillStyle = text ? '#4a3a30' : 'rgba(74,58,48,.35)'; x.textBaseline = 'top';
-  const lh = size * 1.75; let y = Math.max(40, (708 - lines.length * lh) / 2);
+  const lh = size * 1.75; let y = Math.max(to ? 120 : 40, (708 - lines.length * lh) / 2);
+  if (to){ x.font = `30px "DOSSaemmul", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif`; x.fillStyle = '#4a3a30'; x.textBaseline = 'top'; x.fillText('TO ' + to, 50, 56); x.fillStyle = text ? '#4a3a30' : 'rgba(74,58,48,.35)'; x.font = `${size}px "DOSSaemmul", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif`; }
   for (const l of lines){ x.fillText(l, 50, y); y += lh; }
   return c;
 }
 
 // 펼친 편지 3D. 반환: { group, setPaper({text,paper,drawing}), open(0~1) }
 export function makeLetter(initial = {}){
-  const cv = document.createElement('canvas'), draw = o => { letterCanvas(o, cv); tex.needsUpdate = true; };
+  const RES = initial.res || 1;
+  const cv = document.createElement('canvas'), draw = o => { letterCanvas({ res: RES, ...o }, cv); tex.needsUpdate = true; };
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter;
-  letterCanvas(initial, cv);
+  letterCanvas({ res: RES, ...initial }, cv);
   const top = tex.clone(); top.repeat.set(1, 0.5); top.offset.set(0, 0.5); top.needsUpdate = true;
   const bot = tex.clone(); bot.repeat.set(1, 0.5); bot.offset.set(0, 0); bot.needsUpdate = true;
   const mat = map => snappable(new THREE.MeshBasicMaterial({ map, side: THREE.FrontSide }), SNAP.gift);   // 꼭짓점 흔들림은 약한 쪽(선물 820)으로: 글씨가 잘 보이게

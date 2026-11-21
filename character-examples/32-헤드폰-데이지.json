@@ -1,0 +1,21 @@
+{
+ "v": 1,
+ "kind": "character-example",
+ "name": "헤드폰 데이지",
+ "savedAt": "2026-11-21T11:44:15.698Z",
+ "spec": {
+  "k": "daisy",
+  "fur": 0,
+  "cloth": 2,
+  "eye": 0,
+  "acc": {
+   "hp": 1,
+   "sg": 1
+  },
+  "accC": {
+   "hp": 7
+  },
+  "hold": 1,
+  "outfit": 1
+ }
+}

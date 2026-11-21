@@ -4,9 +4,10 @@ import { PS1_DEFAULT } from '../scene3d/stage.js';
 import { el, toast } from '../ui.js';
 import { sfx } from '../sound.js';
 import { t } from '../strings.js';
-import { layout, pixIcon } from './_kit.js';
+import { layout, pixIcon, INFO_SVG } from './_kit.js';
 import { parcelObj } from '../scene3d/previews.js';
 import { makeLetter, CW, CH } from '../scene3d/letter.js';
+import { CARD_TIPS } from '../data/card-tips.js';
 import { giftSection } from './gift-section.js';
 import { state, update, PAPER_COLORS, paperColor } from '../state.js';
 
@@ -17,15 +18,15 @@ export default {
     const L = layout(ctx, t('send.card.bubble'));
 
     // ---- 3D: 편지지 + 뒤의 소포 ----
-    const group = new THREE.Group(), letter = makeLetter({ hint: t('send.card.textPh') });
+    const group = new THREE.Group(), letter = makeLetter({ hint: t('send.card.textPh'), res: 2 });   // res 2: 글씨가 또렷하도록 편지지 그림을 두 배 해상도로
     const parcel = parcelObj(0.075); parcel.position.set(0.085, -0.1, -0.08); parcel.rotation.set(0.5, -0.5, 0.25);
     letter.group.position.y = -CH / 2;   // 펼친 편지는 [-CH/2, 3CH/2] 구간이라 가운데(0)에 오도록 내림
     const sheetG = new THREE.Group(); sheetG.add(letter.group); group.add(parcel, sheetG);
-    st.setPS1({ height: 480 });   // 편지 글씨가 잘 보이게 이 화면만 PS1 효과(해상도 낮춤)를 줄임
+    st.setPS1({ height: 820 });   // 편지 글씨가 잘 보이게 이 화면만 PS1 효과(해상도 낮춤)를 줄임
     st.show(group, { fitable: true, camera: [0, 0.013, 0.34], target: [0, 0.013, 0], minDistance: 0.1, controls: false, sway: false, y: 0.0 });
     let img = null;
     let penMode = false;   // 펜 모드에서는 3D 편지지에 그림을 빼고(겹쳐 보이는 옛 그림 방지) 위에 얹은 그리기 칸만 보임
-    const refresh = () => letter.setPaper({ text: lt.text, paper: paperColor(), drawing: penMode ? null : img, hint: t('send.card.textPh') });
+    const refresh = () => letter.setPaper({ text: lt.text, paper: paperColor(), drawing: penMode ? null : img, hint: t('send.card.textPh'), to: (lt.to || '').trim() });   // To 칸에 이름을 적으면 편지 위에 'TO 이름'
     if (lt.drawing){ img = new Image(); img.onload = refresh; img.src = lt.drawing; }
     refresh();
 
@@ -104,23 +105,46 @@ export default {
     const stopPlay = () => { stopAll(); vstate = 'ready'; vtime.textContent = fmt(vsec); paintMic(); drawWave(1); };
     paintMic(); if (vstate === 'ready'){ vtime.textContent = fmt(vsec); drawWave(1); }
     // 체크: 글쓰기·그림 그리기에서 빠져나와 3D 편지지(디더링)로 돌아간다
-    const doneBtn = el('button', { class: 'btn', hidden: true, 'aria-label': '완료', onclick: () => mode(null) }); doneBtn.append(pixIcon('check'));
+    const doneBtn = el('button', { class: 'btn primary', hidden: true, 'aria-label': '완료', onclick: () => mode(null) }); doneBtn.append(pixIcon('check'));
     const tools = el('div', { class: 'row wrap' },
       micBtn,
       tool(pixIcon('t'), t('send.card.tools.text'), () => mode(ta.hidden ? 'text' : null)),   // 한 번 더 누르면 쓰기에서 빠져나옴
       tool(pixIcon('pen'), t('send.card.tools.pen'), () => mode(pen.hidden ? 'pen' : null)),
       doneBtn, el('span', { class: 'spacer' }), count,
       confirmBtn);
-    const to = el('input', { class: 'field', placeholder: t('send.card.toPh'), value: lt.to, oninput: e => update(s => { s.letter.to = e.target.value; }) });
+    const to = el('input', { class: 'field', placeholder: t('send.card.toPh'), value: lt.to, oninput: e => { update(s => { s.letter.to = e.target.value; }); refresh(); } });
     const rel = el('div', { class: 'tabs' }, ...['friend', 'love'].map(k => el('button', { class: lt.relation === k ? 'on' : '', onclick: e => { update(s => { s.letter.relation = k; }); [...rel.children].forEach(b => b.classList.toggle('on', b === e.target)); } }, t('send.card.relation.' + k))));
     const giftBox = el('div', { hidden: true, style: { marginTop: '10px', animation: 'fade .35s' } }, giftSection(() => ctx.go('send-3-character')));
-    const yes = el('button', { class: 'btn' + (state.gift.has ? ' primary' : ''), onclick: () => { update(s => { s.gift.has = true; }); confirmBtn.disabled = false; giftBox.hidden = false; yes.classList.add('primary'); no.classList.remove('primary'); sheet.classList.add('tall'); } }, '✓');
-    const no = el('button', { class: 'btn' + (!state.gift.has ? ' primary' : ''), onclick: () => { update(s => { s.gift.has = false; }); confirmBtn.disabled = false; giftBox.hidden = true; no.classList.add('primary'); yes.classList.remove('primary'); } }, '✗');
+    const sel = on => { yes.classList.toggle('sel', on === true); no.classList.toggle('sel', on === false); };   // 둘 다 흰색 버튼, 고른 쪽은 윤곽만 굵게
+    const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; }); confirmBtn.disabled = false; giftBox.hidden = false; sel(true); sheet.classList.add('tall'); } }, pixIcon('check', 18));
+    const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; }); confirmBtn.disabled = false; giftBox.hidden = true; sel(false); } }, pixIcon('x', 18));
+    sel(state.gift.has ? true : null);
+    // 동그라미 i: 눌러서 선물코드·링크 안내(타원 알림)
+    const giftInfo = el('button', { class: 'infoicon', 'aria-label': '안내', onclick: () => { sfx.play('snapTick'); toast('카카오톡 선물코드, 링크 등을 함께 전달할 수 있어요', 3400); } }); giftInfo.innerHTML = INFO_SVG;
     const sheet = L.addSheet([tools, voiceBar,
       el('div', { class: 'row', style: { marginTop: '8px' } }, el('b', {}, t('send.card.to')), to),
-      el('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 0' } }, el('span', {}, t('send.card.giftAsk')), el('div', { class: 'row' }, yes, no)),
-      giftBox, rel], { tapCollapse: false });   // 종이를 누르면 글쓰기가 열리므로 3D 탭으로는 패널을 내리지 않음(손잡이 누르기·드래그로만)
+      rel,   // 친구·연인 선택은 선물 질문 위로
+      el('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 0' } }, el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px' } }, t('send.card.giftAsk'), giftInfo), el('div', { class: 'row' }, yes, no)),
+      giftBox], { tapCollapse: false });   // 종이를 누르면 글쓰기가 열리므로 3D 탭으로는 패널을 내리지 않음(손잡이 누르기·드래그로만)
     drawDots(); paintPaper();
+    // 30초마다 말풍선에 TIP(글쓰기·그림 중에는 말풍선이 숨겨져 있으므로 건너뜀)
+    let tipOrder = [], tipTimer = setInterval(() => {
+      if (!ta.hidden || !pen.hidden) return;
+      if (!tipOrder.length) tipOrder = [...CARD_TIPS].sort(() => Math.random() - 0.5);
+      L.bubbleEl.__autoMs = 7000; L.say(tipOrder.pop());
+    }, 30000);
+    // 편지 밖 배경을 누르면 체크처럼 글쓰기·그림 모드에서 빠져나온다
+    const outside = () => { if (!ta.hidden || !pen.hidden) mode(null); };
+    st.canvas.addEventListener('pointerdown', outside);
+    // 두 손가락 벌리기·마우스 휠로 편지를 확대/축소(돌려보기는 막음: 카메라 거리만 바꿈)
+    const pts = new Map(); let pd0 = 0, pz0 = 0;
+    const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+    const zoomTo = z => { st.camera.position.z = Math.max(0.2, Math.min(0.6, z)); };
+    const pdown = e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2){ pd0 = pdist(); pz0 = st.camera.position.z; } };
+    const pmove = e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2 && pd0) zoomTo(pz0 * pd0 / pdist()); };
+    const pup = e => { pts.delete(e.pointerId); pd0 = 0; };
+    const wheel = e => { e.preventDefault(); zoomTo(st.camera.position.z * (1 + e.deltaY * 0.001)); };
+    st.canvas.addEventListener('pointerdown', pdown); st.canvas.addEventListener('pointermove', pmove); st.canvas.addEventListener('pointerup', pup); st.canvas.addEventListener('pointercancel', pup); st.canvas.addEventListener('wheel', wheel, { passive: false });
 
     // ---- 기울기 센서(없으면 포인터 움직임으로 대신)로 편지지를 은은하게 흔들기 ----
     let tx = 0, ty = 0;
@@ -128,6 +152,6 @@ export default {
     const move = e => { tx = (e.clientX / innerWidth - 0.5) * 1.2; ty = (e.clientY / innerHeight - 0.5) * 1.2; };
     window.addEventListener('deviceorientation', tilt); window.addEventListener('pointermove', move);
     const off2 = st.onFrame((dt, tm) => { sheetG.rotation.y += (tx * 0.22 - sheetG.rotation.y) * 0.1; sheetG.rotation.x += (ty * 0.14 - sheetG.rotation.x) * 0.1; parcel.rotation.z = 0.25 + Math.sin(tm * 0.8) * 0.03; });
-    return () => { stopAll(); st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
+    return () => { clearInterval(tipTimer); stopAll(); st.canvas.removeEventListener('pointerdown', outside); st.canvas.removeEventListener('pointerdown', pdown); st.canvas.removeEventListener('pointermove', pmove); st.canvas.removeEventListener('pointerup', pup); st.canvas.removeEventListener('pointercancel', pup); st.canvas.removeEventListener('wheel', wheel); st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
   },
 };

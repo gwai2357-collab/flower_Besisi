@@ -33,7 +33,7 @@ export default {
       bubble: '마음을 적어 보세요', to: 'To', toPh: '받는 사람 (이름은 원하면 적어요)', textPh: '여기에 편지를 적어 주세요', limit: '{n}/300',
       tools: { text: '글자', pen: '그림', color: '색', mic: '보이스' }, micSoon: '보이스메모(최대 15초)는 곧 열려요',
       paper: '편지지 색', relation: { friend: '친구·가족', love: '연인' },
-      giftAsk: '함께 준비한 선물이 있나요?', yes: '있어요', no: '없어요', next: '다음',
+      giftAsk: '함께 준비한 선물이 있나요? (선물코드 등)', yes: '있어요', no: '없어요', next: '다음',
     },
     gift: {
       bubble: '꽃다발과 함께 넣어 드릴게요', kind: '선물 종류', mysteryName: '미스터리 상자 이름 (14자)', mysteryPh: '예: 두근두근 상자',
