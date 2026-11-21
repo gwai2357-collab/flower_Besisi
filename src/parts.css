@@ -439,3 +439,13 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 .rx-hint { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 74px); z-index: 6; text-align: center; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); font-size: calc(13px * var(--fs)); pointer-events: none; }
 .rx-voice { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(21.5% + 14px); transition: opacity .25s; z-index: 7; pointer-events: auto; }
 .rx-back { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 4; pointer-events: auto; }
+
+/* 받기 감사 스냅: 떠 있는 사진 + 하단바의 6장 고르기 */
+.snap-photo { filter: drop-shadow(0 10px 16px rgba(60,40,30,.28)); }
+.snap-back { position: absolute; inset: 0; background: #fbf8f2; transform: rotateY(180deg); backface-visibility: hidden; }
+.snap-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.snap-tile { position: relative; padding: 0; border: 1px solid var(--chip-line); background: #3a3438; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 6px; }
+.snap-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.snap-tile.on { outline: 3px solid var(--ink); outline-offset: -3px; }
+.snap-tile b { position: absolute; left: 4px; top: 4px; min-width: 18px; height: 18px; padding: 0 4px; background: var(--ink); color: #fff; font-size: 11px; line-height: 18px; text-align: center; border-radius: 9px; }
+.snap-tile i { position: absolute; right: 4px; bottom: 4px; font-style: normal; font-size: 10px; color: #fff; background: rgba(0,0,0,.5); border-radius: 5px; padding: 2px 4px; }

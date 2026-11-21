@@ -134,6 +134,12 @@
   html, body, button, input, textarea, select { font-family:'DOSSaemmul', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important; font-synthesis:none; }
   header, #lab { display:none !important; }
   html, body { background:#bce1da; }
+  /* [꽃망울에 끼워 넣을 때 바꾼 곳] ?host=1: 본 앱 화면 안에 사진만 띄운다. 조절판은 본 앱 하단바가 대신하고, 이 쪽은 사진과 명령 받기만 한다. */
+  html.host, html.host body { background:transparent !important; min-height:0; }
+  html.host #wrap { max-width:none; padding:0; }
+  html.host #styleTabs, html.host .sheetp, html.host #panel { display:none !important; }
+  html.host #stageBox { padding:0; justify-content:flex-start; }
+  html.host #photo { transform:none !important; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -1498,7 +1504,14 @@ function flower(kind, col, sz){
   else { for (let k = 0; k < 5; k++) g.add(mesh(new THREE.IcosahedronGeometry(sz*0.32, 0), col, [Math.sin(k*2.1)*sz*0.8, Math.cos(k*1.7)*sz*0.5, Math.sin(k*3.3)*sz*0.6])); }   // 안개꽃처럼 작은 송이 뭉치
   return g;
 }
+// [꽃망울에 끼워 넣을 때 바꾼 곳] 받은 진짜 꽃다발(본 앱의 꽃 생성기)을 작게 들고 있게 한다. 한 번 만들어 두고 복제해 쓴다.
+let REAL = null, realBase = null;
+function realMini(){
+  if (!realBase){ realBase = REAL.pv.bouquetObj(REAL.d.items, REAL.d.wrap, REAL.d.deco); const bx = new THREE.Box3().setFromObject(realBase); realBase.position.y -= bx.min.y; }
+  const inner = realBase.clone(true), B = new THREE.Group(); B.add(inner); B.scale.setScalar(0.3); B.position.set(0, 0.3, 0.37); return B;
+}
 function buildBouquet(bq){
+  if (REAL) return realMini();
   const B = new THREE.Group(), r = 0.09 + bq.n*0.007, h = 0.2, GA = Math.PI*(3 - Math.sqrt(5));
   const wrap = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7, 1, true), M(bq.wrap)); wrap.rotation.x = Math.PI; wrap.position.y = h/2; B.add(wrap);
   let sd = bq.seed; const rr = () => (sd = (sd*9301 + 49297) % 233280)/233280;
@@ -1797,6 +1810,13 @@ function shoot(newPeople, newPoses){
   applyPicks(picks.length ? 'all' : -1);
   captureSheet(true);
   renderPanel();
+  if (HOST && !picks.length) autoPick();
+}
+// 호스트 모드: 사진을 열자마자 앞에서부터 네 칸이 모두 채워진 상태로 라이브 재생을 한 번 한다
+function autoPick(){
+  picks = [];
+  for (let i = 0; i < pool6.length; i++){ const n = pool6[i].pose.span ? 2 : 1; if (usedSlots() + n <= needSlots()) picks.push(i); if (usedSlots() >= needSlots()) break; }
+  swapSel = -1; applyPicks('all');
 }
 // 칸 채우기: picks 순서대로 칸 번호를 매김. 새로 고른 사진만 움직이고, 이미 찍힌 사진은 정지 화면 그대로
 function applyPicks(anim){
@@ -2159,7 +2179,44 @@ function markCells(c, t){
     if (t >= SHOT) c.shot = true;
 }
 
+const HOST = new URLSearchParams(location.search).has('host');
+if (HOST) document.documentElement.classList.add('host');
+try {
+  const rd = HOST && sessionStorage.getItem('besisi.snapReal');
+  if (rd){ const d = JSON.parse(rd), pv = await import('/src/scene3d/previews.js'); await pv.ensureFlower(); REAL = { d, pv }; }
+} catch (e) { console.warn('진짜 꽃다발 불러오기 실패', e); REAL = null; }
 layout(); shoot(true, true); tick();
+// ---------- 호스트(본 앱)와 주고받기 ----------
+const hostPost = () => {
+  if (!HOST || hostPost.t) return;
+  hostPost.t = setTimeout(() => {
+    hostPost.t = 0;
+    const tiles = pool6.map((c, i) => { const at = picks.indexOf(i); let s0 = 0; for (let k = 0; k < at; k++) s0 += pool6[picks[k]].pose.span ? 2 : 1;
+      if (thumbs[i] && !thumbs[i].__url) thumbs[i].__url = thumbs[i].toDataURL('image/jpeg', 0.75);
+      return { url: thumbs[i] ? thumbs[i].__url : '', on: at >= 0, badge: at < 0 ? '' : c.pose.span ? `${s0 + 1}·${s0 + 2}` : String(s0 + 1), span: !!c.pose.span, name: c.pose.name }; });
+    parent.postMessage({ type: 'snapState', ui: { ...ui }, tiles, need: needSlots(), used: usedSlots(), reshootLeft, w: photo.offsetWidth, h: photo.offsetHeight,
+      opts: { bg: BGS, frame: FRAMES, filter: FILTERS.map(f => f[0]), ftype: FTYPES.map(f => f[0]) } }, '*');
+  }, 60);
+};
+if (HOST){
+  const _rs = renderSheet; renderSheet = function(){ _rs(); hostPost(); };
+  new ResizeObserver(hostPost).observe(photo);
+  addEventListener('message', e => {
+    const m = e.data; if (!m || m.type !== 'snapCmd') return;
+    if (m.name === 'set'){ const k = m.k, v = m.v, old = ui[k];
+      ui[k] = k === 'bg' || k === 'frame' || k === 'filter' || k === 'ftype' ? +v : k === 'sticker' ? v === true || v === 'true' : v;
+      if (k === 'style' && old !== ui.style){ layout(); shoot(false, true); return; }
+      if (k === 'frame' || k === 'ftype') applyColors();
+      if (k === 'bg' || k === 'filter') captureSheet(false);
+      renderPanel(); hostPost(); }
+    else if (m.name === 'msg'){ ui.msg = String(m.v || '').slice(0, MSG_MAX); applyColors(); hostPost(); }
+    else if (m.name === 'pick') pickTile(+m.i);
+    else if (m.name === 'reshoot'){ if (reshootLeft > 0){ reshootLeft--; shoot(false, true); } }
+    else if (m.name === 'replay'){ cuts.forEach(c => c.t0 = now); }
+    hostPost();
+  });
+  hostPost();
+}
 window.__snap = { ui, shoot, get cuts(){ return cuts; },
   setPoses(ids){ picks = []; renderSheet(); buildCuts(ids.map(id => POSE_POOL.find(p => p.id === id))); cells.forEach(c => c.classList.remove('done')); renderPanel(); },
   get pool6(){ return pool6; }, get picks(){ return picks; }, pickTile };   // 시험용
