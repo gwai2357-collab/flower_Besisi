@@ -389,3 +389,4 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .vi { display: inline-block; width: 12px; height: 12px; }
 .vi.stop { background: currentColor; }
 .vi.play { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.btn[hidden] { display: none; }

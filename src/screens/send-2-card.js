@@ -4,7 +4,7 @@ import { PS1_DEFAULT } from '../scene3d/stage.js';
 import { el, toast } from '../ui.js';
 import { sfx } from '../sound.js';
 import { t } from '../strings.js';
-import { layout } from './_kit.js';
+import { layout, pixIcon } from './_kit.js';
 import { parcelObj } from '../scene3d/previews.js';
 import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { giftSection } from './gift-section.js';
@@ -22,7 +22,7 @@ export default {
     letter.group.position.y = -CH / 2;   // 펼친 편지는 [-CH/2, 3CH/2] 구간이라 가운데(0)에 오도록 내림
     const sheetG = new THREE.Group(); sheetG.add(letter.group); group.add(parcel, sheetG);
     st.setPS1({ height: 480 });   // 편지 글씨가 잘 보이게 이 화면만 PS1 효과(해상도 낮춤)를 줄임
-    st.show(group, { fitable: true, camera: [0, 0.037, 0.41], target: [0, 0.037, 0], minDistance: 0.1, controls: false, sway: false, y: 0.0 });
+    st.show(group, { fitable: true, camera: [0, 0.013, 0.34], target: [0, 0.013, 0], minDistance: 0.1, controls: false, sway: false, y: 0.0 });
     let img = null;
     let penMode = false;   // 펜 모드에서는 3D 편지지에 그림을 빼고(겹쳐 보이는 옛 그림 방지) 위에 얹은 그리기 칸만 보임
     const refresh = () => letter.setPaper({ text: lt.text, paper: paperColor(), drawing: penMode ? null : img, hint: t('send.card.textPh') });
@@ -60,7 +60,7 @@ export default {
     over.append(ta, pen, chipsBox);
     const clearBtn = el('button', { class: 'btn', hidden: true, style: { position: 'absolute', right: '4%', top: '3%', pointerEvents: 'auto', padding: '3px 8px' }, onclick: () => { cx.clearRect(0, 0, 512, 708); img = null; update(s => { s.letter.drawing = null; }); } }, '지우기');
     over.append(clearBtn);
-    const mode = m => { penMode = m === 'pen'; ta.hidden = m !== 'text'; pen.hidden = m !== 'pen'; clearBtn.hidden = m !== 'pen'; over.style.pointerEvents = m ? 'auto' : 'none'; L.bubbleEl.style.visibility = m ? 'hidden' : ''; if (m === 'text') ta.focus(); refresh(); };
+    const mode = m => { penMode = m === 'pen'; if (typeof doneBtn !== 'undefined') doneBtn.hidden = !m; ta.hidden = m !== 'text'; pen.hidden = m !== 'pen'; clearBtn.hidden = m !== 'pen'; over.style.pointerEvents = m ? 'auto' : 'none'; L.bubbleEl.style.visibility = m ? 'hidden' : ''; if (m === 'text') ta.focus(); refresh(); };
     const count = el('span', { class: 'count' }, t('send.card.limit', { n: lt.text.length }));
     const off3 = st.onTap(e => { if (st.pick(e, [letter.group])) mode(ta.hidden ? 'text' : null); });   // 종이를 누르면 쓰기
 
@@ -68,7 +68,7 @@ export default {
     const paintPaper = () => { ctx.root.style.setProperty('--paper', paperColor()); refresh(); };
     const drawDots = () => chipsBox.replaceChildren(...PAPER_COLORS.slice(0, 5).map(c => el('button', { class: lt.paper === c ? 'on' : '', style: { background: c }, 'aria-label': c,
       onclick: () => { update(s => { s.letter.paper = c; }); drawDots(); paintPaper(); } })));
-    const tool = (txt, label, fn) => el('button', { class: 'btn', 'aria-label': label, onclick: fn }, txt);
+    const tool = (node, label, fn) => el('button', { class: 'btn', 'aria-label': label, onclick: fn }, node);
     const confirmBtn = el('button', { class: 'btn primary', disabled: true, onclick: () => { mode(null); ctx.go('send-3-character'); } }, t('common.confirm'));   // 아래 선물 유무(✓/✗)를 고르면 눌러지고, 누르면 다음으로
     // ---- 보이스메모(화면만, 실제 녹음은 아직): 마이크 → 녹음 중(정지 ■ + 시간 + 흐르는 파형) → 재생 ▶ (+ 다시 녹음)
     //   idle: 마이크 / rec: 정지 사각형 / ready: 재생 ▶ / play: 정지 사각형(재생 중)
@@ -79,7 +79,7 @@ export default {
     const voiceBar = el('div', { class: 'voicebar', hidden: vstate === 'idle' }, recDot, wave, vtime, reBtn);
     const micBtn = el('button', { class: 'btn', 'aria-label': t('send.card.tools.mic'), onclick: () => { sfx.play('tab'); if (vstate === 'idle') startRec(); else if (vstate === 'rec') stopRec(); else if (vstate === 'ready') startPlay(); else stopPlay(); } });
     const paintMic = () => {   // 마이크 / 정지 사각형 / 재생 삼각형(네모 픽셀 느낌의 CSS 모양)
-      micBtn.replaceChildren(vstate === 'idle' ? '🎙' : vstate === 'ready' ? el('i', { class: 'vi play' }) : el('i', { class: 'vi stop' }));
+      micBtn.replaceChildren(vstate === 'idle' ? pixIcon('mic') : vstate === 'ready' ? el('i', { class: 'vi play' }) : el('i', { class: 'vi stop' }));
       voiceBar.hidden = vstate === 'idle'; reBtn.hidden = vstate !== 'ready'; recDot.style.visibility = vstate === 'rec' ? 'visible' : 'hidden';
     };
     const drawWave = prog => {   // 가운데 선 기준 위아래로 뻗는 막대. 재생 중에는 지나간 만큼 진하게
@@ -103,11 +103,13 @@ export default {
     };
     const stopPlay = () => { stopAll(); vstate = 'ready'; vtime.textContent = fmt(vsec); paintMic(); drawWave(1); };
     paintMic(); if (vstate === 'ready'){ vtime.textContent = fmt(vsec); drawWave(1); }
+    // 체크: 글쓰기·그림 그리기에서 빠져나와 3D 편지지(디더링)로 돌아간다
+    const doneBtn = el('button', { class: 'btn', hidden: true, 'aria-label': '완료', onclick: () => mode(null) }); doneBtn.append(pixIcon('check'));
     const tools = el('div', { class: 'row wrap' },
       micBtn,
-      tool('T', t('send.card.tools.text'), () => mode('text')),
-      tool('✎', t('send.card.tools.pen'), () => mode('pen')),
-      el('span', { class: 'spacer' }), count,
+      tool(pixIcon('t'), t('send.card.tools.text'), () => mode(ta.hidden ? 'text' : null)),   // 한 번 더 누르면 쓰기에서 빠져나옴
+      tool(pixIcon('pen'), t('send.card.tools.pen'), () => mode(pen.hidden ? 'pen' : null)),
+      doneBtn, el('span', { class: 'spacer' }), count,
       confirmBtn);
     const to = el('input', { class: 'field', placeholder: t('send.card.toPh'), value: lt.to, oninput: e => update(s => { s.letter.to = e.target.value; }) });
     const rel = el('div', { class: 'tabs' }, ...['friend', 'love'].map(k => el('button', { class: lt.relation === k ? 'on' : '', onclick: e => { update(s => { s.letter.relation = k; }); [...rel.children].forEach(b => b.classList.toggle('on', b === e.target)); } }, t('send.card.relation.' + k))));

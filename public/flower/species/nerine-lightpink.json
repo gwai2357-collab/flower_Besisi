@@ -32,13 +32,13 @@
  "leaves": [
   {
    "at": [
-    0.0,
-    0.18
+    0.3,
+    0.5
    ],
    "spacing": 0.06,
    "arrangement": "alternate",
    "spread": 0.5,
-   "lean": 0.9,
+   "lean": 1.2,
    "twist": 0.4,
    "shape": "blade",
    "size": 0.1,

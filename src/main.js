@@ -54,11 +54,9 @@ const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle
 let lang = 'ko';
 const langBtn = iconBtn('en', 'English / 한국어', true, b => { lang = lang === 'ko' ? 'en' : 'ko'; b.firstChild.innerHTML = ICONS[lang === 'ko' ? 'en' : 'kr']; document.documentElement.lang = lang; dispatchEvent(new CustomEvent('langchange', { detail: lang })); sfx.play('tab'); });
 iconCloud.append(langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
-// '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 한 번 누르면 다시 안 보임(브라우저에 기억).
-const PLUS_KEY = 'besisi.plusSeen';
-const plusSeen = () => { try { return localStorage.getItem(PLUS_KEY) === '1'; } catch (e) { return false; } };
-const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, '더욱 재미있게 즐길 수 있어요 →'), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); try { localStorage.setItem(PLUS_KEY, '1'); } catch (e) { /* 무시 */ } } }, '+'));
-if (!plusSeen()) gearWrap.classList.add('showhint');
+// '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 누르면 이번 접속에서는 사라지고, 다음에 접속하면 다시 나온다(저장 안 함).
+const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, '더욱 재미있게 즐길 수 있어요 →'), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); } }, '+'));
+gearWrap.classList.add('showhint');
 const stepEl = el('div', { class: 'stepnote' });   // 뒤로 버튼 밑: 꽃·카드·캐릭터 3단계 중 어디까지 왔는지
 const STEP = { 'send-1-flowers': 1, 'send-2-card': 2, 'send-2-1-gift': 2, 'send-3-character': 3 };
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)

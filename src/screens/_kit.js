@@ -64,6 +64,16 @@ export function layout(ctx, bubbleText){
   };
 }
 
+// 네모 픽셀 아이콘(마이크·T·연필·체크): rows 문자열 배열 → SVG 노드. 다른 아이콘(되돌리기 등)과 같은 분위기.
+const PIX = {
+  mic:   ['....1111....', '...111111...', '...111111...', '...111111...', '...111111...', '1..111111..1', '1...1111...1', '.1........1.', '..11....11..', '....1111....', '.....11.....', '...111111...'],
+  t:     ['............', '.1111111111.', '.1111111111.', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '............', '............'],
+  pen:   ['..........11', '.........111', '........1111', '.......1111.', '......1111..', '.....1111...', '....1111....', '...1111.....', '..1111......', '.1111.......', '1111........', '111.........'],
+  check: ['............', '..........11', '.........111', '........111.', '1......111..', '11....111...', '111..111....', '.111111.....', '..1111......', '...11.......', '............', '............'],
+};
+export const pixIcon = (name, size = 20) => { const rows = PIX[name], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `0 0 12 ${rows.length}`); s.setAttribute('width', size); s.setAttribute('height', size * rows.length / 12); s.setAttribute('shape-rendering', 'crispEdges'); s.setAttribute('fill', 'currentColor'); s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', rows.map((r, y) => [...r].map((v, x) => v === '1' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')); s.append(p); return s; };
+
 // 되돌리기 아이콘(네모 픽셀로 그린 ↶). 글자 대신 쓴다: undoIcon() → 버튼 안에 넣을 SVG 노드
 const UNDO_ROWS = ['..1.........', '.111........', '11111111111.', '.111......11', '..1.......11', '..........11', '.........11.', '...11111111.', '....1111....'];
 export const undoIcon = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 9'); s.setAttribute('width', '22'); s.setAttribute('height', '17'); s.setAttribute('shape-rendering', 'crispEdges'); s.setAttribute('fill', 'currentColor'); s.setAttribute('aria-hidden', 'true');
