@@ -83,7 +83,7 @@ export default {
     const tool = (node, label, fn) => el('button', { class: 'btn', 'aria-label': label, onclick: fn }, node);
     // 확정: 선물 질문에 답하기 전에 누르면 질문 쪽으로 자동 스크롤하고 느낌표(!)를 깜빡여 알려 준다
     const bang = el('b', { class: 'bang' }, '!');
-    const confirmBtn = el('button', { class: 'btn primary', onclick: () => {
+    const confirmBtn = el('button', { class: 'btn primary' + (state.gift.answered || state.gift.has ? '' : ' pending'), onclick: () => {   // pending: 선물 유무를 체크하기 전에는 이전처럼 연회색(눌러도 질문으로 안내)
       if (!state.gift.answered && !state.gift.has){ sfx.play('blocked'); askRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); bang.classList.remove('flash'); void bang.offsetWidth; bang.classList.add('flash'); return; }
       mode(null); state.letterConfirmed = true; ctx.go('send-3-character');
     } }, t('common.confirm'));
@@ -149,8 +149,8 @@ export default {
     const rel = el('div', { class: 'tabs' }, ...['friend', 'love'].map(k => el('button', { class: lt.relation === k ? 'on' : '', onclick: e => { update(s => { s.letter.relation = k; }); [...rel.children].forEach(b => b.classList.toggle('on', b === e.target)); } }, t('send.card.relation.' + k))));
     const giftBox = el('div', { hidden: true, style: { marginTop: '10px', animation: 'fade .35s' } }, giftSection(() => ctx.go('send-3-character'), { onKind: showGift }));
     const sel = on => { yes.classList.toggle('primary', on === true); no.classList.toggle('primary', on === false); };   // 평소엔 둘 다 흰색, 고른 쪽은 검정
-    const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; s.gift.answered = true; }); giftBox.hidden = false; sel(true); sheet.classList.add('tall'); } }, pixIcon('check', 18));
-    const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; s.gift.answered = true; }); giftBox.hidden = true; sel(false); restoreLetter(); } }, pixIcon('x', 18));
+    const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); giftBox.hidden = false; sel(true); sheet.classList.add('tall'); } }, pixIcon('check', 18));
+    const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); giftBox.hidden = true; sel(false); restoreLetter(); } }, pixIcon('x', 18));
     sel(state.gift.has ? true : null);
     // 동그라미 i: 눌러서 선물코드·링크 안내(타원 알림)
     const giftInfo = el('button', { class: 'infoicon', 'aria-label': '안내', onclick: () => { sfx.play('snapTick'); toast('카카오톡 선물코드, 링크 등을 함께 전달할 수 있어요', 3400); } }); giftInfo.innerHTML = INFO_SVG;

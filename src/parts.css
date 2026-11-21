@@ -402,3 +402,5 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .bang { color: #d03040; font-weight: 800; margin-right: 2px; }
 .bang.flash { animation: bangflash .5s steps(2) 4; }
 @keyframes bangflash { 50% { opacity: 0; } }
+
+.btn.pending { opacity: .45; }
