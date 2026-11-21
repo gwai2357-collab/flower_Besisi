@@ -12,7 +12,7 @@ export default {
       bubble: '꽃을 꾸미고 링크로 전해요',
       previews: ['꽃다발', '한 송이', '선물', '스냅사진'],
       ask: '어떻게 마음을 전할까요?',
-      single: '한 송이', singleSub: '소요 5분', bouquet: '꽃다발', bouquetSub: '10~15분',
+      single: '한 송이', singleSub: '소요 3분', bouquet: '꽃다발', bouquetSub: '소요 10분',
       together: '여럿이 함께 준비하나요?', share: '서비스 공유',
     },
     collect: {

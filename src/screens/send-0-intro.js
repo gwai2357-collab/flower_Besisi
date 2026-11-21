@@ -150,7 +150,7 @@ export default {
         el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => start('single') }, t('send.intro.single'), el('small', { style: { display: 'block', fontWeight: 400, opacity: .7 } }, t('send.intro.singleSub'))),
         el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => start('bouquet') }, t('send.intro.bouquet'), el('small', { style: { display: 'block', fontWeight: 400, opacity: .75 } }, t('send.intro.bouquetSub')))),
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
-        el('button', { class: 'btn ghost', onclick: () => ctx.go('send-0-1-collect') }, t('send.intro.together')),
+        el('button', { class: 'btn ghost together', onclick: () => ctx.go('send-0-1-collect') }, t('send.intro.together')),
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);

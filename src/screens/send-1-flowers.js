@@ -95,7 +95,7 @@ export default {
     const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => {
       if (!state.items.length) return toast(t('send.flowers.empty'));
       if (state.bouquetConfirmed) return goCard();
-      if (closeAsk) return; next.scrollIntoView({ block: 'nearest' }); closeAsk = askConfirm(ctx, next, () => { closeAsk = null; goCard(); });
+      if (closeAsk) return; next.scrollIntoView({ block: 'nearest' }); closeAsk = askConfirm(ctx, next, goCard, { onClose: () => { closeAsk = null; } });   // 아니오로 닫혀도 다시 누르면 또 뜸
     } }, t('send.flowers.next'));
     L.addSheet([el('div', { class: 'stickyhead' }, actions, tabBar), list, el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '10px' } }, counter,
       null), next]);

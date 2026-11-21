@@ -364,3 +364,13 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .flowerchips .chip.today { background: var(--dither), var(--highlight); border-color: var(--ink); }
 .flowerchips .chip.locked { border-color: #8a8286; background: var(--dither), linear-gradient(135deg, #fff 0%, #e6e1e3 100%); }
 .flowerchips .chip .info { border-radius: 4px; }
+
+/* 뒤로 버튼 밑 단계 표시 */
+.stepnote { font-size: calc(10px * var(--fs)); letter-spacing: .03em; color: #fff; text-shadow: 0 1px 0 rgba(23,15,18,.3); margin: -2px 0 0 2px; pointer-events: none; }
+.stepnote:empty { display: none; }
+/* 메인: + 옆 안내 글(+ 를 누르면 사라짐), 여럿이 함께 링크는 진한 그림자 */
+.gearwrap .morehint { display: none; align-self: center; font-size: calc(11px * var(--fs)); color: #fff; text-shadow: 0 1.5px 0 rgba(23,15,18,.85), 0 0 3px rgba(23,15,18,.5); pointer-events: none; white-space: nowrap; }
+.gearwrap.showhint:not(.open) .morehint { display: block; }
+.btn.ghost.together { color: #fff; text-shadow: 0 1.5px 0 rgba(23,15,18,.9), 0 0 4px rgba(23,15,18,.55); text-decoration-color: #fff; }
+.gearwrap { position: relative; }
+.gearwrap .morehint { position: absolute; right: 42px; top: 50%; transform: translateY(-50%); }
