@@ -54,7 +54,8 @@ export default {
         const f = byId[id], cls = f.id === hl ? 'today' : '';
         const label = f.id === hl ? `${t('send.flowers.today')} · ${f.name}` : f.name;
         // 대표색 점이 기본. 탭마다 첫 칩 하나는 그 꽃의 미니 썸네일(작은 3D 그림)을 시험 삼아 붙인다.
-        list.append(chip(label, { dot: f.dot, cls, thumb: i === 0 ? miniThumb(id) || null : null, info: () => L.say(f.meaning ? t('send.flowers.meaning', { 꽃: f.name, 뜻: f.meaning }) : `${f.name} · ${t('send.flowers.noMeaning')}`),
+        list.append(chip(label, { dot: f.dot, cls, thumb: i === 0 && tab !== 'foliage' ? miniThumb(id) || null : null,   // 꽃 머리만 떼어 낸 미니 썸네일: 꽃1·꽃2 탭의 첫 칩 2개만
+           info: () => L.say(f.meaning ? t('send.flowers.meaning', { 꽃: f.name, 뜻: f.meaning }) : `${f.name} · ${t('send.flowers.noMeaning')}`),
           onclick: () => pickFlower(f) }));
       });
       // 아직 못 여는 꽃은 이전 버전처럼 이름만 있는 회색 잠긴 칩으로(누르면 안내)
@@ -77,6 +78,8 @@ export default {
           d.inner ? sw(visitPalette('inner'), d.inner.color, c => update(s => { s.deco.inner.color = c; })) : null)));
       }
       if (!single && state.wrap === 'bag') list.append(row(t('send.flowers.bagColor'), sw(visitPalette('bag'), d.bagColor, c => update(s => { s.deco.bagColor = c; }))));
+      // 미니 다발(크라프트 미니) 포장: 흰색 / 비닐 중에서 고른다
+      if (state.wrap === 'kraft') list.append(row(t('send.flowers.miniWrap'), kinds([['paper', t('send.flowers.white')], ['vinyl', t('send.flowers.kindVinyl') + ' ' + t('send.flowers.wrapWord')]], d.outer.kind === 'vinyl' ? 'vinyl' : 'paper', k => update(s => { s.deco.outer = k === 'vinyl' ? { kind: 'vinyl', color: '#e4f1f2' } : { kind: 'paper', color: '#f6f3ee' }; }))));
       list.append(row(state.wrap === 'paper' ? t('send.flowers.ribbon') : t('send.flowers.string'), sw(visitPalette('ribbon'), d.ribbon, c => update(s => { s.deco.ribbon = c; }))));
       list.append(el('p', { class: 'note', style: { width: '100%', margin: '6px 0 0' } }, t('send.flowers.freeColor')));
     }

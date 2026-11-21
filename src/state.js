@@ -23,7 +23,11 @@ export const state = {
 };
 const subs = new Set();
 export const subscribe = f => (subs.add(f), () => subs.delete(f));
-export function update(fn){ fn(state); subs.forEach(f => f(state)); }
+export function update(fn){ fn(state); syncCard(); subs.forEach(f => f(state)); }
+// 메시지 카드(편지지) 색을 꽃다발에 보이는 카드 색에도 반영: deco.cardColor 는 링크에도 담겨 받는 쪽 다발의 카드 색이 된다
+let lastPaper = null;
+function toHex(css){ if (/^#[0-9a-f]{6}$/i.test(css)) return css.toLowerCase(); try { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#000'; c.fillStyle = css; return /^#/.test(c.fillStyle) ? c.fillStyle : null; } catch (e) { return null; } }
+function syncCard(){ const p = state.letter.paper || autoPaper(); if (p !== lastPaper || state.deco.cardColor === undefined){ lastPaper = p; state.deco.cardColor = toHex(p) || undefined; } }
 
 export function setNickname(n){ lsSet(NICK_KEY, n); update(s => { s.character.nickname = n; }); }
 

@@ -26,7 +26,7 @@ export default {
       tabs: { flower1: '꽃1', flower2: '꽃2', foliage: '소재', wrap: '포장' },
       today: '오늘의 꽃', lockedNote: '회원가입 후 꽃 도감을 채우면 사용할 수 있어요', soonHint: '곧 열려요', lockedHint: '받으면 열려요', pendingHint: '꽃 생성기에서 만드는 중이에요',
       meaning: '{꽃}의 꽃말은 {뜻}예요', count: '{n}/{max}', full: '꽃은 최대 {max}송이까지예요 (소재 포함)',
-      wrap: { paper: '종이 포장', kraft: '크라프트 미니', bag: '종이가방' }, wrapLabel: '포장', outer: '겉지', inner: '속지', ribbon: '리본 색', string: '끈 색', bagColor: '가방 색', kindPaper: '종이', kindVinyl: '비닐', kindCloth: '천', kindNone: '없음', kindHave: '있음', tail: '리본(긴 리본)', freeColor: '회원가입 후 색을 자유롭게 고를 수 있어요', more: '더 많은 꽃은 회원가입 후 도감을 채우면 사용할 수 있어요', noMeaning: '꽃말은 준비 중이에요', wrapFixed: '한 송이는 크라프트 미니 포장으로 정해져 있어요',
+      wrap: { paper: '종이 포장', kraft: '크라프트 미니', bag: '종이가방' }, wrapLabel: '포장', outer: '겉지', inner: '속지', ribbon: '리본 색', string: '끈 색', bagColor: '가방 색', kindPaper: '종이', kindVinyl: '비닐', kindCloth: '천', kindNone: '없음', kindHave: '있음', miniWrap: '미니 포장', white: '흰색 포장', wrapWord: '포장', tail: '리본(긴 리본)', freeColor: '회원가입 후 색을 자유롭게 고를 수 있어요', more: '더 많은 꽃은 회원가입 후 도감을 채우면 사용할 수 있어요', noMeaning: '꽃말은 준비 중이에요', wrapFixed: '한 송이는 크라프트 미니 포장으로 정해져 있어요',
       next: '카드 쓰러 가기', empty: '꽃을 하나 이상 골라 주세요', singleBubble: '메인 꽃 한 송이와 소재를 골라 보세요',
     },
     card: {

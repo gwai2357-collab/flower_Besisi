@@ -1,5 +1,6 @@
 // S2 카드 + 선물: 편지지는 3D(PS1)로 크게 보이고, 뒤로 소포가 살짝 보인다. 휴대폰을 기울이면 편지지가 은은하게 흔들린다.
 // 글자 쓰기·그림 그리기는 편지지 위에 맞춰 얹은 입력 칸(HTML)으로 하고, 끝나면 3D 편지지에 반영된다.
+import { PS1_DEFAULT } from '../scene3d/stage.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
@@ -91,6 +92,6 @@ export default {
     const move = e => { tx = (e.clientX / innerWidth - 0.5) * 1.2; ty = (e.clientY / innerHeight - 0.5) * 1.2; };
     window.addEventListener('deviceorientation', tilt); window.addEventListener('pointermove', move);
     const off2 = st.onFrame((dt, tm) => { sheetG.rotation.y += (tx * 0.22 - sheetG.rotation.y) * 0.1; sheetG.rotation.x += (ty * 0.14 - sheetG.rotation.x) * 0.1; parcel.rotation.z = 0.25 + Math.sin(tm * 0.8) * 0.03; });
-    return () => { st.setPS1({ height: 300 }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
+    return () => { st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
   },
 };

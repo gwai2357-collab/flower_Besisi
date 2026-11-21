@@ -12,14 +12,22 @@ function setup(){
   const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
   return (R = { canvas, renderer, scene, camera });
 }
+// 꽃 머리만: 꽃다발 속 그 꽃의 머리 근처 꼭짓점만 재서 화면에 담고, 머리 아래(줄기·포장)는 잘라 낸다.
 export function miniThumb(id){
   if (cache.has(id)) return cache.get(id);
   let url = '';
   try {
-    const { canvas, renderer, scene, camera } = setup(), obj = giftBouquet([newFlowerItem(id)], 'kraft'); scene.add(obj);
-    const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z) * 0.62 || 0.3;
-    camera.position.set(c.x, c.y + r * 0.15, c.z + r / Math.tan(THREE.MathUtils.degToRad(15))); camera.lookAt(c);
-    renderer.render(scene, camera); url = canvas.toDataURL('image/png'); scene.remove(obj); obj.traverse(o => o.geometry && o.geometry.dispose());
+    const { canvas, renderer, scene, camera } = setup(), g = giftBouquet([newFlowerItem(id)], 'kraft'); scene.add(g); g.updateMatrixWorld(true);
+    const b = g.userData.bouquet, h0 = g.userData.heads && g.userData.heads[0];
+    const hp = h0 ? b.localToWorld(h0.pos.clone()) : new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());
+    const box = new THREE.Box3(), v = new THREE.Vector3(), cutY = hp.y - 0.03;
+    g.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++){ v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (v.y > cutY && v.distanceTo(hp) < 0.12) box.expandByPoint(v); } });
+    if (box.isEmpty()) box.setFromCenterAndSize(hp, new THREE.Vector3(0.1, 0.1, 0.1));
+    const c = box.getCenter(new THREE.Vector3()), r = Math.max(...box.getSize(new THREE.Vector3()).toArray()) * 0.62 || 0.06;
+    camera.position.set(c.x, c.y + r * 0.35, c.z + r / Math.tan(THREE.MathUtils.degToRad(15))); camera.lookAt(c);
+    renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -cutY)];
+    renderer.render(scene, camera); renderer.clippingPlanes = []; url = canvas.toDataURL('image/png'); scene.remove(g); g.traverse(o => o.geometry && o.geometry.dispose());
   } catch (e){ console.error(e); }
   cache.set(id, url); return url;
 }
