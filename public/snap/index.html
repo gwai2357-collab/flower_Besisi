@@ -1925,8 +1925,9 @@ const STK = [
   c => `<svg width="34" height="34" viewBox="0 0 34 34"><g fill="#fff" stroke="${c}" stroke-width="1.6">${Array.from({ length: 10 }, (_, i) => `<ellipse cx="17" cy="7" rx="3.2" ry="6.5" transform="rotate(${i*36} 17 17)"/>`).join('')}</g><circle cx="17" cy="17" r="5" fill="#f6c344" stroke="#fff" stroke-width="1.5"/></svg>`,
 ];
 const STK_C = ['#f6c344', '#ef7d97', '#ffffff', '#8fc7e8', '#c79be8', '#f39a6b'];
+const HOST = new URLSearchParams(location.search).has('host');
 function addSticker(cell){
-  if (!ui.sticker || Math.random() < 0.35) return;
+  if (!ui.sticker || (!HOST && Math.random() < 0.35)) return;   // 본 앱 안에서는 늘 붙인다(가끔 안 붙으면 이상해 보임)
   const el = document.createElement('div'); el.className = 'sticker';
   const W = cell.clientWidth, H = cell.clientHeight, side = ri(4);
   const x = side === 0 ? -12 : side === 1 ? W - 22 : rnd(10, W - 40), y = side < 2 ? rnd(8, H - 36) : side === 2 ? -12 : H - 20;
@@ -2186,7 +2187,6 @@ function markCells(c, t){
     if (t >= SHOT) c.shot = true;
 }
 
-const HOST = new URLSearchParams(location.search).has('host');
 if (HOST) document.documentElement.classList.add('host');
 try {
   const rd = HOST && sessionStorage.getItem('besisi.snapReal');
@@ -2224,7 +2224,8 @@ if (HOST){
         styleStore[old] = { poses: pool6.map(c => c.pose), picks: picks.slice() }; layout();
         const sv = styleStore[ui.style]; if (sv) shoot(false, false, sv.poses, sv.picks); else shoot(false, true);
         return; }
-      if (k === 'sticker' && !ui.sticker) document.querySelectorAll('.sticker').forEach(x => x.remove());   // 없음을 고르면 붙어 있던 스티커가 바로 사라짐
+      if (k === 'sticker' && !ui.sticker) document.querySelectorAll('.sticker').forEach(x => x.remove());
+      if (k === 'sticker' && ui.sticker) cuts.forEach(c => c.slots.slice(0, 1).forEach(sl => { const cell = cells[sl]; if (cell && cell.classList.contains('done') && !cell.querySelector('.sticker') && !c.pose.swap) addSticker(cell); }));   // 붙이기로 돌리면 찍힌 칸마다 바로 붙는다   // 없음을 고르면 붙어 있던 스티커가 바로 사라짐
       if (k === 'frame' || k === 'ftype') applyColors();
       if (k === 'bg' || k === 'filter') captureSheet(false);
       renderPanel(); hostPost(); }

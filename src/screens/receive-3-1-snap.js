@@ -38,17 +38,19 @@ export default {
     st.show(g, { target: [0, 0.95, 0], camera: [0, 1.0, 3.0], sway: false, controls: false });
     // 내보내기 탭에서만 사진 옆에 나오는 받은 꽃다발과 선물(처음엔 숨김)
     const bq = bouquetObj(d.items, d.wrap, decoFor(d)); { const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; }
-    const bqBox = new THREE.Group(); bqBox.add(bq); bqBox.position.set(0.38, 0.62, 0); bqBox.scale.setScalar(0.0001); g.add(bqBox);
-    let giftObj = null; if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.14, 0.5, 0.5); giftObj.scale.setScalar(0.0001); g.add(giftObj); }
-    let exportOn = false, withBq = true, bqK = 0;   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
+    const bqBox = new THREE.Group(); bqBox.add(bq); bqBox.position.set(0.3, 0.12, 0); bqBox.scale.setScalar(0.0001); g.add(bqBox);
+    let giftObj = null; if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.3, 0.5, 0.9); giftObj.scale.setScalar(0.0001); g.add(giftObj); }
+    let exportOn = false, withBq = true, bqK = 0, bgI = 0;
+    const BG6 = [['민트', '#bce1da'], ['흰색', '#ffffff'], ['검정', '#1d1c20'], ['분홍', '#f1d0d9'], ['하늘', '#bcd3ec'], ['연노랑', '#f6ecc0']];
+    const setBg = i => { bgI = i; document.documentElement.style.setProperty('--bg', BG6[i][1]); st.refreshBackground(); };   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
     // 반짝이: 십자 도트
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.6, 0.5); }, { count: 3, size: [0.05, 0.13] });
     let shiftX = 0, sizeK = 1;   // 내보내기에서 꽃다발이 나오면 사진은 왼쪽으로 비켜 조금 작아진다
     const offBq = st.onFrame((dt, tm) => {
       sparkle.step(tm, true);
       const want = exportOn && withBq ? 1 : 0; bqK += (want - bqK) * Math.min(1, dt * 7);
-      const k = Math.max(0.0001, ease(bqK)); bqBox.scale.setScalar(0.8 * k); bqBox.rotation.y = tm * 0.5;
-      if (giftObj){ giftObj.scale.setScalar(0.26 * k); giftObj.rotation.y = tm * 0.8; giftObj.position.y = 0.5 + Math.sin(tm * 1.6) * 0.03; }
+      const k = Math.max(0.0001, ease(bqK)); bqBox.scale.setScalar(1.75 * k);   // 정면 고정(돌리지 않음)
+      if (giftObj){ giftObj.scale.setScalar(0.34 * k); giftObj.position.y = 0.5 + Math.sin(tm * 1.6) * 0.04; /* 제자리에서 둥둥 */ }
       sizeK += ((want ? 0.78 : 1) - sizeK) * Math.min(1, dt * 7); shiftX += ((want ? -ctx.root.clientWidth * 0.19 : 0) - shiftX) * Math.min(1, dt * 7);
     });
 
@@ -120,7 +122,9 @@ export default {
           el('button', { class: 'btn', style: { flex: 1 }, disabled: S.reshootLeft <= 0, onclick: () => cmd('reshoot') }, `6장 다시 찍기 (${S.reshootLeft}번)`)));
       } else if (tab === 'export'){
         kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, `이미지에는 ${PROMO_HANDLE} 가 자동으로 찍혀요`));
-        if (d.gift || true) kids.push(el('div', { class: 'chips', style: { marginBottom: '10px' } }, chip('꽃다발·선물 함께', { cls: withBq ? 'sel' : '', onclick: () => { withBq = !withBq; draw(); } })));
+        kids.push(el('div', { class: 'row', style: { marginBottom: '10px', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
+          chip('꽃다발·선물 함께', { cls: withBq ? 'sel' : '', onclick: () => { withBq = !withBq; draw(); } }),
+          el('div', { class: 'swrow', style: { marginTop: 0 } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': '배경 ' + n, onclick: () => { setBg(i); draw(); } })))));
         kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'img' ? '만드는 중…' : '이미지로 전체 내보내기'));
         kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: saveGif }, busy === 'gif' ? `GIF 만드는 중… ${Math.round(gifP * 100)}%` : '스냅 사진만 GIF로 저장 (움직이는 사진)'));
       } else {
@@ -156,8 +160,6 @@ export default {
       if (exportOn && !was){ sfx.play('twinkle'); flash(); }   // 뾰로롱 + 반짝임, 그리고 사진 옆에 꽃다발·선물이 등장
     };
     const saveBlob = async (blob, name) => {
-      const file = new File([blob], name, { type: blob.type });
-      try { if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
     };
     const nextFrames = n => new Promise(res => { const f = () => (--n <= 0 ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); });
@@ -201,6 +203,6 @@ export default {
     const sheet = L.addSheet([opts]);   // 스크롤하면 하단바가 늘어남·화면(꽃다발)을 누르면 내려가 전체화면 등 규칙은 다른 꾸미기 화면과 같다
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
-    return () => { removeEventListener('message', onMsg); removeEventListener('message', onMsg2); off(); offBq(); sparkle.dispose(); ro.disconnect(); wrap.remove(); try { sessionStorage.removeItem('besisi.snapReal'); } catch (e) { /* 무시 */ } L.dispose(); };
+    return () => { if (bgI) setBg(0); removeEventListener('message', onMsg); removeEventListener('message', onMsg2); off(); offBq(); sparkle.dispose(); ro.disconnect(); wrap.remove(); try { sessionStorage.removeItem('besisi.snapReal'); } catch (e) { /* 무시 */ } L.dispose(); };
   },
 };
