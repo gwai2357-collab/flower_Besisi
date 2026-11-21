@@ -4,9 +4,8 @@ import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, chip } from './_kit.js';
 import { bouquetObj, BOUQUET_CAM } from '../scene3d/previews.js';
-import { CATALOG, byId, MAX_ITEMS, SINGLE_FOLIAGE, openToday, isOpen } from '../data/flowers.js';
+import { CATALOG, byId, MAX_ITEMS, SINGLE_TOTAL, SINGLE_FLOWERS, openToday, isOpen } from '../data/flowers.js';
 import { state, update, subscribe, addFlower, clearFlowers, shuffleFlowers, setSuggested } from '../state.js';
-import { miniThumb } from '../scene3d/minithumb.js';
 import { visitPalette } from '../data/palettes.js';
 
 // 포장 꾸미기 색 칩(7개씩): 접속할 때마다 서로 충분히 떨어진 색으로 새로 뽑는다(data/palettes.js). 회원은 나중에 자유롭게 고를 수 있게 할 예정.
@@ -16,8 +15,8 @@ export default {
   mount(ctx){
     const single = state.mode === 'single';
     const L = layout(ctx, single ? t('send.flowers.singleBubble') : t('send.flowers.bubble'));
-    const today = openToday(), tabs = single ? ['flower1', 'foliage'] : ['flower1', 'flower2', 'foliage', 'wrap'];
-    let tab = 'flower1', hist = [], first = true;
+    const today = openToday(), tabs = single ? ['flowerAll', 'foliage', 'wrap'] : ['flower1', 'flower2', 'foliage', 'wrap'];
+    let tab = single ? 'flowerAll' : 'flower1', hist = [], first = true;
     const snap = () => JSON.stringify(state.items);
     const push = () => { hist.push(snap()); undo.disabled = false; };
 
@@ -33,15 +32,22 @@ export default {
     const actions = el('div', { class: 'row wrap' },
       el('button', { class: 'btn', onclick: () => { push(); clearFlowers(); } }, t('send.flowers.clear')),
       el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
-      el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { s.items = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_FOLIAGE); }); } }, t('send.flowers.suggest')));
+      el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { const fl = s.items.filter(i => byId[i.flower].tab !== 'foliage').slice(0, SINGLE_FLOWERS), fo = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_TOTAL - fl.length); s.items = [...fl, ...fo]; }); } }, t('send.flowers.suggest')));
     const tabBar = el('div', { class: 'tabs' });
     const list = el('div', { class: 'chips' });
     const counter = el('span', { class: 'count' });
 
+    // 가장 최근에 꽂은 그 꽃 한 송이를 뺀다(− 버튼)
+    function removeLast(id){
+      const i = state.items.map(x => x.flower).lastIndexOf(id); if (i < 0) return;
+      push(); sfx.play('chipOff'); update(s => { s.items.splice(i, 1); });
+    }
     function pickFlower(f){
       push();
-      if (single && f.tab !== 'foliage') update(s => { s.items = s.items.filter(i => byId[i.flower].tab === 'foliage'); });   // 한 송이: 메인 꽃은 1송이
-      if (single && f.tab === 'foliage' && state.items.filter(i => byId[i.flower].tab === 'foliage').length >= SINGLE_FOLIAGE){ hist.pop(); sfx.play('full'); return toast(t('send.flowers.full', { max: SINGLE_FOLIAGE })); }
+      if (single){   // 꽃은 최대 2송이, 소재는 남은 수만큼, 모두 합쳐 4개
+        const flowers = state.items.filter(i => byId[i.flower].tab !== 'foliage').length;
+        if (state.items.length >= SINGLE_TOTAL || (f.tab !== 'foliage' && flowers >= SINGLE_FLOWERS)){ hist.pop(); sfx.play('full'); return toast(f.tab !== 'foliage' && flowers >= SINGLE_FLOWERS ? t('send.flowers.fullFlowers', { max: SINGLE_FLOWERS }) : t('send.flowers.full', { max: SINGLE_TOTAL })); }
+      }
       let added = false; try { added = addFlower(f.id); } finally { sfx.play(added ? 'flowerAdd' : f.pending ? 'blocked' : 'full'); }   // 3D 다시 만들기 중 오류가 나도 소리는 나게 finally 에서
       if (!added){ hist.pop(); toast(f.pending ? t('send.flowers.pendingHint') : t('send.flowers.full', { max: MAX_ITEMS })); }
     }
@@ -52,10 +58,10 @@ export default {
       const ids = today.shown[tab] || [], hl = today.highlight, ordered = [...ids].sort((x, y) => (y === hl) - (x === hl));
       ordered.forEach((id, i) => {
         const f = byId[id], cls = f.id === hl ? 'today' : '';
-        const label = f.id === hl ? `${t('send.flowers.today')} · ${f.name}` : f.name;
-        // 대표색 점이 기본. 탭마다 첫 칩 하나는 그 꽃의 미니 썸네일(작은 3D 그림)을 시험 삼아 붙인다.
-        list.append(chip(label, { dot: f.dot, cls, thumb: i === 0 && tab !== 'foliage' ? miniThumb(id) || null : null,   // 꽃 머리만 떼어 낸 미니 썸네일: 꽃1·꽃2 탭의 첫 칩 2개만
-           info: () => L.say(f.meaning ? t('send.flowers.meaning', { 꽃: f.name, 뜻: f.meaning }) : `${f.name} · ${t('send.flowers.noMeaning')}`),
+        const n = state.items.filter(x => x.flower === id).length;   // 이미 꽂은 송이 수
+        const label = (f.id === hl ? `${t('send.flowers.today')} · ${f.name}` : f.name) + (n > 1 ? ` ×${n}` : '');
+        // 대표색 점(디더링한 동그라미 + 얇은 테두리)
+        list.append(chip(label, { dot: f.dot, cls, minus: n ? () => removeLast(id) : null,  info: () => L.say(f.meaning ? t('send.flowers.meaning', { 꽃: f.name, 뜻: f.meaning }) : `${f.name} · ${t('send.flowers.noMeaning')}`),
           onclick: () => pickFlower(f) }));
       });
       // 아직 못 여는 꽃은 이전 버전처럼 이름만 있는 회색 잠긴 칩으로(누르면 안내)
@@ -81,18 +87,18 @@ export default {
       // 미니 다발(크라프트 미니) 포장: 흰색 / 비닐 중에서 고른다
       if (state.wrap === 'kraft') list.append(row(t('send.flowers.miniWrap'), kinds([['paper', t('send.flowers.white')], ['vinyl', t('send.flowers.kindVinyl') + ' ' + t('send.flowers.wrapWord')]], d.outer.kind === 'vinyl' ? 'vinyl' : 'paper', k => update(s => { s.deco.outer = k === 'vinyl' ? { kind: 'vinyl', color: '#e4f1f2' } : { kind: 'paper', color: '#f6f3ee' }; }))));
       list.append(row(state.wrap === 'paper' ? t('send.flowers.ribbon') : t('send.flowers.string'), sw(visitPalette('ribbon'), d.ribbon, c => update(s => { s.deco.ribbon = c; }))));
-      list.append(el('p', { class: 'note', style: { width: '100%', margin: '6px 0 0' } }, t('send.flowers.freeColor')));
+      list.append(el('p', { class: 'note', style: { width: '100%', margin: '6px 0 0' } }, single ? t('send.flowers.wrapFixed') : t('send.flowers.freeColor')));   // 송이다발: 포장은 미니로 정해져 있다는 안내를 이 탭에
     }
     const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => state.items.length ? ctx.go('send-2-card') : toast(t('send.flowers.empty')) }, t('send.flowers.next'));
     L.addSheet([actions, tabBar, list, el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '10px' } }, counter,
-      single ? el('span', { class: 'note' }, t('send.flowers.wrapFixed')) : null), next]);
+      null), next]);
 
     // 3D 꽃다발 다시 만들기는 무거워서(느린 폰·카톡 브라우저에서 수백 ms) 누른 그 순간에 바로 하면, 같은 순간 낸 효과음이 오디오 쪽으로 넘어가기 전에 화면이 멈춰
     // 소리의 앞부분이 잘리고 끝부분만 '톡' 하고 들렸다. → 효과음이 먼저 시작되도록 3D 는 30ms 뒤에 만든다(여러 번 바뀌면 한 번만).
     let r3 = 0, nextDelay = 30;
     const later3d = () => { if (!r3) r3 = setTimeout(() => { r3 = 0; render3d(); }, nextDelay); nextDelay = 30; };
-    const off = subscribe(() => { counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? 1 + SINGLE_FOLIAGE : MAX_ITEMS }); if (tab === 'wrap') drawList(); later3d(); });
-    drawList(); counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? 1 + SINGLE_FOLIAGE : MAX_ITEMS }); render3d();
+    const off = subscribe(() => { counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? SINGLE_TOTAL : MAX_ITEMS }); drawList(); later3d(); });
+    drawList(); counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? SINGLE_TOTAL : MAX_ITEMS }); render3d();
     return () => { off(); clearTimeout(r3); L.dispose(); };
   },
 };

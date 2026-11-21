@@ -62,7 +62,9 @@ const checkStale = async () => {
 stampEl.addEventListener('click', () => { if (stampEl.classList.contains('stale')) location.reload(); });
 checkStale(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkStale(); });
 // 크레딧 팝업: 주변이 어두워지고 3D 카드가 위에서 커지며 내려와 펼쳐진다(scene3d/cardpop.js). 열면 배경음악 20%·효과음 50%로 줄었다가 닫으면 원래대로.
-let bgmLevel = 0.5, creditsOpen = false;
+let bgmLevel = 0.5, screenLevel = 0.5, creditsOpen = false;
+// 하단바가 다시 올라오면(전체화면에서 돌아옴) 꽃을 눌러 올라갔던 음량을 그 화면의 기본(메인 50%·그 밖 20%)으로 서서히 되돌린다
+addEventListener('sheetreturn', () => { if (creditsOpen || bgmLevel === screenLevel) return; bgmLevel = screenLevel; setBgmLevel(screenLevel); });
 const SFX_VOL = 1.5;
 const card = createCardPop();
 const creditDim = el('div', { class: 'creditoverlay', onclick: () => closeCredits() });
@@ -79,7 +81,7 @@ app.append(topbar, root);
 const stage = createStage(document.getElementById('stage3d'));
 stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
 stage.onTap(e => { if (creditsOpen || !stage.content || bgmLevel >= 0.4 || !stage.pick(e, [stage.content])) return; bgmLevel = 0.4; setBgmLevel(0.4, false, 1); });
-init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
+init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = screenLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
 window.__ready = true;

@@ -19,7 +19,7 @@ export function layout(ctx, bubbleText){
     // 패널 내리기: 손잡이를 누르거나 아래로 드래그하거나, (tapCollapse) 3D를 탭하면 완전히 내려가고(손잡이만 남음) 3D(fitable)가 커진다. 손잡이를 위로 끌거나 누르면 다시 올라온다.
     // tapCollapse: true면 3D 아무 데나 탭하면 내려감, 함수 (e) => bool 이면 그 함수가 true일 때만(예: 캐릭터를 눌렀을 때만). tapExpand: 내려가 있을 때 3D 아무 데나 탭하면 다시 올라옴.
     addSheet(children, { tall = false, grab = true, tapCollapse = true, tapExpand = true, scrollCompact = true } = {}){
-      const setCollapsed = c => { sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); };
+      const setCollapsed = c => { const was = sheetEl.classList.contains('collapsed'); sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); if (was && !c) dispatchEvent(new Event('sheetreturn')); };   // 하단바가 돌아오면 main.js 가 음량을 화면 기본으로 되돌림
       const grabBtn = grab ? el('button', { class: 'grab', 'aria-label': 'panel' }) : null;
       sheetEl = el('div', { class: 'sheet' + (tall ? ' tall' : '') }, grabBtn, children);
       if (grabBtn){
@@ -62,6 +62,7 @@ export function layout(ctx, bubbleText){
   };
 }
 
-export const chip = (label, { dot, on, cls = '', onclick, info, thumb } = {}) =>
-  el('span', { class: 'chip ' + cls, onclick, style: { cursor: 'pointer' } }, thumb ? el('img', { class: 'thumb', src: thumb, alt: '' }) : dot ? el('i', { class: 'dot', style: { background: dot } }) : null, label,
+export const chip = (label, { dot, on, cls = '', onclick, info, minus } = {}) =>
+  el('span', { class: 'chip ' + cls, onclick, style: { cursor: 'pointer' } }, dot ? el('i', { class: 'dot', style: { background: dot } }) : null, label,
+    minus ? el('button', { class: 'minus', 'aria-label': 'remove', onclick: e => { e.stopPropagation(); minus(); } }, '−') : null,
     info ? el('button', { class: 'info', 'aria-label': 'info', onclick: e => { e.stopPropagation(); info(); } }, 'ⓘ') : null);

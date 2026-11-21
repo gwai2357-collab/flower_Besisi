@@ -4,7 +4,7 @@
 import { mulberry32 } from '../scene3d/bouquet-v0.js';
 
 export const MAX_ITEMS = 30;   // 소재 포함
-export const SINGLE_FOLIAGE = 3;
+export const SINGLE_TOTAL = 4, SINGLE_FLOWERS = 2;   // 송이다발(한 송이 선물): 꽃은 최대 2송이, 소재는 남은 수만큼, 모두 합쳐 4개까지
 
 export const CATALOG = [];
 export const byId = {};   // 종 id 와 옛 이름(별칭, 예: roseRed)으로 찾는다
@@ -41,6 +41,7 @@ export function openToday(date = new Date(), owned = []){
     const all = CATALOG.filter(f => f.tab === tab), basics = all.filter(f => f.basic), rest = all.filter(f => !f.basic).sort(() => rng() - 0.5);
     const pick = [...basics, ...rest].slice(0, SHOW[tab]); shown[tab] = pick.map(f => f.id); total[tab] = all.length; locked[tab] = all.filter(f => !pick.includes(f)).map(f => f.id).slice(0, 8);   // 아직 못 여는 꽃(이름만 보이는 잠긴 칩) pick.forEach(f => open.add(f.id));
   }
+  shown.flowerAll = [...shown.flower1, ...shown.flower2]; locked.flowerAll = [...locked.flower1, ...locked.flower2]; total.flowerAll = total.flower1 + total.flower2;   // 송이다발의 '꽃' 탭: 꽃1·꽃2를 하나로
   const cand = Object.values(shown).flat().filter(id => !byId[id].basic && byId[id].tab !== 'foliage');
   return (visit = { open, shown, total, locked, highlight: cand[Math.floor(rng() * cand.length)] });
 }
