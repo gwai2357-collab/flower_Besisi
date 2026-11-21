@@ -2327,7 +2327,7 @@ async function makeGif(onProg){
   now = now0; cuts.forEach((c, i) => { c.t0 = keep[i][0]; c.quiet = keep[i][1]; }); capturing = false; dirty = 3;
   return gif;
 }
-async function stillPng(){ await preloadStickers(); capturing = true; const now0 = now; drawFrame(false); const cv = photoCanvas(2); capturing = false; now = now0; dirty = 3; return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height }; }
+async function stillPng(){ await preloadStickers(); capturing = true; const now0 = now, keepT = cuts.map(c => c.t0); cuts.forEach(c => { c.t0 = now - 10; c.gKey = null; }); drawFrame(false); /* 움직임이 다 끝난 최종 모습(찰칵 뒤 마지막 자세)으로 그린다 */ const cv = photoCanvas(2); cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; now = now0; dirty = 3; return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height }; }
 
 window.__snap = { ui, shoot, get cuts(){ return cuts; },
   setPoses(ids){ picks = []; renderSheet(); buildCuts(ids.map(id => POSE_POOL.find(p => p.id === id))); cells.forEach(c => c.classList.remove('done')); renderPanel(); },

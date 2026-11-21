@@ -38,8 +38,8 @@ export default {
     st.show(g, { target: [0, 0.95, 0], camera: [0, 1.0, 3.0], sway: false, controls: false });
     // 내보내기 탭에서만 사진 옆에 나오는 받은 꽃다발과 선물(처음엔 숨김)
     const bq = bouquetObj(d.items, d.wrap, decoFor(d)); { const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; }
-    const bqBox = new THREE.Group(); bqBox.add(bq); bqBox.position.set(0.3, 0.12, 0); bqBox.scale.setScalar(0.0001); g.add(bqBox);
-    let giftObj = null; if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.3, 0.5, 0.9); giftObj.scale.setScalar(0.0001); g.add(giftObj); }
+    const bqBox = new THREE.Group(); bqBox.add(bq); bqBox.position.set(0.3, -1.45, 0); bqBox.scale.setScalar(0.0001); g.add(bqBox);
+    let giftObj = null; if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.12, 0.5, 0.9); giftObj.scale.setScalar(0.0001); g.add(giftObj); }
     let exportOn = false, withBq = true, bqK = 0, bgI = 0;
     const BG6 = [['민트', '#bce1da'], ['흰색', '#ffffff'], ['검정', '#1d1c20'], ['분홍', '#f1d0d9'], ['하늘', '#bcd3ec'], ['연노랑', '#f6ecc0']];
     const setBg = i => { bgI = i; document.documentElement.style.setProperty('--bg', BG6[i][1]); st.refreshBackground(); };   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
@@ -49,7 +49,7 @@ export default {
     const offBq = st.onFrame((dt, tm) => {
       sparkle.step(tm, true);
       const want = exportOn && withBq ? 1 : 0; bqK += (want - bqK) * Math.min(1, dt * 7);
-      const k = Math.max(0.0001, ease(bqK)); bqBox.scale.setScalar(1.75 * k);   // 정면 고정(돌리지 않음)
+      const k = Math.max(0.0001, ease(bqK)); bqBox.scale.setScalar(3.5 * k);   // 정면 고정(돌리지 않음)
       if (giftObj){ giftObj.scale.setScalar(0.34 * k); giftObj.position.y = 0.5 + Math.sin(tm * 1.6) * 0.04; /* 제자리에서 둥둥 */ }
       sizeK += ((want ? 0.78 : 1) - sizeK) * Math.min(1, dt * 7); shiftX += ((want ? -ctx.root.clientWidth * 0.19 : 0) - shiftX) * Math.min(1, dt * 7);
     });
@@ -65,7 +65,7 @@ export default {
     const wrap = el('div', { class: 'snap-wrap' }, photo);
     ctx.root.append(wrap);
 
-    const S = { w: 236, h: 720, ui: null }, REST = -14 * Math.PI / 180;
+    const S = { w: 236, h: 720, ui: null }, REST = -6 * Math.PI / 180;   // 거의 정면(살짝만 돌아가 있음)
     let ay = REST, vy = 0, ax = 0, vx = 0, drag = null, scale = 0.5, availH = 400, zoomK = 1, offX = 0, offY = 0;   // 확대는 핀치 한가운데를 기준으로(offX·offY: 확대하며 옮겨진 화면 위치)
     const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
     // 확대 배율을 바꾸되, 화면의 (mx,my) 지점이 제자리에 있도록 위치를 같이 옮긴다
@@ -83,7 +83,7 @@ export default {
     const off = st.onFrame((dt, tm) => {
       if (drag){ /* 끄는 동안은 손을 따라감 */ }
       else {
-        const rest = REST + Math.sin(tm * 0.8) * 0.12, tgt = rest + Math.PI * 2 * Math.round((ay - rest) / (Math.PI * 2));   // 가장 가까운 제자리(한 바퀴 돌았으면 그만큼 더해서)
+        const rest = REST + Math.sin(tm * 0.8) * 0.07, tgt = rest + Math.PI * 2 * Math.round((ay - rest) / (Math.PI * 2));   // 가장 가까운 제자리(한 바퀴 돌았으면 그만큼 더해서)
         vy += ((tgt - ay) * 14 - vy * 3.2) * dt; ay += vy * dt; vx += ((Math.sin(tm * 0.6) * 0.05 - ax) * 14 - vx * 3.2) * dt; ax += vx * dt;
       }
       const bob = Math.sin(tm * 1.5) * 6;
@@ -175,7 +175,7 @@ export default {
         const show = exportOn && withBq && bqK > 0.5;
         let ph = H * 0.8, pw = ph * img.width / img.height; const maxW = W * (show ? 0.5 : 0.8); if (pw > maxW){ pw = maxW; ph = pw * img.height / img.width; }
         const cx = W / 2 + (show ? -W * 0.19 : 0), cy = H / 2;
-        g2.save(); g2.translate(cx, cy); g2.rotate(-0.04); g2.shadowColor = 'rgba(30,15,20,.45)'; g2.shadowBlur = W * 0.03; g2.shadowOffsetY = W * 0.012; g2.drawImage(img, -pw / 2, -ph / 2, pw, ph); g2.restore();
+        g2.save(); g2.translate(cx, cy); g2.shadowColor = 'rgba(30,15,20,.45)'; g2.shadowBlur = W * 0.03; g2.shadowOffsetY = W * 0.012; g2.drawImage(img, -pw / 2, -ph / 2, pw, ph); g2.restore();
         // 홍보용 계정: 아래쪽 가운데에 자동으로 찍힌다
         const fs = Math.round(H * 0.03); g2.font = `${fs}px DOSSaemmul, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillStyle = '#fff'; g2.shadowColor = 'rgba(0,0,0,.5)'; g2.shadowBlur = fs * 0.3; g2.fillText(PROMO_HANDLE, W / 2, H - fs * 1.8);
         st.setInset(prevInset);
