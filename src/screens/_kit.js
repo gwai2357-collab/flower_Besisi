@@ -21,7 +21,9 @@ export function layout(ctx, bubbleText){
     // 패널 내리기: 손잡이를 누르거나 아래로 드래그하거나, (tapCollapse) 3D를 탭하면 완전히 내려가고(손잡이만 남음) 3D(fitable)가 커진다. 손잡이를 위로 끌거나 누르면 다시 올라온다.
     // tapCollapse: true면 3D 아무 데나 탭하면 내려감, 함수 (e) => bool 이면 그 함수가 true일 때만(예: 캐릭터를 눌렀을 때만). tapExpand: 내려가 있을 때 3D 아무 데나 탭하면 다시 올라옴.
     addSheet(children, { tall = false, grab = true, tapCollapse = true, tapExpand = true, scrollCompact = true } = {}){
-      const setCollapsed = c => { const was = sheetEl.classList.contains('collapsed'); sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); if (was && !c) dispatchEvent(new Event('sheetreturn')); };   // 하단바가 돌아오면 main.js 가 음량을 화면 기본으로 되돌림
+      let compact = false;   // 스크롤로 넓어진 상태
+      const leaveCompact = () => { compact = false; sheetEl.classList.remove('compact'); ctx.stage.setFit(1); };   // 넓어진 패널을 원래 크기로(내용이 짧아 스크롤로는 못 돌아가는 경우를 위해 손잡이·탭으로도)
+      const setCollapsed = c => { if (c && compact){ leaveCompact(); return; } const was = sheetEl.classList.contains('collapsed'); sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); if (was && !c) dispatchEvent(new Event('sheetreturn')); };   // 하단바가 돌아오면 main.js 가 음량을 화면 기본으로 되돌림
       const grabBtn = grab ? el('button', { class: 'grab', 'aria-label': 'panel' }) : null;
       sheetEl = el('div', { class: 'sheet' + (tall ? ' tall' : '') }, grabBtn, children);
       if (grabBtn){
@@ -37,7 +39,6 @@ export function layout(ctx, bubbleText){
       });
       ctx.root.append(sheetEl);
       // 스크롤을 내리면(비슷한 구성의 화면 모두 같은 규칙): 패널이 위로 올라와 넓어지고(compact) 3D(fitable)는 조금 작아진다. 맨 위로 올리면 원래대로.
-      let compact = false;
       if (scrollCompact && !tall) sheetEl.addEventListener('scroll', () => {
         if (sheetEl.classList.contains('collapsed')) return;
         const over = sheetEl.scrollHeight - sheetEl.clientHeight;   // 넘치는 양
@@ -68,7 +69,7 @@ export function layout(ctx, bubbleText){
 const PIX = {
   mic:   ['....1111....', '...111111...', '...111111...', '...111111...', '...111111...', '1..111111..1', '1...1111...1', '.1........1.', '..11....11..', '....1111....', '.....11.....', '...111111...'],
   t:     ['............', '.1111111111.', '.1111111111.', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '....1111....', '............', '............'],
-  pen:   ['.........22.', '........2222', '.......2222.', '......3333..', '.....1111...', '....1111....', '...1111.....', '..1111......', '.1111.......', '1111........', '111.........', '11..........'],   // 2=지우개(연한), 3=금속 띠(중간), 1=몸통, 끝은 뾰족한 펜심
+  pen:   ['........22..', '.......2222.', '......3333..', '.....1111...', '....1111....', '...1111.....', '..1111......', '.1111.......', '.11.........', '............', '.11.....11..', '..111111....'],   // 연필 밑으로 그려지고 있는 선(물결)   // 2=지우개(연한), 3=금속 띠(중간), 1=몸통, 끝은 뾰족한 펜심
   x:     ['............', '.11......11.', '..11....11..', '...11..11...', '....1111....', '.....11.....', '....1111....', '...11..11...', '..11....11..', '.11......11.', '............', '............'],
   check: ['............', '..........11', '.........111', '........111.', '1......111..', '11....111...', '111..111....', '.111111.....', '..1111......', '...11.......', '............', '............'],
 };

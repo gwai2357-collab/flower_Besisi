@@ -17,7 +17,7 @@ export const state = {
   bouquetConfirmed: false,         // '확정하시겠습니까? 예'를 누르면 true: 꽃 꾸미기에 다시 들어와도 고칠 수 있는 옵션이 없다
   deco: defaultDeco(),             // 포장 꾸미기: 속지·겉지(종류·색)·리본·종이가방 색
   letter: { to: '', text: '', paper: null /* null이면 다발 색으로 자동 */, relation: 'friend', drawing: null, voice: false },
-  gift: { has: false, kind: '', mystery: '', code: '', ask: '' },
+  gift: { has: false, answered: false, kind: '', mystery: '', code: '', ask: '' },   // answered: 선물 질문에 답했는지
   character: { nickname: lsGet(NICK_KEY), look: null /* 캐릭터 스펙(characters.js) */, confirmed: false },
   collect: { to: '', days: 7, max: 5 },
   receive: { opened: false },

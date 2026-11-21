@@ -397,3 +397,8 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .infoicon svg { display: block; }
 
 .relask { font-size: calc(13px * var(--fs)); margin: 10px 0 2px; color: var(--ink); }
+
+/* 선물 질문 앞 느낌표: 확정을 눌렀는데 아직 답하지 않았을 때 깜빡임 */
+.bang { color: #d03040; font-weight: 800; margin-right: 2px; }
+.bang.flash { animation: bangflash .5s steps(2) 4; }
+@keyframes bangflash { 50% { opacity: 0; } }

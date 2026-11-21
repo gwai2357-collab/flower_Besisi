@@ -76,14 +76,20 @@ export default {
     const drawDots = () => chipsBox.replaceChildren(...PAPER_COLORS.slice(0, 5).map(c => el('button', { class: lt.paper === c ? 'on' : '', style: { background: c }, 'aria-label': c,
       onclick: () => { update(s => { s.letter.paper = c; }); drawDots(); paintPaper(); } })));
     const tool = (node, label, fn) => el('button', { class: 'btn', 'aria-label': label, onclick: fn }, node);
-    const confirmBtn = el('button', { class: 'btn primary', disabled: true, onclick: () => { mode(null); ctx.go('send-3-character'); } }, t('common.confirm'));   // 아래 선물 유무(✓/✗)를 고르면 눌러지고, 누르면 다음으로
+    // 확정: 선물 질문에 답하기 전에 누르면 질문 쪽으로 자동 스크롤하고 느낌표(!)를 깜빡여 알려 준다
+    const bang = el('b', { class: 'bang' }, '!');
+    const confirmBtn = el('button', { class: 'btn primary', onclick: () => {
+      if (!state.gift.answered && !state.gift.has){ sfx.play('blocked'); askRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); bang.classList.remove('flash'); void bang.offsetWidth; bang.classList.add('flash'); return; }
+      mode(null); ctx.go('send-3-character');
+    } }, t('common.confirm'));
     // ---- 보이스메모(화면만, 실제 녹음은 아직): 마이크 → 녹음 중(정지 ■ + 시간 + 흐르는 파형) → 재생 ▶ (+ 다시 녹음)
     //   idle: 마이크 / rec: 정지 사각형 / ready: 재생 ▶ / play: 정지 사각형(재생 중)
     let vstate = lt.voice ? 'ready' : 'idle', vsec = lt.voiceLen || 0, vbars = lt.voiceBars || [], vt0 = 0, vtimer = 0, vraf = 0;
+    const duck = down => dispatchEvent(new CustomEvent('bgmduck', { detail: { down } }));   // main.js 가 받아 배경음악 음량을 0.5초 동안 바꿈
     const MAXV = 15, NB = 36, fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
     const wave = el('canvas', { width: NB * 6, height: 28, class: 'vwave' }), vtime = el('span', { class: 'vtime' }, '0:00'), recDot = el('i', { class: 'recdot' });
     const reBtn = el('button', { class: 'btn', onclick: () => { stopAll(); startRec(); } }, '↻ 다시 녹음');
-    const delBtn = el('button', { class: 'btn', onclick: () => { sfx.play('undo'); stopAll(); vstate = 'idle'; vbars = []; vsec = 0; update(x => { x.letter.voice = false; x.letter.voiceLen = 0; x.letter.voiceBars = []; }); vtime.textContent = '0:00'; paintMic(); } }, '녹음 지우기');   // 녹음을 없애고 처음(마이크) 상태로
+    const delBtn = el('button', { class: 'btn', onclick: () => { sfx.play('undo'); stopAll(); vstate = 'idle'; duck(false); vbars = []; vsec = 0; update(x => { x.letter.voice = false; x.letter.voiceLen = 0; x.letter.voiceBars = []; }); vtime.textContent = '0:00'; paintMic(); } }, '녹음 지우기');   // 녹음을 없애고 처음(마이크) 상태로
     const voiceBar = el('div', { class: 'voicebar', hidden: vstate === 'idle' }, recDot, wave, vtime, reBtn, delBtn);
     const micBtn = el('button', { class: 'btn', 'aria-label': t('send.card.tools.mic'), onclick: () => { sfx.play('tab'); if (vstate === 'idle') startRec(); else if (vstate === 'rec') stopRec(); else if (vstate === 'ready') startPlay(); else stopPlay(); } });
     const paintMic = () => {   // 마이크 / 정지 사각형 / 재생 삼각형(네모 픽셀 느낌의 CSS 모양)
@@ -97,15 +103,15 @@ export default {
     };
     const stopAll = () => { clearInterval(vtimer); cancelAnimationFrame(vraf); };
     const startRec = () => {
-      stopAll(); vstate = 'rec'; vbars = []; vt0 = performance.now(); paintMic();
+      stopAll(); vstate = 'rec'; vbars = []; vt0 = performance.now(); paintMic(); duck(true);   // 녹음 시작: 배경음악을 0.5초 만에 줄여 없앰
       vtimer = setInterval(() => {   // 시간이 가는 것과 함께 막대가 오른쪽에서 왼쪽으로 흐른다
         const s = (performance.now() - vt0) / 1000, ph = s * 7; vbars.push(Math.min(1, 0.18 + Math.abs(Math.sin(ph) * Math.sin(ph * 0.37 + 1)) * 0.6 + Math.random() * 0.25));
         vtime.textContent = fmt(s); drawWave(); if (s >= MAXV) stopRec();
       }, 90);
     };
-    const stopRec = () => { const s = Math.min(MAXV, (performance.now() - vt0) / 1000); stopAll(); vsec = Math.max(0.5, s); vstate = 'ready'; vtime.textContent = fmt(vsec); update(x => { x.letter.voice = true; x.letter.voiceLen = vsec; x.letter.voiceBars = vbars; }); paintMic(); drawWave(1); };
+    const stopRec = () => { const s = Math.min(MAXV, (performance.now() - vt0) / 1000); stopAll(); vsec = Math.max(0.5, s); vstate = 'ready'; duck(false); vtime.textContent = fmt(vsec); update(x => { x.letter.voice = true; x.letter.voiceLen = vsec; x.letter.voiceBars = vbars; }); paintMic(); drawWave(1); };
     const startPlay = () => {
-      stopAll(); vstate = 'play'; vt0 = performance.now(); paintMic();
+      stopAll(); vstate = 'play'; vt0 = performance.now(); paintMic(); duck(false);   // 재생: 배경음악을 0.5초 만에 원래대로
       const step = () => { const s = (performance.now() - vt0) / 1000; vtime.textContent = fmt(Math.min(s, vsec)); drawWave(s / vsec); if (s >= vsec){ stopPlay(); return; } vraf = requestAnimationFrame(step); };
       step();
     };
@@ -136,17 +142,18 @@ export default {
     const to = el('input', { class: 'field', placeholder: t('send.card.toPh'), value: lt.to, oninput: e => { update(s => { s.letter.to = e.target.value; }); refresh(); } });
     const rel = el('div', { class: 'tabs' }, ...['friend', 'love'].map(k => el('button', { class: lt.relation === k ? 'on' : '', onclick: e => { update(s => { s.letter.relation = k; }); [...rel.children].forEach(b => b.classList.toggle('on', b === e.target)); } }, t('send.card.relation.' + k))));
     const giftBox = el('div', { hidden: true, style: { marginTop: '10px', animation: 'fade .35s' } }, giftSection(() => ctx.go('send-3-character')));
-    const sel = on => { yes.classList.toggle('sel', on === true); no.classList.toggle('sel', on === false); };   // 둘 다 흰색 버튼, 고른 쪽은 윤곽만 굵게
-    const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; }); confirmBtn.disabled = false; giftBox.hidden = false; sel(true); sheet.classList.add('tall'); } }, pixIcon('check', 18));
-    const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; }); confirmBtn.disabled = false; giftBox.hidden = true; sel(false); } }, pixIcon('x', 18));
+    const sel = on => { yes.classList.toggle('primary', on === true); no.classList.toggle('primary', on === false); };   // 평소엔 둘 다 흰색, 고른 쪽은 검정
+    const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; s.gift.answered = true; }); giftBox.hidden = false; sel(true); sheet.classList.add('tall'); } }, pixIcon('check', 18));
+    const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; s.gift.answered = true; }); giftBox.hidden = true; sel(false); } }, pixIcon('x', 18));
     sel(state.gift.has ? true : null);
     // 동그라미 i: 눌러서 선물코드·링크 안내(타원 알림)
     const giftInfo = el('button', { class: 'infoicon', 'aria-label': '안내', onclick: () => { sfx.play('snapTick'); toast('카카오톡 선물코드, 링크 등을 함께 전달할 수 있어요', 3400); } }); giftInfo.innerHTML = INFO_SVG;
+    const askRow = el('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 0' } }, el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px' } }, bang, t('send.card.giftAsk'), giftInfo), el('div', { class: 'row' }, yes, no));
     const sheet = L.addSheet([tools, voiceBar,
       el('div', { class: 'row', style: { marginTop: '8px' } }, el('b', {}, t('send.card.to')), to),
       el('div', { class: 'relask' }, '나에게 이 사람은....'),   // 친구·연인 선택 위 문구
       rel,   // 친구·연인 선택은 선물 질문 위로
-      el('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 0' } }, el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px' } }, t('send.card.giftAsk'), giftInfo), el('div', { class: 'row' }, yes, no)),
+      askRow,
       giftBox], { tapCollapse: false });   // 종이를 누르면 글쓰기가 열리므로 3D 탭으로는 패널을 내리지 않음(손잡이 누르기·드래그로만)
     drawDots(); paintPaper();
     // 30초마다 말풍선에 TIP(글쓰기·그림 중에는 말풍선이 숨겨져 있으므로 건너뜀)
@@ -174,6 +181,6 @@ export default {
     const move = e => { tx = (e.clientX / innerWidth - 0.5) * 1.2; ty = (e.clientY / innerHeight - 0.5) * 1.2; };
     window.addEventListener('deviceorientation', tilt); window.addEventListener('pointermove', move);
     const off2 = st.onFrame((dt, tm) => { sheetG.rotation.y += (tx * 0.22 - sheetG.rotation.y) * 0.1; sheetG.rotation.x += (ty * 0.14 - sheetG.rotation.x) * 0.1; parcel.rotation.z = 0.25 + Math.sin(tm * 0.8) * 0.03; });
-    return () => { clearInterval(tipTimer); stopAll(); st.canvas.removeEventListener('pointerdown', outside); st.canvas.removeEventListener('pointerdown', pdown); st.canvas.removeEventListener('pointermove', pmove); st.canvas.removeEventListener('pointerup', pup); st.canvas.removeEventListener('pointercancel', pup); st.canvas.removeEventListener('wheel', wheel); st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
+    return () => { clearInterval(tipTimer); stopAll(); dispatchEvent(new CustomEvent('bgmduck', { detail: { down: false } })); st.canvas.removeEventListener('pointerdown', outside); st.canvas.removeEventListener('pointerdown', pdown); st.canvas.removeEventListener('pointermove', pmove); st.canvas.removeEventListener('pointerup', pup); st.canvas.removeEventListener('pointercancel', pup); st.canvas.removeEventListener('wheel', wheel); st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
   },
 };

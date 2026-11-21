@@ -79,6 +79,8 @@ checkStale(); document.addEventListener('visibilitychange', () => { if (!documen
 // 크레딧 팝업: 주변이 어두워지고 3D 카드가 위에서 커지며 내려와 펼쳐진다(scene3d/cardpop.js). 열면 배경음악 20%·효과음 50%로 줄었다가 닫으면 원래대로.
 let bgmLevel = 0.5, screenLevel = 0.5, creditsOpen = false;
 // 하단바가 다시 올라오면(전체화면에서 돌아옴) 꽃을 눌러 올라갔던 음량을 그 화면의 기본(메인 50%·그 밖 20%)으로 서서히 되돌린다
+// 녹음 시작 → 배경음악 0.5초 만에 0, 재생·정지 → 0.5초 만에 원래 음량(카드 화면의 보이스메모)
+addEventListener('bgmduck', e => { if (creditsOpen) return; setBgmLevel(e.detail && e.detail.down ? 0 : bgmLevel, false, 0.5); });
 addEventListener('sheetreturn', () => { if (creditsOpen || bgmLevel === screenLevel) return; bgmLevel = screenLevel; setBgmLevel(screenLevel); });
 const SFX_VOL = 1.5;
 const card = createCardPop();
