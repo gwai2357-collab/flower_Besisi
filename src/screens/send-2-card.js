@@ -149,20 +149,25 @@ export default {
     const rel = el('div', { class: 'tabs' }, ...['friend', 'love'].map(k => el('button', { class: lt.relation === k ? 'on' : '', onclick: e => { update(s => { s.letter.relation = k; }); [...rel.children].forEach(b => b.classList.toggle('on', b === e.target)); } }, t('send.card.relation.' + k))));
     const giftBox = el('div', { hidden: true, style: { marginTop: '10px', animation: 'fade .35s' } }, giftSection(() => ctx.go('send-3-character'), { onKind: showGift }));
     const sel = on => { yes.classList.toggle('primary', on === true); no.classList.toggle('primary', on === false); };   // 평소엔 둘 다 흰색, 고른 쪽은 검정
-    const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); giftBox.hidden = false; sel(true); sheet.classList.add('tall'); } }, pixIcon('check', 18));
-    const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); giftBox.hidden = true; sel(false); restoreLetter(); } }, pixIcon('x', 18));
+    const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); dockConfirm(); giftBox.hidden = false; sel(true); sheet.classList.add('tall'); } }, pixIcon('check', 18));
+    const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); dockConfirm(); giftBox.hidden = true; sel(false); restoreLetter(); } }, pixIcon('x', 18));
     sel(state.gift.has ? true : null);
     // 동그라미 i: 눌러서 선물코드·링크 안내(타원 알림)
     const giftInfo = el('button', { class: 'infoicon', 'aria-label': '안내', onclick: () => { sfx.play('snapTick'); toast('카카오톡 선물코드, 링크 등을 함께 전달할 수 있어요', 3400); } }); giftInfo.innerHTML = INFO_SVG;
     const askRow = el('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 0' } }, el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px' } }, bang, t('send.card.giftAsk'), giftInfo), el('div', { class: 'row' }, yes, no));
     const toRow = el('div', { class: 'row', style: { marginTop: '8px' } }, el('b', {}, t('send.card.to')), to), relAsk = el('div', { class: 'relask' }, '나에게 이 사람은....');
+    // 선물 유무에 답하면 확정 버튼은 맨 아래 큰 버튼으로 옮겨 온다
+    const bottomWrap = el('div', { style: { marginTop: '12px' } });
+    const dockConfirm = () => { confirmBtn.classList.add('big'); confirmBtn.style.width = '100%'; bottomWrap.append(confirmBtn); };
     const sheet = L.addSheet([tools, voiceBar,
       toRow,
       relAsk,   // 친구·연인 선택 위 문구
       rel,   // 친구·연인 선택은 선물 질문 위로
       askRow,
-      giftBox], { tapCollapse: false });   // 종이를 누르면 글쓰기가 열리므로 3D 탭으로는 패널을 내리지 않음(손잡이 누르기·드래그로만)
+      giftBox, bottomWrap], { tapCollapse: false, scrollCompact: false });   // 스크롤로 하단바가 커지지 않음(위 화면의 선물이 가려져서)   // 종이를 누르면 글쓰기가 열리므로 3D 탭으로는 패널을 내리지 않음(손잡이 누르기·드래그로만)
     drawDots(); paintPaper();
+    if (state.gift.answered || state.gift.has) dockConfirm();
+    if (state.letterConfirmed) confirmBtn.textContent = '캐릭터 꾸미러 가기';   // 확정 뒤 다시 들어오면 이 이름으로
     // 확정한 뒤 다시 들어왔다면: 선택 옵션은 모두 숨기고 보이스메모 재생/멈춤(녹음이 있을 때)만 남긴다
     if (state.letterConfirmed){
       for (const n of [tBtn, penBtn, doneBtn, count, undoBtn, toRow, relAsk, rel, askRow, giftBox, chipsBox, reBtn, delBtn]) n.style.display = 'none';
