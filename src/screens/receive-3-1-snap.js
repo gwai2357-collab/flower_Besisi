@@ -42,9 +42,10 @@ export default {
     try { sessionStorage.setItem('besisi.snapReal', JSON.stringify({ items: d.items, wrap: d.wrap, deco: decoFor(d) })); } catch (e) { /* 저장 못 하면 대체 그림 */ }
     const init = { a: d.from.look, b: state.character.look || DEFAULT_LOOK(), bq: snapBouquet(d), rel: d.letter?.relation === 'love' ? 'love' : 'friend', msg: '' };
     const frame = el('iframe', { src: `/snap/index.html?host=1&d=${b64(init)}`, title: 'snap', style: { width: '340px', height: '760px', border: 0, background: 'transparent', pointerEvents: 'none', display: 'block' } });
-    frame.setAttribute('allowtransparency', 'true');
+    frame.setAttribute('allowtransparency', 'true'); frame.setAttribute('scrolling', 'no');
     const back = el('div', { class: 'snap-back' });
-    const photo = el('div', { class: 'snap-photo' }, frame, back);
+    const sheen = el('div', { class: 'snap-sheen' });
+    const photo = el('div', { class: 'snap-photo' }, frame, sheen, back);
     const wrap = el('div', { class: 'snap-wrap' }, photo);
     ctx.root.append(wrap);
 
@@ -52,10 +53,10 @@ export default {
     let ay = REST, vy = 0, ax = 0, vx = 0, drag = null, scale = 0.5, availH = 400;
     const fit = () => {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0;
-      availH = Math.max(200, r.height - sh - r.height * 0.26 - 4);   // 위 26%까지는 꽃다발 자리(사진이 꽃다발 아래쪽에 살짝 겹쳐 떠 있음)
-      scale = Math.min(1, availH / S.h, (r.width - 24) / S.w);
-      wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(r.height * 0.26)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;touch-action:none;perspective:1000px;`;
-      photo.style.cssText = `position:relative;width:${S.w}px;height:${S.h}px;flex:0 0 auto;transform-style:preserve-3d;`;
+      availH = Math.max(200, r.height - sh - r.height * 0.1 - 4);   // 사진이 주인공: 위 10%부터 하단바 위까지(꽃다발·선물은 그 뒤 배경)
+      scale = Math.min(1.25, availH / S.h, (r.width - 24) / S.w);
+      wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(r.height * 0.1)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;perspective:1000px;pointer-events:none;`;
+      photo.style.cssText = `position:relative;width:${S.w}px;height:${S.h}px;flex:0 0 auto;transform-style:preserve-3d;pointer-events:auto;touch-action:none;`;
       frame.style.width = S.w + 'px'; frame.style.height = S.h + 'px'; frame.style.cssText += 'backface-visibility:hidden;position:absolute;left:0;top:0;pointer-events:none;';
     };
     // 둥둥: 위아래로 살짝 떠 있고, 살짝 돌아간 채로 천천히 흔들림. 끌면 돌아가고, 놓으면 처음 자리로 천천히 돌아온다
@@ -67,11 +68,12 @@ export default {
       }
       const bob = Math.sin(tm * 1.5) * 6;
       photo.style.transform = `translateY(${bob}px) scale(${scale}) rotateX(${ax}rad) rotateY(${ay}rad)`;
+      sheen.style.backgroundPosition = `${50 - Math.sin(ay) * 60}% 0`;   // 돌아가면 빛이 사진 위를 훑고 지나감(휜 인화지 느낌)
     });
-    const down = e => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; vy = 0; wrap.setPointerCapture(e.pointerId); };
+    const down = e => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; vy = 0; photo.setPointerCapture(e.pointerId); };
     const move = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; ay += dx * 0.012; ax = Math.max(-0.5, Math.min(0.5, ax - dy * 0.006)); vy = dx * 0.012 * 30; };
     const up = e => { if (!drag) return; const moved = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0); if (moved < 8 && performance.now() - drag.t < 350) cmd('replay'); drag = null; };
-    wrap.addEventListener('pointerdown', down); wrap.addEventListener('pointermove', move); wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+    photo.addEventListener('pointerdown', down); photo.addEventListener('pointermove', move); photo.addEventListener('pointerup', up); photo.addEventListener('pointercancel', up);
 
     // ---------- 사진 엔진과 주고받기 ----------
     const cmd = (name, o = {}) => frame.contentWindow && frame.contentWindow.postMessage({ type: 'snapCmd', name, ...o }, '*');
@@ -97,10 +99,10 @@ export default {
         const setK = (k, v) => cmd('set', { k, v });
         sec('사진 구성', el('div', { class: 'chips' }, ...[['strip', '네 컷'], ['single', '한 장']].map(([v, n]) => chip(n, { on: S.ui.style === v, onclick: () => setK('style', v) }))));
         sec(`하단 문구 (20자까지)`, msgIn);
-        sec('배경', el('div', { class: 'chips' }, ...S.opts.bg.map(([n, c], i) => chip(n, { dot: c, on: S.ui.bg === i, onclick: () => setK('bg', i) }))));
+        sec('배경', el('div', { class: 'swrow' }, ...S.opts.bg.map(([n, c], i) => el('button', { class: 'sw' + (S.ui.bg === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => setK('bg', i) }))));
         sec('필터', el('div', { class: 'chips' }, ...S.opts.filter.map((n, i) => chip(n, { on: S.ui.filter === i, onclick: () => setK('filter', i) }))));
         sec('프레임 종류', el('div', { class: 'chips' }, ...S.opts.ftype.map((n, i) => chip(n, { on: S.ui.ftype === i, onclick: () => setK('ftype', i) }))));
-        sec('프레임 색', el('div', { class: 'chips' }, ...S.opts.frame.map(([n, c], i) => chip(n, { dot: c, on: S.ui.frame === i, onclick: () => setK('frame', i) }))));
+        sec('프레임 색', el('div', { class: 'swrow' }, ...S.opts.frame.map(([n, c], i) => el('button', { class: 'sw' + (S.ui.frame === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => setK('frame', i) }))));
         sec('스티커', el('div', { class: 'chips' }, ...[[true, '붙이기'], [false, '없이']].map(([v, n]) => chip(n, { on: S.ui.sticker === v, onclick: () => setK('sticker', v) }))));
       }
       opts.replaceChildren(...kids);
@@ -116,8 +118,7 @@ export default {
     };
     addEventListener('message', onMsg);
 
-    const sheet = L.addSheet([opts], { scrollCompact: false, tapCollapse: false, tapExpand: false });
-    sheet.style.height = '32vh';
+    const sheet = L.addSheet([opts]);   // 스크롤하면 하단바가 늘어남·화면(꽃다발)을 누르면 내려가 전체화면 등 규칙은 다른 꾸미기 화면과 같다
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
     return () => { removeEventListener('message', onMsg); off(); offBq(); ro.disconnect(); wrap.remove(); try { sessionStorage.removeItem('besisi.snapReal'); } catch (e) { /* 무시 */ } L.dispose(); };

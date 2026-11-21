@@ -11,15 +11,11 @@ import { bouquetObj, charObj, parcelObj, makeGiftAny } from '../scene3d/previews
 import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { GIFTS } from '../data/gifts.js';
 import { state, DEFAULT_LETTER } from '../state.js';
+import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, senderName, rx, decoFor, cardPaper } from './receive-kit.js';
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const bounce = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3) * Math.cos(x * 9);   // 튀어나온 뒤 살짝 출렁
-
-// 반짝이: 흰색 직사각형 도트를 가운데 한 칸 비우고 십자로 둘러놓은 모양(5×5 칸, 팔 길이 2칸)
-const sparkTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 5; const c = cv.getContext('2d'); c.fillStyle = '#fff';
-  for (const [x, y] of [[2, 0], [2, 1], [2, 3], [2, 4], [0, 2], [1, 2], [3, 2], [4, 2]]) c.fillRect(x, y, 1, 1);   // (2,2) 가운데는 비움
-  const tx = new THREE.CanvasTexture(cv); tx.magFilter = tx.minFilter = THREE.NearestFilter; tx.generateMipmaps = false; return tx; })();
 
 export default {
   id: 'receive-1-look', flow: 'receive', title: '바라보기',
@@ -44,28 +40,12 @@ export default {
     }
     const HOME = { target: [0.1, 0.46, 0], camera: [0.13, 0.78, 1.85] };
     st.show(scene, { ...HOME, sway: false, minDistance: 0.5 }); st.setGroundShadow(true);
-    scene.userData = { noteMesh: bq.userData.noteMesh, tagPivot: bq.userData.tagPivot };   // 카드가 살짝 움직여 눌러 보라고 알려 줌
+    scene.userData = { noteMesh: bq.userData.noteMesh, tagPivot: bq.userData.tagPivot, charAnim: tm => { if (ch && ch.parent) ch.userData.charAnim(tm); } };   // 인사(손 흔들기)는 여기서 돌려 줌   // 카드가 살짝 움직여 눌러 보라고 알려 줌
 
-    // ---------- 카드 주변 반짝이: 크기가 다른 것이 한두 개씩, 자리를 바꿔 가며 톡 떴다 사라진다 ----------
-    const spark = [];
+    // ---------- 반짝이: 카드 주변 / 선물을 연 뒤엔 선물 주변 ----------
     const noteObj = bq.userData.noteMesh, np = new THREE.Vector3();
-    for (let i = 0; i < 2; i++){
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: sparkTex, transparent: true, depthWrite: false, depthTest: false })); m.renderOrder = 9; m.visible = false; scene.add(m);
-      spark.push({ m, born: -9, life: 1, size: 0.05, wait: i * 0.7 });
-    }
-    const sparkleStep = tm => {
-      if (!noteObj) return;
-      for (const sp of spark){
-        const age = tm - sp.born;
-        if (age > sp.life + sp.wait){   // 다음 반짝이: 카드 둘레 아무 데나, 크기는 제각각
-          noteObj.getWorldPosition(np); const a = Math.random() * Math.PI * 2, r = 0.07 + Math.random() * 0.1;
-          sp.m.position.set(np.x + Math.cos(a) * r, np.y + 0.02 + Math.sin(a) * r * 0.8, np.z + 0.12);
-          sp.size = 0.035 + Math.random() * 0.06; sp.born = tm; sp.life = 0.7 + Math.random() * 0.7; sp.wait = Math.random() * 0.9;
-        }
-        const k = age < 0 || age > sp.life ? 0 : Math.sin(Math.PI * age / sp.life);   // 0→1→0
-        sp.m.visible = k > 0.02; sp.m.scale.setScalar(sp.size * (0.5 + 0.5 * k)); sp.m.quaternion.copy(st.camera.quaternion);
-      }
-    };
+    const cardSpark = createSparkles(st, out => { noteObj.getWorldPosition(np); const a = Math.random() * Math.PI * 2, r = 0.07 + Math.random() * 0.1; out.set(np.x + Math.cos(a) * r, np.y + 0.02 + Math.sin(a) * r * 0.8, np.z + 0.12); });
+    const giftSpark = hasGift ? createSparkles(st, out => { const a = Math.random() * Math.PI * 2, r = (0.12 + Math.random() * 0.12); out.set(gift.position.x + Math.cos(a) * r, gift.position.y + 0.02 + Math.random() * 0.25 * K * 2, gift.position.z + Math.sin(a) * r * 0.5 + 0.1); }) : null;
 
     // ---------- 카메라 이동(소포로 다가가기 / 돌아오기) ----------
     let camJob = null;
@@ -166,7 +146,8 @@ export default {
       if (phase === 'closed'){ phase = 'peel'; pt0 = performance.now(); L.say(''); rx.giftOpened = true; sfx.play('tear'); backBtn.style.display = 'none'; }
     });
     const off2 = st.onFrame((dt, tm) => {
-      if (!cardOn) sparkleStep(tm);
+      if (noteObj) cardSpark.step(tm, !cardOn);
+      if (giftSpark) giftSpark.step(tm, phase === 'done' || phase === 'pop');
       const e = (performance.now() - pt0) / 1000;
       if (phase === 'peel'){ parcel.userData.setFlaps(Math.min(2.15, ease(e / 1.5) * 2.15)); if (e > 1.5){ phase = 'pop'; pt0 = performance.now(); sfx.play('giftPop'); } }
       else if (phase === 'pop'){ const k = e / 0.9; gift.scale.setScalar(0.0001 + 0.4 * K * bounce(k)); gift.position.y = (0.35 + 0.35 * Math.sin(Math.min(1, k) * Math.PI) * (1 - Math.min(1, k) * 0.3)) * K; gift.rotation.y += 0.04; if (k >= 1){ phase = 'done'; showGiftSheet(); } }

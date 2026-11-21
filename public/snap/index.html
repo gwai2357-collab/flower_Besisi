@@ -135,7 +135,8 @@
   header, #lab { display:none !important; }
   html, body { background:#bce1da; }
   /* [꽃망울에 끼워 넣을 때 바꾼 곳] ?host=1: 본 앱 화면 안에 사진만 띄운다. 조절판은 본 앱 하단바가 대신하고, 이 쪽은 사진과 명령 받기만 한다. */
-  html.host, html.host body { background:transparent !important; min-height:0; }
+  html.host, html.host body { background:transparent !important; min-height:0; overflow:hidden !important; }
+  html.host ::-webkit-scrollbar { display:none; }
   html.host #wrap { max-width:none; padding:0; }
   html.host #styleTabs, html.host .sheetp, html.host #panel { display:none !important; }
   html.host #stageBox { padding:0; justify-content:flex-start; }

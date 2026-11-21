@@ -5,6 +5,7 @@ import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
 import { bouquetObj } from '../scene3d/previews.js';
+import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, makeDome, rx, decoFor, cardPaper } from './receive-kit.js';
 
 const frostFor = left => left >= 7 ? 0 : [1, 0.85, 0.7, 0.5, 0.32, 0.18, 0.08][Math.max(0, Math.min(6, left))] ?? 0.08;
@@ -24,6 +25,10 @@ export default {
     g.add(dome);
     // 받침대가 올라오고 돔이 덮이는 연출
     const t0 = performance.now(); dome.position.y = -0.4;
+    // 유리돔에도 십자 반짝이: 유리 앞쪽 곡면 위 아무 데나
+    const dv = new THREE.Vector3();
+    const spark = createSparkles(st, out => { const an = (Math.random() - 0.5) * 2.0, h = Math.random(); dv.set(Math.sin(an) * R * 0.97, dome.userData.base + 0.05 + h * (dome.userData.height - 0.1), Math.cos(an) * R * 0.97); dome.localToWorld(dv); out.copy(dv); }, { size: [0.03, 0.08] });
+    const offSp = st.onFrame((dt, tm) => spark.step(tm, true));
     const off = st.onFrame(() => { const k = Math.min(1, (performance.now() - t0) / 1400); dome.position.y = -0.4 * (1 - k * k * (3 - 2 * k)); });
     const mid = dome.userData.height / 2 + 0.06; st.show(g, { target: [0, mid + 0.05, 0], camera: [0.2, mid + 0.3, 2.6], sway: false, minDistance: 0.8 });   // 돔이 작아진 만큼 가까이
     L.addSheet([
@@ -32,6 +37,6 @@ export default {
         el('button', { class: 'btn ghost', onclick: () => toast(t('receive.dome.perks')) }, 'ⓘ ' + t('receive.dome.info'))),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-3-thanks') }, t('receive.thanks.bubble')),
       el('button', { class: 'btn ghost', style: { display: 'block', margin: '8px auto 0' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
-    return () => { off(); L.dispose(); };
+    return () => { off(); offSp(); spark.dispose(); L.dispose(); };
   },
 };
