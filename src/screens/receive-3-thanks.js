@@ -57,13 +57,13 @@ export default {
     };
 
     // ---- 스냅 사진도 함께 돈다: 꽃다발 두 번에 한 번쯤, 예시 사진(snap-examples/ → public/snap/examples/)이 라이브 포토처럼 움직이며 떠오르고 십자 반짝이가 뜬다
-    let snapList = null, snapFrame = null, snapWrap = null, snapBox = null, spin = 0, snapReady = false, snapW = 236, snapH = 720, photoOn = false, photoK = 0, turn = 0, fitK = 0.5;
+    let token = 0, photoShown = false, readyTimer = 0, snapList = null, snapFrame = null, snapWrap = null, snapBox = null, spin = 0, snapReady = false, snapW = 236, snapH = 720, photoOn = false, photoK = 0, turn = 0, fitK = 0.5;
     fetch('/public/snap/examples/index.json').then(r => r.json()).then(l => { snapList = l; }).catch(() => {});
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.6, 0.35 + Math.random() * 0.9, 0.3); }, { count: 3, size: [0.03, 0.08] });
     const sendExample = async () => {
       if (!snapList || !snapList.length || !snapReady) return;
-      const ex = await fetch('/public/snap/examples/' + snapList[Math.floor(Math.random() * snapList.length)]).then(r => r.json());
-      if (alive && photoOn) snapFrame.contentWindow.postMessage({ type: 'snapCmd', name: 'example', ex }, '*');
+      const my = token, ex = await fetch('/public/snap/examples/' + snapList[Math.floor(Math.random() * snapList.length)]).then(r => r.json());
+      if (alive && photoOn && my === token){ ex.__token = my; snapFrame.contentWindow.postMessage({ type: 'snapCmd', name: 'example', ex }, '*'); }
     };
     const ensureSnap = () => {
       if (snapFrame) return;
@@ -74,22 +74,24 @@ export default {
       const m = e.data; if (!m) return;
       if (m.type === 'snapReady'){ snapReady = true; if (photoOn) sendExample(); }
       else if (m.type === 'snapState' && m.w){ snapW = m.w; snapH = m.h; }
+      else if (m.type === 'snapExReady' && photoOn && m.token === token && !photoShown){   // 새 사진이 다 준비된 뒤에야 보인다
+        photoShown = true; clearTimeout(readyTimer); spin = (-78 + Math.random() * 12) * Math.PI / 180; timer = setTimeout(showNext, 4500); }
     };
     addEventListener('message', onSnapMsg);
     const showPhoto = () => {
       clearTags(); clearTimeout(burstTimer); cur = null; st.show(new THREE.Group(), { ...BIG, sway: false, minDistance: 0.9 });
-      ensureSnap(); photoOn = true; spin = (-60 + Math.random() * 80) * Math.PI / 180; sendExample();   // 송이다발처럼 -60°~+20° 에서 출발해 계속 돈다
-      timer = setTimeout(showNext, 6500);
+      ensureSnap(); photoOn = true; photoShown = false; token++; sendExample();
+      readyTimer = setTimeout(() => { if (!photoShown){ photoOn = false; showNext(); } }, 6000);   // 사진이 안 뜨면 건너뜀
     };
     const offSnap = st.onFrame((dt, tm) => {
-      sparkle.step(tm, photoOn);
+      sparkle.step(tm, photoOn && photoShown);
       if (!snapWrap) return;
-      photoK = photoOn ? 1 : 0;   // 밝기 변화(서서히 나타남) 없이 송이다발처럼 바로 바뀐다
+      photoK = photoOn && photoShown ? 1 : 0;   // 밝기 변화(서서히 나타남) 없이 송이다발처럼 바로 바뀐다
       spin += dt * 0.35;   // 꽃다발과 같은 속도로 계속 돈다
-      const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, top = r.height * 0.12, avail = Math.max(160, r.height - sh - top - 10);
-      fitK = Math.min(avail / snapH, (r.width - 40) / snapW) * 0.95;
-      snapWrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(avail)}px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;perspective:1000px;visibility:${photoOn ? 'visible' : 'hidden'};`;
-      snapBox.style.cssText = `position:relative;width:${snapW}px;height:${snapH}px;flex:0 0 auto;transform-style:preserve-3d;transform:translateY(${Math.sin(tm * 1.5) * 6}px) scale(${fitK}) rotateY(${spin}rad);`;   // 둥둥 뜨며 계속 돈다
+      const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, top = r.height * 0.15, want = (r.height - sh - top) * 1.35;   // 하단바 뒤로 아래쪽이 숨도록 크게
+      fitK = Math.min(want / snapH, (r.width - 40) / snapW);
+      snapWrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(r.height - top)}px;display:flex;align-items:flex-start;justify-content:center;pointer-events:none;z-index:1;perspective:1000px;visibility:${photoOn && photoShown ? 'visible' : 'hidden'};`;
+      snapBox.style.cssText = `position:relative;width:${snapW}px;height:${snapH}px;flex:0 0 auto;transform-style:preserve-3d;transform-origin:50% 0;transform:scale(${fitK}) rotateY(${spin}rad);`;   // 둥둥 뜨지 않고 제자리에서 돈다
       snapFrame.style.cssText = `width:${snapW}px;height:${snapH}px;border:0;background:transparent;display:block;pointer-events:none;position:absolute;left:0;top:0;backface-visibility:hidden;`;
     });
 

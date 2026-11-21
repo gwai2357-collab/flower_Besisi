@@ -2243,6 +2243,8 @@ if (HOST){
     buildCuts(ex.poses.map(id => POSE_POOL.find(p => p.id === id)).filter(Boolean));
     cuts.forEach(c => { c.quiet = true; c.shot = true; c.t0 = now + 0.05 + Math.random()*0.5; });   // 조용히 바로 움직이고(어둡게·카운트다운·반짝 없이) 마지막 자세에서 멈춤
     dirty = 3; hostPost();
+    // 첫 화면이 그려지고 크기가 정해진 뒤에야 본 앱이 사진을 보여 준다(이전 사진·중간 모습이 스쳐 보이지 않게)
+    let fr = 0; const done = () => { if (++fr < 4) requestAnimationFrame(done); else { hostPost(); parent.postMessage({ type: 'snapExReady', token: ex.__token }, '*'); } }; requestAnimationFrame(done);
   }
   addEventListener('message', e => {
     const m = e.data; if (m && m.type === 'snapCmd' && m.name === 'example'){ loadExample(m.ex).catch(err => console.warn('스냅 예시 실패', err)); return; }
