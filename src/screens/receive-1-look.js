@@ -45,8 +45,9 @@ export default {
     // 캐릭터가 왼쪽으로 빠지는 연출 (처음 들어올 때만)
     let ch = null;
     if (!rx.cardRead){
-      ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, deco: decoFor(d), single: d.mode === 'single' }); ch.position.set(-0.1, 0, 0.9); ch.scale.setScalar(1.0); scene.add(ch);
-      const t0 = performance.now(); const off0 = st.onFrame(() => { const k = Math.min(1, (performance.now() - t0) / 1600); ch.position.x = -0.1 - 2.2 * k * k; if (k >= 1){ scene.remove(ch); off0(); } });
+      // 꽃다발은 장면에 놓였으니 캐릭터는 꽃 없이 손을 흔들며 인사하고 나간다
+      ch = charObj({ ...d.from.look, pose: 4, hold: 0 }, null); ch.userData.F.visible = false; ch.position.set(-0.1, 0, 0.9); ch.scale.setScalar(1.0); scene.add(ch);
+      const t0 = performance.now(); const off0 = st.onFrame(() => { const e = (performance.now() - t0) / 1000, k = Math.max(0, Math.min(1, (e - 1.0) / 1.6)); ch.position.x = -0.1 - 2.2 * k * k; if (k >= 1){ scene.remove(ch); off0(); } });   // 1초 동안 인사, 이어서 왼쪽으로 퇴장
     }
     const HOME = { target: [0.1, 0.46, 0], camera: [0.15, 0.82, 2.15] };
     st.show(scene, { ...HOME, sway: false, minDistance: 0.5 }); st.setGroundShadow(true);
