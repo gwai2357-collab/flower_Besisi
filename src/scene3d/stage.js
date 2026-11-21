@@ -109,7 +109,7 @@ export function createStage(host, opts = {}){
   canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; downT = performance.now(); });
   canvas.addEventListener('pointerup', e => {
     if (!downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null;
-    if (moved < 8 && performance.now() - downT < 350) for (const h of tapHandlers) h(e);   // 짧은 터치만 탭(길게 눌러 끄는 건 제외)
+    if (moved < 8 && performance.now() - downT < 350) for (const h of [...tapHandlers]) h(e);   // 복사본으로 돌린다: 이 탭이 화면을 바꾸면(예: 캐릭터를 눌러 다른 화면으로) 새 화면이 등록한 핸들러가 같은 탭을 또 받아 하단바가 내려가 있었다   // 짧은 터치만 탭(길게 눌러 끄는 건 제외)
   });
 
   const api = {
