@@ -4,7 +4,7 @@
 import { sfx } from '../sound.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout } from './_kit.js';
+import { layout, undoIcon } from './_kit.js';
 import { charObj, CHAR_CAM, DEFAULT_LOOK } from '../scene3d/previews.js';
 import { newSpec, randomSpec, mountCharacterOptions, SIX, NAMES, TAB_NAMES, getCharacterTab, setCharacterTab } from '../scene3d/characters.js';
 import { state, update, setNickname } from '../state.js';
@@ -70,7 +70,7 @@ export default {
     // 되돌리기: 캐릭터를 바꿀 때마다 이전 모습을 쌓아 둠 (패널 바로 위 왼쪽, 패널과 함께 움직임)
     const hist = [];
     const snap = () => { hist.push(JSON.stringify(state.character.look)); undo.disabled = false; };
-    const undo = el('button', { class: 'btn undo-float', 'aria-label': t('common.undo'), disabled: true, onclick: () => { const h = hist.pop(); if (h == null) return; update(s => { s.character.look = JSON.parse(h); s.character.confirmed = false; }); undo.disabled = !hist.length; change(); } }, '↶');
+    const undo = el('button', { class: 'btn undo-float', 'aria-label': t('common.undo'), disabled: true, onclick: () => { const h = hist.pop(); if (h == null) return; update(s => { s.character.look = JSON.parse(h); s.character.confirmed = false; }); undo.disabled = !hist.length; change(); } }, undoIcon());
     undo.dataset.gap = '-1';   // 책갈피처럼 패널 윗선에 딱 붙임(1px 겹쳐서 틈이 안 보이게)
     L.float(undo);
     // 아래 큰 버튼 둘: nextBtn(소품 탭이 아닐 때만) = 확정 전 '계속 꾸미기' / 확정 후 '꽃 보내러 가기', sendBtn(소품 탭에서만) = 처음부터 '꽃 보내러 가기'

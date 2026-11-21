@@ -19,8 +19,7 @@ if (embed) document.body.classList.add('storyboard-embed');
 
 const app = document.getElementById('app');
 const topbar = el('div', { class: 'topbar' });
-const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => back() });   // 글자 없이 픽셀 화살표 아이콘(SVG: 기기마다 글꼴이 달라도 같은 모양)
-backBtn.innerHTML = '<svg viewBox="0 0 10 12" width="20" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v2H5zM3 2h2v2H3zM1 4h2v2H1zM0 5h10v2H0zM1 6h2v2H1zM3 8h2v2H3zM5 10h2v2H5z"/></svg>';
+const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => back() }, '뒤로');   // 검정 삼각형(CSS) + 뒤로
 // 설정: 톱니 버튼 하나. 누르면 효과음·BGM·VR 아이콘이 구름 안에서 왼쪽으로 주르륵 펼쳐진다. 이번 시안엔 자리만, BGM 기본 꺼짐.
 const iconCloud = el('div', { class: 'iconcloud' });
 // 설정 아이콘: 로고처럼 네모 픽셀로 만든 흰 기호(12×12 칸). 켜짐=또렷, 꺼짐=흐림

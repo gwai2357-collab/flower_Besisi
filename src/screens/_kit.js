@@ -64,6 +64,11 @@ export function layout(ctx, bubbleText){
   };
 }
 
+// 되돌리기 아이콘(네모 픽셀로 그린 ↶). 글자 대신 쓴다: undoIcon() → 버튼 안에 넣을 SVG 노드
+const UNDO_ROWS = ['..1.........', '.111........', '11111111111.', '.111......11', '..1.......11', '..........11', '.........11.', '...11111111.', '....1111....'];
+export const undoIcon = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 9'); s.setAttribute('width', '22'); s.setAttribute('height', '17'); s.setAttribute('shape-rendering', 'crispEdges'); s.setAttribute('fill', 'currentColor'); s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', UNDO_ROWS.map((r, y) => [...r].map((v, x) => v === '1' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')); s.append(p); return s; };
+
 // 동그란 픽셀 − 버튼(다른 아이콘처럼 네모 픽셀로 그린 원): 안은 흰색, 윤곽·막대는 먹색
 const MINUS_SVG = '<svg viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M4 0h4l4 4v4l-4 4H4L0 8V4z"/><path fill="currentColor" fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path fill="currentColor" d="M3 5h6v2H3z"/></svg>';
 // '확정하시겠습니까? 예 아니오' 구름 팝업(캐릭터 꾸미기와 같은 모양): anchor 버튼 위에 작은 말풍선이 뜨고, 예를 누르면 onYes. 반환: 닫기 함수

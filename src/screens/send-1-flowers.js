@@ -2,7 +2,7 @@
 import { sfx } from '../sound.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout, chip, askConfirm } from './_kit.js';
+import { layout, chip, askConfirm, undoIcon } from './_kit.js';
 import { bouquetObj, BOUQUET_CAM } from '../scene3d/previews.js';
 import { CATALOG, byId, MAX_ITEMS, SINGLE_TOTAL, SINGLE_FLOWERS, openToday, isOpen } from '../data/flowers.js';
 import { state, update, subscribe, addFlower, clearFlowers, shuffleFlowers, setSuggested } from '../state.js';
@@ -25,7 +25,7 @@ export default {
       ctx.stage.show(obj, { ...BOUQUET_CAM, camera: [0.2, 0.72, 1.95], keepCamera: !first, fitable: true, minDistance: 0.7 }); first = false;   // 드래그·핀치줌으로 확대 가능. 패널을 내리면 fit으로 커짐
     };
     // 되돌리기 (말풍선 옆)
-    const undo = el('button', { class: 'btn undo-float', 'aria-label': t('common.undo'), disabled: true, onclick: () => { const h = hist.pop(); if (h == null) return; update(s => { s.items = JSON.parse(h); }); undo.disabled = !hist.length; } }, '↶');
+    const undo = el('button', { class: 'btn undo-float', 'aria-label': t('common.undo'), disabled: true, onclick: () => { const h = hist.pop(); if (h == null) return; update(s => { s.items = JSON.parse(h); }); undo.disabled = !hist.length; } }, undoIcon());
     undo.dataset.gap = '-1';   // 패널 윗선에 붙여서(책갈피처럼)
     L.float(undo);   // 패널 바로 위 왼쪽 (패널과 함께 움직임)
 
@@ -34,7 +34,7 @@ export default {
       el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
       el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { const fl = s.items.filter(i => byId[i.flower].tab !== 'foliage').slice(0, SINGLE_FLOWERS), fo = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_TOTAL - fl.length); s.items = [...fl, ...fo]; }); } }, t('send.flowers.suggest')));
     const tabBar = el('div', { class: 'tabs' });
-    const list = el('div', { class: 'chips' });
+    const list = el('div', { class: 'chips flowerchips' });
     const counter = el('span', { class: 'count' });
 
     // 가장 최근에 꽂은 그 꽃 한 송이를 뺀다(− 버튼)
