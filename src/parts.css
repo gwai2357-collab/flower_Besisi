@@ -395,3 +395,5 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .btn.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
 .infoicon { border: 0; background: none; padding: 0; color: var(--muted); display: inline-grid; place-items: center; }
 .infoicon svg { display: block; }
+
+.relask { font-size: calc(13px * var(--fs)); margin: 10px 0 2px; color: var(--ink); }

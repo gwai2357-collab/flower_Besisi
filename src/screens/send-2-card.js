@@ -4,7 +4,7 @@ import { PS1_DEFAULT } from '../scene3d/stage.js';
 import { el, toast } from '../ui.js';
 import { sfx } from '../sound.js';
 import { t } from '../strings.js';
-import { layout, pixIcon, INFO_SVG } from './_kit.js';
+import { layout, pixIcon, undoIcon, INFO_SVG } from './_kit.js';
 import { parcelObj } from '../scene3d/previews.js';
 import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { CARD_TIPS } from '../data/card-tips.js';
@@ -47,21 +47,27 @@ export default {
 
     // ---- 입력 칸(글자) / 펜(그림) ----
     const ta = el('textarea', { maxlength: 300, placeholder: t('send.card.textPh'), style: { position: 'absolute', inset: 0, width: '100%', height: '100%', resize: 'none', border: 0, outline: 'none', padding: '9% 10%', background: 'var(--paper)', color: '#4a3a30', fontFamily: 'var(--font-letter)', lineHeight: 1.8, pointerEvents: 'auto' }, hidden: true,
-      oninput: e => { update(s => { s.letter.text = e.target.value; }); count.textContent = t('send.card.limit', { n: e.target.value.length }); refresh(); } });
+      oninput: e => { update(s => { s.letter.text = e.target.value; }); count.textContent = t('send.card.limit', { n: e.target.value.length }); refresh(); syncUndo(); } });
     ta.value = lt.text;
     const pen = el('canvas', { width: 512, height: 708, hidden: true, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'auto', touchAction: 'none' } });
     const cx = pen.getContext('2d'); cx.lineWidth = 7; cx.lineCap = 'round'; cx.strokeStyle = '#4a3a30';
     if (img) cx.drawImage(img, 0, 0, 512, 708);
     let down = false;
     const pos = e => { const r = pen.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * pen.width, (e.clientY - r.top) / r.height * pen.height]; };
-    pen.addEventListener('pointerdown', e => { down = true; pen.setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pos(e)); });
+    pen.addEventListener('pointerdown', e => { hist.push({ text: lt.text, drawing: lt.drawing }); syncUndo(); down = true; pen.setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pos(e)); });
     pen.addEventListener('pointermove', e => { if (down){ cx.lineTo(...pos(e)); cx.stroke(); } });
     pen.addEventListener('pointerup', () => { down = false; const url = pen.toDataURL(); update(s => { s.letter.drawing = url; }); img = new Image(); img.onload = refresh; img.src = url; });
     const chipsBox = el('div', { class: 'paper-chips' });
     over.append(ta, pen, chipsBox);
-    const clearBtn = el('button', { class: 'btn', hidden: true, style: { position: 'absolute', right: '4%', top: '3%', pointerEvents: 'auto', padding: '3px 8px' }, onclick: () => { cx.clearRect(0, 0, 512, 708); img = null; update(s => { s.letter.drawing = null; }); } }, '지우기');
+    const clearBtn = el('button', { class: 'btn', hidden: true, style: { position: 'absolute', right: '4%', top: '3%', pointerEvents: 'auto', padding: '3px 8px' }, onclick: () => { hist.push({ text: lt.text, drawing: lt.drawing }); syncUndo(); cx.clearRect(0, 0, 512, 708); img = null; update(s => { s.letter.drawing = null; }); } }, '지우기');
     over.append(clearBtn);
-    const mode = m => { penMode = m === 'pen'; if (typeof doneBtn !== 'undefined') doneBtn.hidden = !m; ta.hidden = m !== 'text'; pen.hidden = m !== 'pen'; clearBtn.hidden = m !== 'pen'; over.style.pointerEvents = m ? 'auto' : 'none'; L.bubbleEl.style.visibility = m ? 'hidden' : ''; if (m === 'text') ta.focus(); refresh(); };
+    // ---- 되돌리기: 글쓰기는 한 번 쓴 것(몇 글자든)이 한 묶음, 그림은 한 획씩. 보이스메모는 포함하지 않음
+    const hist = []; let textStart = null;
+    const mode = m => {
+      const wasText = !ta.hidden;
+      if (wasText && m !== 'text' && textStart !== null && lt.text !== textStart) hist.push({ text: textStart, drawing: lt.drawing });   // 글쓰기를 마치면 그 한 번을 한 묶음으로
+      textStart = m === 'text' ? (wasText ? textStart : lt.text) : null; syncUndo();
+      penMode = m === 'pen'; if (typeof doneBtn !== 'undefined') doneBtn.hidden = !m; ta.hidden = m !== 'text'; pen.hidden = m !== 'pen'; clearBtn.hidden = m !== 'pen'; over.style.pointerEvents = m ? 'auto' : 'none'; L.bubbleEl.style.visibility = m ? 'hidden' : ''; if (m === 'text') ta.focus(); refresh(); };
     const count = el('span', { class: 'count' }, t('send.card.limit', { n: lt.text.length }));
     const off3 = st.onTap(e => { if (st.pick(e, [letter.group])) mode(ta.hidden ? 'text' : null); });   // 종이를 누르면 쓰기
 
@@ -77,11 +83,12 @@ export default {
     const MAXV = 15, NB = 36, fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
     const wave = el('canvas', { width: NB * 6, height: 28, class: 'vwave' }), vtime = el('span', { class: 'vtime' }, '0:00'), recDot = el('i', { class: 'recdot' });
     const reBtn = el('button', { class: 'btn', onclick: () => { stopAll(); startRec(); } }, '↻ 다시 녹음');
-    const voiceBar = el('div', { class: 'voicebar', hidden: vstate === 'idle' }, recDot, wave, vtime, reBtn);
+    const delBtn = el('button', { class: 'btn', onclick: () => { sfx.play('undo'); stopAll(); vstate = 'idle'; vbars = []; vsec = 0; update(x => { x.letter.voice = false; x.letter.voiceLen = 0; x.letter.voiceBars = []; }); vtime.textContent = '0:00'; paintMic(); } }, '녹음 지우기');   // 녹음을 없애고 처음(마이크) 상태로
+    const voiceBar = el('div', { class: 'voicebar', hidden: vstate === 'idle' }, recDot, wave, vtime, reBtn, delBtn);
     const micBtn = el('button', { class: 'btn', 'aria-label': t('send.card.tools.mic'), onclick: () => { sfx.play('tab'); if (vstate === 'idle') startRec(); else if (vstate === 'rec') stopRec(); else if (vstate === 'ready') startPlay(); else stopPlay(); } });
     const paintMic = () => {   // 마이크 / 정지 사각형 / 재생 삼각형(네모 픽셀 느낌의 CSS 모양)
       micBtn.replaceChildren(vstate === 'idle' ? pixIcon('mic') : vstate === 'ready' ? el('i', { class: 'vi play' }) : el('i', { class: 'vi stop' }));
-      voiceBar.hidden = vstate === 'idle'; reBtn.hidden = vstate !== 'ready'; recDot.style.visibility = vstate === 'rec' ? 'visible' : 'hidden';
+      voiceBar.hidden = vstate === 'idle'; reBtn.hidden = delBtn.hidden = vstate !== 'ready'; recDot.style.visibility = vstate === 'rec' ? 'visible' : 'hidden';
     };
     const drawWave = prog => {   // 가운데 선 기준 위아래로 뻗는 막대. 재생 중에는 지나간 만큼 진하게
       const x = wave.getContext('2d'); x.clearRect(0, 0, wave.width, wave.height);
@@ -104,6 +111,20 @@ export default {
     };
     const stopPlay = () => { stopAll(); vstate = 'ready'; vtime.textContent = fmt(vsec); paintMic(); drawWave(1); };
     paintMic(); if (vstate === 'ready'){ vtime.textContent = fmt(vsec); drawWave(1); }
+    const undoBtn = el('button', { class: 'btn undo-float', 'aria-label': t('common.undo'), disabled: true, onclick: () => doUndo() }); undoBtn.append(undoIcon()); undoBtn.dataset.gap = '-1'; L.float(undoBtn);
+    function syncUndo(){ undoBtn.disabled = !hist.length && !(textStart !== null && lt.text !== textStart); }
+    function applySnap(s2){
+      update(x => { x.letter.text = s2.text; x.letter.drawing = s2.drawing; }); ta.value = s2.text; count.textContent = t('send.card.limit', { n: s2.text.length });
+      cx.clearRect(0, 0, 512, 708); img = null;
+      if (s2.drawing){ const im = new Image(); im.onload = () => { cx.drawImage(im, 0, 0, 512, 708); img = im; refresh(); }; im.src = s2.drawing; }
+      refresh();
+    }
+    function doUndo(){
+      sfx.play('undo');
+      if (textStart !== null && lt.text !== textStart) applySnap({ text: textStart, drawing: lt.drawing });   // 지금 쓰는 중이면 이번 글쓰기 전체를 취소
+      else { const s2 = hist.pop(); if (s2) applySnap(s2); }
+      syncUndo();
+    }
     // 체크: 글쓰기·그림 그리기에서 빠져나와 3D 편지지(디더링)로 돌아간다
     const doneBtn = el('button', { class: 'btn primary', hidden: true, 'aria-label': '완료', onclick: () => mode(null) }); doneBtn.append(pixIcon('check'));
     const tools = el('div', { class: 'row wrap' },
@@ -123,6 +144,7 @@ export default {
     const giftInfo = el('button', { class: 'infoicon', 'aria-label': '안내', onclick: () => { sfx.play('snapTick'); toast('카카오톡 선물코드, 링크 등을 함께 전달할 수 있어요', 3400); } }); giftInfo.innerHTML = INFO_SVG;
     const sheet = L.addSheet([tools, voiceBar,
       el('div', { class: 'row', style: { marginTop: '8px' } }, el('b', {}, t('send.card.to')), to),
+      el('div', { class: 'relask' }, '나에게 이 사람은....'),   // 친구·연인 선택 위 문구
       rel,   // 친구·연인 선택은 선물 질문 위로
       el('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 0' } }, el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px' } }, t('send.card.giftAsk'), giftInfo), el('div', { class: 'row' }, yes, no)),
       giftBox], { tapCollapse: false });   // 종이를 누르면 글쓰기가 열리므로 3D 탭으로는 패널을 내리지 않음(손잡이 누르기·드래그로만)
