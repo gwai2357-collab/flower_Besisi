@@ -6,7 +6,7 @@ import { sfx } from '../sound.js';
 import { GIFTS } from '../data/gifts.js';
 import { state, update } from '../state.js';
 
-export function giftSection(onDone, { onKind } = {}){   // onKind(id): 선물 종류를 누를 때마다 부름(위 화면에 그 선물을 보여 주는 데 씀)
+export function giftSection(onDone, { onKind, noConfirm = false } = {}){   // noConfirm: 이 영역 안의 확정 버튼을 만들지 않음(카드 화면은 하단의 확정 버튼 하나만 쓴다)   // onKind(id): 선물 종류를 누를 때마다 부름(위 화면에 그 선물을 보여 주는 데 씀)
   const g = state.gift, list = el('div', { class: 'chips' });   // state.gift.kind는 선물 템플릿 id
   const mysteryIn = el('input', { class: 'field', maxlength: 14, placeholder: t('send.gift.mysteryPh'), value: g.mystery, oninput: e => update(s => { s.gift.mystery = e.target.value; }) });
   const mysteryRow = el('div', { class: 'kv', hidden: !GIFTS.find(x => x.id === g.kind)?.mystery }, el('span', {}, t('send.gift.mysteryName')), mysteryIn);
@@ -22,5 +22,5 @@ export function giftSection(onDone, { onKind } = {}){   // onKind(id): 선물 �
     el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.gift.code')), code, paste),
     el('h2', { style: { marginTop: '12px', display: 'flex', alignItems: 'center', gap: '6px' } }, t('send.gift.kind'), kindInfo), list, mysteryRow,
     el('p', { class: 'note' }, '• ' + t('send.gift.note1')), el('p', { class: 'note', style: { marginTop: '2px' } }, '• ' + t('send.gift.note2')),
-    el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: onDone }, t('send.gift.confirm')));
+    noConfirm ? null : el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: onDone }, t('send.gift.confirm')));
 }

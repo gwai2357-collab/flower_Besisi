@@ -147,7 +147,7 @@ export default {
       confirmBtn);
     const to = el('input', { autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'data-lpignore': 'true', 'data-form-type': 'other', name: 'x-' + Math.random().toString(36).slice(2), class: 'field', placeholder: t('send.card.toPh'), value: lt.to, oninput: e => { update(s => { s.letter.to = e.target.value; }); refresh(); } });
     const rel = el('div', { class: 'tabs' }, ...['friend', 'love'].map(k => el('button', { class: lt.relation === k ? 'on' : '', onclick: e => { update(s => { s.letter.relation = k; }); [...rel.children].forEach(b => b.classList.toggle('on', b === e.target)); } }, t('send.card.relation.' + k))));
-    const giftBox = el('div', { hidden: true, style: { marginTop: '10px', animation: 'fade .35s' } }, giftSection(() => ctx.go('send-3-character'), { onKind: showGift }));
+    const giftBox = el('div', { hidden: true, style: { marginTop: '10px', animation: 'fade .35s' } }, giftSection(() => ctx.go('send-3-character'), { onKind: showGift, noConfirm: true }));
     const sel = on => { yes.classList.toggle('primary', on === true); no.classList.toggle('primary', on === false); };   // 평소엔 둘 다 흰색, 고른 쪽은 검정
     const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); dockConfirm(); giftBox.hidden = false; sel(true); sheet.classList.add('tall'); } }, pixIcon('check', 18));
     const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); dockConfirm(); giftBox.hidden = true; sel(false); restoreLetter(); } }, pixIcon('x', 18));
