@@ -74,7 +74,8 @@ export default {
     undo.dataset.gap = '-1';   // 책갈피처럼 패널 윗선에 딱 붙임(1px 겹쳐서 틈이 안 보이게)
     L.float(undo);
     // 아래 큰 버튼 둘: nextBtn(소품 탭이 아닐 때만) = 확정 전 '계속 꾸미기' / 확정 후 '꽃 보내러 가기', sendBtn(소품 탭에서만) = 처음부터 '꽃 보내러 가기'
-    const goSend = () => { update(s => { s.character.confirmed = true; }); ctx.go('send-4-share'); };   // 지금 고른 포즈(state.character.look.pose)가 그대로 최종 포즈로 저장된다
+    // 받기의 '감사 스냅 찍기'에서 캐릭터를 꾸미러 왔다면 보내기 화면이 아니라 스냅으로 돌아간다(state.afterChar)
+    const goSend = () => { const to = state.afterChar || 'send-4-share'; update(s => { s.character.confirmed = true; s.afterChar = null; }); ctx.go(to); };   // 지금 고른 포즈(state.character.look.pose)가 그대로 최종 포즈로 저장된다
     const bigStyle = { width: '100%', marginTop: '10px' };
     // 패널 안에서 꾸미기 탭 막대가 맨 위에 오도록 스크롤(= 지금 카테고리의 맨 위)
     const toCategoryTop = () => { const top = sheetEl.scrollTop + opts.getBoundingClientRect().top - sheetEl.getBoundingClientRect().top - 6; sheetEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); };
@@ -111,11 +112,11 @@ export default {
       toCategoryTop();   // 다음 카테고리의 맨 위(탭 막대)로
     } }, t('send.character.cont'));
     // 확정하지 않고 소품까지 와서 누르면 먼저 '확정하시겠습니까?'를 묻고, 예면 확정하고 넘어간다(이미 확정했으면 바로 넘어감)
-    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => (state.character.confirmed ? goSend() : askConfirm(sendBtn, goSend)) }, t('send.character.go'));
+    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => (state.character.confirmed ? goSend() : askConfirm(sendBtn, goSend)) }, state.afterChar ? '스냅 찍으러 가기' : t('send.character.go'));
     const syncBtns = () => {
       const last = getCharacterTab() === TAB_NAMES[TAB_NAMES.length - 1];
       sendBtn.style.display = last ? '' : 'none'; nextBtn.style.display = last ? 'none' : '';
-      nextBtn.textContent = state.character.confirmed ? t('send.character.go') : t('send.character.cont');
+      nextBtn.textContent = state.character.confirmed ? (state.afterChar ? '스냅 찍으러 가기' : t('send.character.go')) : t('send.character.cont');
     };
     const confirmBtn = el('button', { class: 'btn primary', onclick: () => askConfirm(confirmBtn, doConfirm) }, t('send.character.confirm'));
     // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 아래 큰 버튼이 '꽃 보내러 가기'로 바뀐다
@@ -133,8 +134,10 @@ export default {
       const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click();
       c.position.y = y0; saving = false;
     };
+    // 로그인하고 캐릭터 저장(자리만: 아직 로그인이 없다). 보내기·받기 어느 쪽에서 와도 같은 화면에 나온다
+    const loginSave = el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, '🔒 로그인하고 캐릭터 저장');
     const sheetEl = L.addSheet([
-      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nickWrap), row, kinds, opts, sendBtn, nextBtn], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true, scrollCompact: false });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
+      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nickWrap), row, kinds, opts, sendBtn, nextBtn, loginSave], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true, scrollCompact: false });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns(); syncNick();
     // 꽃 보내러 갔다 되돌아왔을 때: 포즈까지 포함해 아무것도 바꿀 수 없게(final) 열고 닉네임도 잠근다
     if (state.character.confirmed){ setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]); lockUI(); opts.classList.add('final'); syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight }))); }

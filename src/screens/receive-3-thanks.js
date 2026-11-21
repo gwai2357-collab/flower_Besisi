@@ -81,7 +81,7 @@ export default {
 
     const sheet = L.addSheet([
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => { setMode('single'); update(s => { s.reply = true; }); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')),
-      el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => { state.character.confirmed ? ctx.go('receive-3-1-snap') : ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
+      el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => { if (state.character.confirmed) return ctx.go('receive-3-1-snap'); update(s => { s.afterChar = 'receive-3-1-snap'; }); ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
     Object.assign(sheet.style, { height: 'auto', paddingTop: '10px', paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' });   // 여백을 줄여 패널을 낮추고 꽃을 더 보이게
     return () => { alive = false; clearTimeout(timer); clearTimeout(tagTimer); clearTimeout(burstTimer); for (const tg of tags) tg.el.remove(); tags.clear(); offF(); L.dispose(); };

@@ -154,6 +154,6 @@ export default {
       else if (phase === 'done' && gift) gift.rotation.y += 0.01;
     });
     showKeepIfReady();
-    return () => { st.setGroundShadow(false); if (cardOn && cardClose) cardClose(); off(); off2(); offCam(); backBtn.remove(); L.dispose(); st.controls.enabled = true; };
+    return () => { cardSpark.dispose(); if (giftSpark) giftSpark.dispose(); st.setGroundShadow(false); if (cardOn && cardClose) cardClose(); off(); off2(); offCam(); backBtn.remove(); L.dispose(); st.controls.enabled = true; };
   },
 };
