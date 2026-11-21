@@ -136,6 +136,7 @@ export default {
       warm.add(tg);
     };
     spawnWarm();
+    const dismissWarm = () => { for (const tg of warm) tg.el.dismiss(); warm.clear(); };   // 사진이 사라지면 말풍선도 바로 접힌다
     const followWarm = () => {
       const now = performance.now();
       for (const tg of [...warm]){
@@ -148,6 +149,7 @@ export default {
       const show = photoOn && photoShown;
       if (show !== shownNow){ shownNow = show; if (snapWrap) snapWrap.style.visibility = show ? 'visible' : 'hidden'; }
       sparkle.step(tm, show);
+      if (!show && warm.size) dismissWarm();
       if (!snapWrap || !show) return;   // 안 보이는 동안은 아무것도 하지 않는다
       followWarm();
       spin += dt * 0.35;   // 꽃다발과 같은 속도로 계속 돈다
@@ -159,7 +161,7 @@ export default {
     // ---- 송이다발(꽃 6송이 이하)만 골라 보여 준다
     const showNext = () => {
       if (!alive || !exs.length) return;
-      const wasPhoto = photoOn; if (wasPhoto){ pauseSnap(); } photoOn = false;
+      const wasPhoto = photoOn; if (wasPhoto){ pauseSnap(); dismissWarm(); } photoOn = false;
       if (snapList && snapList.length && (nextPhoto || !snapFrame && Math.random() < 0.4)){ nextPhoto = false; showPhoto(); return; }   // 꽃다발과 사진 사이엔 순서·횟수 규칙 없이 무작위(다음이 사진인지는 꽃다발이 나올 때 미리 정함)
       if (!smalls.length) return;
       if (n >= order.length){ order = smalls.slice().sort(() => Math.random() - 0.5); n = 0; }   // 송이다발(6송이 이하)만 미리 골라 둔 목록에서 한 번에 하나만 만든다
