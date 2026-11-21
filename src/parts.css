@@ -404,3 +404,8 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 @keyframes bangflash { 50% { opacity: 0; } }
 
 .btn.pending { opacity: .45; }
+/* 선물 유무를 체크하지 않고 확정을 누르면: 있어요/없어요 두 버튼이 진회색(다른 검정 버튼 색)으로 짧게 바뀌었다 돌아온다 */
+.btn.pulse::before { animation: btnpulse .55s steps(1, end) 2; }
+.btn.pulse { animation: btnpulsetxt .55s steps(1, end) 2; }
+@keyframes btnpulse { 0%, 100% { } 50% { background: var(--dk50), #3b2b32; } }
+@keyframes btnpulsetxt { 50% { color: #fff; } }

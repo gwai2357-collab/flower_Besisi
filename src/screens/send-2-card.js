@@ -84,7 +84,9 @@ export default {
     // 확정: 선물 질문에 답하기 전에 누르면 질문 쪽으로 자동 스크롤하고 느낌표(!)를 깜빡여 알려 준다
     const bang = el('b', { class: 'bang' }, '!');
     const confirmBtn = el('button', { class: 'btn primary' + (state.gift.answered || state.gift.has ? '' : ' pending'), onclick: () => {   // pending: 선물 유무를 체크하기 전에는 이전처럼 연회색(눌러도 질문으로 안내)
-      if (!state.gift.answered && !state.gift.has){ sfx.play('blocked'); askRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); bang.classList.remove('flash'); void bang.offsetWidth; bang.classList.add('flash'); return; }
+      if (!state.gift.answered && !state.gift.has){ sfx.play('blocked'); askRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); bang.classList.remove('flash'); void bang.offsetWidth; bang.classList.add('flash');
+        for (const b of [yes, no]){ b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); b.addEventListener('animationend', () => b.classList.remove('pulse'), { once: true }); }   // 선물 유무 두 버튼이 진회색으로 짧게 깜빡
+        return; }
       mode(null); state.letterConfirmed = true; ctx.go('send-3-character');
     } }, t('common.confirm'));
     // ---- 보이스메모(화면만, 실제 녹음은 아직): 마이크 → 녹음 중(정지 ■ + 시간 + 흐르는 파형) → 재생 ▶ (+ 다시 녹음)
