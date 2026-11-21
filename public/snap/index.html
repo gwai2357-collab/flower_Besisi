@@ -2031,7 +2031,7 @@ const clock = new THREE.Clock();
 function cellRect(el){ const pr = photo.getBoundingClientRect(), r = el.getBoundingClientRect();
   // 사진이 살짝 기울어 있으므로, 기울기 전 자리(offset)로 계산
   return { x: el.offsetLeft + el.parentElement.offsetLeft, y: el.offsetTop + el.parentElement.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
-let capturing = false;   // GIF 만드는 동안은 시간을 직접 돌린다
+let capturing = false;   // 사진을 한 장씩 캡처하는 동안은 시간을 직접 돌린다
 function tick(){
   const dt = Math.min(0.05, clock.getDelta()); if (capturing){ requestAnimationFrame(tick); return; } now += dt;
   const active = cuts.some(c => now - c.t0 < SHOT + 0.6);
@@ -2236,7 +2236,6 @@ if (HOST){
     else if (m.name === 'reshoot'){ if (reshootLeft > 0){ reshootLeft--; shoot(false, true); } }
     else if (m.name === 'replay'){ cuts.forEach(c => { c.quiet = false; c.t0 = now; }); }
     else if (m.name === 'still'){ stillPng().then(r => parent.postMessage({ type: 'snapStill', id: m.id, ...r }, '*')); }
-    else if (m.name === 'gif'){ makeGif(pg => parent.postMessage({ type: 'snapProg', id: m.id, p: pg }, '*')).then(u8 => parent.postMessage({ type: 'snapGif', id: m.id, buf: u8.buffer }, '*', [u8.buffer])); }
     hostPost();
   });
   hostPost();
@@ -2276,58 +2275,6 @@ function photoCanvas(scale){
     g.save(); g.translate(r.left - pr.left + r.width/2, r.top - pr.top + r.height/2); g.rotate(rot*Math.PI/180); g.drawImage(el.__img, -r.width/2, -r.height/2, r.width, r.height); g.restore();
   });
   return cv;
-}
-// GIF 인코더(고정 256색 3-3-2 + 가벼운 순서 디더). 사진 효과가 원래 PS1 도트 느낌이라 잘 어울린다.
-const BAY = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function toIndexed(img){
-  const { data, width, height } = img, out = new Uint8Array(width*height);
-  for (let y = 0, i = 0; y < height; y++) for (let x = 0; x < width; x++, i++){
-    const t = (BAY[(y & 3)*4 + (x & 3)]/16 - 0.47)*36, o = i*4;
-    const r = Math.max(0, Math.min(255, data[o] + t)), gg = Math.max(0, Math.min(255, data[o+1] + t)), b = Math.max(0, Math.min(255, data[o+2] + t));
-    out[i] = (Math.round(r*7/255) << 5) | (Math.round(gg*7/255) << 2) | Math.round(b*3/255);
-  }
-  return out;
-}
-function lzw(idx){
-  const MIN = 8, CLEAR = 256, EOI = 257; let size = MIN + 1, next = EOI + 1, dict = new Map(); const bytes = []; let cur = 0, bits = 0;
-  const emit = c => { cur |= c << bits; bits += size; while (bits >= 8){ bytes.push(cur & 255); cur >>= 8; bits -= 8; } };
-  emit(CLEAR); let prefix = idx[0];
-  for (let i = 1; i < idx.length; i++){
-    const k = idx[i], key = (prefix << 8) | k, v = dict.get(key);
-    if (v !== undefined){ prefix = v; continue; }
-    emit(prefix);
-    if (next > (1 << size) - 1 && size < 12) size++;
-    if (next < 4096) dict.set(key, next++); else { emit(CLEAR); dict.clear(); size = MIN + 1; next = EOI + 1; }
-    prefix = k;
-  }
-  emit(prefix); emit(EOI); if (bits > 0) bytes.push(cur & 255); return bytes;
-}
-function gifEncode(frames, w, h, delayCs){
-  const o = []; const w16 = v => o.push(v & 255, (v >> 8) & 255);
-  'GIF89a'.split('').forEach(c => o.push(c.charCodeAt(0))); w16(w); w16(h); o.push(0xF7, 0, 0);
-  for (let i = 0; i < 256; i++) o.push(Math.round(((i >> 5) & 7)*255/7), Math.round(((i >> 2) & 7)*255/7), Math.round((i & 3)*255/3));
-  o.push(0x21, 0xFF, 11); 'NETSCAPE2.0'.split('').forEach(c => o.push(c.charCodeAt(0))); o.push(3, 1, 0, 0, 0);   // 반복 재생
-  for (const f of frames){
-    o.push(0x21, 0xF9, 4, 0x08, delayCs & 255, (delayCs >> 8) & 255, 0, 0);   // 프레임 사이 시간, 이전 그림은 지우고 다음 그림
-    o.push(0x2C); w16(0); w16(0); w16(w); w16(h); o.push(0, 8);
-    const d = lzw(toIndexed(f)); for (let i = 0; i < d.length; i += 255){ const part = d.slice(i, i + 255); o.push(part.length, ...part); } o.push(0);
-  }
-  o.push(0x3B); return new Uint8Array(o);
-}
-async function makeGif(onProg){
-  await preloadStickers();
-  capturing = true; const keep = cuts.map(c => [c.t0, c.quiet]), now0 = now; const FPS = 20, N = Math.round((SHOT + 0.7)*FPS), frames = [];
-  cuts.forEach(c => { c.quiet = true; c.t0 = 0; });
-  const SC = 1;
-  for (let i = 0; i < N; i++){
-    now = i/FPS; drawFrame(false); const cv = photoCanvas(SC); frames.push(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height));
-    onProg && onProg(i/N*0.6); if (i % 6 === 0) await new Promise(r => setTimeout(r, 0));
-  }
-  const w = frames[0].width, h = frames[0].height, enc = [];
-  // 마지막 장면은 조금 더 머문다
-  const gif = gifEncode(frames, w, h, 5);
-  now = now0; cuts.forEach((c, i) => { c.t0 = keep[i][0]; c.quiet = keep[i][1]; }); capturing = false; dirty = 3;
-  return gif;
 }
 async function stillPng(){ await preloadStickers(); capturing = true; const now0 = now, keepT = cuts.map(c => c.t0); cuts.forEach(c => { c.t0 = now - 10; c.gKey = null; }); drawFrame(false); /* 움직임이 다 끝난 최종 모습(찰칵 뒤 마지막 자세)으로 그린다 */ const cv = photoCanvas(2); cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; now = now0; dirty = 3; return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height }; }
 

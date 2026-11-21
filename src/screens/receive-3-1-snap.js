@@ -126,7 +126,7 @@ export default {
           chip('꽃다발·선물 함께', { cls: withBq ? 'sel' : '', onclick: () => { withBq = !withBq; draw(); } }),
           el('div', { class: 'swrow', style: { marginTop: 0 } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': '배경 ' + n, onclick: () => { setBg(i); draw(); } })))));
         kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? '만드는 중… (영상 5초)' : '전체 내보내기 (사진 + 5초 영상)'));
-        kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: saveGif }, busy === 'gif' ? `만드는 중… ${Math.round(gifP * 100)}%` : '이미지로 저장 (움직이는 사진 GIF)'));
+        kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: savePhotoOnly }, busy === 'photo' ? '만드는 중… (영상 5초)' : '스냅 사진만 저장 (사진 + 5초 영상)'));
       } else {
         const sec = (label, node) => { kids.push(el('div', { class: 'lbl', style: { margin: '10px 0 4px' } }, label)); kids.push(node); };
         const setK = (k, v) => cmd('set', { k, v });
@@ -152,7 +152,7 @@ export default {
     addEventListener('message', onMsg);
 
     // ---------- 내보내기 ----------
-    let busy = '', gifP = 0, reqId = 0; const waits = new Map();
+    let busy = '', reqId = 0; const waits = new Map();
     const ask = (name, extra = {}) => new Promise(res => { const id = ++reqId; waits.set(id, res); cmd(name, { id, ...extra }); });
     const flash = () => { const f = el('div', { class: 'snap-flash' }); ctx.root.append(f); setTimeout(() => f.remove(), 600); };   // 사진 찍는 것처럼 순간 반짝
     const enterTab = k => {
@@ -175,16 +175,17 @@ export default {
       const fs = Math.round(H * 0.026); g2.font = `${fs}px DOSSaemmul, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillStyle = '#fff'; g2.shadowColor = 'rgba(0,0,0,.5)'; g2.shadowBlur = fs * 0.3; g2.fillText(PROMO_HANDLE, W / 2, H - fs * 2);   // 홍보용 계정(자동)
       g2.shadowBlur = 0;
     };
-    const recordVideo = async () => {
+    // 5초 영상: draw(g2, W, H, 사진 캔버스) 가 매 프레임 그린다
+    const recordVideo = async (W, H, draw2, name) => {
       if (!window.MediaRecorder){ toast('이 브라우저는 영상 저장을 지원하지 않아요'); return; }
       const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'], mime = types.find(x => MediaRecorder.isTypeSupported(x)) || '';
-      const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d');
+      W -= W % 2; H -= H % 2; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d');
       const rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : {}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
       const fw = frame.contentWindow, stopped = new Promise(r => { rec.onstop = r; }); await fw.__snap.recStart();
       rec.start(200); const t0 = performance.now();
-      await new Promise(res => { const loop = () => { const ph = fw.__snapLatest; if (ph) compose(g2, W, H, ph); if (performance.now() - t0 < 5000) requestAnimationFrame(loop); else res(); }; loop(); });
+      await new Promise(res => { const loop = () => { const ph = fw.__snapLatest; if (ph) draw2(g2, W, H, ph); if (performance.now() - t0 < 5000) requestAnimationFrame(loop); else res(); }; loop(); });
       rec.stop(); fw.__snap.recStop(); await stopped;
-      const blob = new Blob(chunks, { type: mime || 'video/webm' }); await saveBlob(blob, `꽃망울-감사스냅.${(mime || 'webm').includes('mp4') ? 'mp4' : 'webm'}`);
+      const blob = new Blob(chunks, { type: mime || 'video/webm' }); await saveBlob(blob, `${name}.${(mime || 'webm').includes('mp4') ? 'mp4' : 'webm'}`);
     };
     // 전체 내보내기: 9:16 사진(최종 결과물) 한 장 + 5초 영상. 로고는 오른쪽으로 조금 옮겨서 찍는다
     const saveFull = async () => {
@@ -197,23 +198,25 @@ export default {
         const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; compose(cv.getContext('2d'), 1080, 1920, img);
         await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), '꽃망울-감사스냅.png');
         toast('사진을 저장했어요. 이어서 5초 영상을 만들어요');
-        await recordVideo(); toast('영상을 저장했어요');
+        await recordVideo(720, 1280, compose, '꽃망울-감사스냅'); toast('영상을 저장했어요');
       } catch (e) { console.error(e); toast('내보내기에 실패했어요'); }
       if (lg) lg.style.transform = lgPrev; st.setInset(prevInset);
       busy = ''; draw();
     };
-    const saveGif = async () => {
-      if (busy) return; busy = 'gif'; gifP = 0; draw();
+    // 스냅 사진만 저장: 최종 결과물 PNG + 사진이 움직이는 5초 영상
+    const savePhotoOnly = async () => {
+      if (busy) return; busy = 'photo'; draw();
       try {
-        const buf = await ask('gif');
-        await saveBlob(new Blob([buf], { type: 'image/gif' }), '꽃망울-감사스냅.gif'); toast('GIF를 저장했어요');
-      } catch (e) { console.error(e); toast('GIF를 만들지 못했어요'); }
+        const still = await ask('still'), img = await loadImg(still.url), cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; cv.getContext('2d').drawImage(img, 0, 0);
+        await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), '꽃망울-스냅사진.png');
+        toast('사진을 저장했어요. 이어서 5초 영상을 만들어요');
+        await recordVideo(img.width, img.height, (g2, W, H, ph) => { g2.drawImage(ph, 0, 0, W, H); }, '꽃망울-스냅사진'); toast('영상을 저장했어요');
+      } catch (e) { console.error(e); toast('저장에 실패했어요'); }
       busy = ''; draw();
     };
     const onMsg2 = e => {
       const m = e.data; if (!m) return;
-      if (m.type === 'snapStill' || m.type === 'snapGif'){ const r = waits.get(m.id); if (r){ waits.delete(m.id); r(m.type === 'snapGif' ? m.buf : m); } }
-      else if (m.type === 'snapProg'){ gifP = m.p; if (busy === 'gif') draw(); }
+      if (m.type === 'snapStill'){ const r = waits.get(m.id); if (r){ waits.delete(m.id); r(m); } }
     };
     addEventListener('message', onMsg2);
 
