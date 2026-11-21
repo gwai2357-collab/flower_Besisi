@@ -142,7 +142,7 @@ export default {
     const closeInfo = () => {};
     const infoBtn = el('button', { 'aria-label': '안내', style: { width: '30px', height: '30px', padding: 0, border: 0, background: 'none', color: 'var(--muted)', display: 'grid', placeItems: 'center' }, onclick: () => { sfx.play('snapTick'); toast('회원가입 시 최대 40인까지 동시 모집 가능해요', 3200); } });
     infoBtn.innerHTML = '<svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/></svg>';
-    const to = el('input', { class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
+    const to = el('input', { autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'data-lpignore': 'true', 'data-form-type': 'other', name: 'x-' + Math.random().toString(36).slice(2), class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
     L.addSheet([
       el('div', { class: 'row', style: { marginBottom: '8px' } }, el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => step(-1) }, '◀'), cap, el('button', { class: 'btn', 'aria-label': 'next', onclick: () => step(1) }, '▶'),
         el('button', { class: 'btn', onclick: () => setFocus(-1) }, '전체')),

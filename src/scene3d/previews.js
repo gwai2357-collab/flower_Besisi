@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { renderBouquet, rollItem } from './bouquet-v0.js';
 import { makeParcel } from './parcel.js';
 import { makeCharacter, newSpec } from './characters.js';
+import { makeGiftObject } from './gifts.js';
 import { byId, fillCatalog } from '../data/flowers.js';
 import * as FC from '../flower/flower-core.js';
 import { initFlowerBouquet, renderFlowerBouquet, FLOWER_Y } from '../flower/bouquet-build.js';
@@ -46,6 +47,14 @@ let ensured = null;
 export function ensureFlower(){
   return ensured || (ensured = (async () => { const base = await findFlowerBase(); await initFlowerBouquet(base); fillCatalog(await FC.loadSpecies(base + 'species/')); })());
 }
+// 선물 종류 미리보기: 선물 3D(scene3d/gifts.js, ref/gift-objects-v11.html 에서 옮긴 25종)를 키 0.55 로 맞춰 바닥을 y=0 에 놓는다
+export function giftObj(id, variant = 0){
+  const g = makeGiftObject(id, variant), box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3());
+  const k = Math.min(0.34 / (sz.y || 1), 0.6 / (Math.max(sz.x, sz.z) || 1));   // 위 화면은 낮고 넓으므로 키 0.34·폭 0.6 안에 들어오게
+  g.scale.setScalar(k); box.setFromObject(g); const c = box.getCenter(new THREE.Vector3()); g.position.set(-c.x, -box.min.y, -c.z);
+  const w = new THREE.Group(); w.add(g); return w;
+}
+export const GIFT_STAGE = { target: [0, 0.2, 0], camera: [0.2, 0.36, 1.3], sway: false, autoRotate: 3, minDistance: 0.5, y: 0 };   // 자동으로 천천히 도는 장면
 export const CHAR_CAM = { target: [0, 0.5, 0], camera: [0, 0.75, 2.7] };
 
 export function parcelObj(scale = 0.4){ const p = makeParcel(); p.scale.setScalar(scale); return p; }
