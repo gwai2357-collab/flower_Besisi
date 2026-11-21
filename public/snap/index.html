@@ -2061,13 +2061,14 @@ function drawFrame(mark){
   const W = photo.clientWidth, H = photo.clientHeight, bg = new THREE.Color(BGS[ui.bg][1]);
   renderer.setRenderTarget(null); renderer.setScissorTest(false); renderer.setClearColor(0x000000, 0); renderer.clear();
   postMat.uniforms.uFilter.value = ui.filter;
-  for (const c of cuts){ drawCut(c, c.slots.map(s => cellRect(cells[s])), W, H, bg); if (mark) markCells(c, now - c.t0); }
+  for (const c of cuts){ drawCut(c, c.slots.map(s => cellRect(cells[s])), W, H, bg); if (mark) markCells(c, stillCut(c) ? 99 : now - c.t0); }
 }
 // 컷 하나를 주어진 칸 자리(rs)에 그림. 네 컷 띠와 6장 고르기 썸네일이 같이 씀
 const RS = () => EXMODE ? 0.65 : 0.85;   // 컷 그림 해상도 배율(답례 예시는 작게 보여서 낮춤)
 const SETTLE = SHOT + 0.7;               // 이 시간이 지나면 컷의 움직임은 끝난 것
+const stillCut = c => HOST && c.slots && c.slots.includes(3);   // 네 번째 칸 사진은 움직이지 않고 마지막 자세로 고정(가볍게)
 function drawCut(c, rs, W, H, bg){
-    const t = now - c.t0, lt = Math.max(0, t);
+    const t = stillCut(c) ? 99 : now - c.t0, lt = Math.max(0, t);
     // ---- 가벼운 길: 움직임이 끝난 컷은 3D 장면을 다시 그리지 않는다(안 그러면 한 컷이라도 움직이는 동안 다른 컷까지 매 프레임 다시 그려짐)
     { const _top = rs[0].y, _bot = rs[rs.length - 1].y + rs[rs.length - 1].h, _cw = rs[0].w, _ch = _bot - _top, rh0 = Math.round(_ch*RS()), rw0 = Math.round(_cw*RS()), key0 = rw0 + 'x' + rh0 + '/' + ui.bg;
       if (c.rtKey === key0 && lt > SETTLE && !c.pose.swap && !c.pose.pair && !c.blur){
