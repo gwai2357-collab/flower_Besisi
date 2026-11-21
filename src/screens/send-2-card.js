@@ -26,16 +26,24 @@ export default {
     const LETTER_OPTS = { fitable: true, camera: [0, 0.013, 0.34], target: [0, 0.013, 0], minDistance: 0.1, controls: false, sway: false, y: 0.0  };
     st.show(group, LETTER_OPTS);
     // 선물 종류를 누르면 그 선물 3D 가 편지지·소포 '위'(앞쪽)에 떠서 자동으로 돈다. 편지지와 소포는 그대로 뒤에 보인다. 없어요를 고르면 사라진다.
-    const giftSlot = new THREE.Group(); giftSlot.position.set(0.0, -0.025, 0.07); group.add(giftSlot);
+    const giftSlot = new THREE.Group(); giftSlot.position.set(0.0, -0.05, 0.07); group.add(giftSlot);
     const showGift = id => {
       giftSlot.clear();
-      const o = giftObj(id); o.scale.setScalar(0.19); giftSlot.add(o);   // giftObj 는 키 약 0.34 → 편지지(폭 0.11) 위에 올릴 크기로
+      const o = giftObj(id); o.scale.setScalar(0.13); giftSlot.add(o);   // giftObj 는 키 약 0.34 → 편지지(폭 0.11) 위에 올릴 크기로
       giftOn = true; giftSlot.visible = !(ta && !ta.hidden) && !(pen && !pen.hidden); /* 글쓰기·그림 중에는 숨김 */
     };
     let giftOn = false;
     const hideGift = () => { giftOn = false; giftSlot.clear(); giftSlot.visible = false; };
     giftSlot.visible = false;
-    const offGift = st.onFrame(dt => { giftSlot.rotation.y += dt * 0.9; });
+    // 선물은 앞으로 기울어 윗면이 보이고, 위아래로 천천히 출렁이며 좌우로 살짝 흔들린다. 드래그하면 일부 범위(좌우 ±60°, 위아래 ±23°)만 돌려 볼 수 있다.
+    // 기울기 센서/포인터 값(tx, ty: 라이브 모드)에도 조금 반응한다.
+    let gYaw = 0, gPitch = 0, tYaw = 0, tPitch = 0;
+    const offGift = st.onFrame((dt, tm) => {
+      const k = Math.min(1, dt * 8); gYaw += (tYaw - gYaw) * k; gPitch += (tPitch - gPitch) * k;
+      giftSlot.rotation.x = 0.5 + Math.sin(tm * 1.3) * 0.14 + gPitch + ty * 0.12;
+      giftSlot.rotation.y = Math.sin(tm * 0.7) * 0.35 + gYaw + tx * 0.25;
+      giftSlot.position.y = -0.05 + Math.sin(tm * 1.6) * 0.004;
+    });
     let img = null;
     let penMode = false;   // 펜 모드에서는 3D 편지지에 그림을 빼고(겹쳐 보이는 옛 그림 방지) 위에 얹은 그리기 칸만 보임
     const refresh = () => letter.setPaper({ text: lt.text || DEFAULT_LETTER, paper: paperColor(), drawing: penMode ? null : img, hint: '', to: (lt.to || '').trim() });   // To 칸에 이름을 적으면 편지 위에 'TO 이름'
@@ -199,7 +207,13 @@ export default {
     const pdist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
     const zoomTo = z => { st.camera.position.z = Math.max(0.2, Math.min(0.6, z)); };
     const pdown = e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2){ pd0 = pdist(); pz0 = st.camera.position.z; } };
-    const pmove = e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2 && pd0) zoomTo(pz0 * pd0 / pdist()); };
+    const pmove = e => {
+      const prev = pts.get(e.pointerId); if (!prev) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pd0) zoomTo(pz0 * pd0 / pdist());
+      else if (pts.size === 1 && giftOn && ta.hidden && pen.hidden){   // 한 손가락 드래그: 선물을 일부 범위만 돌려 본다
+        tYaw = Math.max(-1.05, Math.min(1.05, tYaw + (e.clientX - prev[0]) * 0.012)); tPitch = Math.max(-0.4, Math.min(0.4, tPitch + (e.clientY - prev[1]) * 0.008));
+      }
+    };
     const pup = e => { pts.delete(e.pointerId); pd0 = 0; };
     const wheel = e => { e.preventDefault(); zoomTo(st.camera.position.z * (1 + e.deltaY * 0.001)); };
     st.canvas.addEventListener('pointerdown', pdown); st.canvas.addEventListener('pointermove', pmove); st.canvas.addEventListener('pointerup', pup); st.canvas.addEventListener('pointercancel', pup); st.canvas.addEventListener('wheel', wheel, { passive: false });
