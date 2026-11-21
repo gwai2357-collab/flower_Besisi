@@ -92,6 +92,7 @@ function createSfx(opts = {}) {
     domeClose:{ label: '돔 덮임 (유리 딸깍)', group: '유리돔', fn: () => { tone({ type: 'sine', f0: 120, f1: 70, dur: 0.12, vol: 0.35 }); [2600, 3900, 5300].forEach((f, i) => tone({ type: 'sine', f0: f, dur: 0.4 - i * 0.1, vol: 0.08 - i * 0.02, at: 0.02 })); } },
     domeOpen: { label: '돔 열림 (반짝 상승)', group: '유리돔', fn: () => { tone({ type: 'triangle', f0: 400, f1: 1200, dur: 0.35, vol: 0.12 }); [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => tone({ type: 'triangle', f0: f, dur: 0.14, vol: 0.1, at: 0.25 + i * 0.07 })); noise({ dur: 0.6, vol: 0.03, f0: 8000, q: 2, attack: 0.2, at: 0.2 }); } },
     // 감사 스냅
+    twinkle:  { label: '뾰로롱 (내보내기)', group: '감사 스냅', fn: () => { [N.C6, N.E6, N.G6, N.C7, 2637].forEach((f, i) => tone({ type: 'triangle', f0: f, dur: 0.1, vol: 0.12, at: i*0.055 })); tone({ type: 'sine', f0: 2600, f1: 4200, dur: 0.22, vol: 0.05, at: 0.1 }); } },
     snapTick: { label: '사진 고르기 (틱)', group: '감사 스냅', fn: () => tone({ f0: 2000, dur: 0.02, vol: 0.08 }) },
   };
 

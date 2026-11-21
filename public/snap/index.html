@@ -1688,7 +1688,7 @@ const postMat = new THREE.ShaderMaterial({
       // 흑백은 채도만 빼지 않고 대비를 크게. 단 어두운 부분은 먼저 살짝 띄우고 바닥을 둬서 진한 피부·머리색이 까맣게 뭉개지지 않게
       // 필터: 1 흑백(사진관처럼 대비 강하게) 2 세피아 3 빈티지(바랜 필름) — 디더 전에 적용
       vec3 c0 = gl_FragColor.rgb; float L = dot(c0, vec3(0.299, 0.587, 0.114));
-      if (uFilter == 1){ float L2 = pow(L, 0.75); float k = clamp((L2 - 0.6)*1.7 + 0.5, 0.0, 1.0); k = mix(k, k*k*(3.0 - 2.0*k), 0.6); k = max(k, L2*0.42); gl_FragColor.rgb = vec3(k); }
+      if (uFilter == 1){ float k = clamp((L - 0.5)*1.12 + 0.5, 0.0, 1.0); k = mix(L, k, 0.7); k = max(k, L*0.5 + 0.06); gl_FragColor.rgb = vec3(k); }   // 흑백: 대비는 약하게(부드러운 흑백)
       else if (uFilter == 2){ float k = clamp((L - 0.5)*1.1 + 0.5, 0.0, 1.0); gl_FragColor.rgb = mix(vec3(0.16, 0.10, 0.06), vec3(1.0, 0.93, 0.80), k); }
       else if (uFilter == 4){ vec3 v = c0*1.1 + 0.07; v = mix(vec3(dot(v, vec3(0.299, 0.587, 0.114))), v, 0.85); v = mix(v, vec3(1.0), 0.12); v = v*vec3(1.01, 0.995, 1.0) + vec3(0.015, 0.006, 0.012); gl_FragColor.rgb = min(v, vec3(1.0)); }   // 뽀샤시: 노출 올리고 하얗게, 그림자 띄우고 살짝 분홍빛
       else if (uFilter == 3){ vec3 v = mix(vec3(L), c0, 0.65); v = v*vec3(1.06, 0.98, 0.86)*0.88 + vec3(0.08, 0.07, 0.06); gl_FragColor.rgb = v; }
@@ -2029,16 +2029,21 @@ const clock = new THREE.Clock();
 function cellRect(el){ const pr = photo.getBoundingClientRect(), r = el.getBoundingClientRect();
   // 사진이 살짝 기울어 있으므로, 기울기 전 자리(offset)로 계산
   return { x: el.offsetLeft + el.parentElement.offsetLeft, y: el.offsetTop + el.parentElement.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
+let capturing = false;   // GIF 만드는 동안은 시간을 직접 돌린다
 function tick(){
-  const dt = Math.min(0.05, clock.getDelta()); now += dt;
+  const dt = Math.min(0.05, clock.getDelta()); if (capturing){ requestAnimationFrame(tick); return; } now += dt;
   const active = cuts.some(c => now - c.t0 < SHOT + 0.6);
   if (!active && dirty <= 0){ requestAnimationFrame(tick); return; }   // 다 찍힌 사진은 멈춤(배터리 절약)
   dirty = Math.max(0, dirty - 1);
+  drawFrame(true);
+  requestAnimationFrame(tick);
+}
+// 지금 시각(now)의 사진을 캔버스(#c)에 한 번 그림. mark=false 면 칸 위 표시(카운트다운·찰칵)는 건드리지 않음(GIF 캡처용)
+function drawFrame(mark){
   const W = photo.clientWidth, H = photo.clientHeight, bg = new THREE.Color(BGS[ui.bg][1]);
   renderer.setRenderTarget(null); renderer.setScissorTest(false); renderer.setClearColor(0x000000, 0); renderer.clear();
   postMat.uniforms.uFilter.value = ui.filter;
-  for (const c of cuts){ drawCut(c, c.slots.map(s => cellRect(cells[s])), W, H, bg); markCells(c, now - c.t0); }
-  requestAnimationFrame(tick);
+  for (const c of cuts){ drawCut(c, c.slots.map(s => cellRect(cells[s])), W, H, bg); if (mark) markCells(c, now - c.t0); }
 }
 // 컷 하나를 주어진 칸 자리(rs)에 그림. 네 컷 띠와 6장 고르기 썸네일이 같이 씀
 function drawCut(c, rs, W, H, bg){
@@ -2227,10 +2232,102 @@ if (HOST){
     else if (m.name === 'pick') pickTile(+m.i);
     else if (m.name === 'reshoot'){ if (reshootLeft > 0){ reshootLeft--; shoot(false, true); } }
     else if (m.name === 'replay'){ cuts.forEach(c => { c.quiet = false; c.t0 = now; }); }
+    else if (m.name === 'still'){ stillPng().then(r => parent.postMessage({ type: 'snapStill', id: m.id, ...r }, '*')); }
+    else if (m.name === 'gif'){ makeGif(pg => parent.postMessage({ type: 'snapProg', id: m.id, p: pg }, '*')).then(u8 => parent.postMessage({ type: 'snapGif', id: m.id, buf: u8.buffer }, '*', [u8.buffer])); }
     hostPost();
   });
   hostPost();
 }
+// ---------- 내보내기: 사진(프레임·칸·글씨·스티커)을 캔버스 하나로 그리기 / 움직이는 GIF ----------
+const svgCache = new Map();
+function svgImg(el){   // 스티커(SVG)를 그림으로
+  const svg = el.querySelector('svg'); if (!svg) return Promise.resolve(null);
+  let src = svg.outerHTML; if (!/xmlns=/.test(src)) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  if (svgCache.has(src)) return svgCache.get(src);
+  const pr = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
+  svgCache.set(src, pr); return pr;
+}
+async function preloadStickers(){ const list = [...document.querySelectorAll('.sticker')]; const imgs = await Promise.all(list.map(svgImg)); list.forEach((el, i) => { el.__img = imgs[i]; }); }
+// 사진을 scale 배율의 캔버스로 그림(동기). 스티커 그림은 preloadStickers() 뒤에 쓸 것. #c(3D 칸 그림)는 바로 직전에 그려진 상태여야 한다.
+function photoCanvas(scale){
+  const W = photo.offsetWidth, H = photo.offsetHeight, pr = photo.getBoundingClientRect();
+  const cv = document.createElement('canvas'); cv.width = Math.round(W*scale); cv.height = Math.round(H*scale); const g = cv.getContext('2d'); g.scale(scale, scale);
+  g.fillStyle = getComputedStyle(photo).backgroundColor; g.fillRect(0, 0, W, H);
+  g.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, W, H);   // 3D 로 그린 칸들
+  if (photo.dataset.ft === 'film'){   // 필름 구멍
+    g.fillStyle = 'rgba(240,236,228,.9)';
+    for (const x0 of [7, W - 16]) for (let y = 6; y < H - 6; y += 18) g.fillRect(x0, y + 5, 9, Math.min(8, H - 6 - y - 5));
+  }
+  // 글씨: 화면에 놓인 글자 하나하나의 자리·글꼴·색을 그대로 따라 그린다
+  const walker = document.createTreeWalker(photo, NodeFilter.SHOW_TEXT); let n;
+  while ((n = walker.nextNode())){
+    const txt = n.nodeValue.trim(); if (!txt || n.parentElement.closest('.cell')) continue;
+    const pe = n.parentElement, cs = getComputedStyle(pe), rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect();
+    g.save(); g.globalAlpha = parseFloat(cs.opacity) || 1; g.font = cs.font; g.fillStyle = cs.color; g.textBaseline = 'middle'; g.textAlign = 'left';
+    if ('letterSpacing' in g && cs.letterSpacing !== 'normal') g.letterSpacing = cs.letterSpacing;
+    g.fillText(cs.textTransform === 'uppercase' ? txt.toUpperCase() : txt, r.left - pr.left, r.top - pr.top + r.height/2); g.restore();
+  }
+  // 스티커
+  document.querySelectorAll('.sticker').forEach(el => {
+    if (!el.__img) return; const svg = el.querySelector('svg'), r = svg.getBoundingClientRect(), rot = parseFloat(el.style.getPropertyValue('--r')) || 0;
+    g.save(); g.translate(r.left - pr.left + r.width/2, r.top - pr.top + r.height/2); g.rotate(rot*Math.PI/180); g.drawImage(el.__img, -r.width/2, -r.height/2, r.width, r.height); g.restore();
+  });
+  return cv;
+}
+// GIF 인코더(고정 256색 3-3-2 + 가벼운 순서 디더). 사진 효과가 원래 PS1 도트 느낌이라 잘 어울린다.
+const BAY = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function toIndexed(img){
+  const { data, width, height } = img, out = new Uint8Array(width*height);
+  for (let y = 0, i = 0; y < height; y++) for (let x = 0; x < width; x++, i++){
+    const t = (BAY[(y & 3)*4 + (x & 3)]/16 - 0.47)*36, o = i*4;
+    const r = Math.max(0, Math.min(255, data[o] + t)), gg = Math.max(0, Math.min(255, data[o+1] + t)), b = Math.max(0, Math.min(255, data[o+2] + t));
+    out[i] = (Math.round(r*7/255) << 5) | (Math.round(gg*7/255) << 2) | Math.round(b*3/255);
+  }
+  return out;
+}
+function lzw(idx){
+  const MIN = 8, CLEAR = 256, EOI = 257; let size = MIN + 1, next = EOI + 1, dict = new Map(); const bytes = []; let cur = 0, bits = 0;
+  const emit = c => { cur |= c << bits; bits += size; while (bits >= 8){ bytes.push(cur & 255); cur >>= 8; bits -= 8; } };
+  emit(CLEAR); let prefix = idx[0];
+  for (let i = 1; i < idx.length; i++){
+    const k = idx[i], key = (prefix << 8) | k, v = dict.get(key);
+    if (v !== undefined){ prefix = v; continue; }
+    emit(prefix);
+    if (next > (1 << size) - 1 && size < 12) size++;
+    if (next < 4096) dict.set(key, next++); else { emit(CLEAR); dict.clear(); size = MIN + 1; next = EOI + 1; }
+    prefix = k;
+  }
+  emit(prefix); emit(EOI); if (bits > 0) bytes.push(cur & 255); return bytes;
+}
+function gifEncode(frames, w, h, delayCs){
+  const o = []; const w16 = v => o.push(v & 255, (v >> 8) & 255);
+  'GIF89a'.split('').forEach(c => o.push(c.charCodeAt(0))); w16(w); w16(h); o.push(0xF7, 0, 0);
+  for (let i = 0; i < 256; i++) o.push(Math.round(((i >> 5) & 7)*255/7), Math.round(((i >> 2) & 7)*255/7), Math.round((i & 3)*255/3));
+  o.push(0x21, 0xFF, 11); 'NETSCAPE2.0'.split('').forEach(c => o.push(c.charCodeAt(0))); o.push(3, 1, 0, 0, 0);   // 반복 재생
+  for (const f of frames){
+    o.push(0x21, 0xF9, 4, 0x08, delayCs & 255, (delayCs >> 8) & 255, 0, 0);   // 프레임 사이 시간, 이전 그림은 지우고 다음 그림
+    o.push(0x2C); w16(0); w16(0); w16(w); w16(h); o.push(0, 8);
+    const d = lzw(toIndexed(f)); for (let i = 0; i < d.length; i += 255){ const part = d.slice(i, i + 255); o.push(part.length, ...part); } o.push(0);
+  }
+  o.push(0x3B); return new Uint8Array(o);
+}
+async function makeGif(onProg){
+  await preloadStickers();
+  capturing = true; const keep = cuts.map(c => [c.t0, c.quiet]), now0 = now; const FPS = 20, N = Math.round((SHOT + 0.7)*FPS), frames = [];
+  cuts.forEach(c => { c.quiet = true; c.t0 = 0; });
+  const SC = 1;
+  for (let i = 0; i < N; i++){
+    now = i/FPS; drawFrame(false); const cv = photoCanvas(SC); frames.push(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height));
+    onProg && onProg(i/N*0.6); if (i % 6 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+  const w = frames[0].width, h = frames[0].height, enc = [];
+  // 마지막 장면은 조금 더 머문다
+  const gif = gifEncode(frames, w, h, 5);
+  now = now0; cuts.forEach((c, i) => { c.t0 = keep[i][0]; c.quiet = keep[i][1]; }); capturing = false; dirty = 3;
+  return gif;
+}
+async function stillPng(){ await preloadStickers(); capturing = true; const now0 = now; drawFrame(false); const cv = photoCanvas(2); capturing = false; now = now0; dirty = 3; return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height }; }
+
 window.__snap = { ui, shoot, get cuts(){ return cuts; },
   setPoses(ids){ picks = []; renderSheet(); buildCuts(ids.map(id => POSE_POOL.find(p => p.id === id))); cells.forEach(c => c.classList.remove('done')); renderPanel(); },
   get pool6(){ return pool6; }, get picks(){ return picks; }, pickTile };   // 시험용

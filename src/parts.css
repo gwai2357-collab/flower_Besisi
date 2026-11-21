@@ -459,3 +459,6 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 .charopts .chip.sel { background: var(--ink); color: #fff; border-color: var(--ink); }   /* 고른 옵션: 진회색 */
 
 .sheet-float.snap-hint { left: 0; right: 0; text-align: center; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); font-size: calc(10px * var(--fs)); pointer-events: none; }
+
+.snap-flash { position: absolute; inset: 0; z-index: 8; background: #fff; pointer-events: none; animation: snapflash .55s ease-out forwards; }
+@keyframes snapflash { 0% { opacity: .95; } 100% { opacity: 0; } }

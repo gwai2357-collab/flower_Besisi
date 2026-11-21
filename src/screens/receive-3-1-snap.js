@@ -4,12 +4,14 @@
 //  · 하단바(캐릭터 꾸미기처럼): [사진 바꾸기] 6장 중에서 고르기·다시 찍기 / [꾸미기] 문구·배경·필터·프레임·스티커.
 //  · 연인/친구는 받은 편지 정보를 따라가며, 스냅 화면에서는 고르는 옵션이 없다.
 import * as THREE from 'three';
-import { el } from '../ui.js';
+import { el, toast } from '../ui.js';
+import { sfx } from '../sound.js';
 import { t } from '../strings.js';
 import { layout, chip } from './_kit.js';
 import { byId } from '../data/flowers.js';
+import { PROMO_HANDLE } from '../data/promo.js';
 import { state } from '../state.js';
-import { DEFAULT_LOOK } from '../scene3d/previews.js';
+import { DEFAULT_LOOK, bouquetObj, makeGiftAny } from '../scene3d/previews.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, decoFor } from './receive-kit.js';
 
@@ -34,10 +36,21 @@ export default {
     // 배경 꽃다발·선물은 없앴다: 사진이 주인공이고 위에는 반짝이만 떠 있다
     const g = new THREE.Group();
     st.show(g, { target: [0, 0.95, 0], camera: [0, 1.0, 3.0], sway: false, controls: false });
+    // 내보내기 탭에서만 사진 옆에 나오는 받은 꽃다발과 선물(처음엔 숨김)
+    const bq = bouquetObj(d.items, d.wrap, decoFor(d)); { const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; }
+    const bqBox = new THREE.Group(); bqBox.add(bq); bqBox.position.set(0.38, 0.62, 0); bqBox.scale.setScalar(0.0001); g.add(bqBox);
+    let giftObj = null; if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.14, 0.5, 0.5); giftObj.scale.setScalar(0.0001); g.add(giftObj); }
+    let exportOn = false, withBq = true, bqK = 0;   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
     // 반짝이: 십자 도트
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.6, 0.5); }, { count: 3, size: [0.05, 0.13] });
+    let shiftX = 0, sizeK = 1;   // 내보내기에서 꽃다발이 나오면 사진은 왼쪽으로 비켜 조금 작아진다
     const offBq = st.onFrame((dt, tm) => {
-      sparkle.step(tm, true); });
+      sparkle.step(tm, true);
+      const want = exportOn && withBq ? 1 : 0; bqK += (want - bqK) * Math.min(1, dt * 7);
+      const k = Math.max(0.0001, ease(bqK)); bqBox.scale.setScalar(0.8 * k); bqBox.rotation.y = tm * 0.5;
+      if (giftObj){ giftObj.scale.setScalar(0.26 * k); giftObj.rotation.y = tm * 0.8; giftObj.position.y = 0.5 + Math.sin(tm * 1.6) * 0.03; }
+      sizeK += ((want ? 0.78 : 1) - sizeK) * Math.min(1, dt * 7); shiftX += ((want ? -ctx.root.clientWidth * 0.19 : 0) - shiftX) * Math.min(1, dt * 7);
+    });
 
     // ---------- 가운데: 사진 (iframe) ----------
     try { sessionStorage.setItem('besisi.snapReal', JSON.stringify({ items: d.items, wrap: d.wrap, deco: decoFor(d) })); } catch (e) { /* 저장 못 하면 대체 그림 */ }
@@ -51,8 +64,11 @@ export default {
     ctx.root.append(wrap);
 
     const S = { w: 236, h: 720, ui: null }, REST = -14 * Math.PI / 180;
-    let ay = REST, vy = 0, ax = 0, vx = 0, drag = null, scale = 0.5, availH = 400, zoomK = 1;
+    let ay = REST, vy = 0, ax = 0, vx = 0, drag = null, scale = 0.5, availH = 400, zoomK = 1, offX = 0, offY = 0;   // 확대는 핀치 한가운데를 기준으로(offX·offY: 확대하며 옮겨진 화면 위치)
     const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
+    // 확대 배율을 바꾸되, 화면의 (mx,my) 지점이 제자리에 있도록 위치를 같이 옮긴다
+    const zoomAt = (nk, mx, my) => { nk = Math.max(1, Math.min(3, nk)); const r = wrap.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, q = nk / zoomK;
+      offX = (mx - cx) - ((mx - cx) - offX) * q; offY = (my - cy) - ((my - cy) - offY) * q; zoomK = nk; if (zoomK <= 1.001){ zoomK = 1; offX = offY = 0; } };
     const fit = () => {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0;
       availH = Math.max(160, r.height - sh - r.height * 0.05 - 8);   // 사진 아래쪽이 하단바 바로 위에 오게. 하단바가 늘어나면(스크롤) 사진도 줄고, 내려가면 커진다
@@ -69,16 +85,18 @@ export default {
         vy += ((tgt - ay) * 14 - vy * 3.2) * dt; ay += vy * dt; vx += ((Math.sin(tm * 0.6) * 0.05 - ax) * 14 - vx * 3.2) * dt; ax += vx * dt;
       }
       const bob = Math.sin(tm * 1.5) * 6;
-      photo.style.transform = `translateY(${bob}px) scale(${scale * zoomK}) rotateX(${ax}rad) rotateY(${ay}rad)`;
+      photo.style.transform = `translate(${offX + shiftX}px, ${offY + bob}px) scale(${scale * sizeK * zoomK}) rotateX(${ax}rad) rotateY(${ay}rad)`;
       sheen.style.backgroundPosition = `${50 - Math.sin(ay) * 60}% 0`;   // 돌아가면 빛이 사진 위를 훑고 지나감(휜 인화지 느낌)
     });
     const down = e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = zoomK; drag = null; return; }
       drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; vy = 0; photo.setPointerCapture(e.pointerId); };
     const move = e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-      if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; zoomK = Math.max(1, Math.min(3, zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, pinch0))); return; }
-      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; ay += dx * 0.012; ax = Math.max(-0.5, Math.min(0.5, ax - dy * 0.006)); vy = dx * 0.012 * 30; };
+      if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; zoomAt(zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, pinch0), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); return; }
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      if (zoomK > 1.02){ offX += dx; offY += dy; return; }   // 확대해 둔 동안 한 손가락은 사진을 옮겨 살펴본다
+      ay += dx * 0.012; ax = Math.max(-0.5, Math.min(0.5, ax - dy * 0.006)); vy = dx * 0.012 * 30; };
     const up = e => { ptrs.delete(e.pointerId); if (!drag) return; const moved = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0); if (moved < 8 && performance.now() - drag.t < 350) cmd('replay'); drag = null; };
-    photo.addEventListener('wheel', e => { e.preventDefault(); zoomK = Math.max(1, Math.min(3, zoomK * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); }, { passive: false });
+    photo.addEventListener('wheel', e => { e.preventDefault(); zoomAt(zoomK * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX, e.clientY); }, { passive: false });
     photo.addEventListener('pointerdown', down); photo.addEventListener('pointermove', move); photo.addEventListener('pointerup', up); photo.addEventListener('pointercancel', up);
 
     // ---------- 사진 엔진과 주고받기 ----------
@@ -89,8 +107,8 @@ export default {
     msgIn.addEventListener('input', () => cmd('msg', { v: msgIn.value }));
     const draw = () => {
       if (!S.ui){ opts.replaceChildren(el('p', { class: 'note' }, '사진을 찍는 중이에요…')); return; }
-      const tabs = el('div', { class: 'seg tabs' }, ...[['pick', '사진 바꾸기'], ['deco', '꾸미기']].map(([k, n]) =>
-        el('button', { class: tab === k ? 'on' : '', onclick: () => { tab = k; draw(); L.resetCompact(); } }, n)));
+      const tabs = el('div', { class: 'seg tabs' }, ...[['pick', '사진 바꾸기'], ['deco', '꾸미기'], ['export', '내보내기']].map(([k, n]) =>
+        el('button', { class: tab === k ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; enterTab(k); draw(); L.resetCompact(); } }, n)));
       const kids = [tabs];
       if (tab === 'pick'){
         const ready = S.tiles.filter(x => x.url).length;
@@ -100,6 +118,11 @@ export default {
         kids.push(el('div', { class: 'row', style: { marginTop: '10px' } },
           el('button', { class: 'btn', style: { flex: 1 }, onclick: () => cmd('replay') }, '▶ 다시 재생'),
           el('button', { class: 'btn', style: { flex: 1 }, disabled: S.reshootLeft <= 0, onclick: () => cmd('reshoot') }, `6장 다시 찍기 (${S.reshootLeft}번)`)));
+      } else if (tab === 'export'){
+        kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, `이미지에는 ${PROMO_HANDLE} 가 자동으로 찍혀요`));
+        if (d.gift || true) kids.push(el('div', { class: 'chips', style: { marginBottom: '10px' } }, chip('꽃다발·선물 함께', { cls: withBq ? 'sel' : '', onclick: () => { withBq = !withBq; draw(); } })));
+        kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'img' ? '만드는 중…' : '이미지로 전체 내보내기'));
+        kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: saveGif }, busy === 'gif' ? `GIF 만드는 중… ${Math.round(gifP * 100)}%` : '스냅 사진만 GIF로 저장 (움직이는 사진)'));
       } else {
         const sec = (label, node) => { kids.push(el('div', { class: 'lbl', style: { margin: '10px 0 4px' } }, label)); kids.push(node); };
         const setK = (k, v) => cmd('set', { k, v });
@@ -124,11 +147,60 @@ export default {
     };
     addEventListener('message', onMsg);
 
+    // ---------- 내보내기 ----------
+    let busy = '', gifP = 0, reqId = 0; const waits = new Map();
+    const ask = (name, extra = {}) => new Promise(res => { const id = ++reqId; waits.set(id, res); cmd(name, { id, ...extra }); });
+    const flash = () => { const f = el('div', { class: 'snap-flash' }); ctx.root.append(f); setTimeout(() => f.remove(), 600); };   // 사진 찍는 것처럼 순간 반짝
+    const enterTab = k => {
+      const was = exportOn; exportOn = k === 'export';
+      if (exportOn && !was){ sfx.play('twinkle'); flash(); }   // 뾰로롱 + 반짝임, 그리고 사진 옆에 꽃다발·선물이 등장
+    };
+    const saveBlob = async (blob, name) => {
+      const file = new File([blob], name, { type: blob.type });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
+    };
+    const nextFrames = n => new Promise(res => { const f = () => (--n <= 0 ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    const loadImg = url => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+    const saveFull = async () => {
+      if (busy) return; busy = 'img'; draw();
+      try {
+        const still = await ask('still'), img = await loadImg(still.url);
+        const sh = ctx.root.querySelector('.sheet'), prevInset = sh ? Math.max(0, sh.offsetHeight - 24) : 0;
+        st.setInset(0); await nextFrames(3);   // 하단바에 가리지 않은 전체 화면 장면으로 그린다
+        const W = st.canvas.width, H = st.canvas.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d');
+        g2.imageSmoothingEnabled = false; g2.drawImage(st.canvas, 0, 0, W, H);
+        const show = exportOn && withBq && bqK > 0.5;
+        let ph = H * 0.8, pw = ph * img.width / img.height; const maxW = W * (show ? 0.5 : 0.8); if (pw > maxW){ pw = maxW; ph = pw * img.height / img.width; }
+        const cx = W / 2 + (show ? -W * 0.19 : 0), cy = H / 2;
+        g2.save(); g2.translate(cx, cy); g2.rotate(-0.04); g2.shadowColor = 'rgba(30,15,20,.45)'; g2.shadowBlur = W * 0.03; g2.shadowOffsetY = W * 0.012; g2.drawImage(img, -pw / 2, -ph / 2, pw, ph); g2.restore();
+        // 홍보용 계정: 아래쪽 가운데에 자동으로 찍힌다
+        const fs = Math.round(H * 0.03); g2.font = `${fs}px DOSSaemmul, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillStyle = '#fff'; g2.shadowColor = 'rgba(0,0,0,.5)'; g2.shadowBlur = fs * 0.3; g2.fillText(PROMO_HANDLE, W / 2, H - fs * 1.8);
+        st.setInset(prevInset);
+        const blob = await new Promise(r => cv.toBlob(r, 'image/png')); await saveBlob(blob, '꽃망울-감사스냅.png'); toast('이미지를 저장했어요');
+      } catch (e) { console.error(e); toast('이미지를 만들지 못했어요'); }
+      busy = ''; draw();
+    };
+    const saveGif = async () => {
+      if (busy) return; busy = 'gif'; gifP = 0; draw();
+      try {
+        const buf = await ask('gif');
+        await saveBlob(new Blob([buf], { type: 'image/gif' }), '꽃망울-감사스냅.gif'); toast('GIF를 저장했어요');
+      } catch (e) { console.error(e); toast('GIF를 만들지 못했어요'); }
+      busy = ''; draw();
+    };
+    const onMsg2 = e => {
+      const m = e.data; if (!m) return;
+      if (m.type === 'snapStill' || m.type === 'snapGif'){ const r = waits.get(m.id); if (r){ waits.delete(m.id); r(m.type === 'snapGif' ? m.buf : m); } }
+      else if (m.type === 'snapProg'){ gifP = m.p; if (busy === 'gif') draw(); }
+    };
+    addEventListener('message', onMsg2);
+
     const hint = el('div', { class: 'snap-hint' }, '사진을 터치하면 찍는 순간이 재생되어요. 확대해 살펴보세요');
     L.float(hint); hint.dataset.gap = 4;
     const sheet = L.addSheet([opts]);   // 스크롤하면 하단바가 늘어남·화면(꽃다발)을 누르면 내려가 전체화면 등 규칙은 다른 꾸미기 화면과 같다
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
-    return () => { removeEventListener('message', onMsg); off(); offBq(); sparkle.dispose(); ro.disconnect(); wrap.remove(); try { sessionStorage.removeItem('besisi.snapReal'); } catch (e) { /* 무시 */ } L.dispose(); };
+    return () => { removeEventListener('message', onMsg); removeEventListener('message', onMsg2); off(); offBq(); sparkle.dispose(); ro.disconnect(); wrap.remove(); try { sessionStorage.removeItem('besisi.snapReal'); } catch (e) { /* 무시 */ } L.dispose(); };
   },
 };

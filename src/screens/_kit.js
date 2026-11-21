@@ -24,7 +24,7 @@ export function layout(ctx, bubbleText){
     addSheet(children, { tall = false, grab = true, tapCollapse = true, tapExpand = true, scrollCompact = true } = {}){
       let compact = false;   // 스크롤로 넓어진 상태
       const leaveCompact = () => { compact = false; sheetEl.classList.remove('compact'); ctx.stage.setFit(1); };   // 넓어진 패널을 원래 크기로(내용이 짧아 스크롤로는 못 돌아가는 경우를 위해 손잡이·탭으로도)
-      const setCollapsed = c => { if (c && compact){ leaveCompact(); return; } const was = sheetEl.classList.contains('collapsed'); sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); if (was && !c) dispatchEvent(new Event('sheetreturn')); };   // 하단바가 돌아오면 main.js 가 음량을 화면 기본으로 되돌림
+      const setCollapsed = c => { if (c && compact) leaveCompact(); /* 넓어진 상태에서도 밖을 한 번 누르면 바로 내려간다 */ const was = sheetEl.classList.contains('collapsed'); sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); if (was && !c) dispatchEvent(new Event('sheetreturn')); };   // 하단바가 돌아오면 main.js 가 음량을 화면 기본으로 되돌림
       leaveCompactRef = () => { if (compact) leaveCompact(); };
       const grabBtn = grab ? el('button', { class: 'grab', 'aria-label': 'panel' }) : null;
       sheetEl = el('div', { class: 'sheet' + (tall ? ' tall' : '') }, grabBtn, children);
