@@ -427,3 +427,6 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 .count-float { height: 44px; display: flex; align-items: center; padding-left: 4px; }
 .stickyhead > .row { flex-wrap: nowrap; gap: 6px; }
 .stickyhead > .row .btn { padding-left: 8px; padding-right: 8px; font-size: calc(12.5px * var(--fs)); white-space: nowrap; flex: none; }
+
+/* 스크롤로 하단바가 넓어질 때는 높이 애니메이션 없이 바로(여러 프레임 동안 레이아웃을 다시 계산하지 않게) */
+.sheet.compact { transition: none; }

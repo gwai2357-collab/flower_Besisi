@@ -42,7 +42,7 @@ function buildCloud(w, h){
 }
 function draw(o, ry = 0, rx = 0, m = MARGIN){
   const { r, scene, canvas } = renderer(), pw = Math.max(24, Math.round((o.w + 2 * m) * 0.42)), ph = Math.max(20, Math.round((o.H2 + 2 * m) * 0.42));
-  r.setSize(pw, ph, false);
+  if (r.__pw !== pw || r.__ph !== ph){ r.setSize(pw, ph, false); r.__pw = pw; r.__ph = ph; }   // 크기가 같으면 다시 잡지 않는다(setSize 는 그림판을 매번 새로 할당해 느림)
   if (R.cur !== o.g){ if (R.cur) scene.remove(R.cur); scene.add(o.g); R.cur = o.g; }
   o.g.rotation.set(rx, ry, 0); r.render(scene, m ? o.cam : o.camStatic);
   return canvas;
@@ -53,7 +53,7 @@ function ballImage(){
   const { r, scene, canvas } = renderer();
   const m = new THREE.Mesh(new THREE.IcosahedronGeometry(10, 1), mat), cam = new THREE.OrthographicCamera(-11, 11, 11, -11, -50, 50);
   if (R.cur){ scene.remove(R.cur); R.cur = null; }
-  scene.add(m); r.setSize(28, 28, false); m.rotation.set(0.4, 0.6, 0); r.render(scene, cam); ballUrl = canvas.toDataURL('image/png'); scene.remove(m);
+  scene.add(m); r.setSize(28, 28, false); r.__pw = r.__ph = 0; m.rotation.set(0.4, 0.6, 0); r.render(scene, cam); ballUrl = canvas.toDataURL('image/png'); scene.remove(m);
   return ballUrl;
 }
 // 정지 그림(dataURL): 상단 설정 아이콘 구름처럼 움직일 필요 없는 곳용
@@ -66,7 +66,10 @@ export function cloudImage(w, h, m = 0){   // m: 사방 여백(px). 0이면 구�
 // ---------- 스크롤하면 모든 말풍선이 스크롤 방향으로 은은하게 좌우로 흔들림 (--sway) ----------
 let swayT = 0; const lastTop = new WeakMap();
 const bubbles = new Set(); const ptr = { x: 0, y: 0 };
-function nudge(dir){ document.documentElement.style.setProperty('--sway', dir * 9 + 'px'); clearTimeout(swayT); swayT = setTimeout(() => document.documentElement.style.setProperty('--sway', '0px'), 260); }
+// --sway 는 문서 맨 위가 아니라 말풍선에만 건다: 맨 위 변수가 바뀌면 문서 전체의 스타일을 다시 계산해서 스크롤이 무거웠다. 값이 그대로면 다시 쓰지 않는다.
+let swayVal = '';
+const setSway = v => { if (v === swayVal) return; swayVal = v; bubbles.forEach(b => b.style.setProperty('--sway', v)); };
+function nudge(dir){ setSway(dir * 9 + 'px'); clearTimeout(swayT); swayT = setTimeout(() => setSway('0px'), 260); }
 // 사용자가 3D를 만지거나 스크롤하면 열려 있던 말풍선은 작아져서 화면을 덜 가린다
 const shrinkAll = () => bubbles.forEach(b => { if (performance.now() - b.__openedAt > 1500) b.setMini(true); });
 if (typeof window !== 'undefined' && !window.__bubbleOn){
@@ -87,7 +90,7 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
   const loop = t => {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (t - tPrev) / 1000); tPrev = t;
-    const draw24 = t - last >= 42; if (draw24) last = t;
+    const draw24 = t - last >= 56; if (draw24) last = t;   // 구름 그림은 약 18fps 로 다시 그림(그림판 → 2D 로 옮기는 일이 무거워서 24→18)
     if (document.hidden) return;
     for (const b of bubbles){
       if (!b.isConnected){ if (b.__seen) bubbles.delete(b); continue; }
@@ -120,10 +123,14 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
         tgx = ball.qx; tgy = ball.qy;
       });
       }
-      if (draw24){
+      if (draw24 && b.style.visibility !== 'hidden'){
         const amp = mini ? 1 : 0.35;   // 펼친 상태는 차분하게, 접힌 상태(···)는 살짝 더 출렁
         const cv = b.__cv, o = buildCloud(w + 22, h + 18);
-        const src = draw(o, (Math.sin(t * 0.0013 + b.__ph) * 0.34 + ptr.x * 0.22) * amp, (Math.sin(t * 0.0009 + b.__ph * 2) * 0.16 - ptr.y * 0.12) * amp);
+        // 회전 값을 0.03 라디안 단위로 끊어서(눈에 거의 안 보이는 차이) 같은 값이면 다시 그리지 않는다 → 그림판 읽기(GPU→2D)가 크게 줄어듦
+        const qy = Math.round((Math.sin(t * 0.0013 + b.__ph) * 0.34 + ptr.x * 0.22) * amp / 0.03), qx = Math.round((Math.sin(t * 0.0009 + b.__ph * 2) * 0.16 - ptr.y * 0.12) * amp / 0.03);
+        if (b.__qy === qy && b.__qx === qx && b.__qw === w && b.__qh === h) continue;
+        b.__qy = qy; b.__qx = qx; b.__qw = w; b.__qh = h;
+        const src = draw(o, qy * 0.03, qx * 0.03);
         if (cv.width !== src.width || cv.height !== src.height){ cv.width = src.width; cv.height = src.height; }
         const c2 = cv.getContext('2d'); c2.imageSmoothingEnabled = false; c2.clearRect(0, 0, cv.width, cv.height); c2.drawImage(src, 0, 0);
       }
@@ -233,6 +240,7 @@ export function bubble(html, opts = {}){
     };
     el.dismiss = () => { if (el.__dismissed) return; el.__dismissed = true; el.setMini(true); setTimeout(() => { el.remove(); bubbles.delete(el); }, (el.__collapseMs || 0) + 120); };
   } else el.addEventListener('click', () => el.setMini(!el.classList.contains('mini')));   // 눌러서 켜고 끄기(틱은 setMini 안에서)
+  if (swayVal) el.style.setProperty('--sway', swayVal);
   bubbles.add(el);
   if (!el.__small) arm();
   return el;

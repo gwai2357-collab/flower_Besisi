@@ -12,8 +12,8 @@ function mkSnap(){ return { uSnap: { value: 1 }, uRes: { value: new THREE.Vector
 export function createStage(host, opts = {}){
   const ps1 = { ...PS1_DEFAULT, snap: { ...PS1_DEFAULT.snap } };
   const canvas = document.createElement('canvas'); host.append(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: opts.preserve !== false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: opts.preserve !== false })   /* 장면은 낮은 해상도 그림판에 그리고 마지막은 네모 한 장이라 화면 가장자리 부드럽게(MSAA)는 필요 없음 → 끄면 폰 GPU 메모리·대역폭이 줄어든다 */;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // 후처리 그림판 픽셀 수를 줄임(PS1 느낌이라 선명도 차이는 작고 폰에서 훨씬 가벼움)
   renderer.localClippingEnabled = true;   // 종이가방 아래로 빠진 줄기를 자르는 평면(꽃 생성기 꽃다발)
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(46, 1, 0.01, 50);

@@ -49,7 +49,9 @@ export function layout(ctx, bubbleText){
       }, { passive: true });
       // 스크롤이 있는 패널은 늘 오른쪽에 스크롤 막대를 보여 줘서 아래에 더 있다는 걸 알린다(폰은 기본 막대가 스크롤할 때만 잠깐 보이므로 따로 그림)
       const bar = el('div', { class: 'sheet-bar' }, el('i')); ctx.root.append(bar);
-      const paintBar = () => {
+      let barRaf = 0, paintNow = null;
+      const paintBar = () => { if (barRaf) return; barRaf = requestAnimationFrame(() => { barRaf = 0; paintNow && paintNow(); }); };   // 한 프레임에 한 번만(레이아웃 읽기·쓰기가 겹치지 않게)
+      paintNow = () => {
         const r = sheetEl.getBoundingClientRect(), over = sheetEl.scrollHeight - sheetEl.clientHeight > 2 && !sheetEl.classList.contains('collapsed');
         bar.style.display = over ? 'block' : 'none'; if (!over) return;
         const top = r.top + 26, h = Math.max(20, r.height - 40), k = sheetEl.clientHeight / sheetEl.scrollHeight, th = Math.max(22, h * k), room = sheetEl.scrollHeight - sheetEl.clientHeight;
