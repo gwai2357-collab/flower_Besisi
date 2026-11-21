@@ -22,7 +22,7 @@ export const state = {
   letter: { to: '', text: '', paper: null /* null이면 다발 색으로 자동 */, relation: 'friend', drawing: null, voice: false },
   gift: { has: false, answered: false, kind: '', mystery: '', code: '', ask: '' },   // answered: 선물 질문에 답했는지
   character: { nickname: lsGet(NICK_KEY), look: null /* 캐릭터 스펙(characters.js) */, confirmed: false },
-  collect: { to: '', days: 7, max: 5 },
+  collect: { to: '', days: 7, max: 5, confirmed: false },   // confirmed: '확정하고 링크 복사' 뒤에는 정해진 정보만 보이고 고칠 수 없다
   receive: { opened: false },
 };
 const subs = new Set();
@@ -45,6 +45,7 @@ export function addFlower(id){
   update(s => { s.items.push(newFlowerItem(f.id)); });
   return true;
 }
+export const resetCollect = () => update(s => { s.collect = { to: '', days: 7, max: 5, confirmed: false }; });   // 메인에서 새로 시작할 때
 export const clearFlowers = () => update(s => { s.items = []; });
 // 위치 섞기: 송이마다 시드를 새로 뽑고(꽃 모양·기울기가 달라짐) 꽃을 꽂는 순서도 무작위로 섞어서 자리가 실제로 재배치된다. 꽃 색·종류·개수는 그대로.
 export const shuffleFlowers = () => update(s => {
@@ -57,7 +58,7 @@ export function setSuggested(){
 }
 export function setMode(mode){
   update(s => {
-    s.mode = mode; s.items = []; s.bouquetConfirmed = false; s.letterConfirmed = false; s.thumbConfirmed = false;
+    s.mode = mode; s.items = []; s.bouquetConfirmed = false; s.letterConfirmed = false; s.thumbConfirmed = false; s.thumb = null;
     s.wrap = mode === 'single' ? 'kraft' : 'paper';   // 꽃다발은 종이 포장이 기본, 한 송이는 크라프트 미니
     s.deco = defaultDeco();
   });

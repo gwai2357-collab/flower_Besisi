@@ -16,7 +16,11 @@ export default {
   mount(ctx){
     const L = layout(ctx, t('send.share.bubble'));
     const variants = THUMB_TEMPLATES;
-    state.thumb = state.thumb || { template: 'A', dither: false };   // dither = 픽셀화 켬. 기본은 꺼짐
+    // 썸네일 시안은 꽃다발의 숫자(꽃들의 시드)로 정해진다: 새 난수를 뽑지 않으므로 같은 꽃다발은 늘 같은 시안으로 나온다. 사용자가 화살표로 바꾸면(auto 해제) 그 선택을 따른다.
+    const bqNum = (state.items || []).reduce((a, i) => (Math.imul(a, 31) + (i.seed | 0)) >>> 0, 17);
+    const autoId = THUMB_TEMPLATES[bqNum % THUMB_TEMPLATES.length].id;
+    if (!state.thumb) state.thumb = { template: autoId, dither: false, auto: true };   // dither = 픽셀화 켬. 기본은 꺼짐
+    else if (state.thumb.auto && !state.thumbConfirmed) state.thumb.template = autoId;
     let v = Math.max(0, variants.findIndex(x => x.id === state.thumb.template));
     // 말풍선(TIP 등)이 나타나고 사라져도 썸네일이 움직이지 않게: 말풍선 줄을 흐름 밖(위쪽 겹침)으로 뺀다
     ctx.root.style.position = 'relative'; Object.assign(L.top.style, { position: 'absolute', left: 0, right: 0, top: 0, pointerEvents: 'none', zIndex: 4 }); L.bubbleEl.style.pointerEvents = 'auto';
@@ -32,7 +36,7 @@ export default {
       draw(); label.textContent = `${t('send.share.thumb')} · ${o.name} (${v + 1}/${variants.length})`;
     };
     // 앱 안 브라우저(카톡·인스타)에서 click 이 빠지는 경우를 대비해 pointerup 에서도 넘긴다(0.35초 안의 중복은 무시)
-    let lastGo = 0; const go = d => { const n = performance.now(); if (n - lastGo < 350) return; lastGo = n; show(v + d); };
+    let lastGo = 0; const go = d => { const n = performance.now(); if (n - lastGo < 350) return; lastGo = n; state.thumb.auto = false; show(v + d); };
     // 좌우 화살표: 뒤로 버튼의 삼각형을 키워 재사용한 흰색 삼각형(그림자). 가운데 빈 자리(.spacer)는 터치를 3D 로 넘기려고 pointer-events:none 이라 버튼에 auto 를 준다
     const TRI = ['.......1', '......11', '.....111', '....1111', '...11111', '..111111', '...11111', '....1111', '.....111', '......11', '.......1'];   // 왼쪽을 가리키는 네모 픽셀 삼각형(오른쪽은 좌우를 뒤집어 씀)
     const arrow = d => { const b = el('button', { class: 'tri', 'aria-label': d < 0 ? 'prev' : 'next', style: { pointerEvents: 'auto', position: 'relative', zIndex: 5, touchAction: 'manipulation' }, onclick: () => go(d), onpointerup: () => go(d) });

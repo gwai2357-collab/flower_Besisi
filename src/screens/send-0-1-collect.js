@@ -143,17 +143,26 @@ export default {
     const infoBtn = el('button', { 'aria-label': '안내', style: { width: '30px', height: '30px', padding: 0, border: 0, background: 'none', color: 'var(--muted)', display: 'grid', placeItems: 'center' }, onclick: () => { sfx.play('snapTick'); toast('회원가입 시 최대 40인까지 동시 모집 가능해요', 3200); } });
     infoBtn.innerHTML = '<svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/></svg>';
     const to = el('input', { autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'data-lpignore': 'true', 'data-form-type': 'other', name: 'x-' + Math.random().toString(36).slice(2), class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
-    L.addSheet([
-      el('div', { class: 'row', style: { marginBottom: '8px' } }, el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => step(-1) }, '◀'), cap, el('button', { class: 'btn', 'aria-label': 'next', onclick: () => step(1) }, '▶'),
-        el('button', { class: 'btn', onclick: () => setFocus(-1) }, '전체')),
-      el('div', { class: 'kv' }, el('span', {}, t('send.collect.to')), to, el('span', {}, t('send.collect.until')),
+    // 확정하고 링크 복사를 누르면: 정해진 정보(받는 사람·마감·인원)만 보이고 나머지는 바꿀 수 없다
+    const navRow = el('div', { class: 'row', style: { marginBottom: '8px' } }, el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => step(-1) }, '◀'), cap, el('button', { class: 'btn', 'aria-label': 'next', onclick: () => step(1) }, '▶'),
+        el('button', { class: 'btn', onclick: () => setFocus(-1) }, '전체'));
+    const kv = el('div', { class: 'kv' }, el('span', {}, t('send.collect.to')), to, el('span', {}, t('send.collect.until')),
         el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepDays(-1) }, '▼'), dayOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepDays(1) }, '▲')),
         el('span', {}, t('send.collect.maxPeople')),
-        el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, infoBtn, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepMax(-1) }, '▼'), maxOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepMax(1) }, '▲'))),   // ▼ 7일 ▲ / ▼ 5명 ▲
-      deadline, title,
-      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied')); } }, t('send.collect.confirm')),
-    ], { tapCollapse: e => !st.pick(e, slots.map(x => x.obj)) });   // 손잡이·빈 곳 탭으로 패널 내리기(캐릭터를 누르는 건 자세히 보기)
+        el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, infoBtn, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepMax(-1) }, '▼'), maxOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepMax(1) }, '▲')));   // ▼ 7일 ▲ / ▼ 5명 ▲
+    const maxLine = el('div', { class: 'count', style: { textAlign: 'center', display: 'none' } });
+    const confirmBtn = el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => {
+      await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied'));
+      if (!state.collect.confirmed){ update(s => { s.collect.confirmed = true; }); lockCollect(); }
+    } }, t('send.collect.confirm'));
+    const lockCollect = () => {
+      navRow.style.display = kv.style.display = 'none'; setFocus(-1);
+      maxLine.textContent = `본인 포함 ${state.collect.max || 5}명까지`; maxLine.style.display = '';
+      confirmBtn.textContent = '링크 다시 복사'; paint();
+    };
+    L.addSheet([navRow, kv, deadline, maxLine, title, confirmBtn], { tapCollapse: e => !st.pick(e, slots.map(x => x.obj)) });   // 손잡이·빈 곳 탭으로 패널 내리기(캐릭터를 누르는 건 자세히 보기)
     paint();
+    if (state.collect.confirmed) lockCollect();
     // ---- 머리 따라다니는 말풍선: 캐릭터들이 저절로 도는 동안 일정 확률로 하나씩(최대 3개) 나타나 머리를 따라다니다 흐려지며 사라진다. 나올 때마다 틱 소리.
     const V = new THREE.Vector3(), V2 = new THREE.Vector3(), tags = new Set();
     const headPos = o => {   // 캐릭터 머리 위쪽의 화면 좌표(뷰포트 px) + 다발들의 가운데보다 앞쪽인지
