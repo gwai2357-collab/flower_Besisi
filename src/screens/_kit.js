@@ -7,7 +7,8 @@ import { t } from '../strings.js';
 // 반환: { top, say(text), spacer, addSheet(children, opts), float(el) }
 export function layout(ctx, bubbleText){
   const b = bubble(bubbleText || '');
-  const top = el('div', { class: 'row', style: { justifyContent: 'center', padding: '4px var(--gutter) 0', minHeight: '0' } }, bubbleText ? b : null);
+  const top = el('div', { class: 'row', style: { justifyContent: 'center', padding: '4px var(--gutter) 0', minHeight: '0', pointerEvents: 'none' } }, bubbleText ? b : null);   // 말풍선 줄은 빈 곳의 터치를 가로채지 않는다(3D 확대·회전 손가락이 말풍선 줄에 막히지 않게)
+  b.style.pointerEvents = 'auto';
   const spacer = el('div', { class: 'spacer' });
   ctx.root.append(top, spacer);
   let sheetEl = null, ro = null, mo = null, offTap = null, floats = [], barEl = null, paintBarRef = null;
