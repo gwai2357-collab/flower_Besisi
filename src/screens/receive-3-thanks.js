@@ -14,7 +14,7 @@ export default {
   mount(ctx){
     getData(ctx);
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('receive.thanks.bubble'));
-    const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] }, SMALL_LIFT = -0.14;   // 패널이 낮아져서 꽃다발도 메인보다 더 아래로
+    const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] }, SMALL_LIFT = -0.04;   // 패널이 낮아져서 메인보다 조금 아래(너무 내려가지 않게)
     let alive = true, cur = null, exs = [], order = [], n = 0, timer = 0, tagTimer = 0, burstTimer = 0;
     const tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), TAG_MAX = 3;
 
@@ -67,7 +67,7 @@ export default {
       if (!s) return;
       clearTags(); clearTimeout(burstTimer); let left = 3;
       const step = () => { if (!alive || left-- <= 0) return; spawnTag(); burstTimer = setTimeout(step, 500 + Math.random() * 1000); }; burstTimer = setTimeout(step, 800);
-      const sc = 1.1 * (1 + Math.random() * 0.2) * 1.3;   // 메인과 같은 크기 규칙(송이다발 가중)
+      const sc = 1.1 * (1 + Math.random() * 0.2) * 1.3 * 1.2;   // 메인과 같은 크기 규칙(송이다발 가중)
       s.rotation.y = (-60 + Math.random() * 80) * Math.PI / 180; s.scale.setScalar(sc); cur = s;
       st.show(s, { ...BIG, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) + SMALL_LIFT });
       timer = setTimeout(showNext, 3000 + Math.random() * 2000);   // 3~5초 간격
