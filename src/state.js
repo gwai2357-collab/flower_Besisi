@@ -42,7 +42,12 @@ export function addFlower(id){
   return true;
 }
 export const clearFlowers = () => update(s => { s.items = []; });
-export const shuffleFlowers = () => update(s => { s.items = s.items.map(it => ({ ...it, seed: (it.seed * 1664525 + 1013904223) >>> 1 })); });
+// 위치 섞기: 송이마다 시드를 새로 뽑고(꽃 모양·기울기가 달라짐) 꽃을 꽂는 순서도 무작위로 섞어서 자리가 실제로 재배치된다. 꽃 색·종류·개수는 그대로.
+export const shuffleFlowers = () => update(s => {
+  const a = s.items.map(it => ({ ...it, seed: (Math.random() * 2 ** 31) >>> 0 }));
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  s.items = a;
+});
 export function setSuggested(){
   update(s => { s.items = ['rose-red', 'rose-red', 'lisianthus', 'daisy', 'gypsophila-white', 'delphinium-spray', 'eucalyptus', 'eucalyptus', 'bori'].filter(id => byId[id]).map(newFlowerItem); });
 }
