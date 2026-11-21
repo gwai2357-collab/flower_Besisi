@@ -62,7 +62,9 @@ export function layout(ctx, bubbleText){
   };
 }
 
+// 동그란 픽셀 − 버튼(다른 아이콘처럼 네모 픽셀로 그린 원): 안은 흰색, 윤곽·막대는 먹색
+const MINUS_SVG = '<svg viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M4 0h4l4 4v4l-4 4H4L0 8V4z"/><path fill="currentColor" fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path fill="currentColor" d="M3 5h6v2H3z"/></svg>';
 export const chip = (label, { dot, on, cls = '', onclick, info, minus } = {}) =>
   el('span', { class: 'chip ' + cls, onclick, style: { cursor: 'pointer' } }, dot ? el('i', { class: 'dot', style: { background: dot } }) : null, label,
-    minus ? el('button', { class: 'minus', 'aria-label': 'remove', onclick: e => { e.stopPropagation(); minus(); } }, '−') : null,
+    minus ? (() => { const b = el('button', { class: 'minus', 'aria-label': 'remove', onclick: e => { e.stopPropagation(); minus(); } }); b.innerHTML = MINUS_SVG; return b; })() : null,
     info ? el('button', { class: 'info', 'aria-label': 'info', onclick: e => { e.stopPropagation(); info(); } }, 'ⓘ') : null);

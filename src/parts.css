@@ -352,3 +352,6 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 /* 고른 꽃 칩 옆 − 버튼(가장 최근에 꽂은 한 송이 빼기) */
 .chip .minus { margin-left: 4px; width: 20px; height: 20px; padding: 0; border: 1px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font-weight: 700; line-height: 1; font-size: 14px; display: inline-grid; place-items: center; }
 .chip .minus:active { background: var(--panel); }
+
+.chip .minus { width: 20px; height: 20px; border: 0; background: none; padding: 0; border-radius: 0; box-shadow: none; display: inline-grid; place-items: center; }
+.chip .minus svg { display: block; }

@@ -86,7 +86,7 @@ export default {
       if (!single && state.wrap === 'bag') list.append(row(t('send.flowers.bagColor'), sw(visitPalette('bag'), d.bagColor, c => update(s => { s.deco.bagColor = c; }))));
       // 미니 다발(크라프트 미니) 포장: 흰색 / 비닐 중에서 고른다
       if (state.wrap === 'kraft') list.append(row(t('send.flowers.miniWrap'), kinds([['paper', t('send.flowers.white')], ['vinyl', t('send.flowers.kindVinyl') + ' ' + t('send.flowers.wrapWord')]], d.outer.kind === 'vinyl' ? 'vinyl' : 'paper', k => update(s => { s.deco.outer = k === 'vinyl' ? { kind: 'vinyl', color: '#e4f1f2' } : { kind: 'paper', color: '#f6f3ee' }; }))));
-      list.append(row(state.wrap === 'paper' ? t('send.flowers.ribbon') : t('send.flowers.string'), sw(visitPalette('ribbon'), d.ribbon, c => update(s => { s.deco.ribbon = c; }))));
+      if (state.wrap === 'paper') list.append(row(t('send.flowers.ribbon'), sw(visitPalette('ribbon'), d.ribbon, c => update(s => { s.deco.ribbon = c; }))));   // 끈 색(크라프트 미니·종이가방) 옵션은 없앰
       list.append(el('p', { class: 'note', style: { width: '100%', margin: '6px 0 0' } }, single ? t('send.flowers.wrapFixed') : t('send.flowers.freeColor')));   // 송이다발: 포장은 미니로 정해져 있다는 안내를 이 탭에
     }
     const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => state.items.length ? ctx.go('send-2-card') : toast(t('send.flowers.empty')) }, t('send.flowers.next'));
