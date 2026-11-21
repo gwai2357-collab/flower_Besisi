@@ -27,17 +27,27 @@ export function mountDev(stage){
   mountRemote(panel);
 }
 
-// 개발용 이동 리모콘: 오른쪽 가장자리의 작은 버튼 → 보내기 / 받기 화면 목록. 누르면 그 화면으로 바로 이동(?dev=1일 때만 나타남).
+// 개발용 이동 리모콘(?dev=1): 왼쪽 위의 작은 막대 [◀ ⌗ 현재 화면 ▶]. ◀▶ 는 같은 흐름(보내기/받기) 안에서 앞뒤 화면으로, ⌗ 은 전체 화면 목록.
+//  한 번 ?dev=1 로 열면 이 브라우저에 기억해서 다음부터는 주소에 안 붙여도 나타난다(끄려면 ?dev=0).
 function mountRemote(panel){
-  const btn = el('button', { id: 'devremote', 'aria-label': t('dev.remote') }, '⌗');
+  const bar = el('div', { id: 'devremote' });
+  const prev = el('button', { 'aria-label': 'prev screen' }, '◀'), next = el('button', { 'aria-label': 'next screen' }, '▶');
+  const label = el('button', { class: 'lbl', 'aria-label': t('dev.remote') }, '⌗');
+  bar.append(prev, label, next);
   const menu = el('div', { id: 'devmenu', hidden: true });
   const jump = id => { if (!state.items.length) seedDemo(); menu.hidden = true; go(id); };
+  const list = () => [...registry.values()];
+  const sibling = d => { const cur = current()?.id, fl = list().filter(x => x.flow === (registry.get(cur)?.flow || 'send')), i = fl.findIndex(x => x.id === cur); return fl[i + d]; };
+  const step = d => { const n = sibling(d); if (n) jump(n.id); };
+  prev.onclick = () => step(-1); next.onclick = () => step(1);
+  const refresh = () => { const d = registry.get(current()?.id); label.textContent = d ? `⌗ ${d.title}` : '⌗'; prev.disabled = !sibling(-1); next.disabled = !sibling(1); };
   const draw = () => {
-    const cur = current()?.id, group = (flow, title) => [el('b', {}, title), ...[...registry.values()].filter(d => d.flow === flow).map(d =>
+    const cur = current()?.id, group = (flow, title) => [el('b', {}, title), ...list().filter(d => d.flow === flow).map(d =>
       el('button', { class: d.id === cur ? 'on' : '', onclick: () => jump(d.id) }, d.title))];
     menu.replaceChildren(...group('send', t('dev.send')), ...group('receive', t('dev.receive')),
       el('button', { class: 'gear', onclick: () => { panel.hidden = !panel.hidden; menu.hidden = true; } }, '⚙ ' + t('dev.panel')));
   };
-  btn.onclick = () => { menu.hidden = !menu.hidden; if (!menu.hidden) draw(); };
-  document.body.append(btn, menu);
+  label.onclick = () => { menu.hidden = !menu.hidden; if (!menu.hidden) draw(); };
+  document.body.append(bar, menu);
+  refresh(); setInterval(refresh, 400);   // 화면이 바뀌면 이름·버튼 상태를 맞춘다(router 에 이벤트가 없어 가볍게 확인)
 }

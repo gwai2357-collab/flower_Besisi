@@ -104,7 +104,9 @@ setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)�
 window.__ready = true;
 window.__besisi = { stage, go, registry };       // 시험·스크린샷용
 
-if (q.has('dev')) mountDev(stage);
+try { if (q.has('dev')) localStorage.setItem('besisi.dev', q.get('dev') === '0' ? '' : '1'); } catch {}
+let devOn = q.has('dev') && q.get('dev') !== '0'; if (!q.has('dev')) { try { devOn = !!localStorage.getItem('besisi.dev'); } catch {} }
+if (devOn) mountDev(stage);
 // ?fps=1: 화면 왼쪽 위에 초당 프레임 수와 1초 동안 가장 길었던 프레임 시간을 띄운다(폰에서 어느 화면·동작이 무거운지 볼 때). 정상이면 보이지 않는다.
 if (q.has('fps')){
   const o = el('div', { style: { position: 'fixed', left: '4px', top: '24px', zIndex: 99, font: '10px monospace', color: '#8f8', background: 'rgba(0,0,0,.65)', padding: '2px 5px', pointerEvents: 'none' } }); document.body.append(o);

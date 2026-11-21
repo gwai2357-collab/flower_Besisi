@@ -31,7 +31,10 @@
 .frame { margin: 0 auto; position: relative; border: 3px solid var(--ink); border-radius: 6px; aspect-ratio: 3 / 2; pointer-events: none; }
 
 /* 개발용 이동 리모콘 (?dev=1) */
-#devremote { position: fixed; left: 6px; top: calc(env(safe-area-inset-top) + 96px); z-index: 60; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(43,29,34,.55); color: #fff; font-size: calc(15px * var(--fs)); line-height: 1; padding: 0; }
+#devremote { position: fixed; left: 6px; top: calc(env(safe-area-inset-top) + 96px); z-index: 60; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 16px; background: rgba(43,29,34,.55); }
+#devremote button { border: 0; background: none; color: #fff; height: 26px; min-width: 26px; padding: 0 6px; font-size: calc(13px * var(--fs)); line-height: 1; border-radius: 13px; }
+#devremote button:disabled { opacity: .3; }
+#devremote .lbl { max-width: 120px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #devmenu { position: fixed; left: 6px; top: calc(env(safe-area-inset-top) + 132px); z-index: 60; width: 150px; max-height: calc(var(--vh) * 70); overflow-y: auto; background: rgba(255,255,255,.96); border-radius: 12px; padding: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 3px; font-size: calc(12px * var(--fs)); }
 #devmenu b { margin: 6px 4px 2px; color: var(--muted); }
 #devmenu button { border: 0; background: none; text-align: left; padding: 6px 8px; border-radius: 8px; font-size: calc(13px * var(--fs)); }
