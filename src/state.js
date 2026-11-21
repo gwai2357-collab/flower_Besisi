@@ -22,6 +22,8 @@ export const state = {
   letter: { to: '', text: '', paper: null /* null이면 다발 색으로 자동 */, relation: 'friend', drawing: null, voice: false },
   gift: { has: false, answered: false, kind: '', mystery: '', code: '', ask: '' },   // answered: 선물 질문에 답했는지
   character: { nickname: lsGet(NICK_KEY), look: null /* 캐릭터 스펙(characters.js) */, confirmed: false },
+  member: false,   // 회원가입(로그인) 한 상태인지. 아직 가입 기능이 없어 늘 false(나중에 로그인과 연결)
+  reply: false,    // 받기 '한 송이 답례하기'로 시작한 답례 흐름인지(가입 전에는 카드 없이 바로 캐릭터 꾸미기)
   collect: { to: '', days: 7, max: 5, confirmed: false },   // confirmed: '확정하고 링크 복사' 뒤에는 정해진 정보만 보이고 고칠 수 없다
   receive: { opened: false },
 };
@@ -58,7 +60,7 @@ export function setSuggested(){
 }
 export function setMode(mode){
   update(s => {
-    s.mode = mode; s.items = []; s.bouquetConfirmed = false; s.letterConfirmed = false; s.thumbConfirmed = false; s.thumb = null;
+    s.mode = mode; s.reply = false; s.items = []; s.bouquetConfirmed = false; s.letterConfirmed = false; s.thumbConfirmed = false; s.thumb = null;
     s.wrap = mode === 'single' ? 'kraft' : 'paper';   // 꽃다발은 종이 포장이 기본, 한 송이는 크라프트 미니
     s.deco = defaultDeco();
   });

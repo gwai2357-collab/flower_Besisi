@@ -96,12 +96,12 @@ export default {
     }
     // 카드 쓰러 가기: 처음엔 '확정하시겠습니까? 예/아니오' 구름 팝업 → 예면 확정(다시 들어오면 고칠 수 있는 옵션이 모두 사라짐)하고 넘어간다
     let closeAsk = null;
-    const goCard = () => { state.bouquetConfirmed = true; ctx.go('send-2-card'); };
+    const goCard = () => { state.bouquetConfirmed = true; ctx.go(state.reply && !state.member ? 'send-3-character' : 'send-2-card'); };   // 답례는 가입 전엔 카드를 쓰지 않고 바로 캐릭터 꾸미기
     const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => {
       if (!state.items.length) return toast(t('send.flowers.empty'));
       if (state.bouquetConfirmed) return goCard();
       if (closeAsk) return; next.scrollIntoView({ block: 'nearest' }); closeAsk = askConfirm(ctx, next, goCard, { onClose: () => { closeAsk = null; } });   // 아니오로 닫혀도 다시 누르면 또 뜸
-    } }, t('send.flowers.next'));
+    } }, state.reply && !state.member ? '캐릭터 꾸미러 가기' : t('send.flowers.next'));
     sheetRef = L.addSheet([el('div', { class: 'stickyhead' }, actions, tabBar), list, next]);
 
     // 3D 꽃다발 다시 만들기는 무거워서(느린 폰·카톡 브라우저에서 수백 ms) 누른 그 순간에 바로 하면, 같은 순간 낸 효과음이 오디오 쪽으로 넘어가기 전에 화면이 멈춰
