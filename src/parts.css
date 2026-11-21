@@ -374,3 +374,6 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .btn.ghost.together { color: #fff; text-shadow: 0 1.5px 0 rgba(23,15,18,.9), 0 0 4px rgba(23,15,18,.55); text-decoration-color: #fff; }
 .gearwrap { position: relative; }
 .gearwrap .morehint { position: absolute; right: 42px; top: 50%; transform: translateY(-50%); }
+/* 메인 안내 글·함께 링크: 흰색 + 연한 그림자 */
+.gearwrap .morehint { color: #fff; text-shadow: 0 1px 0 rgba(23,15,18,.3); }
+.btn.ghost.together { color: #fff; text-shadow: 0 1px 0 rgba(23,15,18,.3); text-decoration-color: #fff; }
