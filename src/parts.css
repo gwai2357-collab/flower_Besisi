@@ -422,3 +422,8 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 
 .tri { width: auto; height: auto; border: 0 !important; margin: 0 !important; display: grid; place-items: center; filter: drop-shadow(0 1.5px 0 rgba(23,15,18,.9)); }
 .tri.left, .tri.right { border: 0; }
+
+/* 꽃 꾸미기: 송이 수(nn/30)는 되돌리기 옆에 */
+.count-float { height: 44px; display: flex; align-items: center; padding-left: 4px; }
+.stickyhead > .row { flex-wrap: nowrap; gap: 6px; }
+.stickyhead > .row .btn { padding-left: 8px; padding-right: 8px; font-size: calc(12.5px * var(--fs)); white-space: nowrap; flex: none; }

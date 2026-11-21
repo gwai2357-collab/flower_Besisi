@@ -1,5 +1,6 @@
 // S1 꽃 꾸미기: 위는 3D 다발 + 말풍선 + 되돌리기, 아래는 패널(버튼 줄 / 탭 / 오늘의 꽃 / 칩 / 개수)
 import { sfx } from '../sound.js';
+import { PS1_DEFAULT } from '../scene3d/stage.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, chip, askConfirm, undoIcon } from './_kit.js';
@@ -32,10 +33,14 @@ export default {
     const actions = el('div', { class: 'row wrap' },
       el('button', { class: 'btn', onclick: () => { push(); clearFlowers(); } }, t('send.flowers.clear')),
       el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
-      el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { const fl = s.items.filter(i => byId[i.flower].tab !== 'foliage').slice(0, SINGLE_FLOWERS), fo = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_TOTAL - fl.length); s.items = [...fl, ...fo]; }); } }, t('send.flowers.suggest')));
+      el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { const fl = s.items.filter(i => byId[i.flower].tab !== 'foliage').slice(0, SINGLE_FLOWERS), fo = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_TOTAL - fl.length); s.items = [...fl, ...fo]; }); } }, t('send.flowers.suggest')),
+      el('button', { class: 'btn primary', onclick: () => { sfx.play('tab'); sheetRef && sheetRef.scrollTo({ top: sheetRef.scrollHeight, behavior: 'smooth' }); } }, '확정'));   // 누르면 맨 아래('카드 쓰러 가기')로 자동 스크롤
     const tabBar = el('div', { class: 'tabs' });
     const list = el('div', { class: 'chips flowerchips' });
-    const counter = el('span', { class: 'count' });
+    // 송이 수(nn/30)는 되돌리기 버튼 옆(패널 위)에 붙인다
+    const counter = el('span', { class: 'count count-float' }); counter.dataset.gap = '-1'; L.float(counter); counter.style.left = '62px';
+    let sheetRef = null;
+    ctx.stage.setPS1({ height: 470 });   // 이 화면은 해상도를 아주 조금 높임
 
     // 가장 최근에 꽂은 그 꽃 한 송이를 뺀다(− 버튼)
     function removeLast(id){
@@ -97,8 +102,7 @@ export default {
       if (state.bouquetConfirmed) return goCard();
       if (closeAsk) return; next.scrollIntoView({ block: 'nearest' }); closeAsk = askConfirm(ctx, next, goCard, { onClose: () => { closeAsk = null; } });   // 아니오로 닫혀도 다시 누르면 또 뜸
     } }, t('send.flowers.next'));
-    L.addSheet([el('div', { class: 'stickyhead' }, actions, tabBar), list, el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '10px' } }, counter,
-      null), next]);
+    sheetRef = L.addSheet([el('div', { class: 'stickyhead' }, actions, tabBar), list, next]);
 
     // 3D 꽃다발 다시 만들기는 무거워서(느린 폰·카톡 브라우저에서 수백 ms) 누른 그 순간에 바로 하면, 같은 순간 낸 효과음이 오디오 쪽으로 넘어가기 전에 화면이 멈춰
     // 소리의 앞부분이 잘리고 끝부분만 '톡' 하고 들렸다. → 효과음이 먼저 시작되도록 3D 는 30ms 뒤에 만든다(여러 번 바뀌면 한 번만).
@@ -108,6 +112,6 @@ export default {
     // 확정한 뒤 다시 들어왔다면 옵션(버튼 줄·카테고리·꽃 칩·되돌리기)은 모두 숨기고 3D 와 '카드 쓰러 가기'만 남긴다
     if (state.bouquetConfirmed){ for (const n of [actions.parentElement, list, undo]) if (n) n.style.display = 'none'; counter.style.display = 'none'; }
     drawList(); counter.textContent = t('send.flowers.count', { n: state.items.length, max: single ? SINGLE_TOTAL : MAX_ITEMS }); render3d();
-    return () => { off(); clearTimeout(r3); closeAsk && closeAsk(); L.dispose(); };
+    return () => { ctx.stage.setPS1({ height: PS1_DEFAULT.height }); off(); clearTimeout(r3); closeAsk && closeAsk(); L.dispose(); };
   },
 };
