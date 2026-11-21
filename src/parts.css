@@ -452,3 +452,5 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 .snap-sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.22) 48%, rgba(255,255,255,0) 66%) 50% 0 / 300% 100%; mix-blend-mode: soft-light; backface-visibility: hidden; }
 .swrow { display: flex; gap: 8px; flex-wrap: wrap; }
 .swrow .sw.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.charopts.nopose .keep-pose { display: none !important; }
