@@ -41,9 +41,13 @@ function mountRemote(panel){
   const step = d => { const n = sibling(d); if (n) jump(n.id); };
   prev.onclick = () => step(-1); next.onclick = () => step(1);
   const refresh = () => { const d = registry.get(current()?.id); label.textContent = d ? `⌗ ${d.title}` : '⌗'; prev.disabled = !sibling(-1); next.disabled = !sibling(1); };
+  // 보내기/받기는 스위치처럼 눌러서 펼치고 접는다(접어 두면 그 흐름의 화면 목록이 숨고, 이 브라우저가 기억한다)
+  const OPEN_KEY = 'besisi.devOpen'; let open = { send: true, receive: true };
+  try { open = { ...open, ...JSON.parse(localStorage.getItem(OPEN_KEY) || '{}') }; } catch (e) { /* 무시 */ }
   const draw = () => {
-    const cur = current()?.id, group = (flow, title) => [el('b', {}, title), ...list().filter(d => d.flow === flow).map(d =>
-      el('button', { class: d.id === cur ? 'on' : '', onclick: () => jump(d.id) }, d.title))];
+    const cur = current()?.id, group = (flow, title) => [
+      el('button', { class: 'grp' + (open[flow] ? ' on' : ''), 'aria-pressed': String(!!open[flow]), onclick: () => { open[flow] = !open[flow]; try { localStorage.setItem(OPEN_KEY, JSON.stringify(open)); } catch (e) { /* 무시 */ } draw(); } }, (open[flow] ? '▾ ' : '▸ ') + title),
+      ...(open[flow] ? list().filter(d => d.flow === flow).map(d => el('button', { class: d.id === cur ? 'on' : '', onclick: () => jump(d.id) }, d.title)) : [])];
     menu.replaceChildren(...group('send', t('dev.send')), ...group('receive', t('dev.receive')),
       el('button', { class: 'gear', onclick: () => { panel.hidden = !panel.hidden; menu.hidden = true; } }, '⚙ ' + t('dev.panel')));
   };
