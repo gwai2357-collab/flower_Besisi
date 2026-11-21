@@ -90,7 +90,7 @@ export default {
       list.append(el('p', { class: 'note', style: { width: '100%', margin: '6px 0 0' } }, single ? t('send.flowers.wrapFixed') : t('send.flowers.freeColor')));   // 송이다발: 포장은 미니로 정해져 있다는 안내를 이 탭에
     }
     const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => state.items.length ? ctx.go('send-2-card') : toast(t('send.flowers.empty')) }, t('send.flowers.next'));
-    L.addSheet([actions, tabBar, list, el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '10px' } }, counter,
+    L.addSheet([el('div', { class: 'stickyhead' }, actions, tabBar), list, el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '10px' } }, counter,
       null), next]);
 
     // 3D 꽃다발 다시 만들기는 무거워서(느린 폰·카톡 브라우저에서 수백 ms) 누른 그 순간에 바로 하면, 같은 순간 낸 효과음이 오디오 쪽으로 넘어가기 전에 화면이 멈춰
