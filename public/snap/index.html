@@ -141,6 +141,7 @@
   html.host #styleTabs, html.host .sheetp, html.host #panel { display:none !important; }
   html.host #stageBox { padding:0; justify-content:flex-start; }
   html.host #photo { transform:none !important; }
+  html.host .cell .live { display:none !important; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -2172,8 +2173,8 @@ function markCells(c, t){
     // 칸 위 표시: 대기(어둡게) → 3·2·1 → 찰칵 → LIVE
     c.slots.forEach(s => {
       const el = cells[s];
-      el.querySelector('.dim').style.opacity = t < 0 ? 1 : 0;
-      const cnt = el.querySelector('.count'); const n = t >= 0 && t < SHOT ? 3 - Math.floor(t/SHOT*3) : 0;
+      el.querySelector('.dim').style.opacity = t < 0 && !c.quiet ? 1 : 0;
+      const cnt = el.querySelector('.count'); const n = t >= 0 && t < SHOT && !c.quiet ? 3 - Math.floor(t/SHOT*3) : 0;
       cnt.style.opacity = n && s === c.slots[0] ? 1 : 0; cnt.textContent = n || '';
       if (t >= SHOT && !el.classList.contains('done')){ el.classList.add('done'); if (!c.shot){ const f = el.querySelector('.flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } if (s === c.slots[0] && !c.pose.swap) addSticker(el); }
     });
@@ -2203,6 +2204,13 @@ const hostPost = () => {
 if (HOST){
   const _rs = renderSheet; renderSheet = function(){ _rs(); hostPost(); };
   new ResizeObserver(hostPost).observe(photo);
+  (function autoReplay(){
+    setTimeout(function again(){
+      // 모두 다 찍힌 상태에서만. 컷마다 0~3초씩 다르게 늦춰 시작한다(어둡게·카운트다운 없이 조용히)
+      if (cuts.length && cuts.every(c => now - c.t0 > SHOT + 0.6) && !document.hidden) cuts.forEach(c => { c.quiet = true; c.t0 = now + Math.random() * 3; });
+      setTimeout(again, 6000 + Math.random() * 4000);
+    }, 7000);
+  })();
   addEventListener('message', e => {
     const m = e.data; if (!m || m.type !== 'snapCmd') return;
     if (m.name === 'set'){ const k = m.k, v = m.v, old = ui[k];
@@ -2211,13 +2219,14 @@ if (HOST){
         styleStore[old] = { poses: pool6.map(c => c.pose), picks: picks.slice() }; layout();
         const sv = styleStore[ui.style]; if (sv) shoot(false, false, sv.poses, sv.picks); else shoot(false, true);
         return; }
+      if (k === 'sticker' && !ui.sticker) document.querySelectorAll('.sticker').forEach(x => x.remove());   // 없음을 고르면 붙어 있던 스티커가 바로 사라짐
       if (k === 'frame' || k === 'ftype') applyColors();
       if (k === 'bg' || k === 'filter') captureSheet(false);
       renderPanel(); hostPost(); }
     else if (m.name === 'msg'){ ui.msg = String(m.v || '').slice(0, MSG_MAX); applyColors(); hostPost(); }
     else if (m.name === 'pick') pickTile(+m.i);
     else if (m.name === 'reshoot'){ if (reshootLeft > 0){ reshootLeft--; shoot(false, true); } }
-    else if (m.name === 'replay'){ cuts.forEach(c => c.t0 = now); }
+    else if (m.name === 'replay'){ cuts.forEach(c => { c.quiet = false; c.t0 = now; }); }
     hostPost();
   });
   hostPost();

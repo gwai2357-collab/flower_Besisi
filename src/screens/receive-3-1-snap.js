@@ -29,7 +29,7 @@ const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 export default {
   id: 'receive-3-1-snap', flow: 'receive', title: '감사 스냅',
   mount(ctx){
-    const d = getData(ctx), st = ctx.stage, L = layout(ctx, '');
+    const d = getData(ctx), st = ctx.stage, L = layout(ctx, '화면을 터치해서 크게 볼 수 있어요');
     // ---------- 배경 ----------
     // 배경 꽃다발·선물은 없앴다: 사진이 주인공이고 위에는 반짝이만 떠 있다
     const g = new THREE.Group();
@@ -51,7 +51,8 @@ export default {
     ctx.root.append(wrap);
 
     const S = { w: 236, h: 720, ui: null }, REST = -14 * Math.PI / 180;
-    let ay = REST, vy = 0, ax = 0, vx = 0, drag = null, scale = 0.5, availH = 400;
+    let ay = REST, vy = 0, ax = 0, vx = 0, drag = null, scale = 0.5, availH = 400, zoomK = 1;
+    const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
     const fit = () => {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0;
       availH = Math.max(160, r.height - sh - r.height * 0.05 - 8);   // 사진 아래쪽이 하단바 바로 위에 오게. 하단바가 늘어나면(스크롤) 사진도 줄고, 내려가면 커진다
@@ -68,12 +69,16 @@ export default {
         vy += ((tgt - ay) * 14 - vy * 3.2) * dt; ay += vy * dt; vx += ((Math.sin(tm * 0.6) * 0.05 - ax) * 14 - vx * 3.2) * dt; ax += vx * dt;
       }
       const bob = Math.sin(tm * 1.5) * 6;
-      photo.style.transform = `translateY(${bob}px) scale(${scale}) rotateX(${ax}rad) rotateY(${ay}rad)`;
+      photo.style.transform = `translateY(${bob}px) scale(${scale * zoomK}) rotateX(${ax}rad) rotateY(${ay}rad)`;
       sheen.style.backgroundPosition = `${50 - Math.sin(ay) * 60}% 0`;   // 돌아가면 빛이 사진 위를 훑고 지나감(휜 인화지 느낌)
     });
-    const down = e => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; vy = 0; photo.setPointerCapture(e.pointerId); };
-    const move = e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; ay += dx * 0.012; ax = Math.max(-0.5, Math.min(0.5, ax - dy * 0.006)); vy = dx * 0.012 * 30; };
-    const up = e => { if (!drag) return; const moved = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0); if (moved < 8 && performance.now() - drag.t < 350) cmd('replay'); drag = null; };
+    const down = e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = zoomK; drag = null; return; }
+      drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; vy = 0; photo.setPointerCapture(e.pointerId); };
+    const move = e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; zoomK = Math.max(1, Math.min(3, zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, pinch0))); return; }
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; ay += dx * 0.012; ax = Math.max(-0.5, Math.min(0.5, ax - dy * 0.006)); vy = dx * 0.012 * 30; };
+    const up = e => { ptrs.delete(e.pointerId); if (!drag) return; const moved = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0); if (moved < 8 && performance.now() - drag.t < 350) cmd('replay'); drag = null; };
+    photo.addEventListener('wheel', e => { e.preventDefault(); zoomK = Math.max(1, Math.min(3, zoomK * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); }, { passive: false });
     photo.addEventListener('pointerdown', down); photo.addEventListener('pointermove', move); photo.addEventListener('pointerup', up); photo.addEventListener('pointercancel', up);
 
     // ---------- 사진 엔진과 주고받기 ----------
@@ -85,7 +90,7 @@ export default {
     const draw = () => {
       if (!S.ui){ opts.replaceChildren(el('p', { class: 'note' }, '사진을 찍는 중이에요…')); return; }
       const tabs = el('div', { class: 'seg tabs' }, ...[['pick', '사진 바꾸기'], ['deco', '꾸미기']].map(([k, n]) =>
-        el('button', { class: tab === k ? 'on' : '', onclick: () => { tab = k; draw(); } }, n)));
+        el('button', { class: tab === k ? 'on' : '', onclick: () => { tab = k; draw(); L.resetCompact(); } }, n)));
       const kids = [tabs];
       if (tab === 'pick'){
         const ready = S.tiles.filter(x => x.url).length;
@@ -119,6 +124,8 @@ export default {
     };
     addEventListener('message', onMsg);
 
+    const hint = el('div', { class: 'snap-hint' }, '사진을 터치하면 찍는 순간이 재생되어요. 확대해 살펴보세요');
+    L.float(hint); hint.dataset.gap = 4;
     const sheet = L.addSheet([opts]);   // 스크롤하면 하단바가 늘어남·화면(꽃다발)을 누르면 내려가 전체화면 등 규칙은 다른 꾸미기 화면과 같다
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();

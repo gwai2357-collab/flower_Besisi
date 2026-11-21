@@ -11,7 +11,7 @@ export function layout(ctx, bubbleText){
   b.style.pointerEvents = 'auto';
   const spacer = el('div', { class: 'spacer' });
   ctx.root.append(top, spacer);
-  let sheetEl = null, ro = null, mo = null, offTap = null, floats = [], barEl = null, paintBarRef = null;
+  let sheetEl = null, ro = null, mo = null, offTap = null, floats = [], barEl = null, paintBarRef = null, leaveCompactRef = null;
   const placeFloats = () => floats.forEach(f => { f.style.bottom = (sheetEl ? sheetEl.offsetHeight : 0) + Number(f.dataset.gap ?? 6) + 'px'; });   // data-gap: 패널과의 간격(px). 책갈피처럼 붙이려면 -1
   return {
     top, spacer, bubbleEl: b,
@@ -25,6 +25,7 @@ export function layout(ctx, bubbleText){
       let compact = false;   // 스크롤로 넓어진 상태
       const leaveCompact = () => { compact = false; sheetEl.classList.remove('compact'); ctx.stage.setFit(1); };   // 넓어진 패널을 원래 크기로(내용이 짧아 스크롤로는 못 돌아가는 경우를 위해 손잡이·탭으로도)
       const setCollapsed = c => { if (c && compact){ leaveCompact(); return; } const was = sheetEl.classList.contains('collapsed'); sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); if (was && !c) dispatchEvent(new Event('sheetreturn')); };   // 하단바가 돌아오면 main.js 가 음량을 화면 기본으로 되돌림
+      leaveCompactRef = () => { if (compact) leaveCompact(); };
       const grabBtn = grab ? el('button', { class: 'grab', 'aria-label': 'panel' }) : null;
       sheetEl = el('div', { class: 'sheet' + (tall ? ' tall' : '') }, grabBtn, children);
       if (grabBtn){
@@ -65,6 +66,8 @@ export function layout(ctx, bubbleText){
       return sheetEl;
     },
     // 붙여 둔 아래 패널을 치운다(같은 화면에서 패널을 바꿔 달 때: 받기 바라보기에서 소포를 열면)
+    // 스크롤로 넓어져 있던 하단바를 원래 크기로(탭을 바꿔 내용이 짧아지면 스크롤이 없어 저절로는 못 돌아오므로)
+    resetCompact(){ if (sheetEl){ sheetEl.scrollTop = 0; leaveCompactRef && leaveCompactRef(); } },
     removeSheet(){ ro?.disconnect(); mo?.disconnect(); barEl?.remove(); offTap?.(); offTap = null; sheetEl?.remove(); sheetEl = null; ctx.stage.setInset(0); ctx.stage.setFit(1); },
     dispose(){ ro?.disconnect(); mo?.disconnect(); barEl?.remove(); offTap?.(); ctx.stage.setInset(0); },
   };
