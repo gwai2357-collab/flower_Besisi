@@ -152,6 +152,7 @@ export function createStage(host, opts = {}){
       bgObj = new THREE.Color(c); scene.background = bgObj; postMat.uniforms.uBg.value.copy(bgObj); framesLeft = 3;
     },
     // 로고: 배경과 3D 물체 사이에 그린다. anchor(DOM 요소)의 자리·크기에 맞춰 매 프레임 따라간다. svg 는 검정 한 색 SVG 문자열(알파만 씀)
+    setLogoColor(c){ postMat.uniforms.uLogoCol.value.set(c); framesLeft = 3; },   // 흰 배경 위에서는 연한 회색 등으로
     setLogo({ svg, anchor, color = '#170f12' }){
       const img = new Image(); img.onload = () => {
         const cv = document.createElement('canvas'); cv.width = cv.height = 512; cv.getContext('2d').drawImage(img, 0, 0, 512, 512);

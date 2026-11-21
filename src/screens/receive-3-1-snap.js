@@ -42,14 +42,14 @@ export default {
     let giftObj = null; if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.12, 0.5, 0.9); giftObj.scale.setScalar(0.0001); g.add(giftObj); }
     let exportOn = false, withBq = true, bqK = 0, bgI = 0;
     const BG6 = [['민트', '#bce1da'], ['흰색', '#ffffff'], ['검정', '#1d1c20'], ['분홍', '#f1d0d9'], ['하늘', '#bcd3ec'], ['연노랑', '#f6ecc0']];
-    const setBg = i => { bgI = i; document.documentElement.style.setProperty('--bg', BG6[i][1]); st.refreshBackground(); };   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
+    const setBg = i => { bgI = i; document.documentElement.style.setProperty('--bg', BG6[i][1]); st.refreshBackground(); st.setLogoColor(BG6[i][1] === '#ffffff' ? '#cfcfcf' : '#ffffff'); };   // 흰 배경에선 로고를 연한 회색으로   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
     // 반짝이: 십자 도트
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.6, 0.5); }, { count: 3, size: [0.05, 0.13] });
     let shiftX = 0, sizeK = 1;   // 내보내기에서 꽃다발이 나오면 사진은 왼쪽으로 비켜 조금 작아진다
     const offBq = st.onFrame((dt, tm) => {
       sparkle.step(tm, true);
       const want = exportOn && withBq ? 1 : 0; bqK += (want - bqK) * Math.min(1, dt * 7);
-      const k = Math.max(0.0001, ease(bqK)); bqBox.scale.setScalar(3.5 * k);   // 정면 고정(돌리지 않음)
+      const k = Math.max(0.0001, ease(bqK)); bqBox.scale.setScalar(3.5 * k); bqBox.position.y = -1.45 + Math.sin(tm * 1.2) * 0.05;   // 꽃도 제자리에서 조금씩 둥둥   // 정면 고정(돌리지 않음)
       if (giftObj){ giftObj.scale.setScalar(0.34 * k); giftObj.position.y = 0.5 + Math.sin(tm * 1.6) * 0.04; /* 제자리에서 둥둥 */ }
       sizeK += ((want ? 0.78 : 1) - sizeK) * Math.min(1, dt * 7); shiftX += ((want ? -ctx.root.clientWidth * 0.19 : 0) - shiftX) * Math.min(1, dt * 7);
     });
@@ -74,7 +74,7 @@ export default {
     const fit = () => {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0;
       availH = Math.max(160, r.height - sh - r.height * 0.05 - 8);   // 사진 아래쪽이 하단바 바로 위에 오게. 하단바가 늘어나면(스크롤) 사진도 줄고, 내려가면 커진다
-      scale = Math.min(1.7, availH / S.h, (r.width - 16) / S.w);
+      scale = Math.min(1.7, availH / S.h, (r.width - 16) / S.w) * 0.9;
       wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(r.height * 0.05)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;perspective:1000px;pointer-events:none;`;
       photo.style.cssText = `position:relative;width:${S.w}px;height:${S.h}px;flex:0 0 auto;transform-style:preserve-3d;pointer-events:auto;touch-action:none;`;
       frame.style.width = S.w + 'px'; frame.style.height = S.h + 'px'; frame.style.cssText += 'backface-visibility:hidden;position:absolute;left:0;top:0;pointer-events:none;';
@@ -125,8 +125,8 @@ export default {
         kids.push(el('div', { class: 'row', style: { marginBottom: '10px', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
           chip('꽃다발·선물 함께', { cls: withBq ? 'sel' : '', onclick: () => { withBq = !withBq; draw(); } }),
           el('div', { class: 'swrow', style: { marginTop: 0 } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': '배경 ' + n, onclick: () => { setBg(i); draw(); } })))));
-        kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'img' ? '만드는 중…' : '이미지로 전체 내보내기'));
-        kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: saveGif }, busy === 'gif' ? `GIF 만드는 중… ${Math.round(gifP * 100)}%` : '스냅 사진만 GIF로 저장 (움직이는 사진)'));
+        kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? '만드는 중… (영상 5초)' : '전체 내보내기 (사진 + 5초 영상)'));
+        kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: saveGif }, busy === 'gif' ? `만드는 중… ${Math.round(gifP * 100)}%` : '이미지로 저장 (움직이는 사진 GIF)'));
       } else {
         const sec = (label, node) => { kids.push(el('div', { class: 'lbl', style: { margin: '10px 0 4px' } }, label)); kids.push(node); };
         const setK = (k, v) => cmd('set', { k, v });
@@ -164,23 +164,42 @@ export default {
     };
     const nextFrames = n => new Promise(res => { const f = () => (--n <= 0 ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); });
     const loadImg = url => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+    // 9:16 화면에 장면(무대)과 사진을 얹는다. 무대는 높이를 꽉 채우고 양옆은 배경색으로 채움
+    const compose = (g2, W, H, photo) => {
+      const sw = st.canvas.width, sh = st.canvas.height, k = H / sh, dw = sw * k;
+      g2.fillStyle = BG6[bgI][1]; g2.fillRect(0, 0, W, H); g2.imageSmoothingEnabled = false; g2.drawImage(st.canvas, (W - dw) / 2, 0, dw, H);
+      const show = exportOn && withBq && bqK > 0.5;
+      let ph = H * 0.72, pw = ph * photo.width / photo.height; const maxW = dw * (show ? 0.5 : 0.8); if (pw > maxW){ pw = maxW; ph = pw * photo.height / photo.width; }
+      const cx = W / 2 + (show ? -dw * 0.19 : 0), cy = H / 2;
+      g2.save(); g2.translate(cx, cy); g2.shadowColor = 'rgba(30,15,20,.45)'; g2.shadowBlur = W * 0.03; g2.shadowOffsetY = W * 0.012; g2.drawImage(photo, -pw / 2, -ph / 2, pw, ph); g2.restore();
+      const fs = Math.round(H * 0.026); g2.font = `${fs}px DOSSaemmul, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillStyle = '#fff'; g2.shadowColor = 'rgba(0,0,0,.5)'; g2.shadowBlur = fs * 0.3; g2.fillText(PROMO_HANDLE, W / 2, H - fs * 2);   // 홍보용 계정(자동)
+      g2.shadowBlur = 0;
+    };
+    const recordVideo = async () => {
+      if (!window.MediaRecorder){ toast('이 브라우저는 영상 저장을 지원하지 않아요'); return; }
+      const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'], mime = types.find(x => MediaRecorder.isTypeSupported(x)) || '';
+      const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d');
+      const rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : {}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      const fw = frame.contentWindow, stopped = new Promise(r => { rec.onstop = r; }); await fw.__snap.recStart();
+      rec.start(200); const t0 = performance.now();
+      await new Promise(res => { const loop = () => { const ph = fw.__snapLatest; if (ph) compose(g2, W, H, ph); if (performance.now() - t0 < 5000) requestAnimationFrame(loop); else res(); }; loop(); });
+      rec.stop(); fw.__snap.recStop(); await stopped;
+      const blob = new Blob(chunks, { type: mime || 'video/webm' }); await saveBlob(blob, `꽃망울-감사스냅.${(mime || 'webm').includes('mp4') ? 'mp4' : 'webm'}`);
+    };
+    // 전체 내보내기: 9:16 사진(최종 결과물) 한 장 + 5초 영상. 로고는 오른쪽으로 조금 옮겨서 찍는다
     const saveFull = async () => {
-      if (busy) return; busy = 'img'; draw();
+      if (busy) return; busy = 'all'; draw();
+      const sh = ctx.root.querySelector('.sheet'), prevInset = sh ? Math.max(0, sh.offsetHeight - 24) : 0, lg = document.querySelector('.logo'), lgPrev = lg ? lg.style.transform : '';
       try {
+        if (lg) lg.style.transform = 'translateX(26px)';
+        st.setInset(0); await nextFrames(4);   // 하단바에 가리지 않은 전체 화면 장면
         const still = await ask('still'), img = await loadImg(still.url);
-        const sh = ctx.root.querySelector('.sheet'), prevInset = sh ? Math.max(0, sh.offsetHeight - 24) : 0;
-        st.setInset(0); await nextFrames(3);   // 하단바에 가리지 않은 전체 화면 장면으로 그린다
-        const W = st.canvas.width, H = st.canvas.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d');
-        g2.imageSmoothingEnabled = false; g2.drawImage(st.canvas, 0, 0, W, H);
-        const show = exportOn && withBq && bqK > 0.5;
-        let ph = H * 0.8, pw = ph * img.width / img.height; const maxW = W * (show ? 0.5 : 0.8); if (pw > maxW){ pw = maxW; ph = pw * img.height / img.width; }
-        const cx = W / 2 + (show ? -W * 0.19 : 0), cy = H / 2;
-        g2.save(); g2.translate(cx, cy); g2.shadowColor = 'rgba(30,15,20,.45)'; g2.shadowBlur = W * 0.03; g2.shadowOffsetY = W * 0.012; g2.drawImage(img, -pw / 2, -ph / 2, pw, ph); g2.restore();
-        // 홍보용 계정: 아래쪽 가운데에 자동으로 찍힌다
-        const fs = Math.round(H * 0.03); g2.font = `${fs}px DOSSaemmul, sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillStyle = '#fff'; g2.shadowColor = 'rgba(0,0,0,.5)'; g2.shadowBlur = fs * 0.3; g2.fillText(PROMO_HANDLE, W / 2, H - fs * 1.8);
-        st.setInset(prevInset);
-        const blob = await new Promise(r => cv.toBlob(r, 'image/png')); await saveBlob(blob, '꽃망울-감사스냅.png'); toast('이미지를 저장했어요');
-      } catch (e) { console.error(e); toast('이미지를 만들지 못했어요'); }
+        const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; compose(cv.getContext('2d'), 1080, 1920, img);
+        await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), '꽃망울-감사스냅.png');
+        toast('사진을 저장했어요. 이어서 5초 영상을 만들어요');
+        await recordVideo(); toast('영상을 저장했어요');
+      } catch (e) { console.error(e); toast('내보내기에 실패했어요'); }
+      if (lg) lg.style.transform = lgPrev; st.setInset(prevInset);
       busy = ''; draw();
     };
     const saveGif = async () => {

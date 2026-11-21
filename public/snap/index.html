@@ -141,6 +141,7 @@
   html.host #styleTabs, html.host .sheetp, html.host #panel { display:none !important; }
   html.host #stageBox { padding:0; justify-content:flex-start; }
   html.host #photo { transform:none !important; }
+  #photo .foot, #photo .foot *, #photo .hand { font-family:'DOSSaemmul', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important; font-synthesis:none; }
   html.host .cell .live { display:none !important; }
 </style>
 <script type="importmap">
@@ -2034,9 +2035,10 @@ let capturing = false;   // GIF 만드는 동안은 시간을 직접 돌린다
 function tick(){
   const dt = Math.min(0.05, clock.getDelta()); if (capturing){ requestAnimationFrame(tick); return; } now += dt;
   const active = cuts.some(c => now - c.t0 < SHOT + 0.6);
-  if (!active && dirty <= 0){ requestAnimationFrame(tick); return; }   // 다 찍힌 사진은 멈춤(배터리 절약)
+  if (!active && dirty <= 0 && !window.__snapRec){ requestAnimationFrame(tick); return; }   // 다 찍힌 사진은 멈춤(배터리 절약)
   dirty = Math.max(0, dirty - 1);
   drawFrame(true);
+  if (window.__snapRec) window.__snapLatest = photoCanvas(2);   // 영상 녹화 중: 이 순간의 사진을 본 앱이 가져가 화면에 얹는다
   requestAnimationFrame(tick);
 }
 // 지금 시각(now)의 사진을 캔버스(#c)에 한 번 그림. mark=false 면 칸 위 표시(카운트다운·찰칵)는 건드리지 않음(GIF 캡처용)
@@ -2329,7 +2331,9 @@ async function makeGif(onProg){
 }
 async function stillPng(){ await preloadStickers(); capturing = true; const now0 = now, keepT = cuts.map(c => c.t0); cuts.forEach(c => { c.t0 = now - 10; c.gKey = null; }); drawFrame(false); /* 움직임이 다 끝난 최종 모습(찰칵 뒤 마지막 자세)으로 그린다 */ const cv = photoCanvas(2); cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; now = now0; dirty = 3; return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height }; }
 
-window.__snap = { ui, shoot, get cuts(){ return cuts; },
+const recStart = async () => { await preloadStickers(); cuts.forEach(c => { c.quiet = true; c.t0 = now + 0.2 + Math.random()*0.8; }); window.__snapRec = true; };
+const recStop = () => { window.__snapRec = false; };
+window.__snap = { recStart, recStop, ui, shoot, get cuts(){ return cuts; },
   setPoses(ids){ picks = []; renderSheet(); buildCuts(ids.map(id => POSE_POOL.find(p => p.id === id))); cells.forEach(c => c.classList.remove('done')); renderPanel(); },
   get pool6(){ return pool6; }, get picks(){ return picks; }, pickTile };   // 시험용
 </script>
