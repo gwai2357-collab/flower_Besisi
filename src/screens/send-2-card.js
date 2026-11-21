@@ -27,9 +27,10 @@ export default {
     st.show(group, LETTER_OPTS);
     // 선물 종류를 누르면 그 선물 3D 가 편지지·소포 '위'(앞쪽)에 떠서 자동으로 돈다. 편지지와 소포는 그대로 뒤에 보인다. 없어요를 고르면 사라진다.
     const giftSlot = new THREE.Group(); giftSlot.position.set(0.0, -0.05, 0.07); group.add(giftSlot);
+    const GIFT_BOOST = { coffee: 1.3, iced: 1.3, chicken: 1.3, icecream: 1.3 };   // 키가 작아 보이는 선물은 조금 더 크게
     const showGift = id => {
       giftSlot.clear();
-      const o = giftObj(id); o.scale.setScalar(0.13); giftSlot.add(o);   // giftObj 는 키 약 0.34 → 편지지(폭 0.11) 위에 올릴 크기로
+      const o = giftObj(id); o.scale.setScalar(0.13 * (GIFT_BOOST[id] || 1)); giftSlot.add(o);   // giftObj 는 키 약 0.34 → 편지지(폭 0.11) 위에 올릴 크기로
       giftOn = true; giftSlot.visible = !(ta && !ta.hidden) && !(pen && !pen.hidden); /* 글쓰기·그림 중에는 숨김 */
     };
     let giftOn = false;
