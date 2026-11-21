@@ -7,6 +7,7 @@ import { layout } from './_kit.js';
 import { loadFlowerExamples, flowerObj } from '../scene3d/previews.js';
 import { bubble } from '../scene3d/cloud.js';
 import { createSparkles } from '../scene3d/sparkle.js';
+import { WARM } from '../data/warm-texts.js';
 import { state, setMode, update } from '../state.js';
 import { getData } from './receive-kit.js';
 
@@ -65,9 +66,9 @@ export default {
     };
 
     // ---- 스냅 사진도 함께 돈다: 꽃다발 두 번에 한 번쯤, 예시 사진(snap-examples/ → public/snap/examples/)이 라이브 포토처럼 움직이며 떠오르고 십자 반짝이가 뜬다
-    let sheen = null, snapStyle = 'strip', token = 0, photoShown = false, readyTimer = 0, snapList = null, snapFrame = null, snapWrap = null, snapBox = null, spin = 0, snapReady = false, snapW = 236, snapH = 720, photoOn = false, photoK = 0, turn = 0, fitK = 0.5;
+    let cellRects = [], sheen = null, snapStyle = 'strip', token = 0, photoShown = false, readyTimer = 0, snapList = null, snapFrame = null, snapWrap = null, snapBox = null, spin = 0, snapReady = false, snapW = 236, snapH = 720, photoOn = false, photoK = 0, turn = 0, fitK = 0.5;
     fetch('/public/snap/examples/index.json').then(r => r.json()).then(l => { snapList = l; }).catch(() => {});
-    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.6, 0.35 + Math.random() * 0.9, 0.3); }, { count: 3, size: [0.03, 0.08], onPeak: () => sfx.play('snapTick', sfx.tickGain) });   // 가장 크게 반짝이는 순간 틱
+    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.6, 0.35 + Math.random() * 0.9, 0.3); }, { count: 3, size: [0.03, 0.08] });
     const sendExample = async () => {
       if (!snapList || !snapList.length || !snapReady) return;
       const my = token, ex = await fetch('/public/snap/examples/' + snapList[Math.floor(Math.random() * snapList.length)]).then(r => r.json());
@@ -81,7 +82,7 @@ export default {
     const onSnapMsg = e => {
       const m = e.data; if (!m) return;
       if (m.type === 'snapReady'){ snapReady = true; if (photoOn) sendExample(); }
-      else if (m.type === 'snapState' && m.w){ snapW = m.w; snapH = m.h; snapStyle = m.ui?.style || 'strip'; }
+      else if (m.type === 'snapState' && m.w){ snapW = m.w; snapH = m.h; snapStyle = m.ui?.style || 'strip'; cellRects = m.cells || []; }
       else if (m.type === 'snapExReady' && photoOn && m.token === token && !photoShown){   // 새 사진이 다 준비된 뒤에야 보인다
         photoShown = true; clearTimeout(readyTimer); spin = (-78 + Math.random() * 12) * Math.PI / 180; timer = setTimeout(showNext, 4500); }
     };
@@ -91,7 +92,41 @@ export default {
       ensureSnap(); photoOn = true; photoShown = false; token++; sendExample();
       readyTimer = setTimeout(() => { if (!photoShown){ photoOn = false; showNext(); } }, 6000);   // 사진이 안 뜨면 건너뜀
     };
+    // ---- 손으로 돌려 보기: 꽃다발과 같은 규칙(끄는 동안은 다른 장면으로 안 넘어가고, 놓으면 1초쯤 뒤에 넘어간다. 자동으로 도는 건 계속)
+    let drag = null;
+    const pdown = e => { drag = { x: e.clientX }; clearTimeout(timer); snapBox.setPointerCapture(e.pointerId); };
+    const pmove = e => { if (!drag) return; spin += (e.clientX - drag.x) * 0.012; drag.x = e.clientX; };
+    const pup = () => { if (!drag) return; drag = null; clearTimeout(timer); timer = setTimeout(showNext, 1000); };
+    // ---- 사진 옆 미니 말풍선(함께 모으기와 같은 말풍선): 한 번에 시간차를 두고 최대 2개, 각 칸(네 컷은 1~3번째 칸)의 중심에서 좌우로 떨어진 자리에서 시작. 나올 때 틱 소리
+    const warm = new Set(); let warmTimer = 0;
+    const project = (lx, ly) => {   // 사진 위 점(사진 왼쪽 위 기준 px) → 화면 좌표(회전·기울기·원근을 CSS 와 같은 순서로 계산)
+      const b = spin, a = -0.22, d = 1000, r = snapWrap.getBoundingClientRect();
+      const x = lx - snapW / 2, y = ly, x1 = x * Math.cos(b) * fitK, z1 = -x * Math.sin(b) * fitK, y1 = y * fitK;
+      const y2 = y1 * Math.cos(a) - z1 * Math.sin(a), z2 = y1 * Math.sin(a) + z1 * Math.cos(a), f = d / (d - z2);
+      return { x: r.left + r.width / 2 + x1 * f, y: r.top + r.height / 2 + (y2 - r.height / 2) * f, front: Math.cos(b) > 0.45 };
+    };
+    const anchorOf = tg => { const [x, y, w, h] = cellRects[tg.ci] || [0, 0, 100, 100]; return project(x + w / 2 + tg.side * w * 0.3, y + h / 2); };
+    const spawnWarm = () => {
+      warmTimer = setTimeout(spawnWarm, 1100 + Math.random() * 1200);
+      if (!alive || !photoOn || !photoShown || !cellRects.length || warm.size >= 2 || Math.cos(spin) < 0.6) return;
+      const cand = [0, 1, 2].filter(i => i < cellRects.length && ![...warm].some(u => u.ci === i)); if (!cand.length) return;
+      const ci = cand[Math.floor(Math.random() * cand.length)], side = Math.random() < 0.5 ? -1 : 1, taken = [...warm].map(u => u.text), pool = WARM.filter(w => !taken.includes(w)), text = pool[Math.floor(Math.random() * pool.length)];
+      const tg = { el: null, ci, side, text, born: performance.now(), life: 3600 + Math.random() * 900, off: (text.length * 12 + 24) * 0.5 + 44 };
+      const p = anchorOf(tg), el = bubble(text, { small: true }); el.classList.add('mini'); el.style.visibility = 'hidden'; ctx.root.append(el); tg.el = el;
+      requestAnimationFrame(() => { if (!alive) return el.remove(); el.snapTo(p.x + side * tg.off, p.y - 56, p.x, p.y, -1); el.style.visibility = ''; el.setMini(false); sfx.play('snapTick', sfx.tickGain); });
+      warm.add(tg);
+    };
+    spawnWarm();
+    const followWarm = () => {
+      const now = performance.now();
+      for (const tg of [...warm]){
+        const p = anchorOf(tg);
+        if (!photoOn || !photoShown || now - tg.born > tg.life || !p.front){ tg.el.dismiss(); warm.delete(tg); continue; }
+        tg.el.setFollow(p.x + tg.side * tg.off, p.y - 56, p.x, p.y, -1);
+      }
+    };
     const offSnap = st.onFrame((dt, tm) => {
+      followWarm();
       sparkle.step(tm, photoOn && photoShown);
       if (!snapWrap) return;
       photoK = photoOn && photoShown ? 1 : 0;   // 밝기 변화(서서히 나타남) 없이 송이다발처럼 바로 바뀐다
@@ -99,8 +134,9 @@ export default {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, top = r.height * 0.15, want = (r.height - sh - top) * 1.35;   // 하단바 뒤로 아래쪽이 숨도록 크게
       fitK = Math.min(want / snapH, (r.width - 40) / snapW) * (snapStyle === 'single' ? 0.7 : 1);   // 한 장짜리는 작게
       snapWrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(r.height - top)}px;display:flex;align-items:flex-start;justify-content:center;pointer-events:none;z-index:1;perspective:1000px;visibility:${photoOn && photoShown ? 'visible' : 'hidden'};`;
-      snapBox.style.cssText = `position:relative;width:${snapW}px;height:${snapH}px;flex:0 0 auto;transform-style:preserve-3d;transform-origin:50% 0;transform:rotateX(-0.22rad) scale(${fitK}) rotateY(${spin}rad);`;   // 뒤로 살짝 기울인 채(옆에서 보면 / 모양) 그 축으로 돈다
+      snapBox.style.cssText = `position:relative;width:${snapW}px;height:${snapH}px;flex:0 0 auto;transform-style:preserve-3d;pointer-events:auto;touch-action:none;transform-origin:50% 0;transform:rotateX(-0.22rad) scale(${fitK}) rotateY(${spin}rad);`;   // 뒤로 살짝 기울인 채(옆에서 보면 / 모양) 그 축으로 돈다
       if (sheen) sheen.style.backgroundPosition = `${50 - Math.sin(spin) * 70}% 0`;   // 돌면서 빛이 훑고 지나감   // 둥둥 뜨지 않고 제자리에서 돈다
+      if (!snapBox.__bound){ snapBox.__bound = true; snapBox.addEventListener('pointerdown', pdown); snapBox.addEventListener('pointermove', pmove); snapBox.addEventListener('pointerup', pup); snapBox.addEventListener('pointercancel', pup); }
       snapFrame.style.cssText = `width:${snapW}px;height:${snapH}px;border:0;background:transparent;display:block;pointer-events:none;position:absolute;left:0;top:0;backface-visibility:hidden;`;
     });
 
@@ -135,6 +171,6 @@ export default {
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => { if (state.character.confirmed) return ctx.go('receive-3-1-snap'); update(s => { s.afterChar = 'receive-3-1-snap'; }); ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
     Object.assign(sheet.style, { height: 'auto', paddingTop: '10px', paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' });   // 여백을 줄여 패널을 낮추고 꽃을 더 보이게
-    return () => { alive = false; clearTimeout(bubbleT); bubbleMo.disconnect(); removeEventListener('message', onSnapMsg); offSnap(); sparkle.dispose(); if (snapWrap) snapWrap.remove(); clearTimeout(timer); clearTimeout(tagTimer); clearTimeout(burstTimer); for (const tg of tags) tg.el.remove(); tags.clear(); offF(); L.dispose(); };
+    return () => { alive = false; clearTimeout(warmTimer); for (const tg of warm) tg.el.remove(); warm.clear(); clearTimeout(bubbleT); bubbleMo.disconnect(); removeEventListener('message', onSnapMsg); offSnap(); sparkle.dispose(); if (snapWrap) snapWrap.remove(); clearTimeout(timer); clearTimeout(tagTimer); clearTimeout(burstTimer); for (const tg of tags) tg.el.remove(); tags.clear(); offF(); L.dispose(); };
   },
 };
