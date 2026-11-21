@@ -3,6 +3,7 @@ import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { chip, INFO_SVG } from './_kit.js';
 import { sfx } from '../sound.js';
+import { GIFT_EXAMPLES } from '../scene3d/previews.js';
 import { GIFTS } from '../data/gifts.js';
 import { state, update } from '../state.js';
 
@@ -11,7 +12,9 @@ export function giftSection(onDone, { onKind, noConfirm = false } = {}){   // no
   const mysteryIn = el('input', { class: 'field', maxlength: 14, placeholder: t('send.gift.mysteryPh'), value: g.mystery, oninput: e => update(s => { s.gift.mystery = e.target.value; }) });
   const mysteryRow = el('div', { class: 'kv', hidden: !GIFTS.find(x => x.id === g.kind)?.mystery }, el('span', {}, t('send.gift.mysteryName')), mysteryIn);
   const draw = () => {
-    list.replaceChildren(...GIFTS.map(x => chip(x.name, { cls: state.gift.kind === x.id ? 'today' : '', onclick: () => { update(s => { s.gift.kind = x.id; }); mysteryRow.hidden = !x.mystery; draw(); onKind && onKind(x.id); } })));
+    // 선물 예시(gift-examples/) 폴더에 있는 종류만 버튼으로 보인다(폴더에서 빠진 선물은 버튼에서도 빠짐). 미스터리 상자는 따로 쓰는 특별 선물이라 늘 둔다. 예시를 못 불러왔으면 전부 보인다.
+    const hasEx = Object.keys(GIFT_EXAMPLES).length > 0;
+    list.replaceChildren(...GIFTS.filter(x => !hasEx || GIFT_EXAMPLES[x.id] || x.mystery).map(x => chip(x.name, { cls: state.gift.kind === x.id ? 'today' : '', onclick: () => { update(s => { s.gift.kind = x.id; }); mysteryRow.hidden = !x.mystery; draw(); onKind && onKind(x.id); } })));
   };
   draw();
   // 선물 종류 옆 동그라미 i: 누르면 안내(받는 사람 화면에 꽃과 함께 보임 + 찾는 선물이 없으면 미스터리 상자)
