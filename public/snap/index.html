@@ -1556,12 +1556,12 @@ function headBox(c){
   u.topEff = u.headY + u.headHH + 0.3*Math.max(0, topW - (u.headY + u.headHH));
 }
 function headX(c){ const u = c.userData, w = u.headPivot.localToWorld(u.headC.clone()), sc = new V3(); u.headPivot.getWorldScale(sc); return [w.x, u.headHW*sc.x]; }
-function makeScene(pose){
+function makeScene(pose, pre){   // pre: { A, B } 미리 만들어 둔 캐릭터(예시를 프레임 나눠 만들 때)
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight('#fffaf2', '#c9cfdc', 1.5));
   const key = new THREE.DirectionalLight('#fff6ec', 1.6); key.position.set(0.6, 1.8, 3); scene.add(key);   // 사진관 정면 조명
   const rim = new THREE.DirectionalLight('#ffffff', 0.4); rim.position.set(-1.5, 1, -1); scene.add(rim);
-  const A = makeChar(specA, true), B = makeChar(specB, false); scene.add(A, B);
+  const A = pre ? pre.A : makeChar(specA, true), B = pre ? pre.B : makeChar(specB, false); scene.add(A, B);
   let heart = null;
   if (pose.heart){ heart = new THREE.Mesh(heartGeo, heartMat); heart.position.set(...pose.heart.pos); heart.scale.setScalar(0.001); scene.add(heart); }
   const cam = new THREE.PerspectiveCamera(30, 4/3, 0.05, 20);
@@ -1675,7 +1675,7 @@ function poseChar(c, S, baseX, p, inward){
 // ---------- 렌더러: 칸마다 낮은 해상도로 그리고 PS1 디더를 입혀 칸 자리에 붙임 ----------
 const canvas = $('c'), photo = $('photo');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, alpha:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.autoClear = false;
+{ const q = new URLSearchParams(location.search); renderer.setPixelRatio(Math.min(devicePixelRatio, q.has('ex') ? 1 : q.has('host') ? 1.5 : 2)); } renderer.autoClear = false;   /* 본 앱 안(host)·답례 예시(ex)에서는 화소 수를 줄여 가볍게 */
 const BAYER = `float bayer(vec2 p){ int x=int(mod(p.x,4.0)), y=int(mod(p.y,4.0)); int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return float(m[x+y*4])/16.0-0.5; }`;
 const postMat = new THREE.ShaderMaterial({
   uniforms:{ tDiffuse:{ value:null }, uSize:{ value:new THREE.Vector2(1,1) }, uOff:{ value:new THREE.Vector2(0,0) }, uScale:{ value:new THREE.Vector2(1,1) }, uLevels:{ value:28 }, uFilter:{ value:0 } },
@@ -1742,8 +1742,8 @@ function disposeCut(c){ c.rt.dispose(); if (c.rt2) c.rt2.dispose(); if (c.g1){ c
 }); dirty = 2; }
 // 잔상 무작위: 두 칸·잔상 포즈가 아니면 25%로. 움직임 타이밍은 그대로 두고, 찰칵 때 마지막 동작의 꼬리를 겹쳐 그림
 const BLUR_P = 0.25;
-function newCut(p){
-  const flip = Math.random() < 0.5, sc = makeScene(p); if (flip && sc.heart) sc.heart.position.x *= -1;
+function newCut(p, pre){
+  const flip = Math.random() < 0.5, sc = makeScene(p, pre); if (flip && sc.heart) sc.heart.position.x *= -1;
   const end = Math.max(p.A[p.A.length - 1][0], p.B[p.B.length - 1][0]);
   const rb = !p.blur && !p.span && Math.random() < BLUR_P;
   const g = Math.random() < 0.5 ? [rnd(1.1, 1.45), rnd(0.35, 0.65)] : [rnd(0.35, 0.65), rnd(1.1, 1.45)];   // 한 사람은 많이, 한 사람은 조금 흐림
@@ -1804,16 +1804,25 @@ function choose6(){
 }
 const needSlots = () => ui.style === 'strip' ? 4 : 1;
 const usedSlots = () => picks.reduce((n, i) => n + (pool6[i].pose.span ? 2 : 1), 0);
-function shoot(newPeople, newPoses, forcePoses, forcePicks){
+let shootSeq = 0;
+async function shoot(newPeople, newPoses, forcePoses, forcePicks){
   if (newPeople){ const fix = (sp, k) => sp ? { ...sp, acc: sp.acc || {}, accC: sp.accC || {}, pose: 1 } : randSpec(k); specA = fix(INIT?.a, ui.kA); specB = fix(INIT?.b, ui.kB); specA.bq = INIT?.bq || randBouquet(); }
   document.querySelectorAll('.sticker').forEach(s => s.remove());
   const poses = forcePoses || (newPoses || !pool6.length ? choose6() : pool6.map(c => c.pose));
   const keep = forcePicks ? forcePicks.slice() : newPoses ? [] : picks.slice();
   cuts.filter(c => !pool6.includes(c)).forEach(disposeCut);
   pool6.forEach(disposeCut);
-  pool6 = poses.map(p => ({ ...newCut(p), slots:[0], t0: now - 10, shot:false }));
+  // 6장(캐릭터 12명)을 한꺼번에 만들면 화면이 크게 끊기므로 한 컷씩 프레임을 나눠 만든다. 그동안 옛 컷은 이미 치워 둔다.
+  const mySh = ++shootSeq; pool6 = []; cuts = []; picks = []; swapSel = -1;
   if ($('sheet')) $('sheet').innerHTML = '';
-  picks = keep.filter(i => i < pool6.length); cuts = []; swapSel = -1;
+  const built = [];
+  for (const p of poses){
+    built.push({ ...newCut(p), slots:[0], t0: now - 10, shot:false });
+    await new Promise(r => requestAnimationFrame(() => r()));
+    if (mySh !== shootSeq){ built.forEach(disposeCut); return; }   // 그 사이 다시 찍기가 눌림
+  }
+  pool6 = built;
+  picks = keep.filter(i => i < pool6.length);
   applyPicks(picks.length ? 'all' : -1);
   captureSheet(true);
   renderPanel();
@@ -2035,9 +2044,11 @@ const clock = new THREE.Clock();
 function cellRect(el){ const pr = photo.getBoundingClientRect(), r = el.getBoundingClientRect();
   // 사진이 살짝 기울어 있으므로, 기울기 전 자리(offset)로 계산
   return { x: el.offsetLeft + el.parentElement.offsetLeft, y: el.offsetTop + el.parentElement.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
-let capturing = false;   // 사진을 한 장씩 캡처하는 동안은 시간을 직접 돌린다
+let capturing = false, paused = false, pend = 0, fcount = 0;   // capturing: 사진을 한 장씩 캡처하는 동안은 시간을 직접 돌린다 / paused: 보이지 않을 때 멈춤(본 앱이 알려 줌)
 function tick(){
-  const dt = Math.min(0.05, clock.getDelta()); if (capturing){ requestAnimationFrame(tick); return; } now += dt;
+  const dt = Math.min(0.05, clock.getDelta()); if (capturing || paused){ requestAnimationFrame(tick); return; }
+  if (EXMODE){ pend += dt; if (fcount++ & 1){ requestAnimationFrame(tick); return; } now += pend; pend = 0; }   /* 답례 예시 사진은 30fps 로 충분 */
+  else now += dt;
   const active = cuts.some(c => now - c.t0 < SHOT + 0.6);
   if (!active && dirty <= 0 && !window.__snapRec){ requestAnimationFrame(tick); return; }   // 다 찍힌 사진은 멈춤(배터리 절약)
   dirty = Math.max(0, dirty - 1);
@@ -2053,8 +2064,19 @@ function drawFrame(mark){
   for (const c of cuts){ drawCut(c, c.slots.map(s => cellRect(cells[s])), W, H, bg); if (mark) markCells(c, now - c.t0); }
 }
 // 컷 하나를 주어진 칸 자리(rs)에 그림. 네 컷 띠와 6장 고르기 썸네일이 같이 씀
+const RS = () => EXMODE ? 0.65 : 0.85;   // 컷 그림 해상도 배율(답례 예시는 작게 보여서 낮춤)
+const SETTLE = SHOT + 0.7;               // 이 시간이 지나면 컷의 움직임은 끝난 것
 function drawCut(c, rs, W, H, bg){
-    const t = now - c.t0, lt = Math.max(0, t), p = now + c.sc.A.userData.phase;
+    const t = now - c.t0, lt = Math.max(0, t);
+    // ---- 가벼운 길: 움직임이 끝난 컷은 3D 장면을 다시 그리지 않는다(안 그러면 한 컷이라도 움직이는 동안 다른 컷까지 매 프레임 다시 그려짐)
+    { const _top = rs[0].y, _bot = rs[rs.length - 1].y + rs[rs.length - 1].h, _cw = rs[0].w, _ch = _bot - _top, rh0 = Math.round(_ch*RS()), rw0 = Math.round(_cw*RS()), key0 = rw0 + 'x' + rh0 + '/' + ui.bg;
+      if (c.rtKey === key0 && lt > SETTLE && !c.pose.swap && !c.pose.pair && !c.blur){
+        PS1.uRes.value.set(rw0, rh0); renderer.setRenderTarget(null); renderer.setScissorTest(true);
+        rs.forEach(r => { const vy = H - (r.y + r.h); renderer.setViewport(r.x, vy, r.w, r.h); renderer.setScissor(r.x, vy, r.w, r.h);
+          postMat.uniforms.tDiffuse.value = c.rt.texture; postMat.uniforms.uSize.value.set(rw0, rh0); postMat.uniforms.uOff.value.set(0, (_bot - (r.y + r.h))/_ch); postMat.uniforms.uScale.value.set(1, r.h/_ch); renderer.render(postScene, postCam); });
+        renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); return;
+      } }
+    const p = now + c.sc.A.userData.phase;
     const tt = c.blur ? Math.min(lt, SHOT) + c.off : Math.min(lt, 9);   // 잔상 컷은 찰칵 순간(움직이는 중)에 멈춤
     applyPose(c, tt, p);
     if (c.sc.heart){ const hs = stateAt(c.pose.heart.keys.map(([k, v]) => [k, v]), lt); c.sc.heart.scale.setScalar(Math.max(0.001, 0.13*hs*(1 + Math.sin(now*4)*0.06))); c.sc.heart.rotation.y = Math.sin(now*1.2)*0.4; }
@@ -2090,8 +2112,9 @@ function drawCut(c, rs, W, H, bg){
     if (c.pose.swap){ drawSwap(c, rs, bg, H); return; }
     if (c.pose.pair){ drawPair(c, rs, bg, H); return; }
     // 낮은 해상도로 그림
-    const rh = Math.round(ch*0.85), rw = Math.round(cw*0.85);
+    const rh = Math.round(ch*RS()), rw = Math.round(cw*RS()), keyN = rw + 'x' + rh + '/' + ui.bg;
     if (c.rt.width !== rw || c.rt.height !== rh) c.rt.setSize(rw, rh);
+    c.rtKey = (!c.blur && lt > SETTLE) ? keyN : null;   // 멈춘 컷은 이번 그림을 간직한다
     PS1.uRes.value.set(rw, rh);
     if (lt < SHOT) c.gKey = null;   // 다시 재생하면 잔상도 새로 합성
     if (c.blur && lt >= SHOT) drawGhost(c, cam, bg, rw, rh, p);
@@ -2220,11 +2243,13 @@ if (HOST){
   (function autoReplay(){
     setTimeout(function again(){
       // 모두 다 찍힌 상태에서만. 컷마다 0~3초씩 다르게 늦춰 시작한다(어둡게·카운트다운 없이 조용히)
-      if (cuts.length && cuts.every(c => now - c.t0 > SHOT + 0.6) && !document.hidden) cuts.forEach(c => { c.quiet = true; c.t0 = now + Math.random() * 3; });
+      if (!paused && cuts.length && cuts.every(c => now - c.t0 > SHOT + 0.6) && !document.hidden) cuts.forEach(c => { c.quiet = true; c.t0 = now + Math.random() * 3; });
       setTimeout(again, 6000 + Math.random() * 4000);
     }, 7000);
   })();
-  let fexsP = null;
+  let fexsP = null, loadSeq = 0;
+  const warmFex = () => (fexsP = fexsP || import('/src/scene3d/previews.js').then(async pv => { await pv.ensureFlower(); return { pv, list: await pv.loadFlowerExamples() }; }));   // 꽃 생성기 모듈·예시 꽃다발 불러오기(처음 한 번)
+  if (EXMODE) setTimeout(() => warmFex().catch(() => {}), 400);   // 사진이 필요해지기 전에 미리 불러 둔다
   const charCache = new Map();
   const getChar = id => { if (!charCache.has(id)) charCache.set(id, fetch(`/public/characters/examples/${id}.json`).then(r => r.json()).then(j => j.spec)); return charCache.get(id); };
   // 예시 사진 하나를 올려서 라이브 포토처럼 움직이게 한다(찍는 연출 없이 바로)
@@ -2234,8 +2259,7 @@ if (HOST){
     // 사진 속에서 들고 있는 꽃다발: 꽃 생성기의 실제 예시 꽃다발(ex.flower 번호)
     try {
       if (ex.flower != null){
-        if (!fexsP) fexsP = import('/src/scene3d/previews.js').then(async pv => { await pv.ensureFlower(); return { pv, list: await pv.loadFlowerExamples() }; });
-        const { pv, list } = await fexsP; REAL = { pv, ex: list[ex.flower % list.length] }; realBase = null;
+        const { pv, list } = await warmFex(); REAL = { pv, ex: list[ex.flower % list.length] }; realBase = null;
       } else REAL = null;
     } catch (e) { console.warn('예시 꽃다발 불러오기 실패', e); REAL = null; realBase = null; }
     specA = fix(A); specB = fix(B); specA.bq = ex.bq || randBouquet();
@@ -2243,14 +2267,28 @@ if (HOST){
     if (ui.filter === 2 || ui.filter === 3) ui.filter = 0; ui.msg = '';   // 예시 사진: 세피아·빈티지 필터와 하단 문구는 쓰지 않는다
     document.querySelectorAll('.sticker').forEach(x => x.remove());
     layout(); picks = []; swapSel = -1;
-    buildCuts(ex.poses.map(id => POSE_POOL.find(p => p.id === id)).filter(Boolean));
-    cuts.forEach(c => { c.quiet = true; c.shot = true; c.t0 = now + 0.05 + Math.random()*0.5; });   // 조용히 바로 움직이고(어둡게·카운트다운·반짝 없이) 마지막 자세에서 멈춤
-    dirty = 3; hostPost();
-    // 첫 화면이 그려지고 크기가 정해진 뒤에야 본 앱이 사진을 보여 준다(이전 사진·중간 모습이 스쳐 보이지 않게)
-    let fr = 0; const done = () => { if (++fr < 4) requestAnimationFrame(done); else { hostPost(); parent.postMessage({ type: 'snapExReady', token: ex.__token }, '*'); } }; requestAnimationFrame(done);
+    // 컷을 한꺼번에 만들면 화면이 뚝 끊기므로(캐릭터 8명) 한 컷씩 프레임을 나눠 만든다
+    const my = ++loadSeq, poses = ex.poses.map(id => POSE_POOL.find(p => p.id === id)).filter(Boolean);
+    cuts.filter(c => !pool6.includes(c)).forEach(disposeCut); cuts = []; cells.forEach(el => el.classList.remove('empty'));
+    let slot = 0;
+    for (const p of poses){
+      await new Promise(r => setTimeout(r, 40));   // 틈을 두어 화면 그리기가 밀리지 않게
+      if (my !== loadSeq) return;   // 그 사이 다른 예시가 들어옴
+      const A = makeChar(specA, true); await new Promise(r => setTimeout(r, 50));
+      if (my !== loadSeq){ return; }
+      const B = makeChar(specB, false); await new Promise(r => setTimeout(r, 50));
+      if (my !== loadSeq) return;
+      const slots = p.span ? [slot, slot + 1] : [slot]; slot += slots.length; cuts.push({ ...newCut(p, { A, B }), slots, t0: now + 99 });
+    }
+    cuts.forEach(c => { c.quiet = true; c.shot = true; c.t0 = now + 99; });   // 만들기만 하고 아직 움직이지 않음(조용히·찰칵 연출 없이). 본 앱이 start 를 보내면 움직인다
+    hostPost(); parent.postMessage({ type: 'snapExReady', token: ex.__token }, '*');
   }
   addEventListener('message', e => {
-    const m = e.data; if (m && m.type === 'snapCmd' && m.name === 'example'){ loadExample(m.ex).catch(err => console.warn('스냅 예시 실패', err)); return; }
+    const m = e.data; if (m && m.type === 'snapCmd' && m.name === 'pause'){ paused = true; return; }
+    if (m && m.type === 'snapCmd' && m.name === 'start'){   // 미리 만들어 둔 사진을 움직이기 시작(첫 장면이 그려진 뒤 알려 줌)
+      paused = false; cuts.forEach(c => { c.t0 = now + 0.05 + Math.random()*0.5; }); dirty = 3;
+      let fr = 0; const dn = () => { if (++fr < 3) requestAnimationFrame(dn); else parent.postMessage({ type: 'snapStarted', token: m.token }, '*'); }; requestAnimationFrame(dn); return; }
+    if (m && m.type === 'snapCmd' && m.name === 'example'){ paused = true; loadExample(m.ex).catch(err => console.warn('스냅 예시 실패', err)); return; }
     if (!m || m.type !== 'snapCmd') return;
     if (m.name === 'set'){ const k = m.k, v = m.v, old = ui[k];
       ui[k] = k === 'bg' || k === 'frame' || k === 'filter' || k === 'ftype' ? +v : k === 'sticker' ? v === true || v === 'true' : v;

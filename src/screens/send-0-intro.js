@@ -14,7 +14,7 @@ import { warmCollect } from './send-0-1-collect.js';
 export default {
   id: 'send-0-intro', flow: 'send', title: '시작',
   mount(ctx){
-    setTimeout(warmCollect, 2500);   // 함께 모으기에 들어갈 때 걸리지 않게, 머무는 동안 틈틈이 그 화면의 꽃다발을 미리 만들어 둠
+    const warmT = setTimeout(() => { if (!document.hidden) warmCollect(); }, 6000);   // 함께 모으기용 미리 만들기는 메인에 충분히 머문 뒤(진입 직후엔 렌더가 바쁨)   // 함께 모으기에 들어갈 때 걸리지 않게, 머무는 동안 틈틈이 그 화면의 꽃다발을 미리 만들어 둠
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('send.intro.bubble'));
     if (!document.body.classList.contains('storyboard-embed')) st.ditherIn(2200);   // 메인에 들어올 때마다(처음·뒤로가기 모두) 디더링에서 선명해지며 등장
     // 꽃을 훨씬 크게, 조금 아래로: 위아래가 조금 잘려도 꽃 머리가 크게 보이게 가까이서 비춤
@@ -88,9 +88,10 @@ export default {
       showAt(0); timer = setTimeout(next, 4000);
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
     // ---- 꽃 이름표: 꽃다발이 도는 동안 작은 말풍선이 (색 없이) 꽃 이름을 달고 특정 꽃을 따라다닌다. 무작위로 나오고 동시에 최대 3개, 작아지지 않고 흐려지며 사라진다.
+    let rcCache = null, rcT = 0; const canvasRect = () => { const n = performance.now(); if (!rcCache || n - rcT > 300){ rcCache = st.canvas.getBoundingClientRect(); rcT = n; } return rcCache; };   // 매 프레임 레이아웃을 읽지 않게 0.3초 동안 재사용
     const TAG_MAX = 3, tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
     const toScreen = (head, bq) => {   // 꽃머리 → 화면 좌표(뷰포트 px) + 다발 가운데보다 앞쪽인지
-      const r = st.canvas.getBoundingClientRect(); V.copy(head.pos); bq.localToWorld(V); const wp = V.clone();
+      const r = canvasRect(); V.copy(head.pos); bq.localToWorld(V); const wp = V.clone();
       V.project(st.camera); V2.set(0, 0.5, 0); bq.localToWorld(V2);
       const front = wp.applyMatrix4(st.camera.matrixWorldInverse).z > V2.applyMatrix4(st.camera.matrixWorldInverse).z;
       return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
@@ -154,6 +155,6 @@ export default {
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
-    return () => { alive = false; clearTimeout(burstTimer); if (peeker) peeker.dispose(); clearTimeout(tagTimer); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
+    return () => { alive = false; clearTimeout(warmT); clearTimeout(burstTimer); if (peeker) peeker.dispose(); clearTimeout(tagTimer); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };
   },
 };

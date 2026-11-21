@@ -37,9 +37,12 @@ export default {
     const g = new THREE.Group();
     st.show(g, { target: [0, 0.95, 0], camera: [0, 1.0, 3.0], sway: false, controls: false });
     // 내보내기 탭에서만 사진 옆에 나오는 받은 꽃다발과 선물(처음엔 숨김)
-    const bq = bouquetObj(d.items, d.wrap, decoFor(d)); { const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; }
-    const bqBox = new THREE.Group(); bqBox.add(bq); bqBox.position.set(0.3, -1.45, 0); bqBox.scale.setScalar(0.0001); g.add(bqBox);
-    let giftObj = null; if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.12, 0.5, 0.9); giftObj.scale.setScalar(0.0001); g.add(giftObj); }
+    const bqBox = new THREE.Group(); bqBox.visible = false; g.add(bqBox); let giftObj = null, built = false;
+    const buildBq = () => {   // 내보내기 탭을 처음 열 때 한 번만 만든다(무거운 꽃다발)
+      if (built) return; built = true;
+      const bq = bouquetObj(d.items, d.wrap, decoFor(d)); { const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; } bqBox.add(bq); bqBox.position.set(0.3, -1.45, 0); bqBox.scale.setScalar(0.0001);
+      if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.12, 0.5, 0.9); giftObj.scale.setScalar(0.0001); giftObj.visible = false; g.add(giftObj); }
+    };
     let exportOn = false, withBq = true, bqK = 0, bgI = 0;
     const BG6 = [['민트', '#bce1da'], ['흰색', '#ffffff'], ['검정', '#1d1c20'], ['분홍', '#f1d0d9'], ['하늘', '#bcd3ec'], ['연노랑', '#f6ecc0']];
     const setBg = i => { bgI = i; document.documentElement.style.setProperty('--bg', BG6[i][1]); st.refreshBackground(); st.setLogoColor(BG6[i][1] === '#ffffff' ? '#cfcfcf' : '#ffffff'); };   // 흰 배경에선 로고를 연한 회색으로   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
@@ -48,9 +51,15 @@ export default {
     let shiftX = 0, sizeK = 1;   // 내보내기에서 꽃다발이 나오면 사진은 왼쪽으로 비켜 조금 작아진다
     const offBq = st.onFrame((dt, tm) => {
       sparkle.step(tm, true);
-      const want = exportOn && withBq ? 1 : 0; bqK += (want - bqK) * Math.min(1, dt * 7);
-      const k = Math.max(0.0001, ease(bqK)); bqBox.scale.setScalar(3.5 * k); bqBox.position.y = -1.45 + Math.sin(tm * 1.2) * 0.05;   // 꽃도 제자리에서 조금씩 둥둥   // 정면 고정(돌리지 않음)
-      if (giftObj){ giftObj.scale.setScalar(0.34 * k); giftObj.position.y = 0.5 + Math.sin(tm * 1.6) * 0.04; /* 제자리에서 둥둥 */ }
+      const want = exportOn && withBq ? 1 : 0;
+      if (built || want){   // 꽃다발·선물은 내보내기에서 쓸 때만 계산하고 그린다
+        bqK += (want - bqK) * Math.min(1, dt * 7); if (bqK < 0.004 && !want) bqK = 0;
+        const k = Math.max(0.0001, ease(bqK)); bqBox.visible = bqK > 0; if (giftObj) giftObj.visible = bqK > 0;
+        if (bqK > 0){
+          bqBox.scale.setScalar(3.5 * k); bqBox.position.y = -1.45 + Math.sin(tm * 1.2) * 0.05;   // 정면 고정, 제자리에서 조금씩 둥둥
+          if (giftObj){ giftObj.scale.setScalar(0.34 * k); giftObj.position.y = 0.5 + Math.sin(tm * 1.6) * 0.04; }
+        }
+      }
       sizeK += ((want ? 0.78 : 1) - sizeK) * Math.min(1, dt * 7); shiftX += ((want ? -ctx.root.clientWidth * 0.19 : 0) - shiftX) * Math.min(1, dt * 7);
     });
 
@@ -60,7 +69,7 @@ export default {
     const frame = el('iframe', { src: `/snap/index.html?host=1&d=${b64(init)}`, title: 'snap', style: { width: '340px', height: '760px', border: 0, background: 'transparent', pointerEvents: 'none', display: 'block' } });
     frame.setAttribute('allowtransparency', 'true'); frame.setAttribute('scrolling', 'no');
     const back = el('div', { class: 'snap-back' });
-    const sheen = el('div', { class: 'snap-sheen' });
+    const sheenI = el('i'), sheen = el('div', { class: 'snap-sheen' }, sheenI);
     const photo = el('div', { class: 'snap-photo' }, frame, sheen, back);
     const wrap = el('div', { class: 'snap-wrap' }, photo);
     ctx.root.append(wrap);
@@ -88,7 +97,7 @@ export default {
       }
       const bob = Math.sin(tm * 1.5) * 6;
       photo.style.transform = `translate(${offX + shiftX}px, ${offY + bob}px) scale(${scale * sizeK * zoomK}) rotateX(${ax}rad) rotateY(${ay}rad)`;
-      sheen.style.backgroundPosition = `${50 - Math.sin(ay) * 60}% 0`;   // 돌아가면 빛이 사진 위를 훑고 지나감(휜 인화지 느낌)
+      sheenI.style.transform = `translateX(${-Math.sin(ay) * 20}%)`;   // 돌아가면 빛이 사진 위를 훑고 지나감(휜 인화지 느낌)
     });
     const down = e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = zoomK; drag = null; return; }
       drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; vy = 0; photo.setPointerCapture(e.pointerId); };
@@ -157,7 +166,7 @@ export default {
     const flash = () => { const f = el('div', { class: 'snap-flash' }); ctx.root.append(f); setTimeout(() => f.remove(), 600); };   // 사진 찍는 것처럼 순간 반짝
     const enterTab = k => {
       const was = exportOn; exportOn = k === 'export';
-      if (exportOn && !was){ sfx.play('twinkle'); flash(); }   // 뾰로롱 + 반짝임, 그리고 사진 옆에 꽃다발·선물이 등장
+      if (exportOn && !was){ buildBq(); sfx.play('twinkle'); flash(); }   // 뾰로롱 + 반짝임, 그리고 사진 옆에 꽃다발·선물이 등장
     };
     const saveBlob = async (blob, name) => {
       const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
