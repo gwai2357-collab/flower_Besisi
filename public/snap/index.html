@@ -1509,7 +1509,7 @@ function flower(kind, col, sz){
 let REAL = null, realBase = null;
 function realMini(){
   if (!realBase){ realBase = REAL.pv.bouquetObj(REAL.d.items, REAL.d.wrap, REAL.d.deco); const bx = new THREE.Box3().setFromObject(realBase); realBase.position.y -= bx.min.y; }
-  const inner = realBase.clone(true), B = new THREE.Group(); B.add(inner); B.scale.setScalar(0.5); B.position.set(0, 0.3, 0.37); return B;
+  const inner = realBase.clone(true), B = new THREE.Group(); B.add(inner); B.scale.setScalar(0.6); B.position.set(0, 0.3, 0.37); return B;
 }
 function buildBouquet(bq){
   if (REAL) return realMini();
@@ -1798,11 +1798,11 @@ function choose6(){
 }
 const needSlots = () => ui.style === 'strip' ? 4 : 1;
 const usedSlots = () => picks.reduce((n, i) => n + (pool6[i].pose.span ? 2 : 1), 0);
-function shoot(newPeople, newPoses){
+function shoot(newPeople, newPoses, forcePoses, forcePicks){
   if (newPeople){ const fix = (sp, k) => sp ? { ...sp, acc: sp.acc || {}, accC: sp.accC || {}, pose: 1 } : randSpec(k); specA = fix(INIT?.a, ui.kA); specB = fix(INIT?.b, ui.kB); specA.bq = INIT?.bq || randBouquet(); }
   document.querySelectorAll('.sticker').forEach(s => s.remove());
-  const poses = newPoses || !pool6.length ? choose6() : pool6.map(c => c.pose);
-  const keep = newPoses ? [] : picks.slice();
+  const poses = forcePoses || (newPoses || !pool6.length ? choose6() : pool6.map(c => c.pose));
+  const keep = forcePicks ? forcePicks.slice() : newPoses ? [] : picks.slice();
   cuts.filter(c => !pool6.includes(c)).forEach(disposeCut);
   pool6.forEach(disposeCut);
   pool6 = poses.map(p => ({ ...newCut(p), slots:[0], t0: now - 10, shot:false }));
@@ -2188,6 +2188,7 @@ try {
 } catch (e) { console.warn('진짜 꽃다발 불러오기 실패', e); REAL = null; }
 layout(); shoot(true, true); tick();
 // ---------- 호스트(본 앱)와 주고받기 ----------
+const styleStore = {};   // 스타일(strip/single)별로 마지막에 고른 포즈 6장과 칸 채움
 const hostPost = () => {
   if (!HOST || hostPost.t) return;
   hostPost.t = setTimeout(() => {
@@ -2206,7 +2207,10 @@ if (HOST){
     const m = e.data; if (!m || m.type !== 'snapCmd') return;
     if (m.name === 'set'){ const k = m.k, v = m.v, old = ui[k];
       ui[k] = k === 'bg' || k === 'frame' || k === 'filter' || k === 'ftype' ? +v : k === 'sticker' ? v === true || v === 'true' : v;
-      if (k === 'style' && old !== ui.style){ layout(); shoot(false, true); return; }
+      if (k === 'style' && old !== ui.style){   // 네 컷 ↔ 한 장: 각자 고른 포즈를 기억해 두었다가 돌아오면 그대로 되살린다(초기화하지 않음)
+        styleStore[old] = { poses: pool6.map(c => c.pose), picks: picks.slice() }; layout();
+        const sv = styleStore[ui.style]; if (sv) shoot(false, false, sv.poses, sv.picks); else shoot(false, true);
+        return; }
       if (k === 'frame' || k === 'ftype') applyColors();
       if (k === 'bg' || k === 'filter') captureSheet(false);
       renderPanel(); hostPost(); }

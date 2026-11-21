@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import { el } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, chip } from './_kit.js';
-import { bouquetObj, makeGiftAny } from '../scene3d/previews.js';
 import { byId } from '../data/flowers.js';
 import { state } from '../state.js';
 import { DEFAULT_LOOK } from '../scene3d/previews.js';
@@ -31,16 +30,14 @@ export default {
   id: 'receive-3-1-snap', flow: 'receive', title: '감사 스냅',
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, L = layout(ctx, '');
-    // ---------- 위: 받은 꽃다발(크게) + 선물 ----------
-    const g = new THREE.Group(), bq = bouquetObj(d.items, d.wrap, decoFor(d)); const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; bq.scale.setScalar(1.9); g.add(bq);   // 사진 뒤 배경: 훨씬 크게(일부만 보임)
-    let gift = null;
-    if (d.gift){ gift = makeGiftAny(d.gift.kind || 'cake'); gift.scale.setScalar(0.45); gift.position.set(0.7, 0.35, 0.3); g.add(gift); }
-    // 꽃다발이 화면 위쪽에 오도록 보는 점을 아래로 둔다
-    st.show(g, { target: [0.05, 0.95, 0], camera: [0.1, 1.15, 3.0], sway: false, controls: false });
-    // 반짝이: 꽃다발·선물 둘레에 십자 도트
-    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.5, 0.5); }, { count: 3, size: [0.05, 0.13] });
+    // ---------- 배경 ----------
+    // 배경 꽃다발·선물은 없앴다: 사진이 주인공이고 위에는 반짝이만 떠 있다
+    const g = new THREE.Group();
+    st.show(g, { target: [0, 0.95, 0], camera: [0, 1.0, 3.0], sway: false, controls: false });
+    // 반짝이: 십자 도트
+    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.6, 0.5); }, { count: 3, size: [0.05, 0.13] });
     const offBq = st.onFrame((dt, tm) => {
-      sparkle.step(tm, true); if (gift){ gift.rotation.y += dt * 0.6; gift.position.y = 0.35 + Math.sin(tm * 1.6) * 0.03; } });
+      sparkle.step(tm, true); });
 
     // ---------- 가운데: 사진 (iframe) ----------
     try { sessionStorage.setItem('besisi.snapReal', JSON.stringify({ items: d.items, wrap: d.wrap, deco: decoFor(d) })); } catch (e) { /* 저장 못 하면 대체 그림 */ }
@@ -57,7 +54,7 @@ export default {
     let ay = REST, vy = 0, ax = 0, vx = 0, drag = null, scale = 0.5, availH = 400;
     const fit = () => {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0;
-      availH = Math.max(200, r.height - sh * 0.5 - r.height * 0.05);   // 사진이 주인공: 하단바 절반 아래까지 깔려 크게(하단바를 내리면 전체가 보임)
+      availH = Math.max(160, r.height - sh - r.height * 0.05 - 8);   // 사진 아래쪽이 하단바 바로 위에 오게. 하단바가 늘어나면(스크롤) 사진도 줄고, 내려가면 커진다
       scale = Math.min(1.7, availH / S.h, (r.width - 16) / S.w);
       wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(r.height * 0.05)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;perspective:1000px;pointer-events:none;`;
       photo.style.cssText = `position:relative;width:${S.w}px;height:${S.h}px;flex:0 0 auto;transform-style:preserve-3d;pointer-events:auto;touch-action:none;`;
@@ -101,13 +98,13 @@ export default {
       } else {
         const sec = (label, node) => { kids.push(el('div', { class: 'lbl', style: { margin: '10px 0 4px' } }, label)); kids.push(node); };
         const setK = (k, v) => cmd('set', { k, v });
-        sec('사진 구성', el('div', { class: 'chips' }, ...[['strip', '네 컷'], ['single', '한 장']].map(([v, n]) => chip(n, { on: S.ui.style === v, onclick: () => setK('style', v) }))));
+        sec('사진 구성', el('div', { class: 'chips' }, ...[['strip', '네 컷'], ['single', '한 장']].map(([v, n]) => chip(n, { cls: (S.ui.style === v) ? 'sel' : '', onclick: () => setK('style', v) }))));
         sec(`하단 문구 (20자까지)`, msgIn);
         sec('배경', el('div', { class: 'swrow' }, ...S.opts.bg.map(([n, c], i) => el('button', { class: 'sw' + (S.ui.bg === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => setK('bg', i) }))));
-        sec('필터', el('div', { class: 'chips' }, ...S.opts.filter.map((n, i) => chip(n, { on: S.ui.filter === i, onclick: () => setK('filter', i) }))));
-        sec('프레임 종류', el('div', { class: 'chips' }, ...S.opts.ftype.map((n, i) => chip(n, { on: S.ui.ftype === i, onclick: () => setK('ftype', i) }))));
+        sec('필터', el('div', { class: 'chips' }, ...S.opts.filter.map((n, i) => chip(n, { cls: (S.ui.filter === i) ? 'sel' : '', onclick: () => setK('filter', i) }))));
+        sec('프레임 종류', el('div', { class: 'chips' }, ...S.opts.ftype.map((n, i) => chip(n, { cls: (S.ui.ftype === i) ? 'sel' : '', onclick: () => setK('ftype', i) }))));
         sec('프레임 색', el('div', { class: 'swrow' }, ...S.opts.frame.map(([n, c], i) => el('button', { class: 'sw' + (S.ui.frame === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => setK('frame', i) }))));
-        sec('스티커', el('div', { class: 'chips' }, ...[[true, '붙이기'], [false, '없이']].map(([v, n]) => chip(n, { on: S.ui.sticker === v, onclick: () => setK('sticker', v) }))));
+        sec('스티커', el('div', { class: 'chips' }, ...[[true, '붙이기'], [false, '없이']].map(([v, n]) => chip(n, { cls: (S.ui.sticker === v) ? 'sel' : '', onclick: () => setK('sticker', v) }))));
       }
       opts.replaceChildren(...kids);
     };
