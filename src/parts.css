@@ -409,3 +409,13 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .btn.pulse { animation: btnpulsetxt .55s steps(1, end) 2; }
 @keyframes btnpulse { 0%, 100% { } 50% { background: var(--dk50), #3b2b32; } }
 @keyframes btnpulsetxt { 50% { color: #fff; } }
+
+/* 보내기: 썸네일 좌우 화살표(뒤로 삼각형을 키운 흰색 삼각형), 이미지 저장 링크 서식 */
+.tri { width: 0; height: 0; border: 0; background: none; padding: 0; flex: none; border-top: 11px solid transparent; border-bottom: 11px solid transparent; filter: drop-shadow(0 1.5px 0 rgba(23,15,18,.9)); }
+.tri.left { border-right: 17px solid #fff; margin-right: 4px; }
+.tri.right { border-left: 17px solid #fff; margin-left: 4px; }
+.tri:active { opacity: .6; }
+a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
+/* 안전장치: 스크롤 막대 표시는 터치를 가로채지 않는다 / 캐릭터 꾸미기 슬라이더 위에서도 세로 스크롤이 되게 */
+.sheet-bar { pointer-events: none !important; }
+.charopts input[type=range] { touch-action: pan-y; }

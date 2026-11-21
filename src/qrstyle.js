@@ -11,11 +11,17 @@ function rr(x, c, X, Y, w, h, r){   // 모서리마다 반지름이 다른 둥�
 }
 
 // 반환: 캔버스(1024 × 1180). 데이터가 너무 길면 오류를 던진다.
-export function drawQr(text, { S = 1024 } = {}){
+export function drawQr(text, { S = 1024, style = 'wifi' } = {}){   // style: 'plain'(디자인 없는 기본 QR) | 'wifi'(둥근 점 + 가운데 와이파이 로고 + scan it)
   let q = null;
   for (const lv of ['Q', 'M', 'L']){ try { q = qrcode(0, lv); q.addData(text); q.make(); break; } catch (e){ q = null; } }
   if (!q) throw new Error('링크가 너무 길어 QR 로 만들 수 없어요');
-  const n = q.getModuleCount(), cell = S / (n + 4), o = cell * 2, TH = 170;
+  const n = q.getModuleCount(), cell = S / (n + 4), o = cell * 2;
+  if (style === 'plain'){   // 기본: 검정 사각 점만(조용한 여백 포함), 아무 장식 없음
+    const pc = document.createElement('canvas'); pc.width = pc.height = S; const px = pc.getContext('2d'); px.fillStyle = '#fff'; px.fillRect(0, 0, S, S); px.fillStyle = '#000';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) px.fillRect(Math.floor(o + c * cell), Math.floor(o + r * cell), Math.ceil(cell), Math.ceil(cell));
+    return pc;
+  }
+  const TH = 170;
   const cv = document.createElement('canvas'); cv.width = S; cv.height = S + TH; const x = cv.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0, 0, S, S + TH);
   const dark = (r, c) => r >= 0 && c >= 0 && r < n && c < n && q.isDark(r, c);

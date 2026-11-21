@@ -9,7 +9,7 @@ import { parcelObj, giftObj, GIFT_STAGE } from '../scene3d/previews.js';
 import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { CARD_TIPS } from '../data/card-tips.js';
 import { giftSection } from './gift-section.js';
-import { state, update, PAPER_COLORS, paperColor } from '../state.js';
+import { state, update, PAPER_COLORS, paperColor, DEFAULT_LETTER } from '../state.js';
 
 export default {
   id: 'send-2-card', flow: 'send', title: '카드와 선물',
@@ -31,7 +31,7 @@ export default {
     const restoreLetter = () => { if (!giftMode) return; giftMode = false; over.style.visibility = ''; st.show(group, LETTER_OPTS); };
     let img = null;
     let penMode = false;   // 펜 모드에서는 3D 편지지에 그림을 빼고(겹쳐 보이는 옛 그림 방지) 위에 얹은 그리기 칸만 보임
-    const refresh = () => letter.setPaper({ text: lt.text, paper: paperColor(), drawing: penMode ? null : img, hint: t('send.card.textPh'), to: (lt.to || '').trim() });   // To 칸에 이름을 적으면 편지 위에 'TO 이름'
+    const refresh = () => letter.setPaper({ text: lt.text || DEFAULT_LETTER, paper: paperColor(), drawing: penMode ? null : img, hint: '', to: (lt.to || '').trim() });   // To 칸에 이름을 적으면 편지 위에 'TO 이름'
     if (lt.drawing){ img = new Image(); img.onload = refresh; img.src = lt.drawing; }
     refresh();
 
@@ -87,7 +87,8 @@ export default {
       if (!state.gift.answered && !state.gift.has){ sfx.play('blocked'); askRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); bang.classList.remove('flash'); void bang.offsetWidth; bang.classList.add('flash');
         for (const b of [yes, no]){ b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); b.addEventListener('animationend', () => b.classList.remove('pulse'), { once: true }); }   // 선물 유무 두 버튼이 진회색으로 짧게 깜빡
         return; }
-      mode(null); state.letterConfirmed = true; ctx.go('send-3-character');
+      mode(null); if (!(lt.text || '').trim()) update(s => { s.letter.text = DEFAULT_LETTER; });   // 글을 적지 않고 확정하면 기본 문구가 편지에 들어간다
+      state.letterConfirmed = true; ctx.go('send-3-character');
     } }, t('common.confirm'));
     // ---- 보이스메모(화면만, 실제 녹음은 아직): 마이크 → 녹음 중(정지 ■ + 시간 + 흐르는 파형) → 재생 ▶ (+ 다시 녹음)
     //   idle: 마이크 / rec: 정지 사각형 / ready: 재생 ▶ / play: 정지 사각형(재생 중)

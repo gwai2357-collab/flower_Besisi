@@ -7,6 +7,7 @@ const NICK_KEY = 'besisi.nickname';
 const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
+export const DEFAULT_LETTER = '좋은 하루 보내세요 :)';   // 카드에 글을 적지 않았을 때 편지에 쓰여 있는 기본 문구
 export const PAPER_COLORS = ['#fbf7ee', '#fde8ee', '#e8f2fb', '#eef6e6', '#fff1d6'];
 
 export function defaultDeco(){ return { inner: null, outer: { kind: 'paper', color: '#f3efe7' }, ribbon: '#9aa98a', bagColor: '#dcc59a', tail: false }; }

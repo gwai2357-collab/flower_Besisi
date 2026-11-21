@@ -1,9 +1,9 @@
-// plain: '디더(픽셀 뭉개기)'를 끈 원본 모습의 값(pixel 1 = 뭉개지 않음, 디더 없음). 시안마다 따로 고칠 수 있다.
+// plain: '디더(픽셀 뭉개기)'를 끈 원본 모습의 값(다른 화면과 같은 PS1 느낌: pixel 1.5 ≈ 420줄 + 디더). 시안마다 따로 고칠 수 있다.
 // 공유 썸네일 시안 A/B/C (docs/references/share-thumbnail-handoff/templates/thumb-*.json 과 같은 값). 좌표는 장면 단위, 각도는 도.
 export const THUMB_TEMPLATES = [
  {
   "id": "A",
-  "plain": { "pixel": 1 },
+  "plain": { "pixel": 1.5, "dither": { "on": true, "levels": 32, "strength": 1 } },
   "name": "A · 선반 위로 빼꼼",
   "size": [
    1200,
@@ -50,7 +50,7 @@ export const THUMB_TEMPLATES = [
  },
  {
   "id": "B",
-  "plain": { "pixel": 1 },
+  "plain": { "pixel": 1.5, "dither": { "on": true, "levels": 32, "strength": 1 } },
   "name": "B · 얼굴 가까이",
   "size": [
    1200,
@@ -97,7 +97,7 @@ export const THUMB_TEMPLATES = [
  },
  {
   "id": "C",
-  "plain": { "pixel": 1 },
+  "plain": { "pixel": 1.5, "dither": { "on": true, "levels": 32, "strength": 1 } },
   "name": "C · 다발만 (캐릭터 없음)",
   "size": [
    1200,

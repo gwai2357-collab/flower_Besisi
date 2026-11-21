@@ -43,9 +43,9 @@ export function createThumb(){
     },
     // crush: true 면 템플릿의 pixel·디더 그대로(뭉개기), false 면 T.plain 값(원본: 픽셀 안 깨지고 디더 없음)
     render(T, crush = true){
-      const [W, H] = T.size, p = Math.max(1, (crush ? T.pixel : (T.plain && T.plain.pixel) || 1) | 0), w = Math.ceil(W / p), h = Math.ceil(H / p);
+      const pl = T.plain || {}, [W, H] = T.size, p = Math.max(1, crush ? T.pixel | 0 : pl.pixel || 1.5), w = Math.ceil(W / p), h = Math.ceil(H / p);   // 끔: 다른 화면과 같은 PS1 느낌(해상도 약 420줄 + 디더), 켬: 시안의 큰 픽셀로 뭉개기
       rt.setSize(w, h); postMat.uniforms.uSize.value.set(w, h);
-      postMat.uniforms.uLevels.value = T.dither.levels; postMat.uniforms.uStrength.value = T.dither.strength; postMat.uniforms.uOn.value = crush && T.dither.on ? 1 : 0;
+      const dz = crush ? T.dither : (pl.dither || { on: true, levels: 32, strength: 1 }); postMat.uniforms.uLevels.value = dz.levels; postMat.uniforms.uStrength.value = dz.strength; postMat.uniforms.uOn.value = dz.on ? 1 : 0;
       scene.background = new THREE.Color(T.bg);
       camera.position.set(0, T.camera.y, T.camera.dist); camera.lookAt(0, T.camera.y, 0); camera.updateProjectionMatrix();
       ledge.material.color.set(T.ledge.color); ledge.position.set(0, T.ledge.y - 2, 0.3); ledge.rotation.z = rad(T.ledge.tilt);
@@ -56,6 +56,7 @@ export function createThumb(){
         charObj.userData.charAnim(c.poseT - u.phase);   // 포즈 안의 시각 poseT 에 맞춰 자세를 잡은 뒤 머리·상체를 템플릿 값만큼 더 기울인다
         u.headPivot.rotation.x += rad(c.headPitch); u.headPivot.rotation.y += rad(c.headYaw); u.headPivot.rotation.z += rad(c.headRoll);
         u.poseG.rotation.z += rad(c.lean);
+        u.eyes.forEach(e => { e.scale.y = e.userData.sc; });   // 눈을 깜빡이는 순간(실눈)이 찍히지 않도록 늘 기본 눈
       }
       const b = T.bouquet; bqWrap.visible = !!bqObj;
       bqWrap.position.set(b.x, b.y, 0); bqWrap.rotation.set(0, rad(b.yaw), rad(b.tilt)); bqWrap.scale.setScalar(b.scale);

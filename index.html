@@ -17,7 +17,7 @@
   window.__showErr = show;
   addEventListener('error', function(e){ show('오류: ' + (e.message||'') + ' @' + String(e.filename||'').split('/').pop() + ':' + (e.lineno||'')); });
   addEventListener('unhandledrejection', function(e){ show('약속 오류: ' + (e.reason && (e.reason.message||e.reason))); });
-  setTimeout(function(){ if(!window.__ready) show('4초가 지나도 화면이 만들어지지 않았어요 (UA: ' + navigator.userAgent + ')'); }, 4000);
+  setTimeout(function(){ if(!window.__ready) show('10초가 지나도 화면이 만들어지지 않았어요 (UA: ' + navigator.userAgent + ')'); }, 10000);
 })();
 </script>
 <link rel="stylesheet" href="/src/theme.css">
