@@ -8,10 +8,9 @@ import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
 import { bouquetObj, charObj, parcelObj, makeGiftAny } from '../scene3d/previews.js';
-import { makeLetter, CH } from '../scene3d/letter.js';
+import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { GIFTS } from '../data/gifts.js';
 import { state, DEFAULT_LETTER } from '../state.js';
-import { setBgmLevel } from '../bgm.js';
 import { getData, senderName, rx } from './receive-kit.js';
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
@@ -62,15 +61,23 @@ export default {
     };
     const offCam = st.onFrame(() => camJob && camJob());
 
-    // ---------- 카드: 다발을 배경으로 펼쳐짐 ----------
+    // ---------- 카드: 꽃다발에 꽂힌 그 카드가 실제처럼 날아와 펼쳐진다(꽃 생성기의 편지 펼치기와 같은 방식) ----------
+    //  꽃다발 속 카드의 자리·방향·크기에서 출발 → 화면 가운데로 날아오며 한 바퀴 돌고 → 표지가 위로 넘어가며 펼쳐짐. 닫으면 거꾸로 되돌아가 제자리에 꽂힌다. 편지는 늘 맨 앞에 그린다.
     let cardOn = false, cardClose = null;
     const openCard = () => {
-      if (cardOn) return; cardOn = true; sfx.play('cardOpen'); setBgmLevel(0.2, false, 0.6);
+      const note = bq.userData.noteMesh; if (cardOn || !note) return; cardOn = true; sfx.play('cardOpen'); dispatchEvent(new CustomEvent('cardfocus', { detail: { on: true } }));   // 카드를 펼친 동안 BGM 20%
       const lt = d.letter || {}, paper = lt.paper || 'hsl(340 70% 93%)';
       const letter = makeLetter({ text: lt.text || DEFAULT_LETTER, paper, drawing: null, to: (lt.to || '').trim(), res: 2 });
       if (state.letter.drawing){ const im = new Image(); im.onload = () => letter.setPaper({ text: lt.text || DEFAULT_LETTER, paper, drawing: im }); im.src = state.letter.drawing; }   // 그림 편지는 같은 기기에서만 보임
-      letter.group.position.y = -CH / 2;
-      const cg = new THREE.Group(); cg.add(letter.group); letter.open(0); st.scene.add(cg);
+      const g = letter.group; letter.open(0); let rk = 1000;
+      g.traverse(o => { if (o.isMesh){ Object.assign(o.material, { depthTest: false, depthWrite: false, transparent: true }); o.renderOrder = rk++; } });   // 꽃에 가려지지 않게 항상 맨 앞
+      // 출발점 = 꽃다발 속 카드(월드 좌표). 크기는 카드 가로 / 편지 가로
+      note.updateWorldMatrix(true, false);
+      const p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), ws = new THREE.Vector3(); note.getWorldPosition(p0); note.getWorldQuaternion(q0); note.getWorldScale(ws);
+      note.geometry.computeBoundingBox(); const bs = note.geometry.boundingBox.getSize(new THREE.Vector3());
+      const s0 = Math.max(0.2, (bs.x * ws.x) / CW);
+      g.position.copy(p0); g.quaternion.copy(q0); g.scale.setScalar(s0); st.scene.add(g);
+      note.visible = false;
       const sheet = ctx.root.querySelector('.sheet'); if (sheet) sheet.style.display = 'none';
       L.bubbleEl.style.display = 'none';
       const prevH = st.ps1.height; st.setPS1({ height: Math.max(prevH, 820) });   // 글씨가 또렷하게
@@ -78,20 +85,30 @@ export default {
       const dim = el('div', { class: 'rx-dim' }), hint = el('div', { class: 'rx-hint' }, '카드 밖을 누르면 닫혀요');
       const voice = el('button', { class: 'btn big rx-voice', onclick: e => { e.stopPropagation(); toast(t('receive.card.voiceSoon')); } }, '▶ ' + t('receive.card.voice') + '  0:14');
       ctx.root.append(dim, hint, voice); requestAnimationFrame(() => dim.classList.add('on'));
-      const t0 = performance.now(), D = 0.52, v = new THREE.Vector3();
-      const offF = st.onFrame(() => {
-        const e = (performance.now() - t0) / 1000, fly = ease(e / 0.8), open = ease((e - 0.5) / 0.8);
-        st.camera.getWorldDirection(v); cg.position.copy(st.camera.position).addScaledVector(v, D); cg.quaternion.copy(st.camera.quaternion);
-        cg.scale.setScalar((0.5 + 0.5 * fly) * 1.4); cg.rotateY(Math.PI * 2 * (1 - fly)); cg.translateY(-0.02 * (1 - fly));
-        letter.open(open);
+      // 뒤를 어둡게: 편지 바로 뒤(꽃다발 앞)에 어두운 판을 둔다 → 편지는 어두워지지 않는다(화면 위에 덮는 방식이면 편지까지 어두워짐)
+      const DIM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#2b1d22', transparent: true, opacity: 0, depthTest: false, depthWrite: false })); DIM.renderOrder = 998; st.scene.add(DIM);
+      let tt = 0, closing = false; const dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), tq = new THREE.Quaternion();
+      const offF = st.onFrame(dt => {
+        tt = closing ? Math.max(0, tt - dt / 0.9) : Math.min(1, tt + dt / 1.4);
+        const fly = ease(tt / 0.6), open = ease((tt - 0.45) / 0.55), cam = st.camera;
+        // 화면 가운데 목표(펼친 카드 전체가 가운데에 오도록): 카메라 앞 D, 카드 높이는 화면의 62%
+        const D = 0.6, visH = 2 * D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), visW = visH * cam.aspect, S = Math.min(0.62 * visH / (2 * CH), 0.86 * visW / CW);
+        dir.set(0, 0, -1).applyQuaternion(cam.quaternion); up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+        pos.copy(cam.position).addScaledVector(dir, D).addScaledVector(up, -S * CH / 2); tq.copy(cam.quaternion);
+        g.position.lerpVectors(p0, pos, fly); g.quaternion.copy(q0).slerp(tq, fly); g.rotateY(Math.PI * 2 * (1 - fly));   // 날아오면서 한 바퀴
+        g.scale.setScalar(s0 + (S - s0) * fly);
+        letter.open(open);   // 표지가 위로 넘어가며 펼쳐짐
+        DIM.position.copy(cam.position).addScaledVector(dir, 0.9); DIM.quaternion.copy(cam.quaternion); DIM.scale.set(10, 10, 1); DIM.material.opacity = 0.4 * fly;
+        if (closing && tt <= 0) finish();
       });
-      const close = () => {
-        if (!cardOn) return; cardOn = false; cardClose = null; offF(); dim.classList.remove('on'); setTimeout(() => { dim.remove(); hint.remove(); voice.remove(); }, 250);
-        st.scene.remove(cg); letter.dispose(); st.setPS1({ height: prevH }); st.controls.enabled = true;
-        if (sheet) sheet.style.display = ''; L.bubbleEl.style.display = ''; setBgmLevel(0.2, false, 0.6);
+      const finish = () => {
+        offF(); st.scene.remove(g); st.scene.remove(DIM); DIM.geometry.dispose(); DIM.material.dispose(); letter.dispose(); note.visible = true; dim.remove(); hint.remove(); voice.remove();
+        st.setPS1({ height: prevH }); st.controls.enabled = true;
+        if (sheet) sheet.style.display = ''; L.bubbleEl.style.display = ''; cardOn = false; cardClose = null;
         rx.cardRead = true; showKeepIfReady();
       };
-      dim.onclick = close; cardClose = close;
+      const close = () => { if (closing || !cardOn) return; closing = true; sfx.play('cardOpen'); dim.classList.remove('on'); dispatchEvent(new CustomEvent('cardfocus', { detail: { on: false } })); };
+      dim.onclick = close; cardClose = () => { if (cardOn){ closing = true; tt = 0; dispatchEvent(new CustomEvent('cardfocus', { detail: { on: false } })); finish(); } };
     };
 
     // ---------- 소포: 다가가기 → 뜯기 → 선물 ----------

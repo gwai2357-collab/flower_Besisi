@@ -97,7 +97,10 @@ app.append(topbar, root);
 
 const stage = createStage(document.getElementById('stage3d'));
 stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
-stage.onTap(e => { if (creditsOpen || !stage.content || bgmLevel >= 0.4 || !stage.pick(e, [stage.content])) return; bgmLevel = 0.4; setBgmLevel(0.4, false, 1); });
+// 받기에서 카드를 펼치면 BGM 20%: 3D를 누르면 40%로 올리는 탭 처리가 덮어쓰지 않도록 카드가 펼쳐진 동안엔 올리지 않는다
+let cardFocus = false;
+addEventListener('cardfocus', e => { cardFocus = !!(e.detail && e.detail.on); setBgmLevel(cardFocus ? 0.2 : bgmLevel, false, 0.6); });
+stage.onTap(e => { if (cardFocus || creditsOpen || !stage.content || bgmLevel >= 0.4 || !stage.pick(e, [stage.content])) return; bgmLevel = 0.4; setBgmLevel(0.4, false, 1); });
 init({ root, stage }, (def, canBack) => { curScreen = def.id; stepEl.textContent = STEP[def.id] ? `step ${STEP[def.id]}/3` : '';  if (closeBackAsk){ closeBackAsk(); } backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = screenLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
