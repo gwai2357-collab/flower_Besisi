@@ -193,6 +193,7 @@ export default {
     if (state.letterConfirmed){
       for (const n of [tBtn, penBtn, doneBtn, count, undoBtn, toRow, relAsk, rel, askRow, giftBox, chipsBox, reBtn, delBtn]) n.style.display = 'none';
       if (vstate === 'idle') micBtn.style.display = 'none';
+      if (state.gift.has && state.gift.kind) showGift(state.gift.kind);   // 고른 선물이 화면 하단에 둥둥 떠 있음(출렁이며, 드래그로 조금 돌려 볼 수 있다)
     }
     // 30초마다 말풍선에 TIP(글쓰기·그림 중에는 말풍선이 숨겨져 있으므로 건너뜀)
     let tipOrder = [], tipTimer = setInterval(() => {
