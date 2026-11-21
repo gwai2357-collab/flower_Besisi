@@ -67,9 +67,10 @@ export async function loadGiftExamples(){
 export const giftColors = id => (GIFT_EXAMPLES[id] && GIFT_EXAMPLES[id].colors) || null;
 // 선물 하나(원본 단위, 키 약 1): 예시 JSON 에 도형(geometry)이 있으면 그걸로, 없으면 기본 템플릿으로 만든다
 export const makeGiftAny = (id, variant = 0) => { const ex = GIFT_EXAMPLES[id]; return ex && ex.json ? buildGiftFromJson(ex.json, ex.colors) : makeGiftObject(id, variant, ex && ex.colors); };
+const GIFT_SCALE = { mystery: 0.8 };   // 미스터리 상자는 0.8배
 export function giftObj(id, variant = 0){
   const ex = GIFT_EXAMPLES[id], g = makeGiftAny(id, variant), box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3());
-  const k = Math.min(0.34 / (sz.y || 1), 0.6 / (Math.max(sz.x, sz.z) || 1)) * (ex ? ex.size / 0.79 : 1);   // 예시의 상대 크기(0.79 가 가장 큼)   // 위 화면은 낮고 넓으므로 키 0.34·폭 0.6 안에 들어오게
+  const k = Math.min(0.34 / (sz.y || 1), 0.6 / (Math.max(sz.x, sz.z) || 1)) * (ex ? ex.size / 0.79 : 1) * (GIFT_SCALE[id] || 1);   // 예시의 상대 크기(0.79 가 가장 큼)   // 위 화면은 낮고 넓으므로 키 0.34·폭 0.6 안에 들어오게
   g.scale.setScalar(k); box.setFromObject(g); const c = box.getCenter(new THREE.Vector3()); g.position.set(-c.x, -box.min.y, -c.z);
   const w = new THREE.Group(); w.add(g); return w;
 }
