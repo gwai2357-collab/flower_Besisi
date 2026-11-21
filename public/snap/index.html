@@ -140,6 +140,8 @@
   html.host #wrap { max-width:none; padding:0; }
   html.host #styleTabs, html.host .sheetp, html.host #panel { display:none !important; }
   html.host #stageBox { padding:0; justify-content:flex-start; }
+  /* 모든 사진에 광택: 비스듬한 빛줄기와 위쪽 하이라이트 */
+  .gloss { position:absolute; inset:0; z-index:4; pointer-events:none; background:linear-gradient(115deg, rgba(255,255,255,0) 18%, rgba(255,255,255,.26) 34%, rgba(255,255,255,0) 48%, rgba(255,255,255,.16) 66%, rgba(255,255,255,0) 82%), linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,.1)); }
   html.host #photo { transform:none !important; }
   html.ex .foot { visibility:hidden; }   /* 예시 사진: 하단 문구·날짜는 넣지 않음 */
   #photo .foot, #photo .foot *, #photo .hand { font-family:'DOSSaemmul', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important; font-synthesis:none; }
@@ -168,6 +170,7 @@
       <div class="ttl" id="ttl">thank you<small>FOR THE FLOWERS</small></div>
       <div class="cells" id="cells"></div>
       <div class="foot" id="foot"></div>
+      <div class="gloss"></div>
     </div>
   </div>
   <div class="panel" id="panel"></div>
@@ -2302,6 +2305,9 @@ function photoCanvas(scale){
     if ('letterSpacing' in g && cs.letterSpacing !== 'normal') g.letterSpacing = cs.letterSpacing;
     g.fillText(cs.textTransform === 'uppercase' ? txt.toUpperCase() : txt, r.left - pr.left, r.top - pr.top + r.height/2); g.restore();
   }
+  // 광택(화면의 .gloss 와 같은 빛)
+  { const lg = g.createLinearGradient(0, 0, W*0.9, H*0.55); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.18, 'rgba(255,255,255,0)'); lg.addColorStop(0.34, 'rgba(255,255,255,.26)'); lg.addColorStop(0.48, 'rgba(255,255,255,0)'); lg.addColorStop(0.66, 'rgba(255,255,255,.16)'); lg.addColorStop(0.82, 'rgba(255,255,255,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, W, H); const vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(255,255,255,.22)'); vg.addColorStop(0.22, 'rgba(255,255,255,0)'); vg.addColorStop(0.7, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.1)'); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
   // 스티커
   document.querySelectorAll('.sticker').forEach(el => {
     if (!el.__img) return; const svg = el.querySelector('svg'), r = svg.getBoundingClientRect(), rot = parseFloat(el.style.getPropertyValue('--r')) || 0;

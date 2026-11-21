@@ -10,12 +10,12 @@ const tex = (() => {
   const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t;
 })();
 
-export function createSparkles(st, pickPoint, { count = 2, size = [0.022, 0.06] } = {}){
+export function createSparkles(st, pickPoint, { count = 2, size = [0.022, 0.06], onPeak = null } = {}){   // onPeak: 반짝이가 가장 커지는 순간 한 번 부름(틱 소리 등)
   const list = [];
   for (let i = 0; i < count; i++){
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     m.renderOrder = 9; m.visible = false; st.scene.add(m);
-    list.push({ m, born: -9, life: 1, size: size[0], wait: i * 0.7 });
+    list.push({ m, born: -9, life: 1, size: size[0], wait: i * 0.7, peaked: false });
   }
   return {
     step(tm, on = true){
@@ -23,9 +23,10 @@ export function createSparkles(st, pickPoint, { count = 2, size = [0.022, 0.06] 
         if (!on){ sp.m.visible = false; continue; }
         const age = tm - sp.born;
         if (age > sp.life + sp.wait){
-          pickPoint(sp.m.position); sp.size = size[0] + Math.random() * (size[1] - size[0]); sp.born = tm; sp.life = 0.7 + Math.random() * 0.7; sp.wait = Math.random() * 0.9;
+          pickPoint(sp.m.position); sp.size = size[0] + Math.random() * (size[1] - size[0]); sp.born = tm; sp.life = 0.7 + Math.random() * 0.7; sp.wait = Math.random() * 0.9; sp.peaked = false;
         }
         const k = age < 0 || age > sp.life ? 0 : Math.sin(Math.PI * age / sp.life);   // 0→1→0
+        if (onPeak && !sp.peaked && k > 0.97){ sp.peaked = true; onPeak(); }
         sp.m.visible = k > 0.02; sp.m.scale.setScalar(sp.size * (0.5 + 0.5 * k)); sp.m.quaternion.copy(st.camera.quaternion);
       }
     },
