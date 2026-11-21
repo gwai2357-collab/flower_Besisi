@@ -11,6 +11,7 @@ import { bouquetObj, makeGiftAny } from '../scene3d/previews.js';
 import { byId } from '../data/flowers.js';
 import { state } from '../state.js';
 import { DEFAULT_LOOK } from '../scene3d/previews.js';
+import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, decoFor } from './receive-kit.js';
 
 const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -31,12 +32,15 @@ export default {
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, L = layout(ctx, '');
     // ---------- 위: 받은 꽃다발(크게) + 선물 ----------
-    const g = new THREE.Group(), bq = bouquetObj(d.items, d.wrap, decoFor(d)); const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; bq.scale.setScalar(1.0); g.add(bq);
+    const g = new THREE.Group(), bq = bouquetObj(d.items, d.wrap, decoFor(d)); const bb = new THREE.Box3().setFromObject(bq); bq.position.y -= bb.min.y; bq.scale.setScalar(1.9); g.add(bq);   // 사진 뒤 배경: 훨씬 크게(일부만 보임)
     let gift = null;
-    if (d.gift){ gift = makeGiftAny(d.gift.kind || 'cake'); gift.scale.setScalar(0.2); gift.position.set(0.42, 0.15, 0.25); g.add(gift); }
+    if (d.gift){ gift = makeGiftAny(d.gift.kind || 'cake'); gift.scale.setScalar(0.45); gift.position.set(0.7, 0.35, 0.3); g.add(gift); }
     // 꽃다발이 화면 위쪽에 오도록 보는 점을 아래로 둔다
-    st.show(g, { target: [0.05, 0.05, 0], camera: [0.1, 0.6, 3.4], sway: false, controls: false });
-    const offBq = st.onFrame((dt, tm) => { if (gift){ gift.rotation.y += dt * 0.6; gift.position.y = 0.15 + Math.sin(tm * 1.6) * 0.02; } });
+    st.show(g, { target: [0.05, 0.95, 0], camera: [0.1, 1.15, 3.0], sway: false, controls: false });
+    // 반짝이: 꽃다발·선물 둘레에 십자 도트
+    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.5, 0.5); }, { count: 3, size: [0.05, 0.13] });
+    const offBq = st.onFrame((dt, tm) => {
+      sparkle.step(tm, true); if (gift){ gift.rotation.y += dt * 0.6; gift.position.y = 0.35 + Math.sin(tm * 1.6) * 0.03; } });
 
     // ---------- 가운데: 사진 (iframe) ----------
     try { sessionStorage.setItem('besisi.snapReal', JSON.stringify({ items: d.items, wrap: d.wrap, deco: decoFor(d) })); } catch (e) { /* 저장 못 하면 대체 그림 */ }
@@ -53,9 +57,9 @@ export default {
     let ay = REST, vy = 0, ax = 0, vx = 0, drag = null, scale = 0.5, availH = 400;
     const fit = () => {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0;
-      availH = Math.max(200, r.height - sh - r.height * 0.1 - 4);   // 사진이 주인공: 위 10%부터 하단바 위까지(꽃다발·선물은 그 뒤 배경)
-      scale = Math.min(1.25, availH / S.h, (r.width - 24) / S.w);
-      wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(r.height * 0.1)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;perspective:1000px;pointer-events:none;`;
+      availH = Math.max(200, r.height - sh * 0.5 - r.height * 0.05);   // 사진이 주인공: 하단바 절반 아래까지 깔려 크게(하단바를 내리면 전체가 보임)
+      scale = Math.min(1.7, availH / S.h, (r.width - 16) / S.w);
+      wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(r.height * 0.05)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;perspective:1000px;pointer-events:none;`;
       photo.style.cssText = `position:relative;width:${S.w}px;height:${S.h}px;flex:0 0 auto;transform-style:preserve-3d;pointer-events:auto;touch-action:none;`;
       frame.style.width = S.w + 'px'; frame.style.height = S.h + 'px'; frame.style.cssText += 'backface-visibility:hidden;position:absolute;left:0;top:0;pointer-events:none;';
     };
@@ -121,6 +125,6 @@ export default {
     const sheet = L.addSheet([opts]);   // 스크롤하면 하단바가 늘어남·화면(꽃다발)을 누르면 내려가 전체화면 등 규칙은 다른 꾸미기 화면과 같다
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
-    return () => { removeEventListener('message', onMsg); off(); offBq(); ro.disconnect(); wrap.remove(); try { sessionStorage.removeItem('besisi.snapReal'); } catch (e) { /* 무시 */ } L.dispose(); };
+    return () => { removeEventListener('message', onMsg); off(); offBq(); sparkle.dispose(); ro.disconnect(); wrap.remove(); try { sessionStorage.removeItem('besisi.snapReal'); } catch (e) { /* 무시 */ } L.dispose(); };
   },
 };

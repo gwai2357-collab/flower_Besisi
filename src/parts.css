@@ -441,8 +441,8 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 .rx-back { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 4; pointer-events: auto; }
 
 /* 받기 감사 스냅: 떠 있는 사진 + 하단바의 6장 고르기 */
-.snap-photo { filter: drop-shadow(0 10px 16px rgba(60,40,30,.28)); }
-.snap-back { position: absolute; inset: 0; background: #fff; transform: rotateY(180deg); backface-visibility: hidden; }
+.snap-photo { /* filter 를 쓰면 3D 가 납작해져 뒷면이 안 보인다 → 그림자는 뒷면·앞면 판에 따로 */ }
+.snap-back { position: absolute; inset: 0; background: #fff; transform: rotateY(180deg) translateZ(0.5px); backface-visibility: hidden; box-shadow: 0 10px 22px rgba(60,40,30,.3); }
 .snap-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .snap-tile { position: relative; padding: 0; border: 1px solid var(--chip-line); background: #3a3438; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 6px; }
 .snap-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }

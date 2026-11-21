@@ -1509,7 +1509,7 @@ function flower(kind, col, sz){
 let REAL = null, realBase = null;
 function realMini(){
   if (!realBase){ realBase = REAL.pv.bouquetObj(REAL.d.items, REAL.d.wrap, REAL.d.deco); const bx = new THREE.Box3().setFromObject(realBase); realBase.position.y -= bx.min.y; }
-  const inner = realBase.clone(true), B = new THREE.Group(); B.add(inner); B.scale.setScalar(0.3); B.position.set(0, 0.3, 0.37); return B;
+  const inner = realBase.clone(true), B = new THREE.Group(); B.add(inner); B.scale.setScalar(0.5); B.position.set(0, 0.3, 0.37); return B;
 }
 function buildBouquet(bq){
   if (REAL) return realMini();
