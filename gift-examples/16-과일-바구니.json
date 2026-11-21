@@ -1,5 +1,5 @@
 {
- "v": 1,
+ "v": 2,
  "kind": "gift-example",
  "name": "과일 바구니",
  "gift": {
@@ -7,7 +7,7 @@
   "main": 0,
   "acc": 0,
   "label": "",
-  "size": 0.67
+  "size": 0.79
  },
  "resolved": {
   "main": "#C99A6B",
@@ -23,6 +23,1141 @@
    "bouquet": 550,
    "parcel": 350,
    "gift": 820
+  }
+ },
+ "palette": {
+  "main": [
+   "#C99A6B",
+   "#FBF6EC",
+   "#8A5A3B",
+   "#B9C7A5"
+  ],
+  "acc": [
+   "#E8577A",
+   "#F2C14E",
+   "#9CC3E8",
+   "#FBF6EC"
+  ]
+ },
+ "geometry": {
+  "v": 1,
+  "coordinates": "three.js, Y-up, 바닥 기준 root 원점. 화면에 쓸 땐 gift.size 를 곱해 줄여요",
+  "structure": "노드 트리(pos/rot/scale 은 부모 기준, 회전 순서 XYZ, rot 은 라디안). material.slot 이 main/acc 인 메시는 그 자리 색(×material.shade)으로 칠함",
+  "bbox": {
+   "min": [
+    -0.78,
+    -0.01,
+    -0.78
+   ],
+   "max": [
+    0.78,
+    0.72,
+    0.78
+   ]
+  },
+  "partCount": 32,
+  "tree": {
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "children": [
+    {
+     "pos": [
+      0,
+      0.025,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "CylinderGeometry",
+      "args": {
+       "radiusTop": 0.78,
+       "radiusBottom": 0.7,
+       "height": 0.05,
+       "radialSegments": 16,
+       "heightSegments": 1,
+       "openEnded": false,
+       "thetaStart": 0,
+       "thetaLength": 6.283185307179586
+      }
+     },
+     "material": {
+      "color": "#fffdf7",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0,
+      0.06,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "CylinderGeometry",
+      "args": {
+       "radiusTop": 0.68,
+       "radiusBottom": 0.6,
+       "height": 0.02,
+       "radialSegments": 16,
+       "heightSegments": 1,
+       "openEnded": false,
+       "thetaStart": 0,
+       "thetaLength": 6.283185307179586
+      }
+     },
+     "material": {
+      "color": "#ede6d8",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0,
+      0.05,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "TorusGeometry",
+      "args": {
+       "radius": 0.76,
+       "tube": 0.02,
+       "radialSegments": 4,
+       "tubularSegments": 16,
+       "arc": 6.283185307179586
+      }
+     },
+     "material": {
+      "color": "#c99a6b",
+      "flatShading": true,
+      "roughness": 0.85,
+      "slot": "main"
+     }
+    },
+    {
+     "pos": [
+      -0.25,
+      0.27,
+      0.08
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      0.92,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.23,
+       "widthSegments": 8,
+       "heightSegments": 6,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#d9334a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.25,
+      0.48,
+      0.08
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "BoxGeometry",
+      "args": {
+       "width": 0.03,
+       "height": 0.09,
+       "depth": 0.03,
+       "widthSegments": 1,
+       "heightSegments": 1,
+       "depthSegments": 1
+      }
+     },
+     "material": {
+      "color": "#5a3a22",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.19,
+      0.49,
+      0.08
+     ],
+     "rot": [
+      0,
+      0,
+      0.3
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "BoxGeometry",
+      "args": {
+       "width": 0.1,
+       "height": 0.02,
+       "depth": 0.06,
+       "widthSegments": 1,
+       "heightSegments": 1,
+       "depthSegments": 1
+      }
+     },
+     "material": {
+      "color": "#5e9c5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.2,
+      0.24,
+      0.16
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      0.88,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.2,
+       "widthSegments": 8,
+       "heightSegments": 6,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#f08a3c",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.2,
+      0.41,
+      0.16
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.035,
+       "widthSegments": 4,
+       "heightSegments": 3,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#5e9c5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.2,
+      0.27,
+      -0.26
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      0.92,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.23,
+       "widthSegments": 8,
+       "heightSegments": 6,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#d9334a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.2,
+      0.48,
+      -0.26
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "BoxGeometry",
+      "args": {
+       "width": 0.03,
+       "height": 0.09,
+       "depth": 0.03,
+       "widthSegments": 1,
+       "heightSegments": 1,
+       "depthSegments": 1
+      }
+     },
+     "material": {
+      "color": "#5a3a22",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.26,
+      0.49,
+      -0.26
+     ],
+     "rot": [
+      0,
+      0,
+      0.3
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "BoxGeometry",
+      "args": {
+       "width": 0.1,
+       "height": 0.02,
+       "depth": 0.06,
+       "widthSegments": 1,
+       "heightSegments": 1,
+       "depthSegments": 1
+      }
+     },
+     "material": {
+      "color": "#5e9c5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.22,
+      0.24,
+      -0.3
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      0.88,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.2,
+       "widthSegments": 8,
+       "heightSegments": 6,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#f08a3c",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.22,
+      0.41,
+      -0.3
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.035,
+       "widthSegments": 4,
+       "heightSegments": 3,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#5e9c5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.02,
+      0.57,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.08,
+      0.57,
+      0.04
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.11,
+      0.57,
+      0.06
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.01,
+      0.57,
+      -0.1
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.04,
+      0.47,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.08,
+      0.47,
+      0.03
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.02,
+      0.47,
+      -0.07
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.02,
+      0.38,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.05,
+      0.51,
+      -0.06
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.09,
+      0.51,
+      -0.04
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.08,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#9bcb5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.02,
+      0.67,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "BoxGeometry",
+      "args": {
+       "width": 0.03,
+       "height": 0.1,
+       "depth": 0.03,
+       "widthSegments": 1,
+       "heightSegments": 1,
+       "depthSegments": 1
+      }
+     },
+     "material": {
+      "color": "#5e9c5a",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.02,
+      0.16,
+      0.5
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.075,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#a8d468",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.13,
+      0.16,
+      0.54
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.075,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#a8d468",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.079,
+      0.16,
+      0.56
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.075,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#a8d468",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.053,
+      0.16,
+      0.4
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.075,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#a8d468",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.086,
+      0.11,
+      0.5
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.075,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#a8d468",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      -0.046,
+      0.11,
+      0.53
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.075,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#a8d468",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.02,
+      0.11,
+      0.43
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.075,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#a8d468",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    },
+    {
+     "pos": [
+      0.02,
+      0.065,
+      0.5
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geo": {
+      "type": "SphereGeometry",
+      "args": {
+       "radius": 0.075,
+       "widthSegments": 6,
+       "heightSegments": 4,
+       "phiStart": 0,
+       "phiLength": 6.283185307179586,
+       "thetaStart": 0,
+       "thetaLength": 3.141592653589793
+      }
+     },
+     "material": {
+      "color": "#a8d468",
+      "flatShading": true,
+      "roughness": 0.85
+     }
+    }
+   ]
   }
  }
 }

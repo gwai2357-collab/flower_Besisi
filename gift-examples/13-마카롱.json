@@ -1,5 +1,5 @@
 {
- "v": 1,
+ "v": 2,
  "kind": "gift-example",
  "name": "마카롱",
  "gift": {
@@ -7,7 +7,7 @@
   "main": 1,
   "acc": 0,
   "label": "",
-  "size": 0.67
+  "size": 0.79
  },
  "resolved": {
   "main": "#B9E0A5",
@@ -23,6 +23,643 @@
    "bouquet": 550,
    "parcel": 350,
    "gift": 820
+  }
+ },
+ "palette": {
+  "main": [
+   "#F7B9C8",
+   "#B9E0A5",
+   "#C8A2E8",
+   "#F2D29B"
+  ],
+  "acc": [
+   "#FFFDF7",
+   "#7A4A2E",
+   "#F2C14E",
+   "#F7B9C8"
+  ]
+ },
+ "geometry": {
+  "v": 1,
+  "coordinates": "three.js, Y-up, 바닥 기준 root 원점. 화면에 쓸 땐 gift.size 를 곱해 줄여요",
+  "structure": "노드 트리(pos/rot/scale 은 부모 기준, 회전 순서 XYZ, rot 은 라디안). material.slot 이 main/acc 인 메시는 그 자리 색(×material.shade)으로 칠함",
+  "bbox": {
+   "min": [
+    -0.47,
+    0,
+    -0.36
+   ],
+   "max": [
+    0.787,
+    0.747,
+    0.36
+   ]
+  },
+  "partCount": 15,
+  "tree": {
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "children": [
+    {
+     "pos": [
+      -0.16,
+      0,
+      0.05
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "children": [
+      {
+       "pos": [
+        0,
+        0.05,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.3,
+         "radiusBottom": 0.26,
+         "height": 0.1,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#b9e0a5",
+        "flatShading": true,
+        "roughness": 0.85,
+        "slot": "main"
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.115,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.31,
+         "radiusBottom": 0.31,
+         "height": 0.035,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#b9e0a5",
+        "flatShading": true,
+        "roughness": 0.85,
+        "slot": "main"
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.165,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.27,
+         "radiusBottom": 0.27,
+         "height": 0.07,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#fffdf7",
+        "flatShading": true,
+        "roughness": 0.85,
+        "slot": "acc"
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.215,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.31,
+         "radiusBottom": 0.31,
+         "height": 0.035,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#b9e0a5",
+        "flatShading": true,
+        "roughness": 0.85,
+        "slot": "main"
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.23,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        0.4,
+        1
+       ],
+       "geo": {
+        "type": "SphereGeometry",
+        "args": {
+         "radius": 0.3,
+         "widthSegments": 12,
+         "heightSegments": 4,
+         "phiStart": 0,
+         "phiLength": 6.283185307179586,
+         "thetaStart": 0,
+         "thetaLength": 1.5707963267948966
+        }
+       },
+       "material": {
+        "color": "#b9e0a5",
+        "flatShading": true,
+        "roughness": 0.85,
+        "slot": "main"
+       }
+      }
+     ]
+    },
+    {
+     "pos": [
+      -0.14,
+      0.36,
+      0.02
+     ],
+     "rot": [
+      0.05,
+      0,
+      0.08
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "children": [
+      {
+       "pos": [
+        0,
+        0.05,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.3,
+         "radiusBottom": 0.26,
+         "height": 0.1,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#fff3c4",
+        "flatShading": true,
+        "roughness": 0.85
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.115,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.31,
+         "radiusBottom": 0.31,
+         "height": 0.035,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#fff3c4",
+        "flatShading": true,
+        "roughness": 0.85
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.165,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.27,
+         "radiusBottom": 0.27,
+         "height": 0.07,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#fffdf7",
+        "flatShading": true,
+        "roughness": 0.85,
+        "slot": "acc"
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.215,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.31,
+         "radiusBottom": 0.31,
+         "height": 0.035,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#fff3c4",
+        "flatShading": true,
+        "roughness": 0.85
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.23,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        0.4,
+        1
+       ],
+       "geo": {
+        "type": "SphereGeometry",
+        "args": {
+         "radius": 0.3,
+         "widthSegments": 12,
+         "heightSegments": 4,
+         "phiStart": 0,
+         "phiLength": 6.283185307179586,
+         "thetaStart": 0,
+         "thetaLength": 1.5707963267948966
+        }
+       },
+       "material": {
+        "color": "#fff3c4",
+        "flatShading": true,
+        "roughness": 0.85
+       }
+      }
+     ]
+    },
+    {
+     "pos": [
+      0.38,
+      0.3,
+      -0.05
+     ],
+     "rot": [
+      0,
+      0,
+      -1.35
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "children": [
+      {
+       "pos": [
+        0,
+        0.05,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.3,
+         "radiusBottom": 0.26,
+         "height": 0.1,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#f7b9c8",
+        "flatShading": true,
+        "roughness": 0.85
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.115,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.31,
+         "radiusBottom": 0.31,
+         "height": 0.035,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#f7b9c8",
+        "flatShading": true,
+        "roughness": 0.85
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.165,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.27,
+         "radiusBottom": 0.27,
+         "height": 0.07,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#fffdf7",
+        "flatShading": true,
+        "roughness": 0.85,
+        "slot": "acc"
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.215,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        1,
+        1
+       ],
+       "geo": {
+        "type": "CylinderGeometry",
+        "args": {
+         "radiusTop": 0.31,
+         "radiusBottom": 0.31,
+         "height": 0.035,
+         "radialSegments": 12,
+         "heightSegments": 1,
+         "openEnded": false,
+         "thetaStart": 0,
+         "thetaLength": 6.283185307179586
+        }
+       },
+       "material": {
+        "color": "#f7b9c8",
+        "flatShading": true,
+        "roughness": 0.85
+       }
+      },
+      {
+       "pos": [
+        0,
+        0.23,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "scale": [
+        1,
+        0.4,
+        1
+       ],
+       "geo": {
+        "type": "SphereGeometry",
+        "args": {
+         "radius": 0.3,
+         "widthSegments": 12,
+         "heightSegments": 4,
+         "phiStart": 0,
+         "phiLength": 6.283185307179586,
+         "thetaStart": 0,
+         "thetaLength": 1.5707963267948966
+        }
+       },
+       "material": {
+        "color": "#f7b9c8",
+        "flatShading": true,
+        "roughness": 0.85
+       }
+      }
+     ]
+    }
+   ]
   }
  }
 }

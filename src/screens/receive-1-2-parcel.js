@@ -6,7 +6,7 @@ import { t } from '../strings.js';
 import { layout } from './_kit.js';
 import { parcelObj } from '../scene3d/previews.js';
 import { makeGiftObject } from '../scene3d/gifts.js';
-import { giftColors } from '../scene3d/previews.js';
+import { makeGiftAny } from '../scene3d/previews.js';
 import { GIFTS } from '../data/gifts.js';
 import { getData, senderName, rx } from './receive-kit.js';
 
@@ -20,7 +20,7 @@ export default {
     const L = layout(ctx, g ? t('receive.parcel.tap') : t('receive.parcel.none'));
     const world = new THREE.Group(), parcel = parcelObj(0.42); parcel.position.y = 0.0; world.add(parcel);
     let gift = null;
-    if (g){ gift = makeGiftObject(g.kind || 'cake', 0, giftColors(g.kind || 'cake')); gift.scale.setScalar(0.0001); gift.position.set(0, 0.4, 0.1); world.add(gift); }
+    if (g){ gift = makeGiftAny(g.kind || 'cake'); gift.scale.setScalar(0.0001); gift.position.set(0, 0.4, 0.1); world.add(gift); }
     st.show(world, { target: [0, 0.3, 0], camera: [0.25, 0.8, 2.1], sway: false, minDistance: 0.8 });
     let phase = rx.giftOpened ? 'done' : 'closed', t0 = 0;
     const show = () => {

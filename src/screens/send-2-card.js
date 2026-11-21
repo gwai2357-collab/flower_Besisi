@@ -26,13 +26,14 @@ export default {
     const LETTER_OPTS = { fitable: true, camera: [0, 0.013, 0.34], target: [0, 0.013, 0], minDistance: 0.1, controls: false, sway: false, y: 0.0  };
     st.show(group, LETTER_OPTS);
     // 선물 종류를 누르면 그 선물 3D 가 편지지·소포 '위'(앞쪽)에 떠서 자동으로 돈다. 편지지와 소포는 그대로 뒤에 보인다. 없어요를 고르면 사라진다.
-    const giftSlot = new THREE.Group(); giftSlot.position.set(0.0, 0.03, 0.07); group.add(giftSlot);
+    const giftSlot = new THREE.Group(); giftSlot.position.set(0.0, -0.025, 0.07); group.add(giftSlot);
     const showGift = id => {
       giftSlot.clear();
-      const o = giftObj(id); o.scale.setScalar(0.13); giftSlot.add(o);   // giftObj 는 키 약 0.34 → 편지지(폭 0.11) 위에 올릴 크기로
-      giftSlot.visible = true;
+      const o = giftObj(id); o.scale.setScalar(0.19); giftSlot.add(o);   // giftObj 는 키 약 0.34 → 편지지(폭 0.11) 위에 올릴 크기로
+      giftOn = true; giftSlot.visible = !(ta && !ta.hidden) && !(pen && !pen.hidden); /* 글쓰기·그림 중에는 숨김 */
     };
-    const hideGift = () => { giftSlot.clear(); giftSlot.visible = false; };
+    let giftOn = false;
+    const hideGift = () => { giftOn = false; giftSlot.clear(); giftSlot.visible = false; };
     giftSlot.visible = false;
     const offGift = st.onFrame(dt => { giftSlot.rotation.y += dt * 0.9; });
     let img = null;
@@ -78,7 +79,7 @@ export default {
       const wasText = !ta.hidden;
       if (wasText && m !== 'text' && textStart !== null && lt.text !== textStart) hist.push({ text: textStart, drawing: lt.drawing });   // 글쓰기를 마치면 그 한 번을 한 묶음으로
       textStart = m === 'text' ? (wasText ? textStart : lt.text) : null; syncUndo();
-      penMode = m === 'pen'; if (typeof doneBtn !== 'undefined') doneBtn.hidden = !m; ta.hidden = m !== 'text'; pen.hidden = m !== 'pen'; clearBtn.hidden = m !== 'pen'; over.style.pointerEvents = m ? 'auto' : 'none'; L.bubbleEl.style.visibility = m ? 'hidden' : ''; if (m === 'text') ta.focus(); refresh(); };
+      penMode = m === 'pen'; if (typeof giftSlot !== 'undefined') giftSlot.visible = giftOn && !m; /* 글쓰기·그림 옵션을 누르면 선물이 잠깐 사라지고, 끝내고 나오면 다시 떠오른다 */ if (typeof doneBtn !== 'undefined') doneBtn.hidden = !m; ta.hidden = m !== 'text'; pen.hidden = m !== 'pen'; clearBtn.hidden = m !== 'pen'; over.style.pointerEvents = m ? 'auto' : 'none'; L.bubbleEl.style.visibility = m ? 'hidden' : ''; if (m === 'text') ta.focus(); refresh(); };
     const count = el('span', { class: 'count' }, t('send.card.limit', { n: lt.text.length }));
     const off3 = st.onTap(e => { if (state.letterConfirmed) return; if (st.pick(e, [letter.group])) mode(ta.hidden ? 'text' : null); });   // 종이를 누르면 쓰기
 

@@ -4,6 +4,7 @@ import { renderBouquet, rollItem } from './bouquet-v0.js';
 import { makeParcel } from './parcel.js';
 import { makeCharacter, newSpec } from './characters.js';
 import { makeGiftObject } from './gifts.js';
+import { buildGiftFromJson } from './gift-json.js';
 import { byId, fillCatalog } from '../data/flowers.js';
 import * as FC from '../flower/flower-core.js';
 import { initFlowerBouquet, renderFlowerBouquet, FLOWER_Y } from '../flower/bouquet-build.js';
@@ -57,15 +58,17 @@ export async function loadGiftExamples(){
     try {
       const names = JSON.parse(await (await fetch(b + 'index.json')).text()); if (!Array.isArray(names)) continue;
       const list = await Promise.all(names.map(async n => JSON.parse(await (await fetch(b + n)).text())));
-      for (const d of list){ if (d && d.gift && d.gift.template) GIFT_EXAMPLES[d.gift.template] = { name: d.name, colors: d.resolved || null, size: d.gift.size || 0.79 }; }
+      for (const d of list){ if (d && d.gift && d.gift.template) GIFT_EXAMPLES[d.gift.template] = { name: d.name, colors: d.resolved || null, size: d.gift.size || 0.79, json: d.geometry && d.geometry.tree ? d : null }; }
       return GIFT_EXAMPLES;
     } catch (e) { /* 다음 후보 */ }
   }
   return GIFT_EXAMPLES;
 }
 export const giftColors = id => (GIFT_EXAMPLES[id] && GIFT_EXAMPLES[id].colors) || null;
+// 선물 하나(원본 단위, 키 약 1): 예시 JSON 에 도형(geometry)이 있으면 그걸로, 없으면 기본 템플릿으로 만든다
+export const makeGiftAny = (id, variant = 0) => { const ex = GIFT_EXAMPLES[id]; return ex && ex.json ? buildGiftFromJson(ex.json, ex.colors) : makeGiftObject(id, variant, ex && ex.colors); };
 export function giftObj(id, variant = 0){
-  const ex = GIFT_EXAMPLES[id], g = makeGiftObject(id, variant, ex && ex.colors), box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3());
+  const ex = GIFT_EXAMPLES[id], g = makeGiftAny(id, variant), box = new THREE.Box3().setFromObject(g), sz = box.getSize(new THREE.Vector3());
   const k = Math.min(0.34 / (sz.y || 1), 0.6 / (Math.max(sz.x, sz.z) || 1)) * (ex ? ex.size / 0.79 : 1);   // 예시의 상대 크기(0.79 가 가장 큼)   // 위 화면은 낮고 넓으므로 키 0.34·폭 0.6 안에 들어오게
   g.scale.setScalar(k); box.setFromObject(g); const c = box.getCenter(new THREE.Vector3()); g.position.set(-c.x, -box.min.y, -c.z);
   const w = new THREE.Group(); w.add(g); return w;
