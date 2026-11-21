@@ -15,20 +15,23 @@ export default {
     const d = getData(ctx), st = ctx.stage, left = rx.daysLeft;
     sfx.play('domeClose');   // 돔이 덮이는 소리
     const L = layout(ctx, left <= 1 ? t('receive.dome.last') : t('receive.dome.bubble', { n: left }));
-    const g = new THREE.Group(), dome = makeDome(frostFor(left)), bq = bouquetObj(d.items, d.wrap, d.deco);
-    bq.scale.setScalar(0.62); bq.position.y = dome.userData.base; dome.add(bq);
+    // 돔은 작게, 꽃은 크게: 꽃다발 크기를 재서 그 둘레에 맞는 돔을 만든다
+    const bq = bouquetObj(d.items, d.wrap, d.deco); bq.scale.setScalar(0.85); bq.position.y = 0; bq.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(bq), halfW = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2, bqH = bb.max.y - bb.min.y;
+    const R = Math.max(0.3, halfW + 0.05), H = Math.max(0.12, bqH - R * 1.25 + 0.05);
+    const g = new THREE.Group(), dome = makeDome(frostFor(left), R, H);
+    bq.position.y = dome.userData.base - bb.min.y; dome.add(bq);
     g.add(dome);
     // 받침대가 올라오고 돔이 덮이는 연출
     const t0 = performance.now(); dome.position.y = -0.4;
     const off = st.onFrame(() => { const k = Math.min(1, (performance.now() - t0) / 1400); dome.position.y = -0.4 * (1 - k * k * (3 - 2 * k)); });
-    st.show(g, { target: [0, 0.55, 0], camera: [0.2, 0.8, 2.3], sway: false, minDistance: 1 });
+    const mid = dome.userData.height / 2 + 0.06; st.show(g, { target: [0, mid + 0.05, 0], camera: [0.2, mid + 0.3, 2.6], sway: false, minDistance: 0.8 });   // 돔이 작아진 만큼 가까이
     L.addSheet([
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, t('receive.dome.start')),
       el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => toast(t('receive.dome.perks')) }, 'ⓘ ' + t('receive.dome.info'))),
-      el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '6px' } },
-        el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-3-thanks') }, t('receive.thanks.bubble')),
-        el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box')))], { grab: false });
+      el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-3-thanks') }, t('receive.thanks.bubble')),
+      el('button', { class: 'btn ghost', style: { display: 'block', margin: '8px auto 0' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
     return () => { off(); L.dispose(); };
   },
 };

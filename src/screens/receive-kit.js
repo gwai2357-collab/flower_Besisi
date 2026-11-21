@@ -23,8 +23,8 @@ export function getData(ctx){
 export const senderName = d => d.from?.nick || '누군가';
 
 // 받침대 + 유리돔 (스케치: 꽃다발이 돔 안에). frost: 0~1 김 서림(남은 날이 줄수록 늘어남)
-export function makeDome(frost = 0){
-  const g = new THREE.Group(), R = 0.5, H = 0.62;
+export function makeDome(frost = 0, R = 0.5, H = 0.62){   // R·H: 돔 반지름·벽 높이(꽃다발 크기에 맞춰 부르는 쪽에서 정함)
+  const g = new THREE.Group();
   const wood = snappable(new THREE.MeshStandardMaterial({ color: '#d9c3a3', flatShading: true, roughness: 0.9 }), SNAP.parcel);
   const glass = snappable(new THREE.MeshStandardMaterial({ color: '#dff0ff', flatShading: true, roughness: 0.2, transparent: true, opacity: 0.16 + frost * 0.45, depthWrite: false, side: THREE.DoubleSide }), SNAP.parcel);
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.07, R + 0.1, 0.12, 12), wood); ped.position.y = 0.06; g.add(ped);

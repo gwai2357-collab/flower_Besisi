@@ -2,7 +2,7 @@
 import { sfx } from '../sound.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
-import { charObj, CHAR_CAM } from '../scene3d/previews.js';
+import { charObj } from '../scene3d/previews.js';
 import { getData, senderName } from './receive-kit.js';
 
 export default {
@@ -11,7 +11,7 @@ export default {
     const d = getData(ctx), st = ctx.stage;
     const L = layout(ctx, t('receive.arrive', { 이름: senderName(d) }));
     const ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, deco: d.deco, single: d.mode === 'single' });
-    st.show(ch, { ...CHAR_CAM, sway: false, minDistance: 1.2 });
+    st.show(ch, { target: [0, 0.74, 0], camera: [0, 0.78, 2.0], sway: false, minDistance: 1.0 });   // 캐릭터·꽃을 더 크게, 화면 가운데보다 조금 아래로
     st.ditherIn(); sfx.play('reveal');
     const off = st.onTap(e => { if (st.pick(e, [ch])){ sfx.play('receive'); ctx.go('receive-1-look'); } });
     return () => { off(); L.dispose(); };

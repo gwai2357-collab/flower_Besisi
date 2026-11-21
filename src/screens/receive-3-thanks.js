@@ -1,8 +1,11 @@
 // R3 답례 (가입 없이도 가능): 한 송이 답례하기(꽃 고르기 재사용, 메인 꽃 1개) / 감사 스냅 찍기 / 보관함 가기
-import { el, toast } from '../ui.js';
+// 화면 위에는 메인 화면처럼 예시 꽃다발(송이다발만)이 3~5초마다 바뀌며 계속 돌고, 꽃 이름 미니 말풍선이 같은 규칙으로 뜬다.
+import { sfx } from '../sound.js';
+import { el } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
-import { charObj, CHAR_CAM, DEFAULT_LOOK, DEMO_SINGLE } from '../scene3d/previews.js';
+import { loadFlowerExamples, flowerObj } from '../scene3d/previews.js';
+import { bubble } from '../scene3d/cloud.js';
 import { state, setMode } from '../state.js';
 import { getData } from './receive-kit.js';
 
@@ -10,13 +13,76 @@ export default {
   id: 'receive-3-thanks', flow: 'receive', title: '답례',
   mount(ctx){
     getData(ctx);
-    const L = layout(ctx, t('receive.thanks.bubble'));
-    // 받은 사람 자신의 캐릭터가 방금 받은 꽃을 들고 있음 (캐릭터가 없으면 기본 캐릭터)
-    ctx.stage.show(charObj(state.character.look || DEFAULT_LOOK(), { items: DEMO_SINGLE, wrap: 'kraft' }), { ...CHAR_CAM, minDistance: 1.2 });
+    const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('receive.thanks.bubble'));
+    const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] }, SMALL_LIFT = 0.1;   // 아래 패널이 커서 메인보다 위로
+    let alive = true, cur = null, exs = [], order = [], n = 0, timer = 0, tagTimer = 0, burstTimer = 0;
+    const tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), TAG_MAX = 3;
+
+    // ---- 꽃 이름표 (메인 화면과 같은 규칙: 동시에 최대 3개, 하나씩 시간차로, 흐려지며 사라짐)
+    const toScreen = (head, bq) => {
+      const r = st.canvas.getBoundingClientRect(); V.copy(head.pos); bq.localToWorld(V); const wp = V.clone();
+      V.project(st.camera); V2.set(0, 0.5, 0); bq.localToWorld(V2);
+      const front = wp.applyMatrix4(st.camera.matrixWorldInverse).z > V2.applyMatrix4(st.camera.matrixWorldInverse).z;
+      return { x: r.left + (V.x + 1) / 2 * r.width, y: r.top + (1 - V.y) / 2 * r.height, front, r };
+    };
+    const clearTags = () => { for (const tg of tags) tg.el.dismiss(); tags.clear(); };
+    const spawnTag = () => {
+      if (!cur || tags.size >= TAG_MAX) return;
+      const bq = cur.userData.bouquet, hs = cur.userData.heads; if (!bq || !hs || !hs.length) return;
+      const used = [...tags], cand = [];
+      for (const h of hs){
+        if (used.some(u => u.h.name === h.name || u.h === h)) continue;
+        const p = toScreen(h, bq), r = p.r;
+        if (!p.front || p.x < r.left + 30 || p.x > r.right - 30 || p.y < r.top + 110 || p.y > r.bottom - 330) continue;   // 위 막대·아래 패널을 피한 곳
+        if (used.some(u => Math.hypot(u.sx - p.x, u.sy - p.y) < 55)) continue;
+        cand.push({ h, p });
+      }
+      if (!cand.length) return;
+      const { h, p } = cand[Math.floor(Math.random() * cand.length)];
+      const estW = h.name.length * 12 + 24, off = estW * 0.25 + 12, dir = (p.x + off + estW / 2 <= p.r.right - 6) ? 1 : -1;
+      const vdir = (p.y > p.r.top + p.r.height * 0.45) ? 1 : -1, voff = 60;
+      const b = bubble(h.name, { small: true }); b.classList.add('mini'); b.style.visibility = 'hidden'; ctx.root.append(b);
+      requestAnimationFrame(() => { b.snapTo(p.x + dir * off, p.y + vdir * voff, p.x, p.y, vdir); b.style.visibility = ''; b.setMini(false); sfx.play('snapTick', sfx.tickGain); });
+      tags.add({ el: b, h, dir, off, vdir, voff, born: performance.now(), life: 7500 + Math.random() * 3500, sx: p.x, sy: p.y });
+    };
+    const tagStep = () => { if (!alive) return; spawnTag(); tagTimer = setTimeout(tagStep, 1000 + Math.random() * 1200); };
+    const followTags = () => {
+      if (!cur || !cur.userData.bouquet) return; const now = performance.now();
+      for (const tg of [...tags]){
+        const p = toScreen(tg.h, cur.userData.bouquet); tg.sx = p.x; tg.sy = p.y;
+        if (now - tg.born > tg.life || !p.front || p.x < p.r.left + 20 || p.x > p.r.right - 20 || p.y < p.r.top + 50 || p.y > p.r.bottom - 300){ tg.el.dismiss(); tags.delete(tg); continue; }
+        tg.el.setFollow(p.x + tg.dir * tg.off, p.y + tg.vdir * tg.voff, p.x, p.y, tg.vdir);
+      }
+    };
+
+    // ---- 송이다발(꽃 6송이 이하)만 골라 보여 준다
+    const showNext = () => {
+      if (!alive || !exs.length) return;
+      let s = null;
+      for (let tries = 0; tries < 12 && !s; tries++){
+        if (n >= order.length){ order = exs.map((_, k) => k).sort(() => Math.random() - 0.5); n = 0; }
+        const o = flowerObj(exs[order[n++]]);
+        if ((o.userData.count || 99) <= 6) s = o;
+      }
+      if (!s) return;
+      clearTags(); clearTimeout(burstTimer); let left = 3;
+      const step = () => { if (!alive || left-- <= 0) return; spawnTag(); burstTimer = setTimeout(step, 500 + Math.random() * 1000); }; burstTimer = setTimeout(step, 800);
+      const sc = 1.1 * (1 + Math.random() * 0.2) * 1.3;   // 메인과 같은 크기 규칙(송이다발 가중)
+      s.rotation.y = (-60 + Math.random() * 80) * Math.PI / 180; s.scale.setScalar(sc); cur = s;
+      st.show(s, { ...BIG, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) + SMALL_LIFT });
+      timer = setTimeout(showNext, 3000 + Math.random() * 2000);   // 3~5초 간격
+    };
+    loadFlowerExamples().then(list => { if (!alive) return; exs = list; showNext(); tagTimer = setTimeout(tagStep, 1000); }).catch(e => console.warn('꽃다발 예시 불러오기 실패', e));
+    const offF = st.onFrame(dt => {
+      followTags();
+      const c = st.content; if (c) c.rotation.y += dt * 0.35;   // 계속 도는 전체 움직임
+      if (cur && cur.userData.update) cur.userData.update(dt, performance.now() / 1000, st.controls.getAzimuthalAngle());
+    });
+
     L.addSheet([
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => { setMode('single'); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => { state.character.confirmed ? ctx.go('receive-3-1-snap') : ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
-    return () => L.dispose();
+    return () => { alive = false; clearTimeout(timer); clearTimeout(tagTimer); clearTimeout(burstTimer); for (const tg of tags) tg.el.remove(); tags.clear(); offF(); L.dispose(); };
   },
 };

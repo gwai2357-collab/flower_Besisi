@@ -64,6 +64,8 @@ export function layout(ctx, bubbleText){
       ro = new ResizeObserver(() => { ctx.stage.setInset(Math.max(0, sheetEl.offsetHeight - 24)); placeFloats(); paintBar(); }); ro.observe(sheetEl);
       return sheetEl;
     },
+    // 붙여 둔 아래 패널을 치운다(같은 화면에서 패널을 바꿔 달 때: 받기 바라보기에서 소포를 열면)
+    removeSheet(){ ro?.disconnect(); mo?.disconnect(); barEl?.remove(); offTap?.(); offTap = null; sheetEl?.remove(); sheetEl = null; ctx.stage.setInset(0); ctx.stage.setFit(1); },
     dispose(){ ro?.disconnect(); mo?.disconnect(); barEl?.remove(); offTap?.(); ctx.stage.setInset(0); },
   };
 }
