@@ -1,40 +1,41 @@
 {
  "v": 1,
  "kind": "snap-example",
- "name": "네 컷 예시 9",
+ "name": "네 컷 예시 14",
  "style": "strip",
  "rel": "friend",
  "a": {
-  "char": "c17"
+  "char": "c26"
  },
  "b": {
-  "char": "c22"
+  "char": "c11"
  },
  "poses": [
-  "half",
+  "bouquet",
   "v",
-  "glasses",
-  "pop"
+  "pat",
+  "hold"
  ],
+ "flower": 4,
  "ui": {
-  "bg": 3,
+  "bg": 1,
   "frame": 2,
-  "ftype": 2,
-  "filter": 3,
-  "msg": "너라서 좋아",
+  "ftype": 3,
+  "filter": 0,
+  "msg": "",
   "sticker": true
  },
  "bq": {
-  "n": 7,
+  "n": 6,
   "pal": [
-   "#f4d35e",
-   "#f08a3c"
+   "#b79ce0",
+   "#9cc3e8"
   ],
   "kinds": [
    "rose",
    "daisy"
   ],
-  "wrap": "#f2c6cf",
-  "seed": 217
+  "wrap": "#f3efe7",
+  "seed": 226
  }
 }

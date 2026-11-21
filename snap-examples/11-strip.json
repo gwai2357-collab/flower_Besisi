@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "kind": "snap-example",
+ "name": "네 컷 예시 11",
+ "style": "strip",
+ "rel": "friend",
+ "a": {
+  "char": "c10"
+ },
+ "b": {
+  "char": "c05"
+ },
+ "poses": [
+  "cheek",
+  "show",
+  "sniff",
+  "chin"
+ ],
+ "flower": 18,
+ "ui": {
+  "bg": 2,
+  "frame": 0,
+  "ftype": 0,
+  "filter": 1,
+  "msg": "",
+  "sticker": true
+ },
+ "bq": {
+  "n": 6,
+  "pal": [
+   "#e88aa0",
+   "#f6efe4"
+  ],
+  "kinds": [
+   "rose",
+   "daisy"
+  ],
+  "wrap": "#f3efe7",
+  "seed": 279
+ }
+}

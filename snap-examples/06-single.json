@@ -1,37 +1,38 @@
 {
  "v": 1,
  "kind": "snap-example",
- "name": "한 장 예시 4",
+ "name": "한 장 예시 6",
  "style": "single",
  "rel": "love",
  "a": {
-  "char": "c25"
+  "char": "c27"
  },
  "b": {
   "char": "c15"
  },
  "poses": [
-  "bouquet"
+  "faces"
  ],
+ "flower": 7,
  "ui": {
-  "bg": 0,
-  "frame": 2,
-  "ftype": 0,
+  "bg": 2,
+  "frame": 1,
+  "ftype": 3,
   "filter": 0,
-  "msg": "너라서 좋아",
+  "msg": "",
   "sticker": true
  },
  "bq": {
-  "n": 4,
+  "n": 6,
   "pal": [
-   "#f4d35e",
-   "#f08a3c"
+   "#c0283a",
+   "#fff3b0"
   ],
   "kinds": [
-   "daisy",
-   "filler"
+   "rose",
+   "daisy"
   ],
-  "wrap": "#f2c6cf",
-  "seed": 382
+  "wrap": "#f3efe7",
+  "seed": 912
  }
 }

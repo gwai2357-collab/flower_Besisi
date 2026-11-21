@@ -1,0 +1,38 @@
+{
+ "v": 1,
+ "kind": "snap-example",
+ "name": "한 장 예시 9",
+ "style": "single",
+ "rel": "friend",
+ "a": {
+  "char": "c02"
+ },
+ "b": {
+  "char": "c12"
+ },
+ "poses": [
+  "squish"
+ ],
+ "flower": 1,
+ "ui": {
+  "bg": 3,
+  "frame": 1,
+  "ftype": 1,
+  "filter": 0,
+  "msg": "",
+  "sticker": true
+ },
+ "bq": {
+  "n": 6,
+  "pal": [
+   "#c0283a",
+   "#fff3b0"
+  ],
+  "kinds": [
+   "rose",
+   "daisy"
+  ],
+  "wrap": "#f3efe7",
+  "seed": 378
+ }
+}

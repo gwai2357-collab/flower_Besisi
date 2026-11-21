@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "kind": "snap-example",
+ "name": "네 컷 예시 4",
+ "style": "strip",
+ "rel": "love",
+ "a": {
+  "char": "c11"
+ },
+ "b": {
+  "char": "c23"
+ },
+ "poses": [
+  "close",
+  "forehead",
+  "sniff",
+  "glasses"
+ ],
+ "flower": 19,
+ "ui": {
+  "bg": 3,
+  "frame": 2,
+  "ftype": 3,
+  "filter": 0,
+  "msg": "",
+  "sticker": true
+ },
+ "bq": {
+  "n": 6,
+  "pal": [
+   "#b79ce0",
+   "#9cc3e8"
+  ],
+  "kinds": [
+   "rose",
+   "daisy"
+  ],
+  "wrap": "#f3efe7",
+  "seed": 865
+ }
+}

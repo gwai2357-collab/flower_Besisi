@@ -5,35 +5,37 @@
  "style": "strip",
  "rel": "friend",
  "a": {
-  "char": "c32"
+  "char": "c10"
  },
  "b": {
-  "char": "c18"
+  "char": "c12"
  },
  "poses": [
   "bouquet",
-  "squish",
-  "shoulder",
-  "v"
+  "chin",
+  "v",
+  "show"
  ],
+ "flower": 10,
  "ui": {
-  "bg": 1,
-  "frame": 2,
-  "ftype": 2,
+  "bg": 0,
+  "frame": 1,
+  "ftype": 1,
   "filter": 4,
-  "msg": "고마워!",
+  "msg": "",
   "sticker": true
  },
  "bq": {
-  "n": 4,
+  "n": 6,
   "pal": [
    "#b79ce0",
    "#9cc3e8"
   ],
   "kinds": [
-   "rose"
+   "rose",
+   "daisy"
   ],
-  "wrap": "#caa27a",
-  "seed": 467
+  "wrap": "#f3efe7",
+  "seed": 644
  }
 }

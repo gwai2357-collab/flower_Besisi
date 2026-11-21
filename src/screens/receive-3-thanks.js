@@ -57,7 +57,7 @@ export default {
     };
 
     // ---- 스냅 사진도 함께 돈다: 꽃다발 두 번에 한 번쯤, 예시 사진(snap-examples/ → public/snap/examples/)이 라이브 포토처럼 움직이며 떠오르고 십자 반짝이가 뜬다
-    let snapList = null, snapFrame = null, snapWrap = null, snapReady = false, snapW = 236, snapH = 720, photoOn = false, photoK = 0, turn = 0, fitK = 0.5;
+    let snapList = null, snapFrame = null, snapWrap = null, snapBox = null, spin = 0, snapReady = false, snapW = 236, snapH = 720, photoOn = false, photoK = 0, turn = 0, fitK = 0.5;
     fetch('/public/snap/examples/index.json').then(r => r.json()).then(l => { snapList = l; }).catch(() => {});
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.6, 0.35 + Math.random() * 0.9, 0.3); }, { count: 3, size: [0.03, 0.08] });
     const sendExample = async () => {
@@ -68,7 +68,7 @@ export default {
     const ensureSnap = () => {
       if (snapFrame) return;
       snapFrame = el('iframe', { src: '/snap/index.html?host=1&ex=1', title: 'snap', style: { width: '340px', height: '760px', border: 0, background: 'transparent', display: 'block', pointerEvents: 'none' } }); snapFrame.setAttribute('scrolling', 'no'); snapFrame.setAttribute('allowtransparency', 'true');
-      snapWrap = el('div', { class: 'snap-live' }, snapFrame); ctx.root.append(snapWrap);
+      snapBox = el('div', { class: 'snap-box' }, snapFrame, el('div', { class: 'snap-back' })); snapWrap = el('div', { class: 'snap-live' }, snapBox); ctx.root.append(snapWrap);
     };
     const onSnapMsg = e => {
       const m = e.data; if (!m) return;
@@ -78,24 +78,26 @@ export default {
     addEventListener('message', onSnapMsg);
     const showPhoto = () => {
       clearTags(); clearTimeout(burstTimer); cur = null; st.show(new THREE.Group(), { ...BIG, sway: false, minDistance: 0.9 });
-      ensureSnap(); photoOn = true; sendExample();
+      ensureSnap(); photoOn = true; spin = (-60 + Math.random() * 80) * Math.PI / 180; sendExample();   // 송이다발처럼 -60°~+20° 에서 출발해 계속 돈다
       timer = setTimeout(showNext, 6500);
     };
     const offSnap = st.onFrame((dt, tm) => {
-      sparkle.step(tm, photoOn && photoK > 0.4);
+      sparkle.step(tm, photoOn);
       if (!snapWrap) return;
-      photoK += ((photoOn ? 1 : 0) - photoK) * Math.min(1, dt * 5);
+      photoK = photoOn ? 1 : 0;   // 밝기 변화(서서히 나타남) 없이 송이다발처럼 바로 바뀐다
+      spin += dt * 0.35;   // 꽃다발과 같은 속도로 계속 돈다
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, top = r.height * 0.12, avail = Math.max(160, r.height - sh - top - 10);
       fitK = Math.min(avail / snapH, (r.width - 40) / snapW) * 0.95;
-      snapWrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(avail)}px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;opacity:${photoK};visibility:${photoK > 0.02 ? 'visible' : 'hidden'};`;
-      snapFrame.style.cssText = `width:${snapW}px;height:${snapH}px;border:0;background:transparent;display:block;pointer-events:none;flex:0 0 auto;transform:perspective(900px) translateY(${Math.sin(tm * 1.5) * 6}px) rotateY(${Math.sin(tm * 0.8) * 0.18 - 0.08}rad) scale(${fitK * (0.85 + 0.15 * photoK)});`;   // 둥둥 떠서 살짝 흔들리며 나타남
+      snapWrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(avail)}px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;perspective:1000px;visibility:${photoOn ? 'visible' : 'hidden'};`;
+      snapBox.style.cssText = `position:relative;width:${snapW}px;height:${snapH}px;flex:0 0 auto;transform-style:preserve-3d;transform:translateY(${Math.sin(tm * 1.5) * 6}px) scale(${fitK}) rotateY(${spin}rad);`;   // 둥둥 뜨며 계속 돈다
+      snapFrame.style.cssText = `width:${snapW}px;height:${snapH}px;border:0;background:transparent;display:block;pointer-events:none;position:absolute;left:0;top:0;backface-visibility:hidden;`;
     });
 
     // ---- 송이다발(꽃 6송이 이하)만 골라 보여 준다
     const showNext = () => {
       if (!alive || !exs.length) return;
       photoOn = false;
-      if (snapList && snapList.length && ++turn % 3 === 0){ showPhoto(); return; }
+      if (snapList && snapList.length && Math.random() < 0.4){ showPhoto(); return; }   // 꽃다발과 사진 사이엔 순서·횟수 규칙 없이 순수 무작위
       let s = null;
       for (let tries = 0; tries < 12 && !s; tries++){
         if (n >= order.length){ order = exs.map((_, k) => k).sort(() => Math.random() - 0.5); n = 0; }

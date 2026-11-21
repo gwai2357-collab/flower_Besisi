@@ -65,7 +65,7 @@
   #photo.single[data-ft=film] .ttl { display:block; }
   /* 폴라로이드: 제목 없이 아래 여백을 넓게, 손글씨 날짜 */
   #photo[data-ft=pola] .ttl { display:none; }
-  #photo[data-ft=pola] { padding-top:12px !important; }
+  #photo[data-ft=pola] { padding-top:12px !important; background-image:linear-gradient(118deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,.4) 46%, rgba(255,255,255,0) 64%, rgba(255,255,255,.3) 100%), linear-gradient(rgba(255,255,255,.14), rgba(0,0,0,.07)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.85), inset 0 2px 5px rgba(255,255,255,.9), 0 10px 28px rgba(60,40,30,.2); }   /* 조금 광나는 인화지 느낌 */
   #photo[data-ft=pola] .foot { padding:22px 6px 30px !important; }
   #photo.single[data-ft=pola] .foot { padding:30px 6px 44px !important; }
   #photo[data-ft=pola] .hand { font:20px/1 "Nanum Pen Script", "Apple SD Gothic Neo", cursive; letter-spacing:0; opacity:.8; }
@@ -141,6 +141,7 @@
   html.host #styleTabs, html.host .sheetp, html.host #panel { display:none !important; }
   html.host #stageBox { padding:0; justify-content:flex-start; }
   html.host #photo { transform:none !important; }
+  html.ex .foot { visibility:hidden; }   /* 예시 사진: 하단 문구·날짜는 넣지 않음 */
   #photo .foot, #photo .foot *, #photo .hand { font-family:'DOSSaemmul', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important; font-synthesis:none; }
   html.host .cell .live { display:none !important; }
 </style>
@@ -1510,7 +1511,7 @@ function flower(kind, col, sz){
 // [꽃망울에 끼워 넣을 때 바꾼 곳] 받은 진짜 꽃다발(본 앱의 꽃 생성기)을 작게 들고 있게 한다. 한 번 만들어 두고 복제해 쓴다.
 let REAL = null, realBase = null;
 function realMini(){
-  if (!realBase){ realBase = REAL.pv.bouquetObj(REAL.d.items, REAL.d.wrap, REAL.d.deco); const bx = new THREE.Box3().setFromObject(realBase); realBase.position.y -= bx.min.y; }
+  if (!realBase){ realBase = REAL.ex ? REAL.pv.flowerObj(REAL.ex) : REAL.pv.bouquetObj(REAL.d.items, REAL.d.wrap, REAL.d.deco); const bx = new THREE.Box3().setFromObject(realBase); realBase.position.y -= bx.min.y; }
   const inner = realBase.clone(true), B = new THREE.Group(); B.add(inner); B.scale.setScalar(0.72); B.position.set(0, 0.3, 0.37); return B;
 }
 function buildBouquet(bq){
@@ -2190,6 +2191,7 @@ function markCells(c, t){
 }
 
 if (HOST) document.documentElement.classList.add('host');
+if (new URLSearchParams(location.search).has('ex')) document.documentElement.classList.add('ex');
 const EXMODE = new URLSearchParams(location.search).has('ex');
 try {
   const rd = HOST && !EXMODE && sessionStorage.getItem('besisi.snapReal');
@@ -2219,14 +2221,23 @@ if (HOST){
       setTimeout(again, 6000 + Math.random() * 4000);
     }, 7000);
   })();
+  let fexsP = null;
   const charCache = new Map();
   const getChar = id => { if (!charCache.has(id)) charCache.set(id, fetch(`/public/characters/examples/${id}.json`).then(r => r.json()).then(j => j.spec)); return charCache.get(id); };
   // 예시 사진 하나를 올려서 라이브 포토처럼 움직이게 한다(찍는 연출 없이 바로)
   async function loadExample(ex){
     const [A, B] = await Promise.all([getChar(ex.a.char), getChar(ex.b.char)]);
     const fix = sp => ({ ...JSON.parse(JSON.stringify(sp)), acc: sp.acc || {}, accC: sp.accC || {}, pose: 1 });
+    // 사진 속에서 들고 있는 꽃다발: 꽃 생성기의 실제 예시 꽃다발(ex.flower 번호)
+    try {
+      if (ex.flower != null){
+        if (!fexsP) fexsP = import('/src/scene3d/previews.js').then(async pv => { await pv.ensureFlower(); return { pv, list: await pv.loadFlowerExamples() }; });
+        const { pv, list } = await fexsP; REAL = { pv, ex: list[ex.flower % list.length] }; realBase = null;
+      } else REAL = null;
+    } catch (e) { console.warn('예시 꽃다발 불러오기 실패', e); REAL = null; realBase = null; }
     specA = fix(A); specB = fix(B); specA.bq = ex.bq || randBouquet();
     Object.assign(ui, { style: ex.style || 'strip', rel: ex.rel || 'friend', ...(ex.ui || {}) });
+    if (ui.filter === 2 || ui.filter === 3) ui.filter = 0; ui.msg = '';   // 예시 사진: 세피아·빈티지 필터와 하단 문구는 쓰지 않는다
     document.querySelectorAll('.sticker').forEach(x => x.remove());
     layout(); picks = []; swapSel = -1;
     buildCuts(ex.poses.map(id => POSE_POOL.find(p => p.id === id)).filter(Boolean));
@@ -2271,6 +2282,10 @@ function photoCanvas(scale){
   const W = photo.offsetWidth, H = photo.offsetHeight, pr = photo.getBoundingClientRect();
   const cv = document.createElement('canvas'); cv.width = Math.round(W*scale); cv.height = Math.round(H*scale); const g = cv.getContext('2d'); g.scale(scale, scale);
   g.fillStyle = getComputedStyle(photo).backgroundColor; g.fillRect(0, 0, W, H);
+  if (photo.dataset.ft === 'pola'){   // 폴라로이드의 광택(화면과 같은 빛 번짐)
+    const lg = g.createLinearGradient(0, 0, W*0.9, H*0.55); lg.addColorStop(0, 'rgba(255,255,255,.75)'); lg.addColorStop(0.28, 'rgba(255,255,255,0)'); lg.addColorStop(0.46, 'rgba(255,255,255,.4)'); lg.addColorStop(0.64, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(255,255,255,.3)');
+    g.fillStyle = lg; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, W - 1, H - 1);
+  }
   g.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, W, H);   // 3D 로 그린 칸들
   if (photo.dataset.ft === 'film'){   // 필름 구멍
     g.fillStyle = 'rgba(240,236,228,.9)';

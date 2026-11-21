@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "kind": "snap-example",
+ "name": "네 컷 예시 17",
+ "style": "strip",
+ "rel": "love",
+ "a": {
+  "char": "c26"
+ },
+ "b": {
+  "char": "c10"
+ },
+ "poses": [
+  "forehead",
+  "bouquet",
+  "v",
+  "half"
+ ],
+ "flower": 20,
+ "ui": {
+  "bg": 2,
+  "frame": 0,
+  "ftype": 3,
+  "filter": 4,
+  "msg": "",
+  "sticker": true
+ },
+ "bq": {
+  "n": 6,
+  "pal": [
+   "#c0283a",
+   "#fff3b0"
+  ],
+  "kinds": [
+   "rose",
+   "daisy"
+  ],
+  "wrap": "#f3efe7",
+  "seed": 904
+ }
+}

@@ -3,37 +3,39 @@
  "kind": "snap-example",
  "name": "네 컷 예시 5",
  "style": "strip",
- "rel": "friend",
+ "rel": "love",
  "a": {
-  "char": "c19"
- },
- "b": {
   "char": "c18"
  },
+ "b": {
+  "char": "c06"
+ },
  "poses": [
-  "bouquet",
-  "squish",
-  "v",
-  "glasses"
+  "pat",
+  "forehead",
+  "glasses",
+  "bouquet"
  ],
+ "flower": 3,
  "ui": {
   "bg": 3,
-  "frame": 1,
+  "frame": 3,
   "ftype": 3,
-  "filter": 0,
-  "msg": "오늘 최고였어",
+  "filter": 1,
+  "msg": "",
   "sticker": true
  },
  "bq": {
-  "n": 5,
+  "n": 6,
   "pal": [
    "#e88aa0",
    "#f6efe4"
   ],
   "kinds": [
-   "rose"
+   "rose",
+   "daisy"
   ],
-  "wrap": "#9cb6d8",
-  "seed": 985
+  "wrap": "#f3efe7",
+  "seed": 506
  }
 }

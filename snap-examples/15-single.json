@@ -1,37 +1,38 @@
 {
  "v": 1,
  "kind": "snap-example",
- "name": "한 장 예시 7",
+ "name": "한 장 예시 15",
  "style": "single",
  "rel": "love",
  "a": {
-  "char": "c24"
+  "char": "c19"
  },
  "b": {
-  "char": "c09"
+  "char": "c16"
  },
  "poses": [
-  "cheek"
+  "pat"
  ],
+ "flower": 6,
  "ui": {
-  "bg": 1,
+  "bg": 2,
   "frame": 2,
   "ftype": 0,
   "filter": 0,
-  "msg": "고마워!",
+  "msg": "",
   "sticker": true
  },
  "bq": {
-  "n": 7,
+  "n": 6,
   "pal": [
-   "#f4d35e",
-   "#f08a3c"
+   "#c0283a",
+   "#fff3b0"
   ],
   "kinds": [
    "rose",
-   "filler"
+   "daisy"
   ],
-  "wrap": "#f2c6cf",
-  "seed": 569
+  "wrap": "#f3efe7",
+  "seed": 851
  }
 }
