@@ -419,3 +419,6 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 /* 안전장치: 스크롤 막대 표시는 터치를 가로채지 않는다 / 캐릭터 꾸미기 슬라이더 위에서도 세로 스크롤이 되게 */
 .sheet-bar { pointer-events: none !important; }
 .charopts input[type=range] { touch-action: pan-y; }
+
+.tri { width: auto; height: auto; border: 0 !important; margin: 0 !important; display: grid; place-items: center; filter: drop-shadow(0 1.5px 0 rgba(23,15,18,.9)); }
+.tri.left, .tri.right { border: 0; }

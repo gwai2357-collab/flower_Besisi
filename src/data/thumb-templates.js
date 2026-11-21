@@ -1,9 +1,16 @@
-// plain: '디더(픽셀 뭉개기)'를 끈 원본 모습의 값(다른 화면과 같은 PS1 느낌: pixel 1.5 ≈ 420줄 + 디더). 시안마다 따로 고칠 수 있다.
+// plain: 픽셀화 '끔'(기본)일 때의 모습 = B·C 시안의 거친 PS1 느낌(pixel 4). crush: '켬'일 때 = A 시안처럼 굵은 픽셀(pixel 32). 시안마다 따로 고칠 수 있다.
 // 공유 썸네일 시안 A/B/C (docs/references/share-thumbnail-handoff/templates/thumb-*.json 과 같은 값). 좌표는 장면 단위, 각도는 도.
 export const THUMB_TEMPLATES = [
  {
   "id": "A",
-  "plain": { "pixel": 1.5, "dither": { "on": true, "levels": 32, "strength": 1 } },
+  "plain": {
+   "pixel": 4,
+   "dither": {
+    "on": true,
+    "strength": 1,
+    "levels": 16
+   }
+  },
   "name": "A · 선반 위로 빼꼼",
   "size": [
    1200,
@@ -46,11 +53,26 @@ export const THUMB_TEMPLATES = [
    "tilt": -5,
    "yaw": -10,
    "snap": 550
+  },
+  "crush": {
+   "pixel": 32,
+   "dither": {
+    "on": true,
+    "strength": 0.8,
+    "levels": 21
+   }
   }
  },
  {
   "id": "B",
-  "plain": { "pixel": 1.5, "dither": { "on": true, "levels": 32, "strength": 1 } },
+  "plain": {
+   "pixel": 4,
+   "dither": {
+    "on": true,
+    "strength": 1,
+    "levels": 16
+   }
+  },
   "name": "B · 얼굴 가까이",
   "size": [
    1200,
@@ -93,11 +115,26 @@ export const THUMB_TEMPLATES = [
    "tilt": 16,
    "yaw": -25,
    "snap": 550
+  },
+  "crush": {
+   "pixel": 32,
+   "dither": {
+    "on": true,
+    "strength": 0.8,
+    "levels": 21
+   }
   }
  },
  {
   "id": "C",
-  "plain": { "pixel": 1.5, "dither": { "on": true, "levels": 32, "strength": 1 } },
+  "plain": {
+   "pixel": 4,
+   "dither": {
+    "on": true,
+    "strength": 1,
+    "levels": 16
+   }
+  },
   "name": "C · 다발만 (캐릭터 없음)",
   "size": [
    1200,
@@ -141,6 +178,14 @@ export const THUMB_TEMPLATES = [
    "tilt": 16,
    "yaw": -25,
    "snap": 550
+  },
+  "crush": {
+   "pixel": 32,
+   "dither": {
+    "on": true,
+    "strength": 0.8,
+    "levels": 21
+   }
   }
  }
 ];

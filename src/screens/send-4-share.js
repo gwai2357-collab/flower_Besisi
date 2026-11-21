@@ -18,6 +18,8 @@ export default {
     const variants = THUMB_TEMPLATES;
     state.thumb = state.thumb || { template: 'A', dither: false };   // dither = 픽셀화 켬. 기본은 꺼짐
     let v = Math.max(0, variants.findIndex(x => x.id === state.thumb.template));
+    // 말풍선(TIP 등)이 나타나고 사라져도 썸네일이 움직이지 않게: 말풍선 줄을 흐름 밖(위쪽 겹침)으로 뺀다
+    ctx.root.style.position = 'relative'; Object.assign(L.top.style, { position: 'absolute', left: 0, right: 0, top: 0, pointerEvents: 'none', zIndex: 4 }); L.bubbleEl.style.pointerEvents = 'auto';
     const label = el('div', { class: 'hint', style: { textAlign: 'center', marginTop: '10px' } });
     // 썸네일: 검은 테두리 없이 중간 농도의 그림자
     const frame = el('div', { class: 'frame', style: { aspectRatio: '1200 / 630', overflow: 'hidden', boxShadow: 'none', border: 0, borderRadius: 0 } });
@@ -32,10 +34,12 @@ export default {
     // 앱 안 브라우저(카톡·인스타)에서 click 이 빠지는 경우를 대비해 pointerup 에서도 넘긴다(0.35초 안의 중복은 무시)
     let lastGo = 0; const go = d => { const n = performance.now(); if (n - lastGo < 350) return; lastGo = n; show(v + d); };
     // 좌우 화살표: 뒤로 버튼의 삼각형을 키워 재사용한 흰색 삼각형(그림자). 가운데 빈 자리(.spacer)는 터치를 3D 로 넘기려고 pointer-events:none 이라 버튼에 auto 를 준다
-    const arrow = d => el('button', { class: 'tri ' + (d < 0 ? 'left' : 'right'), 'aria-label': d < 0 ? 'prev' : 'next', style: { pointerEvents: 'auto', position: 'relative', zIndex: 5, touchAction: 'manipulation' }, onclick: () => go(d), onpointerup: () => go(d) });
+    const TRI = ['.......1', '......11', '.....111', '....1111', '...11111', '..111111', '...11111', '....1111', '.....111', '......11', '.......1'];   // 왼쪽을 가리키는 네모 픽셀 삼각형(오른쪽은 좌우를 뒤집어 씀)
+    const arrow = d => { const b = el('button', { class: 'tri', 'aria-label': d < 0 ? 'prev' : 'next', style: { pointerEvents: 'auto', position: 'relative', zIndex: 5, touchAction: 'manipulation' }, onclick: () => go(d), onpointerup: () => go(d) });
+      b.innerHTML = `<svg viewBox="0 0 8 11" width="24" height="33" shape-rendering="crispEdges" fill="#fff" aria-hidden="true" style="${d > 0 ? 'transform:scaleX(-1)' : ''}"><path d="${TRI.map((r, y) => [...r].map((v, x) => v === '1' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`; return b; };
     // 픽셀화 끔/켬
-    const ditherBtns = [[true, '켬'], [false, '끔']].map(([val, txt]) => el('button', { class: state.thumb.dither === val ? 'on' : '', onclick: () => { state.thumb.dither = val; ditherBtns.forEach((b, i) => b.classList.toggle('on', [true, false][i] === val)); draw(); } }, txt));
-    const ditherRow = el('div', { class: 'row', style: { justifyContent: 'center', gap: '10px', marginTop: '6px', pointerEvents: 'auto' } }, el('span', { class: 'hint' }, t('send.share.pixelate')), el('div', { class: 'seg' }, ...ditherBtns));
+    const ditherBtns = [[true, '켬'], [false, '끔']].map(([val, txt]) => el('button', { class: 'btn' + (state.thumb.dither === val ? ' primary' : ''), onclick: () => { state.thumb.dither = val; ditherBtns.forEach((b, i) => b.classList.toggle('primary', [true, false][i] === val)); draw(); } }, txt));
+    const ditherRow = el('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '10px', marginTop: '6px', pointerEvents: 'auto' } }, el('span', { class: 'hint' }, t('send.share.pixelate')), ...ditherBtns);
     const card = el('div', { style: { boxShadow: '0 6px 16px rgba(23,15,18,.3)', borderRadius: '6px', overflow: 'hidden' } }, frame,
       el('div', { class: 'frame-caption', style: { border: 0, borderRadius: 0 } }, el('b', { style: { display: 'block', padding: '8px 10px 0', fontSize: 'calc(14px * var(--fs))' } }, '???')));
     L.spacer.replaceWith(el('div', { class: 'spacer', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '0 var(--gutter)' } },
@@ -78,14 +82,14 @@ export default {
     const sheet = L.addSheet([el('p', { class: 'note', style: { textAlign: 'center', marginTop: 0 } }, t('send.share.thumbNote')),
       el('div', { class: 'row', style: { marginTop: '8px' } },
         el('input', { class: 'field', readonly: true, value: '…' + link().slice(-26), style: { flex: 1 } }),
-        el('button', { class: 'iconbtn', 'aria-label': t('send.share.copyLink'), onclick: copy }, '⧉'),
+        el('button', { class: 'btn primary', style: { minWidth: '44px' }, 'aria-label': t('send.share.copyLink'), onclick: copy }, '⧉'),
         el('button', { class: 'iconbtn', 'aria-label': t('send.share.share'), onclick: share }, '⇪')),
       el('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } },
         el('button', { class: 'btn', onclick: () => openQr() }, '▦ ' + t('send.share.qr'))),
       el('p', { class: 'note', style: { textAlign: 'right' } }, t('send.share.qrSub')),
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, '▶ 받는 사람 화면 미리보기'),
-        el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))], { scrollCompact: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔
+        el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))], { scrollCompact: false, tapCollapse: false, tapExpand: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔. 화면을 눌러도 하단바가 내려가(전체화면) 않음
     sheet.style.height = 'auto'; sheet.style.maxHeight = '64vh';   // 내용만큼 올려서 스크롤하지 않아도 맨 밑까지 보이게
     return () => { clearInterval(tipTimer); closeFull(); closeQr(); thumb.dispose(); L.dispose(); };
   },

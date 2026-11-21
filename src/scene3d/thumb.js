@@ -43,9 +43,9 @@ export function createThumb(){
     },
     // crush: true 면 템플릿의 pixel·디더 그대로(뭉개기), false 면 T.plain 값(원본: 픽셀 안 깨지고 디더 없음)
     render(T, crush = true){
-      const pl = T.plain || {}, [W, H] = T.size, p = Math.max(1, crush ? T.pixel | 0 : pl.pixel || 1.5), w = Math.ceil(W / p), h = Math.ceil(H / p);   // 끔: 다른 화면과 같은 PS1 느낌(해상도 약 420줄 + 디더), 켬: 시안의 큰 픽셀로 뭉개기
+      const md = (crush ? T.crush : T.plain) || { pixel: crush ? 32 : 4, dither: crush ? { on: true, levels: 21, strength: 0.8 } : { on: true, levels: 16, strength: 1 } }, [W, H] = T.size, p = Math.max(1, md.pixel), w = Math.ceil(W / p), h = Math.ceil(H / p);   // 끔(기본): B·C 같은 거친 PS1 느낌, 켬: A 같은 굵은 픽셀
       rt.setSize(w, h); postMat.uniforms.uSize.value.set(w, h);
-      const dz = crush ? T.dither : (pl.dither || { on: true, levels: 32, strength: 1 }); postMat.uniforms.uLevels.value = dz.levels; postMat.uniforms.uStrength.value = dz.strength; postMat.uniforms.uOn.value = dz.on ? 1 : 0;
+      const dz = md.dither; postMat.uniforms.uLevels.value = dz.levels; postMat.uniforms.uStrength.value = dz.strength; postMat.uniforms.uOn.value = dz.on ? 1 : 0;
       scene.background = new THREE.Color(T.bg);
       camera.position.set(0, T.camera.y, T.camera.dist); camera.lookAt(0, T.camera.y, 0); camera.updateProjectionMatrix();
       ledge.material.color.set(T.ledge.color); ledge.position.set(0, T.ledge.y - 2, 0.3); ledge.rotation.z = rad(T.ledge.tilt);
