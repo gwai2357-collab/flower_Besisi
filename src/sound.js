@@ -29,7 +29,7 @@ export function installButtonSounds(){
   // 슬라이더를 움직이는 동안: 기본 탭 소리를 값(0~100%)에 따라 음높이를 바꿔 실시간으로 들려준다(낮은 값=낮은 음, 높은 값=높은 음, 약 1.5옥타브). 너무 촘촘하지 않게 40ms 간격으로만.
   let lastSlide = 0;
   addEventListener('input', e => {
-    const r = e.target; if (!r || r.type !== 'range' || r.closest('#devpanel')) return;
+    const r = e.target; if (!r || r.type !== 'range' || e.__thr || r.closest('#devpanel')) return;   // __thr: 캐릭터 슬라이더가 늦춰서 다시 보낸 이벤트(소리는 이미 났음)
     const now = performance.now(); if (now - lastSlide < 40) return; lastSlide = now;
     const v = (r.value - (r.min || 0)) / ((r.max || 1) - (r.min || 0) || 1);   // 0~1
     sfx.play('tap', 1.3, Math.pow(2, v * 1.5 - 0.75));   // 0.6배 ~ 1.7배

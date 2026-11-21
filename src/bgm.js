@@ -6,10 +6,10 @@ const URLS = [ROOT + 'audio/bgm-lofi.mp3', ROOT + 'public/audio/bgm-lofi.mp3'];
 let audio = null, ctx = null, gain = null, level = 0.5, shown = 0.5, fadeTimer = 0;   // level: 목표 음량, shown: 지금 음량
 const apply = v => { if (gain) gain.gain.value = v; else if (audio) audio.volume = v; };
 // 목표 음량을 바꾸면 서서히(1.5초에 0.3 만큼(초당 약 0.2씩)) 따라간다 — 메인 화면 50%, 다른 화면은 20%
-export function setBgmLevel(v, instant = false){
-  level = v; clearInterval(fadeTimer);
+export function setBgmLevel(v, instant = false, secs = 0){   // secs: 이 시간(초) 안에 도착하게(0이면 기본 속도)
+  level = v; clearInterval(fadeTimer); const rate = secs > 0 ? Math.abs(v - shown) / secs : 0.3 / 1.5;
   if (instant || !audio){ shown = v; apply(v); return; }
-  fadeTimer = setInterval(() => { const d = level - shown; if (Math.abs(d) < 0.004){ shown = level; apply(shown); clearInterval(fadeTimer); return; } shown += Math.sign(d) * Math.min(Math.abs(d), 0.3 / 1.5 * 0.025); apply(shown); }, 25);   // 25ms 마다 0.3/1.5*0.025 → 50%↔20% 가 1.5초
+  fadeTimer = setInterval(() => { const d = level - shown; if (Math.abs(d) < 0.004){ shown = level; apply(shown); clearInterval(fadeTimer); return; } shown += Math.sign(d) * Math.min(Math.abs(d), rate * 0.025); apply(shown); }, 25);   // 25ms 마다 0.3/1.5*0.025 → 50%↔20% 가 1.5초
 }
 async function make(){
   let src = URLS[0];

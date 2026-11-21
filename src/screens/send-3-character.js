@@ -39,6 +39,13 @@ export default {
       fitBottom(obj); requestAnimationFrame(() => requestAnimationFrame(() => fitBottom(obj)));   // 패널 높이가 정해진 뒤 한 번 더
     };
     const opts = el('div', { class: 'charopts' }), kinds = el('div', { class: 'seg wrap', style: { marginBottom: '8px' } });
+    // 슬라이더를 끌 때마다 캐릭터를 통째로 다시 만들면 느리다 → 막대는 그대로 움직이게 두고, 캐릭터 다시 만들기는 70ms 에 한 번(마지막 값으로)만. 결과 모양은 같음.
+    { let last = 0, pend = null, tm = 0;
+      opts.addEventListener('input', e => {
+        const r = e.target; if (!r || r.type !== 'range' || e.__thr) return;
+        e.stopImmediatePropagation(); pend = r;
+        if (!tm) tm = setTimeout(() => { tm = 0; last = performance.now(); const ev = new Event('input', { bubbles: true }); ev.__thr = true; pend.dispatchEvent(ev); }, Math.max(0, 70 - (performance.now() - last)));
+      }, true); }
     const mount = () => {
       const spec = state.character.look;
       mountCharacterOptions(opts, spec, obj => { if (!locked) update(s => { s.character.confirmed = false; }); show(obj, true); syncBtns(); }, { make: () => charObj(state.character.look, hold()), current: ctx.stage.content, onTab: () => syncBtns() });

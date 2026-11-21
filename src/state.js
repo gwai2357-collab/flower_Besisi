@@ -9,7 +9,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 export const PAPER_COLORS = ['#fbf7ee', '#fde8ee', '#e8f2fb', '#eef6e6', '#fff1d6'];
 
-export function defaultDeco(){ return { inner: null, outer: { kind: 'paper', color: '#f3efe7' }, ribbon: '#9aa98a', bagColor: '#dcc59a' }; }
+export function defaultDeco(){ return { inner: null, outer: { kind: 'paper', color: '#f3efe7' }, ribbon: '#9aa98a', bagColor: '#dcc59a', tail: false }; }
 export const state = {
   mode: 'bouquet',                 // 'bouquet' | 'single'
   items: [],                       // [{ flower(꽃 생성기 종 id), hue, lightness, seed }]

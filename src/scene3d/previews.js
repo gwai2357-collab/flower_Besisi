@@ -16,7 +16,7 @@ export const DEMO_B = demo(['daisy', 'daisy', 'marigold', 'lisianthus', 'asclepi
 export const DEMO_C = demo(['rose', 'rose', 'lisianthus', 'delphSpray', 'delphSpray', 'eucalyptus', 'eucalyptus', 'bori', 'bori']);
 
 // 선물 데이터(items·wrap·deco) → 꽃 생성기의 꽃다발. deco: 포장 꾸미기 { inner, outer, ribbon, bagColor }(없으면 예전 모습)
-const layoutFor = (wrap, deco) => { const layout = { wrap: wrap || 'paper' }; if (deco){ layout.deco = { inner: deco.inner || null, outer: deco.outer, ribbon: deco.ribbon }; if (deco.bagColor) layout.bagColor = deco.bagColor; } return layout; };
+const layoutFor = (wrap, deco) => { const layout = { wrap: wrap || 'paper' }; if (deco){ layout.deco = { inner: deco.inner || null, outer: deco.outer, ribbon: deco.ribbon }; if (deco.bagColor) layout.bagColor = deco.bagColor; if (deco.tail) layout.ribbonTail = 'long'; } return layout; };
 const exampleFor = (items, wrap, deco) => ({ items: items.map(i => ({ species: i.flower, hue: i.hue, lightness: i.lightness, seed: i.seed })), layout: layoutFor(wrap, deco) });
 export function giftBouquet(items, wrap = 'paper', deco = null){
   const g = flowerObj(exampleFor(items, wrap, deco)), b = g.userData.bouquet.userData;
@@ -28,10 +28,16 @@ export const BOUQUET_CAM = { target: [0, 0.62, 0], camera: [0.25, 0.8, 2.15] };
 export const DEFAULT_LOOK = () => newSpec('cat', { fur: 4, cloth: 3, eye: 3 });   // 스케치의 고양이
 
 // 캐릭터가 (미니 버전의) 다발을 들고 있는 모습
+// 캐릭터를 다시 만들 때마다(슬라이더를 움직일 때 등) 든 꽃다발까지 새로 만들면 느리다 → 같은 다발(내용·포장이 같을 때)은 한 번만 만들어 두고 다시 끼운다(모양은 그대로).
+const heldCache = new Map();
 export function charObj(spec, bouquet){
-  const upd = [];
+  const key = bouquet ? JSON.stringify([bouquet.items, bouquet.wrap, bouquet.deco, bouquet.scale]) : '';
+  let upd = [];
   const c = makeCharacter(spec, { bouquet: bouquet && { ...bouquet, scale: bouquet.scale ?? 1.0, single: bouquet.single ?? bouquet.items === DEMO_SINGLE },   // 꽃 생성기 다발의 기본 크기는 1.0(캐릭터가 든 모습)
-    renderBouquet: e => { const b = renderFlowerBouquet(exampleFor(e.items, e.wrap, e.deco)); upd.push(b.userData.update); return b; } });
+    renderBouquet: e => {
+      const hit = heldCache.get(key); if (hit){ upd = hit.upd; return hit.b; }
+      const b = renderFlowerBouquet(exampleFor(e.items, e.wrap, e.deco)); upd = [b.userData.update]; if (heldCache.size > 3) heldCache.delete(heldCache.keys().next().value); heldCache.set(key, { b, upd }); return b;
+    } });
   c.userData.bouquetUpdate = (dt, t, az) => upd.forEach(f => f(dt, t, az)); c.userData.autoBq = true;
   return c;
 }

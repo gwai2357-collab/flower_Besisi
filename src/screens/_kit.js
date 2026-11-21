@@ -18,7 +18,7 @@ export function layout(ctx, bubbleText){
     // 아래 패널을 붙인다. 3D는 패널이 가린 만큼 위로 올라온다.
     // 패널 내리기: 손잡이를 누르거나 아래로 드래그하거나, (tapCollapse) 3D를 탭하면 완전히 내려가고(손잡이만 남음) 3D(fitable)가 커진다. 손잡이를 위로 끌거나 누르면 다시 올라온다.
     // tapCollapse: true면 3D 아무 데나 탭하면 내려감, 함수 (e) => bool 이면 그 함수가 true일 때만(예: 캐릭터를 눌렀을 때만). tapExpand: 내려가 있을 때 3D 아무 데나 탭하면 다시 올라옴.
-    addSheet(children, { tall = false, grab = true, tapCollapse = true, tapExpand = false, scrollCompact = true } = {}){
+    addSheet(children, { tall = false, grab = true, tapCollapse = true, tapExpand = true, scrollCompact = true } = {}){
       const setCollapsed = c => { sheetEl.classList.toggle('collapsed', c); ctx.stage.setFit(c ? 1.3 : 1); };
       const grabBtn = grab ? el('button', { class: 'grab', 'aria-label': 'panel' }) : null;
       sheetEl = el('div', { class: 'sheet' + (tall ? ' tall' : '') }, grabBtn, children);
@@ -38,8 +38,9 @@ export function layout(ctx, bubbleText){
       let compact = false;
       if (scrollCompact && !tall) sheetEl.addEventListener('scroll', () => {
         if (sheetEl.classList.contains('collapsed')) return;
-        const long = sheetEl.scrollHeight - sheetEl.clientHeight > sheetEl.clientHeight * 0.6 + 20;   // 넓어진 뒤에도 스크롤이 남을 만큼 긴 패널만(아니면 넓어지자마자 맨 위로 돌아가 도로 줄어듦)
-        const want = compact ? sheetEl.scrollTop > 6 : (long && sheetEl.scrollTop > 50); if (want === compact) return;
+        const over = sheetEl.scrollHeight - sheetEl.clientHeight;   // 넘치는 양
+        // 아래로 조금 내리면 넓어진다(내용이 짧아도). 넓어진 뒤 넘침이 없어 스크롤이 안 되면 그대로 유지(안 그러면 맨 위로 되돌려져 도로 줄어듦)
+        const want = compact ? (sheetEl.scrollTop > 6 || over <= 8) : (over > 8 && sheetEl.scrollTop > 20); if (want === compact) return;
         compact = want; sheetEl.classList.toggle('compact', compact); ctx.stage.setFit(compact ? 0.82 : 1);
       }, { passive: true });
       // 스크롤이 있는 패널은 늘 오른쪽에 스크롤 막대를 보여 줘서 아래에 더 있다는 걸 알린다(폰은 기본 막대가 스크롤할 때만 잠깐 보이므로 따로 그림)

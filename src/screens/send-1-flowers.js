@@ -7,14 +7,9 @@ import { bouquetObj, BOUQUET_CAM } from '../scene3d/previews.js';
 import { CATALOG, byId, MAX_ITEMS, SINGLE_FOLIAGE, openToday, isOpen } from '../data/flowers.js';
 import { state, update, subscribe, addFlower, clearFlowers, shuffleFlowers, setSuggested } from '../state.js';
 import { miniThumb } from '../scene3d/minithumb.js';
+import { visitPalette } from '../data/palettes.js';
 
-// 포장 꾸미기 색 칩(7개씩): 꽃 생성기의 예시 꽃다발에서 쓰인 포장 색을 골랐다. 회원은 나중에 자유롭게 고를 수 있게 할 예정.
-const COLORS = {
-  outer: ['#e0e0e0', '#ddf4e5', '#b3e4ea', '#f4cd8b', '#85618f', '#7f8ba4', '#363636'],
-  inner: ['#def7f1', '#f4cd8b', '#d3f3f1', '#f6d9e0', '#e0e0e0', '#c9d3ea', '#575757'],
-  ribbon: ['#ffffff', '#000000', '#222f29', '#ddcd64', '#c4eee3', '#9aa98a', '#e8a0b0'],
-  bag: ['#dcc59a', '#bfbfbf', '#c8e9e1', '#f2d6dc', '#cfd8ec', '#f4e4b8', '#8a6a4a'],
-};
+// 포장 꾸미기 색 칩(7개씩): 접속할 때마다 서로 충분히 떨어진 색으로 새로 뽑는다(data/palettes.js). 회원은 나중에 자유롭게 고를 수 있게 할 예정.
 
 export default {
   id: 'send-1-flowers', flow: 'send', title: '꽃 꾸미기',
@@ -32,6 +27,7 @@ export default {
     };
     // 되돌리기 (말풍선 옆)
     const undo = el('button', { class: 'btn undo-float', 'aria-label': t('common.undo'), disabled: true, onclick: () => { const h = hist.pop(); if (h == null) return; update(s => { s.items = JSON.parse(h); }); undo.disabled = !hist.length; } }, '↶');
+    undo.dataset.gap = '-1';   // 패널 윗선에 붙여서(책갈피처럼)
     L.float(undo);   // 패널 바로 위 왼쪽 (패널과 함께 움직임)
 
     const actions = el('div', { class: 'row wrap' },
@@ -61,8 +57,10 @@ export default {
         list.append(chip(label, { dot: f.dot, cls, thumb: i === 0 ? miniThumb(id) || null : null, info: () => L.say(f.meaning ? t('send.flowers.meaning', { 꽃: f.name, 뜻: f.meaning }) : `${f.name} · ${t('send.flowers.noMeaning')}`),
           onclick: () => pickFlower(f) }));
       });
+      // 아직 못 여는 꽃은 이전 버전처럼 이름만 있는 회색 잠긴 칩으로(누르면 안내)
+      for (const id of today.locked[tab] || []) list.append(chip(byId[id].name, { dot: '#cfc8cb', cls: 'locked', onclick: () => toast(`${byId[id].name} · ${t('send.flowers.lockedHint')}`) }));
       // 모두 보여 주지 않고 일부만: 아래를 흰 그라데이션으로 흐리게 하고 더 있다는 안내만 남긴다
-      const more = (today.total[tab] || 0) - ids.length;
+      const more = (today.total[tab] || 0) - ids.length - (today.locked[tab] || []).length;
       list.append(el('div', { class: 'more-fade' }), el('p', { class: 'note more-note' }, more > 0 ? `${t('send.flowers.more')} (+${more})` : t('send.flowers.more')));
     }
     // ---- 포장 탭: 포장 종류, 겉지·속지 재질과 색, 리본(끈)·가방 색
@@ -73,12 +71,13 @@ export default {
       const d = state.deco, K = [['paper', t('send.flowers.kindPaper')], ['vinyl', t('send.flowers.kindVinyl')], ['cloth', t('send.flowers.kindCloth')]];
       if (!single) list.append(row(t('send.flowers.wrapLabel'), kinds(['paper', 'kraft', 'bag'].map(w => [w, t('send.flowers.wrap.' + w)]), state.wrap, w => update(s => { s.wrap = w; }))));
       if (!single && state.wrap === 'paper'){
-        list.append(row(t('send.flowers.outer'), el('div', {}, kinds(K, d.outer.kind, k => update(s => { s.deco.outer.kind = k; })), sw(COLORS.outer, d.outer.color, c => update(s => { s.deco.outer.color = c; })))));
-        list.append(row(t('send.flowers.inner'), el('div', {}, kinds([['none', t('send.flowers.kindNone')], ...K], d.inner ? d.inner.kind : 'none', k => update(s => { s.deco.inner = k === 'none' ? null : { kind: k, color: (s.deco.inner && s.deco.inner.color) || COLORS.inner[0] }; })),
-          d.inner ? sw(COLORS.inner, d.inner.color, c => update(s => { s.deco.inner.color = c; })) : null)));
+        list.append(row(t('send.flowers.tail'), kinds([[false, t('send.flowers.kindNone')], [true, t('send.flowers.kindHave')]], !!d.tail, v => update(s => { s.deco.tail = v; }))));   // 있음 = 생성기의 '긴 리본'
+        list.append(row(t('send.flowers.outer'), el('div', {}, kinds(K, d.outer.kind, k => update(s => { s.deco.outer.kind = k; })), sw(visitPalette('outer'), d.outer.color, c => update(s => { s.deco.outer.color = c; })))));
+        list.append(row(t('send.flowers.inner'), el('div', {}, kinds([['none', t('send.flowers.kindNone')], ...K], d.inner ? d.inner.kind : 'none', k => update(s => { s.deco.inner = k === 'none' ? null : { kind: k, color: (s.deco.inner && s.deco.inner.color) || visitPalette('inner')[0] }; })),
+          d.inner ? sw(visitPalette('inner'), d.inner.color, c => update(s => { s.deco.inner.color = c; })) : null)));
       }
-      if (!single && state.wrap === 'bag') list.append(row(t('send.flowers.bagColor'), sw(COLORS.bag, d.bagColor, c => update(s => { s.deco.bagColor = c; }))));
-      list.append(row(state.wrap === 'paper' ? t('send.flowers.ribbon') : t('send.flowers.string'), sw(COLORS.ribbon, d.ribbon, c => update(s => { s.deco.ribbon = c; }))));
+      if (!single && state.wrap === 'bag') list.append(row(t('send.flowers.bagColor'), sw(visitPalette('bag'), d.bagColor, c => update(s => { s.deco.bagColor = c; }))));
+      list.append(row(state.wrap === 'paper' ? t('send.flowers.ribbon') : t('send.flowers.string'), sw(visitPalette('ribbon'), d.ribbon, c => update(s => { s.deco.ribbon = c; }))));
       list.append(el('p', { class: 'note', style: { width: '100%', margin: '6px 0 0' } }, t('send.flowers.freeColor')));
     }
     const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => state.items.length ? ctx.go('send-2-card') : toast(t('send.flowers.empty')) }, t('send.flowers.next'));

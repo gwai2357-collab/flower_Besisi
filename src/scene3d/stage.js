@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PS1 as BOUQUET_SNAP } from './bouquet-v0.js';
 
 // 화면 해상도(300)와 물체별 꼭짓점 흔들림(높을수록 덜 흔들림). 개발 패널에서 바꿈.
-export const PS1_DEFAULT = { on: true, height: 300, snap: { bouquet: 550, parcel: 350, gift: 820 } };
+export const PS1_DEFAULT = { on: true, height: 230, snap: { bouquet: 400, parcel: 260, gift: 600 } };
 export const SNAP = { bouquet: BOUQUET_SNAP, parcel: mkSnap(), gift: mkSnap() };
 function mkSnap(){ return { uSnap: { value: 1 }, uRes: { value: new THREE.Vector2(320, 240) } }; }
 
@@ -28,7 +28,7 @@ export function createStage(host, opts = {}){
   const rt = new THREE.WebGLRenderTarget(320, 240, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const postMat = new THREE.ShaderMaterial({
-    uniforms: { tDiffuse: { value: rt.texture }, uSize: { value: new THREE.Vector2(320, 240) }, uLevels: { value: 32 },
+    uniforms: { tDiffuse: { value: rt.texture }, uSize: { value: new THREE.Vector2(320, 240) }, uLevels: { value: 24 },
       uBg: { value: new THREE.Color('#bce1da') }, tLogo: { value: null }, uLogoOn: { value: 0 }, uLogoRect: { value: new THREE.Vector4() }, uScreen: { value: new THREE.Vector2(1, 1) }, uLogoCol: { value: new THREE.Color('#170f12') } },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
     fragmentShader: `uniform sampler2D tDiffuse, tLogo; uniform vec2 uSize, uScreen; uniform float uLevels, uLogoOn; uniform vec3 uBg, uLogoCol; uniform vec4 uLogoRect; varying vec2 vUv;
@@ -105,11 +105,11 @@ export function createStage(host, opts = {}){
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera); return ray.intersectObjects(objs, true)[0] || null;
   }
-  const tapHandlers = new Set();
-  canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+  const tapHandlers = new Set(); let downT = 0;
+  canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; downT = performance.now(); });
   canvas.addEventListener('pointerup', e => {
     if (!downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null;
-    if (moved < 8) for (const h of tapHandlers) h(e);
+    if (moved < 8 && performance.now() - downT < 350) for (const h of tapHandlers) h(e);   // 짧은 터치만 탭(길게 눌러 끄는 건 제외)
   });
 
   const api = {

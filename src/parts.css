@@ -338,3 +338,8 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .swrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .sw { width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: 0; padding: 0; box-shadow: 0 2px 0 var(--ink); }
 .sw.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+/* 뒤로: 글자 없는 픽셀 화살표 아이콘 */
+.backbtn { padding: 6px 8px 6px 2px; gap: 0; }
+.backbtn::before { display: none; }
+.backbtn svg { display: block; }

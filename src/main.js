@@ -19,7 +19,8 @@ if (embed) document.body.classList.add('storyboard-embed');
 
 const app = document.getElementById('app');
 const topbar = el('div', { class: 'topbar' });
-const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => back() }, '뒤로');   // 검정 삼각형(CSS) + 뒤로
+const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => back() });   // 글자 없이 픽셀 화살표 아이콘(SVG: 기기마다 글꼴이 달라도 같은 모양)
+backBtn.innerHTML = '<svg viewBox="0 0 10 12" width="20" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v2H5zM3 2h2v2H3zM1 4h2v2H1zM0 5h10v2H0zM1 6h2v2H1zM3 8h2v2H3zM5 10h2v2H5z"/></svg>';
 // 설정: 톱니 버튼 하나. 누르면 효과음·BGM·VR 아이콘이 구름 안에서 왼쪽으로 주르륵 펼쳐진다. 이번 시안엔 자리만, BGM 기본 꺼짐.
 const iconCloud = el('div', { class: 'iconcloud' });
 // 설정 아이콘: 로고처럼 네모 픽셀로 만든 흰 기호(12×12 칸). 켜짐=또렷, 꺼짐=흐림
@@ -69,6 +70,7 @@ document.body.insertBefore(creditDim, card.canvas);
 card.canvas.addEventListener('pointerdown', e => { if (card.hitLink(e)) card.press(true); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) card.canvas.addEventListener(ev, () => card.press(false));
 card.canvas.addEventListener('click', e => { if (card.hitLink(e)) window.open(LINK_URL, '_blank', 'noopener'); else closeCredits(); });
+// 꽃(캐릭터)을 누르면 배경음악이 1초에 걸쳐 40%까지 올라온다(화면이 바뀌면 그 화면의 기본 음량으로)
 function openCredits(){ creditsOpen = true; creditDim.classList.add('show'); card.open(); sfx.play('cardOpen'); setBgmLevel(0.2); sfx.setVolume(SFX_VOL * 0.5); gearWrap.classList.remove('open'); }
 function closeCredits(){ if (!creditsOpen) return; creditsOpen = false; creditDim.classList.remove('show'); card.close(); setBgmLevel(bgmLevel); sfx.setVolume(SFX_VOL); }
 const root = el('div', { id: 'screen' });
@@ -76,6 +78,7 @@ app.append(topbar, root);
 
 const stage = createStage(document.getElementById('stage3d'));
 stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
+stage.onTap(e => { if (creditsOpen || !stage.content || bgmLevel >= 0.4 || !stage.pick(e, [stage.content])) return; bgmLevel = 0.4; setBgmLevel(0.4, false, 1); });
 init({ root, stage }, (def, canBack) => { backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게

@@ -36,12 +36,12 @@ let visit = null;
 const SHOW = { flower1: 8, flower2: 8, foliage: 6 };
 export function openToday(date = new Date(), owned = []){
   if (visit) return visit;
-  const rng = mulberry32((Math.random() * 2 ** 31) >>> 0), shown = {}, total = {}, open = new Set(owned);
+  const rng = mulberry32((Math.random() * 2 ** 31) >>> 0), shown = {}, total = {}, locked = {}, open = new Set(owned);
   for (const tab of Object.keys(SHOW)){
     const all = CATALOG.filter(f => f.tab === tab), basics = all.filter(f => f.basic), rest = all.filter(f => !f.basic).sort(() => rng() - 0.5);
-    const pick = [...basics, ...rest].slice(0, SHOW[tab]); shown[tab] = pick.map(f => f.id); total[tab] = all.length; pick.forEach(f => open.add(f.id));
+    const pick = [...basics, ...rest].slice(0, SHOW[tab]); shown[tab] = pick.map(f => f.id); total[tab] = all.length; locked[tab] = all.filter(f => !pick.includes(f)).map(f => f.id).slice(0, 8);   // 아직 못 여는 꽃(이름만 보이는 잠긴 칩) pick.forEach(f => open.add(f.id));
   }
   const cand = Object.values(shown).flat().filter(id => !byId[id].basic && byId[id].tab !== 'foliage');
-  return (visit = { open, shown, total, highlight: cand[Math.floor(rng() * cand.length)] });
+  return (visit = { open, shown, total, locked, highlight: cand[Math.floor(rng() * cand.length)] });
 }
 export const isOpen = (f, today) => f.basic || today.open.has(f.id);
