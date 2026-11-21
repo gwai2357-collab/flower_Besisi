@@ -1,5 +1,5 @@
 // 받기 화면들이 같이 쓰는 것: 받은 선물 데이터, 받기 진행 상태, 유리돔.
-import { decodeGift, state, paperColor } from '../state.js';
+import { decodeGift, state, paperColor, toHex } from '../state.js';
 import { DEMO_BOUQUET, DEFAULT_LOOK } from '../scene3d/previews.js';
 import { snappable } from '../scene3d/bouquet-v0.js';
 import { SNAP } from '../scene3d/stage.js';
@@ -33,3 +33,7 @@ export function makeDome(frost = 0, R = 0.5, H = 0.62){   // R·H: 돔 반지름
   g.userData = { base: 0.12, height: H + R * 1.25 };
   return g;
 }
+
+// 편지지(내지) 색과 꽃다발 속 카드 색을 같게: 편지에 색이 있으면 그것, 없으면 다발에 담긴 카드 색, 그것도 없으면 기본색
+export const cardPaper = d => d.letter?.paper || d.deco?.cardColor || 'hsl(340 70% 93%)';
+export const decoFor = d => ({ ...(d.deco || {}), cardColor: toHex(cardPaper(d)) || d.deco?.cardColor });

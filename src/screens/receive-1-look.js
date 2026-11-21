@@ -11,7 +11,7 @@ import { bouquetObj, charObj, parcelObj, makeGiftAny } from '../scene3d/previews
 import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { GIFTS } from '../data/gifts.js';
 import { state, DEFAULT_LETTER } from '../state.js';
-import { getData, senderName, rx } from './receive-kit.js';
+import { getData, senderName, rx, decoFor, cardPaper } from './receive-kit.js';
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const bounce = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3) * Math.cos(x * 9);   // 튀어나온 뒤 살짝 출렁
@@ -26,7 +26,7 @@ export default {
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, name = senderName(d), hasGift = !!d.gift, g = d.gift;
     const L = layout(ctx, hasGift ? t('receive.look') : t('receive.lookNoGift'));
-    const scene = new THREE.Group(), bq = bouquetObj(d.items, d.wrap, d.deco); scene.add(bq);
+    const scene = new THREE.Group(), bq = bouquetObj(d.items, d.wrap, decoFor(d)); scene.add(bq);
     { const bb = new THREE.Box3().setFromObject(bq); bq.position.y += 0.06 - bb.min.y; }   // 꽃 생성기처럼 다발은 땅에서 조금(0.06) 떠 있고, 해 방향의 진짜 그림자가 땅에 진다
     // 소포는 꽃다발 바로 옆(앞 오른쪽)에 가까이
     const PS = 0.22, K = PS / 0.42;   // K: 소포 확대 장면의 비율(예전 소포 화면은 0.42)
@@ -45,7 +45,7 @@ export default {
     // 캐릭터가 왼쪽으로 빠지는 연출 (처음 들어올 때만)
     let ch = null;
     if (!rx.cardRead){
-      ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, deco: d.deco, single: d.mode === 'single' }); ch.position.set(-0.1, 0, 0.9); ch.scale.setScalar(1.0); scene.add(ch);
+      ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, deco: decoFor(d), single: d.mode === 'single' }); ch.position.set(-0.1, 0, 0.9); ch.scale.setScalar(1.0); scene.add(ch);
       const t0 = performance.now(); const off0 = st.onFrame(() => { const k = Math.min(1, (performance.now() - t0) / 1600); ch.position.x = -0.1 - 2.2 * k * k; if (k >= 1){ scene.remove(ch); off0(); } });
     }
     const HOME = { target: [0.1, 0.46, 0], camera: [0.15, 0.82, 2.15] };
@@ -66,7 +66,7 @@ export default {
     let cardOn = false, cardClose = null;
     const openCard = () => {
       const note = bq.userData.noteMesh; if (cardOn || !note) return; cardOn = true; sfx.play('cardOpen'); dispatchEvent(new CustomEvent('cardfocus', { detail: { on: true } }));   // 카드를 펼친 동안 BGM 20%
-      const lt = d.letter || {}, paper = lt.paper || 'hsl(340 70% 93%)';
+      const lt = d.letter || {}, paper = cardPaper(d);
       const letter = makeLetter({ text: lt.text || DEFAULT_LETTER, paper, drawing: null, to: (lt.to || '').trim(), res: 2 });
       if (state.letter.drawing){ const im = new Image(); im.onload = () => letter.setPaper({ text: lt.text || DEFAULT_LETTER, paper, drawing: im }); im.src = state.letter.drawing; }   // 그림 편지는 같은 기기에서만 보임
       const g = letter.group; letter.open(0); let rk = 1000;
@@ -84,7 +84,7 @@ export default {
       st.controls.enabled = false;
       const dim = el('div', { class: 'rx-dim' }), hint = el('div', { class: 'rx-hint' }, '카드 밖을 누르면 닫혀요');
       const voice = el('button', { class: 'btn big rx-voice', onclick: e => { e.stopPropagation(); toast(t('receive.card.voiceSoon')); } }, '▶ ' + t('receive.card.voice') + '  0:14');
-      ctx.root.append(dim, hint, voice); requestAnimationFrame(() => dim.classList.add('on'));
+      voice.style.opacity = 0; voice.style.pointerEvents = 'none'; ctx.root.append(dim, hint, voice); requestAnimationFrame(() => dim.classList.add('on'));
       // 뒤를 어둡게: 편지 바로 뒤(꽃다발 앞)에 어두운 판을 둔다 → 편지는 어두워지지 않는다(화면 위에 덮는 방식이면 편지까지 어두워짐)
       const DIM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#2b1d22', transparent: true, opacity: 0, depthTest: false, depthWrite: false })); DIM.renderOrder = 998; st.scene.add(DIM);
       let tt = 0, closing = false; const dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), tq = new THREE.Quaternion();
@@ -97,6 +97,7 @@ export default {
         pos.copy(cam.position).addScaledVector(dir, D).addScaledVector(up, -S * CH / 2); tq.copy(cam.quaternion);
         g.position.lerpVectors(p0, pos, fly); g.quaternion.copy(q0).slerp(tq, fly); g.rotateY(Math.PI * 2 * (1 - fly));   // 날아오면서 한 바퀴
         g.scale.setScalar(s0 + (S - s0) * fly);
+        voice.style.opacity = open >= 1 ? 1 : 0; voice.style.pointerEvents = open >= 1 && !closing ? 'auto' : 'none';   // 편지지가 다 펼쳐지면 그 안쪽 아래에 보이스메모
         letter.open(open);   // 표지가 위로 넘어가며 펼쳐짐
         DIM.position.copy(cam.position).addScaledVector(dir, 0.9); DIM.quaternion.copy(cam.quaternion); DIM.scale.set(10, 10, 1); DIM.material.opacity = 0.4 * fly;
         if (closing && tt <= 0) finish();

@@ -5,7 +5,7 @@ import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout } from './_kit.js';
 import { bouquetObj } from '../scene3d/previews.js';
-import { getData, makeDome, rx } from './receive-kit.js';
+import { getData, makeDome, rx, decoFor, cardPaper } from './receive-kit.js';
 
 const frostFor = left => left >= 7 ? 0 : [1, 0.85, 0.7, 0.5, 0.32, 0.18, 0.08][Math.max(0, Math.min(6, left))] ?? 0.08;
 
@@ -16,7 +16,7 @@ export default {
     sfx.play('domeClose');   // 돔이 덮이는 소리
     const L = layout(ctx, left <= 1 ? t('receive.dome.last') : t('receive.dome.bubble', { n: left }));
     // 돔은 작게, 꽃은 크게: 꽃다발 크기를 재서 그 둘레에 맞는 돔을 만든다
-    const bq = bouquetObj(d.items, d.wrap, d.deco); bq.scale.setScalar(0.85); bq.position.y = 0; bq.updateMatrixWorld(true);
+    const bq = bouquetObj(d.items, d.wrap, decoFor(d)); bq.scale.setScalar(0.85); bq.position.y = 0; bq.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(bq), halfW = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2, bqH = bb.max.y - bb.min.y;
     const R = Math.max(0.3, halfW + 0.05), H = Math.max(0.12, bqH - R * 1.25 + 0.05);
     const g = new THREE.Group(), dome = makeDome(frostFor(left), R, H);
