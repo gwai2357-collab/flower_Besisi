@@ -11,4 +11,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')   # 캐시는 해도 쓰기 전에 매번 서버에 바뀌었는지 물어봄(안 바뀌었으면 304 로 빠름)
         super().end_headers()
 print(f'http://localhost:{PORT}/  (휴대폰은 같은 와이파이에서 http://<이 PC IP>:{PORT}/)')
-http.server.ThreadingHTTPServer(('0.0.0.0', PORT), H).serve_forever()
+class Srv(http.server.ThreadingHTTPServer):
+    request_queue_size = 256   # 기본 5 라서 파일 수십 개를 한꺼번에 요청하면(터널·느린 망) 연결이 거부되어 화면이 안 뜸
+    daemon_threads = True
+Srv(('0.0.0.0', PORT), H).serve_forever()

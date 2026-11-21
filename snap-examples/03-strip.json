@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "kind": "snap-example",
+ "name": "네 컷 예시 3",
+ "style": "strip",
+ "rel": "friend",
+ "a": {
+  "char": "c24"
+ },
+ "b": {
+  "char": "c02"
+ },
+ "poses": [
+  "show",
+  "squish",
+  "chin",
+  "hold"
+ ],
+ "ui": {
+  "bg": 1,
+  "frame": 1,
+  "ftype": 0,
+  "filter": 1,
+  "msg": "너라서 좋아",
+  "sticker": true
+ },
+ "bq": {
+  "n": 8,
+  "pal": [
+   "#c0283a",
+   "#fff3b0"
+  ],
+  "kinds": [
+   "rose",
+   "filler"
+  ],
+  "wrap": "#caa27a",
+  "seed": 485
+ }
+}

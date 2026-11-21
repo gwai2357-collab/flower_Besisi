@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "kind": "snap-example",
+ "name": "네 컷 예시 1",
+ "style": "strip",
+ "rel": "love",
+ "a": {
+  "char": "c07"
+ },
+ "b": {
+  "char": "c20"
+ },
+ "poses": [
+  "glasses",
+  "v",
+  "point",
+  "kiss"
+ ],
+ "ui": {
+  "bg": 3,
+  "frame": 1,
+  "ftype": 3,
+  "filter": 0,
+  "msg": "",
+  "sticker": true
+ },
+ "bq": {
+  "n": 6,
+  "pal": [
+   "#c0283a",
+   "#fff3b0"
+  ],
+  "kinds": [
+   "rose",
+   "filler"
+  ],
+  "wrap": "#caa27a",
+  "seed": 736
+ }
+}
