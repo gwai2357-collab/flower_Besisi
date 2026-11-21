@@ -14,7 +14,7 @@ export default {
   mount(ctx){
     getData(ctx);
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('receive.thanks.bubble'));
-    const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] }, SMALL_LIFT = 0.1;   // 아래 패널이 커서 메인보다 위로
+    const BIG = { target: [0, 0.8, 0], camera: [0.1, 0.8, 1.35] }, SMALL_LIFT = -0.14;   // 패널이 낮아져서 꽃다발도 메인보다 더 아래로
     let alive = true, cur = null, exs = [], order = [], n = 0, timer = 0, tagTimer = 0, burstTimer = 0;
     const tags = new Set(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), TAG_MAX = 3;
 
@@ -79,10 +79,11 @@ export default {
       if (cur && cur.userData.update) cur.userData.update(dt, performance.now() / 1000, st.controls.getAzimuthalAngle());
     });
 
-    L.addSheet([
+    const sheet = L.addSheet([
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => { setMode('single'); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')),
-      el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => { state.character.confirmed ? ctx.go('receive-3-1-snap') : ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
-      el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
+      el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => { state.character.confirmed ? ctx.go('receive-3-1-snap') : ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
+      el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
+    Object.assign(sheet.style, { height: 'auto', paddingTop: '10px', paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' });   // 여백을 줄여 패널을 낮추고 꽃을 더 보이게
     return () => { alive = false; clearTimeout(timer); clearTimeout(tagTimer); clearTimeout(burstTimer); for (const tg of tags) tg.el.remove(); tags.clear(); offF(); L.dispose(); };
   },
 };
