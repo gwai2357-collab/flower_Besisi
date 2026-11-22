@@ -1,3 +1,4 @@
+import './bundle.js';
 import { createStage } from './scene3d/stage.js';
 import { init, go, back, register, registry } from './router.js';
 import { el, toast } from './ui.js';
@@ -6,7 +7,7 @@ import { mountDev } from './dev.js';
 import { setBubbleAnchor } from './scene3d/cloud.js';
 import { askConfirm } from './screens/_kit.js';
 import { state, update } from './state.js';
-import { ensureFlower } from './scene3d/previews.js';
+import { ensureFlower, loadFlowerExamples } from './scene3d/previews.js';
 import { createCardPop, LINK_URL } from './scene3d/cardpop.js';
 import { screens } from './screens/index.js';
 import { decodeGift, seedDemo } from './state.js';
@@ -119,7 +120,13 @@ if (q.has('fps')){
   tick();
 }
 
-try { await ensureFlower(); } catch (e){ window.__showErr && window.__showErr('꽃 불러오기 실패: ' + (e && e.message || e)); }   // 꽃 종·재질·꽃 목록을 먼저 불러옴
+// 첫 화면에 꽃다발이 나오기까지의 빈 화면을 줄이려고: 예시 꽃다발은 종·재질과 나란히 미리 불러 두고(순서대로 기다리지 않음),
+// 메인 화면은 꽃 목록(ensureFlower)을 기다리지 않고 바로 연다(메인이 쓰는 건 예시 꽃다발·캐릭터 예시뿐). 나머지 화면은 예전처럼 기다린다.
+const hashCode0 = (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
+const startId0 = q.get('s') || (hashCode0 && decodeGift(hashCode0) ? 'receive-0-arrive' : 'send-0-intro');
+loadFlowerExamples().catch(() => {});
+const flowerReady = ensureFlower().catch(e => { window.__showErr && window.__showErr('꽃 불러오기 실패: ' + (e && e.message || e)); });
+if (startId0 !== 'send-0-intro') await flowerReady;
 if (embed || q.has('demo')) seedDemo();
 
 // 시작 화면: ?s=화면id 로 바로 열기, #r=코드가 있으면 받기, 아니면 보내기 첫 화면

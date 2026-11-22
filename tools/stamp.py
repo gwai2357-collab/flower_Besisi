@@ -6,3 +6,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 open(os.path.join(ROOT, 'src', 'version.js'), 'w', encoding='utf-8', newline='\n').write(f"// tools/stamp.py 가 만든다 — 마지막으로 업데이트한 시각(화면 위 가운데에 옅게 표시)\nexport const BUILD_TIME = '{now}';\n")
 print(now)
+# 번들·모듈 미리받기 목록도 최신으로(JSON 을 고쳤는데 번들이 옛것이면 화면이 옛 파일을 쓰므로)
+import subprocess, sys
+for script in ('bundle_util.py', 'gen_preload.py'): subprocess.run([sys.executable, os.path.join(ROOT, 'tools', script)], check=False)

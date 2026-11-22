@@ -24,8 +24,72 @@
 <link rel="stylesheet" href="/src/parts.css">
 </head>
 <body>
+<!-- 첫 물체가 올라오기 전까지의 빈 화면 대신 보이는 가벼운 안내(스타일·글씨는 이 파일 안에 있어 맨 처음에 바로 그려짐). 첫 3D 물체가 나오면 사라진다(stage.show) -->
+<style>#splash{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(40,25,30,.35);font:600 15px/1.3 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.04em;transition:opacity .5s}#splash.off{opacity:0}#splash i{display:inline-block;width:8px;height:8px;margin:0 3px;background:#fff;opacity:.35;animation:splashdot 1s steps(1) infinite}#splash i:nth-child(2){animation-delay:.25s}#splash i:nth-child(3){animation-delay:.5s}@keyframes splashdot{0%,49%{opacity:.35}50%,100%{opacity:1}}</style>
+<div id="splash"><div>꽃을 준비하고 있어요</div><div><i></i><i></i><i></i></div></div>
 <div id="stage3d"></div>
 <div id="app"></div>
+<script type="module">/* 꽃 종·예시 꽃다발 불러오기를 main.js 가 한참 실행되기를 기다리지 않고 먼저 시작 */ import('/src/scene3d/previews.js').then(m => { m.loadFlowerExamples().catch(() => {}); m.ensureFlower().catch(() => {}); }).catch(() => {});</script>
+<!-- preload:start (tools/gen_preload.py 가 만든다) -->
+<link rel="modulepreload" href="/src/main.js">
+<link rel="modulepreload" href="/src/bundle.js">
+<link rel="modulepreload" href="/src/scene3d/stage.js">
+<link rel="modulepreload" href="/src/router.js">
+<link rel="modulepreload" href="/src/ui.js">
+<link rel="modulepreload" href="/src/strings.js">
+<link rel="modulepreload" href="/src/dev.js">
+<link rel="modulepreload" href="/src/scene3d/cloud.js">
+<link rel="modulepreload" href="/src/screens/_kit.js">
+<link rel="modulepreload" href="/src/state.js">
+<link rel="modulepreload" href="/src/scene3d/previews.js">
+<link rel="modulepreload" href="/src/scene3d/cardpop.js">
+<link rel="modulepreload" href="/src/screens/index.js">
+<link rel="modulepreload" href="/src/logo.js">
+<link rel="modulepreload" href="/src/version.js">
+<link rel="modulepreload" href="/src/bgm.js">
+<link rel="modulepreload" href="/src/sound.js">
+<link rel="modulepreload" href="/src/scene3d/bouquet-v0.js">
+<link rel="modulepreload" href="/src/strings.ko.js">
+<link rel="modulepreload" href="/src/flower/flower-core.js">
+<link rel="modulepreload" href="/src/data/flowers.js">
+<link rel="modulepreload" href="/src/scene3d/parcel.js">
+<link rel="modulepreload" href="/src/scene3d/characters.js">
+<link rel="modulepreload" href="/src/scene3d/gifts.js">
+<link rel="modulepreload" href="/src/scene3d/gift-json.js">
+<link rel="modulepreload" href="/src/flower/bouquet-build.js">
+<link rel="modulepreload" href="/src/scene3d/letter.js">
+<link rel="modulepreload" href="/src/screens/send-0-intro.js">
+<link rel="modulepreload" href="/src/screens/send-0-1-collect.js">
+<link rel="modulepreload" href="/src/screens/send-1-flowers.js">
+<link rel="modulepreload" href="/src/screens/send-2-card.js">
+<link rel="modulepreload" href="/src/screens/send-2-1-gift.js">
+<link rel="modulepreload" href="/src/screens/send-3-character.js">
+<link rel="modulepreload" href="/src/screens/send-4-share.js">
+<link rel="modulepreload" href="/src/screens/receive-0-arrive.js">
+<link rel="modulepreload" href="/src/screens/receive-1-look.js">
+<link rel="modulepreload" href="/src/screens/receive-2-dome.js">
+<link rel="modulepreload" href="/src/screens/receive-3-thanks.js">
+<link rel="modulepreload" href="/src/screens/receive-3-1-snap.js">
+<link rel="modulepreload" href="/src/screens/receive-4-box.js">
+<link rel="modulepreload" href="/src/sfx.js">
+<link rel="modulepreload" href="/src/flower/legacy-species.js">
+<link rel="modulepreload" href="/src/scene3d/peek.js">
+<link rel="modulepreload" href="/src/data/tips.js">
+<link rel="modulepreload" href="/src/data/palettes.js">
+<link rel="modulepreload" href="/src/data/card-tips.js">
+<link rel="modulepreload" href="/src/screens/gift-section.js">
+<link rel="modulepreload" href="/src/data/char-tips.js">
+<link rel="modulepreload" href="/src/qrstyle.js">
+<link rel="modulepreload" href="/src/scene3d/thumb.js">
+<link rel="modulepreload" href="/src/data/thumb-templates.js">
+<link rel="modulepreload" href="/src/data/share-tips.js">
+<link rel="modulepreload" href="/src/scene3d/sparkle.js">
+<link rel="modulepreload" href="/src/screens/receive-kit.js">
+<link rel="modulepreload" href="/src/data/gifts.js">
+<link rel="modulepreload" href="/src/data/warm-texts.js">
+<link rel="modulepreload" href="/src/data/promo.js">
+<link rel="modulepreload" href="/src/vendor/qrcode.js">
+<!-- preload:end -->
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

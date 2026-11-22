@@ -1,4 +1,5 @@
 // 화면마다 무대에 올릴 3D 물체를 만드는 곳. 꽃다발은 renderBouquet(data) 하나로만 그린다(나중에 꽃 생성기로 교체).
+import '../bundle.js';   // 작은 JSON 수백 개를 폴더별 번들 한 파일로 받는다(없으면 개별)
 import * as THREE from 'three';
 import { renderBouquet, rollItem } from './bouquet-v0.js';
 import { makeParcel } from './parcel.js';
@@ -109,16 +110,20 @@ export async function loadCharacterExamples(){
 let flowerBase = null;
 async function findFlowerBase(){
   if (flowerBase) return flowerBase;
-  for (const b of [ROOT + 'flower/', ROOT + 'public/flower/']){
-    try { const r = await fetch(b + 'species/index.json'); JSON.parse(await r.text()); return (flowerBase = b); } catch (e) { /* 다음 후보 */ }
-  }
+  // 두 후보 주소를 동시에 물어 먼저 되는 쪽을 쓴다(하나씩 물으면 안 되는 쪽의 실패를 기다려야 함)
+  try { return (flowerBase = await Promise.any([ROOT + 'flower/', ROOT + 'public/flower/'].map(async b => { const r = await fetch(b + 'species/index.json'); JSON.parse(await r.text()); return b; }))); } catch (e) { /* 아래에서 안내 */ }
   throw new Error('꽃 파일(flower/species/index.json)을 어느 주소에서도 찾지 못했어요. 서버를 besisi 폴더에서 켰는지(python -m http.server) 확인해 주세요.');
 }
-export async function loadFlowerExamples(){
-  const base = await findFlowerBase();
-  await initFlowerBouquet(base);
-  const names = await getJson(base + 'examples/index.json');
-  return Promise.all(names.map(f => getJson(base + 'examples/' + f)));
+// 예시 꽃다발 목록: 한 번만 불러 두고 모두 나눠 쓴다(앱이 켜질 때 미리 시작해 두면 첫 화면이 기다리지 않는다). 복사본을 돌려주어 받는 쪽이 순서를 바꿔도 안전.
+let fexP = null;
+export function loadFlowerExamples(){
+  if (!fexP) fexP = (async () => {
+    const base = await findFlowerBase();
+    await initFlowerBouquet(base);
+    const names = await getJson(base + 'examples/index.json');
+    return Promise.all(names.map(f => getJson(base + 'examples/' + f)));
+  })().catch(e => { fexP = null; throw e; });
+  return fexP.then(l => l.slice());
 }
 // 예시 하나를 3D 물체로. userData.update(dt, t, 카메라방위각)를 매 프레임 불러 주면 리본 꼬리·쪽지가 움직인다
 export function flowerObj(ex){

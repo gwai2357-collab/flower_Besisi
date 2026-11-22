@@ -121,3 +121,4 @@ for sub in ('species', 'materials'):
     shutil.copytree(os.path.join(GEN, sub), dst, dirs_exist_ok=True)   # (윈도에서 폴더째 지우기가 막힐 때가 있어 덮어쓰기)
 
 print('완료: 코어 복사, bouquet-build.js 생성, 종/재질 복사')
+import bundle_util; bundle_util.make_all()   # 종 폴더 묶음(_bundle.json)도 다시 만든다(안 그러면 화면이 옛 묶음을 씀)

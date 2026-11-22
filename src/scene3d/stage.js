@@ -74,7 +74,7 @@ export function createStage(host, opts = {}){
   const clock = new THREE.Clock();
   function show(obj, o = {}){
     if (content){ scene.remove(content); content.traverse(x => x.geometry && x.geometry.dispose()); }
-    content = obj; contentOpts = o;
+    content = obj; contentOpts = o; if (obj && !window.__t1st){ window.__t1st = Math.round(performance.now()); const sp = document.getElementById('splash'); if (sp){ sp.classList.add('off'); setTimeout(() => sp.remove(), 600); } }   // 처음 물체가 올라온 시각(확인용) + 처음 안내 문구는 걷어낸다
     if (obj){ obj.position.y = o.y ?? 0; scene.add(obj); }
     controls.minDistance = o.minDistance ?? 0.5;
     if (!o.keepCamera){ const tg = o.target || [0, 0.6, 0], cam = o.camera || [0.25, 0.8, 2.15]; controls.target.set(...tg); camera.position.set(...cam); controls.update(); }

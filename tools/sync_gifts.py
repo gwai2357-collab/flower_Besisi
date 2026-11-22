@@ -30,4 +30,6 @@ def main():
     for fn, why in skipped: print('  건너뜀:', fn, '-', why)
     print(f'선물 예시 {len(names)}개를 올렸어요. 화면을 새로고침하세요.')
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main()
+    import bundle_util; bundle_util.make_all()   # 폴더별 한 파일 묶음(_bundle.json)도 다시 만든다(안 그러면 화면이 옛 묶음을 씀)
