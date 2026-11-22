@@ -84,13 +84,15 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
     const dt = Math.min(0.05, (t - tPrev) / 1000); tPrev = t;
     const draw24 = t - last >= 56; if (draw24) last = t;   // 구름 그림은 약 18fps 로 다시 그림(그림판 → 2D 로 옮기는 일이 무거워서 24→18)
     if (document.hidden) return;
+    const meas = new Map();   // 읽기 먼저(크기·자리), 쓰기는 그 뒤
+    for (const b of bubbles){ if (b.isConnected) meas.set(b, { w: b.offsetWidth, h: b.offsetHeight, r: b.getBoundingClientRect() }); }
     for (const b of bubbles){
       if (!b.isConnected){ if (b.__seen) bubbles.delete(b); continue; }
-      const w = b.offsetWidth, h = b.offsetHeight; if (!w || !h) continue;
+      const ms = meas.get(b), w = ms.w, h = ms.h; if (!w || !h) continue;
       if (!b.__seen){ b.__seen = true; b.type(); }   // 화면에 처음 나올 때 한 글자씩
       const mini = b.classList.contains('mini') || !!b.__collapsing;   // 접히는 중에도 물체 옆 자리로 이동하기 시작
       // 구름의 원래(펼친) 자리 = 지금 보이는 위치에서 현재 이동량을 뺀 값
-      const r = b.getBoundingClientRect(), hx = r.left + r.width / 2 - b.__tx, hy = r.top + r.height / 2 - b.__ty;
+      const r = ms.r, hx = r.left + r.width / 2 - b.__tx, hy = r.top + r.height / 2 - b.__ty;
       let gx = 0, gy = 0;
       if (b.__follow){ gx = b.__follow.x - hx; gy = b.__follow.y - hy; }   // 꼬리표 말풍선: 따라갈 꽃의 화면 자리
       else if (mini && anchorFn){ const tg = anchorFor(w, h); gx = tg.x - hx; gy = tg.y - hy; }
@@ -114,6 +116,13 @@ if (typeof window !== 'undefined' && !window.__bubbleOn){
         ball.el.style.transform = `translate(${(bx + ball.qx - b.__tx).toFixed(2)}px, ${(by + ball.qy - b.__ty).toFixed(2)}px) scale(${b.__bs.toFixed(3)})`;   // 부모(구름)가 이미 b.__tx 만큼 움직였으니 차이만 더함
         tgx = ball.qx; tgy = ball.qy;
       });
+      }
+      if (b.__tw && (b.classList.contains('expanding') || b.__collapsing)){   // 크기가 변하는 중: 목표 크기 구름을 딱 한 번 그려 두면(이후엔 CSS 로 늘어남) 매 프레임 구름을 새로 만들지 않는다
+        const tk = b.__tw + 'x' + b.__th;
+        if (b.__qtk !== tk){ b.__qtk = tk; const o2 = buildCloud(b.__tw + 22, b.__th + 18), src2 = draw(o2, 0, 0), cv2 = b.__cv;
+          if (cv2.width !== src2.width || cv2.height !== src2.height){ cv2.width = src2.width; cv2.height = src2.height; }
+          const g2 = cv2.getContext('2d'); g2.imageSmoothingEnabled = false; g2.clearRect(0, 0, cv2.width, cv2.height); g2.drawImage(src2, 0, 0); b.__qw = b.__qh = null; }
+        continue;
       }
       if (draw24 && b.style.visibility !== 'hidden'){
         const amp = mini ? 1 : 0.35;   // 펼친 상태는 차분하게, 접힌 상태(···)는 살짝 더 출렁
@@ -204,19 +213,19 @@ export function bubble(html, opts = {}){
     el.classList.remove('mini'); el.style.width = el.style.height = ''; text.innerHTML = html0;
     const wn = el.offsetWidth, hn = el.offsetHeight;
     el.style.width = wm + 'px'; el.style.height = hm + 'px'; el.classList.add('expanding'); void el.offsetWidth;
-    el.style.width = wn + 'px'; el.style.height = hn + 'px';
+    el.style.width = wn + 'px'; el.style.height = hn + 'px'; el.__tw = wn; el.__th = hn; el.__qtk = null;
     el.type();
-    setTimeout(() => { el.style.width = el.style.height = ''; el.classList.remove('expanding'); }, 520);
+    setTimeout(() => { el.style.width = el.style.height = ''; el.classList.remove('expanding'); el.__tw = null; }, 520);
     el.__openedAt = performance.now(); arm();
   };
   // 접기: 펼치기의 거꾸로. 글자가 뒤에서부터 한 글자씩 지워지면서, 말풍선 덩어리가 천천히 작아지다가 ··· 이 된다. (공도 같이 줄어듦: 아래 loop)
   let collapseTimer = 0, eraseCancel = null;
-  const endCollapse = () => { clearTimeout(collapseTimer); eraseCancel && eraseCancel(); eraseCancel = null; el.__collapsing = false; el.style.transition = ''; el.style.width = el.style.height = ''; };
+  const endCollapse = () => { clearTimeout(collapseTimer); eraseCancel && eraseCancel(); eraseCancel = null; el.__collapsing = false; el.__tw = null; el.style.transition = ''; el.style.width = el.style.height = ''; };
   const collapse = () => {
     const w0 = el.offsetWidth, h0 = el.offsetHeight;
     el.classList.add('mini'); el.style.width = el.style.height = ''; const wm = el.offsetWidth, hm = el.offsetHeight; el.classList.remove('mini');   // 접힌 크기를 미리 잼
     const D = Math.min(900, Math.max(520, (text.textContent || '').length * 24)); el.__collapseMs = D;
-    el.__collapsing = true; el.style.width = w0 + 'px'; el.style.height = h0 + 'px'; void el.offsetWidth;
+    el.__collapsing = true; el.__tw = wm; el.__th = hm; el.__qtk = null; el.style.width = w0 + 'px'; el.style.height = h0 + 'px'; void el.offsetWidth;
     el.style.transition = `width ${D}ms ease-in, height ${D}ms ease-in`; el.style.width = wm + 'px'; el.style.height = hm + 'px';
     eraseCancel = eraseInto(text, D * 0.92);
     collapseTimer = setTimeout(() => { endCollapse(); text.innerHTML = html0; el.classList.add('mini'); }, D + 30);

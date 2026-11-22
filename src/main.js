@@ -12,7 +12,7 @@ import { screens } from './screens/index.js';
 import { decodeGift, seedDemo } from './state.js';
 import { LOGO_SVG } from './logo.js';
 import { BUILD_TIME } from './version.js';
-import { setBgm, setBgmLevel } from './bgm.js';
+import { setBgm, setBgmLevel, prepareBgm } from './bgm.js';
 import { sfx, installButtonSounds } from './sound.js';
 
 const q = new URLSearchParams(location.search);
@@ -80,6 +80,7 @@ checkStale(); document.addEventListener('visibilitychange', () => { if (!documen
 let bgmLevel = 0.5, screenLevel = 0.5, creditsOpen = false;
 // 하단바가 다시 올라오면(전체화면에서 돌아옴) 꽃을 눌러 올라갔던 음량을 그 화면의 기본(메인 50%·그 밖 20%)으로 서서히 되돌린다
 // 녹음 시작 → 배경음악 0.5초 만에 0, 재생·정지 → 0.5초 만에 원래 음량(카드 화면의 보이스메모)
+addEventListener('pointerdown', () => { (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => prepareBgm()); }, { once: true, capture: true });   // 첫 터치 직후 한가할 때 음악 준비
 addEventListener('bgmduck', e => { if (creditsOpen) return; setBgmLevel(e.detail && e.detail.down ? 0 : bgmLevel, false, 0.5); });
 addEventListener('sheetreturn', () => { if (creditsOpen || bgmLevel === screenLevel) return; bgmLevel = screenLevel; setBgmLevel(screenLevel); });
 const SFX_VOL = 1.5;

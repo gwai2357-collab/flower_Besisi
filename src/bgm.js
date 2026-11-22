@@ -22,8 +22,11 @@ async function make(){
   return a;
 }
 // on: true 켜기 / false 끄기. 지금 재생 중이면 true
+let preparing = null;
+// 처음 화면을 만지는 순간(바쁘지 않을 때) 음악 재생 준비(파일 확인·오디오 연결)를 해 둔다. 재생은 ♪ 버튼을 눌러야 시작.
+export function prepareBgm(){ if (audio || preparing) return; preparing = make().then(a => { audio = a; apply(shown); }).catch(() => { preparing = null; }); }
 export async function setBgm(on){
   if (!on){ if (audio) audio.pause(); return false; }
   // resume 은 기다리지 않음(허용 전에는 영영 안 끝날 수 있음)
-  try { audio = audio || await make(); apply(shown); if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); await audio.play(); return true; } catch (e){ console.warn('BGM 재생 실패', e); return false; }
+  try { audio = audio || await (preparing || make()); apply(shown); if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); await audio.play(); return true; } catch (e){ console.warn('BGM 재생 실패', e); return false; }
 }
