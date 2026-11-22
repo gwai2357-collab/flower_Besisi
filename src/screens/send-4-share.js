@@ -47,7 +47,7 @@ export default {
     // 시안 확정 버튼은 없다: 링크를 복사·공유·QR 로 만드는 순간의 썸네일 상태 그대로 확정되고, 그 뒤로는 시안 고르기·픽셀화 버튼이 사라진다.
     const arrows = [];
     const lockThumb = () => { state.thumbConfirmed = true; for (const n of [...arrows, ditherRow]) n.style.display = 'none'; };
-    const ensureThumb = () => { if (!state.thumbConfirmed) lockThumb(); };   // 지금 보이는 시안·픽셀화 상태 그대로
+    const ensureThumb = () => { if (!state.thumbConfirmed) lockThumb(); if (state.reply) state.replySent = true; };   // 답례 링크를 만든 순간부터는 '이미 보냄'   // 지금 보이는 시안·픽셀화 상태 그대로
     const card = el('div', { style: { boxShadow: '0 6px 16px rgba(23,15,18,.3)', borderRadius: '6px', overflow: 'hidden' } }, frame,
       el('div', { class: 'frame-caption', style: { border: 0, borderRadius: 0 } }, el('b', { style: { display: 'block', padding: '8px 10px 0', fontSize: 'calc(14px * var(--fs))' } }, '???')));
     arrows.push(arrow(-1), arrow(1));

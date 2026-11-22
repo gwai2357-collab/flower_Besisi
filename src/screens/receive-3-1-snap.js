@@ -10,7 +10,7 @@ import { t } from '../strings.js';
 import { layout, chip } from './_kit.js';
 import { byId } from '../data/flowers.js';
 import { PROMO_HANDLE } from '../data/promo.js';
-import { state } from '../state.js';
+import { state, setMode, update } from '../state.js';
 import { DEFAULT_LOOK, bouquetObj, makeGiftAny } from '../scene3d/previews.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, decoFor } from './receive-kit.js';
@@ -136,6 +136,8 @@ export default {
           el('div', { class: 'swrow', style: { marginTop: 0 } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': '배경 ' + n, onclick: () => { setBg(i); draw(); } })))));
         kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? '만드는 중… (영상 5초)' : '전체 내보내기 (사진 + 5초 영상)'));
         kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: savePhotoOnly }, busy === 'photo' ? '만드는 중… (영상 5초)' : '스냅 사진만 저장 (사진 + 5초 영상)'));
+        // 답례 링크를 아직 안 보냈다면, 스냅을 마친 뒤 이어서 한 송이 답례를 보낼 수 있다(이미 링크를 복사해 온 경우엔 나오지 않음)
+        if (!state.replySent) kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => { setMode('single'); update(s2 => { s2.reply = true; }); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')));
       } else {
         const sec = (label, node) => { kids.push(el('div', { class: 'lbl', style: { margin: '10px 0 4px' } }, label)); kids.push(node); };
         const setK = (k, v) => cmd('set', { k, v });
