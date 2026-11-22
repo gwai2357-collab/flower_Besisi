@@ -102,7 +102,7 @@ export default {
       // 답례로 보낸 경우: 감사 스냅 찍기 / 보관함 가기
       state.reply ? el('div', { class: 'row', style: { marginTop: '8px' } },
         (snapBtn = el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => ctx.go('receive-3-1-snap') }, t('receive.thanks.snap'))),
-        el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))) : null,
+        el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))) : null,
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, '▶ 받는 사람 화면 미리보기'),
         el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))], { scrollCompact: false, tapCollapse: false, tapExpand: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔. 화면을 눌러도 하단바가 내려가(전체화면) 않음
