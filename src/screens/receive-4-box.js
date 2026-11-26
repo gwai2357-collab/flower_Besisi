@@ -44,29 +44,30 @@ export default {
     let ci = Math.max(0, list.findIndex(f => owned.has(f.id)));
     const tabs = el('div', { class: 'tabs' }), body = el('div');
     const style = el('style', {}, `.bx-bar{height:12px;border:2px solid #000;border-radius:3px;background:#fff;margin:6px 0 8px;overflow:hidden}.bx-bar b{display:block;height:100%;background:#2f3a3a}
-.bx-wall{position:absolute;left:0;right:0;z-index:1;overflow-x:auto;overflow-y:hidden;pointer-events:auto;scrollbar-width:none;background:var(--wb,#eceae4) radial-gradient(rgba(0,0,0,.07) 1px,transparent 1.4px) 0 0/6px 6px;box-shadow:inset 0 8px 14px -10px rgba(0,0,0,.4)}
+.bx-wall{position:absolute;left:0;right:0;z-index:1;overflow-x:auto;overflow-y:hidden;pointer-events:auto;scrollbar-width:none;background:none}
 .bx-wall::-webkit-scrollbar{display:none}
 .bx-wall .tile{position:absolute;display:block;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.35);overflow:hidden}
 .bx-wall .tile canvas{width:100%;height:100%;display:block}
 @keyframes bxsway{from{transform:rotate(calc(var(--r) - .9deg)) translateY(-1px)}to{transform:rotate(calc(var(--r) + .9deg)) translateY(2px)}}
 .bx-wall .tile{animation:bxsway var(--d) ease-in-out infinite alternate}
 .bx-wall .tile.wait{background:#f6f6f2;opacity:.55}
-.bx-view{position:absolute;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:center;perspective:1000px;background:var(--wb) radial-gradient(rgba(0,0,0,.09) 1px,transparent 1.4px) 0 0/6px 6px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:.97}
+.bx-view{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:center;perspective:1000px;box-sizing:border-box;overflow:hidden}
+.bx-pix{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .bx-spin{position:relative;transform-style:preserve-3d}
 .bx-face{position:absolute;inset:0;backface-visibility:hidden}
-.bx-face::before,.bx-back::before{content:'';position:absolute;inset:-12px;background:rgba(0,0,0,.45);transform:translateZ(-1px)}
 .bx-face canvas{position:relative;width:100%;height:100%;display:block;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.bx-back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden}
-.bx-back::after{content:'';position:absolute;inset:0;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}`);
+.bx-back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}`);
     document.head.append(style);
     const offs = [];
+    const DEF_BG = '#bce1da'; let bgCur = null;   // 포토벽에서는 화면 전체 배경색이 바뀐다(스냅 내보내기와 같음)
+    const applyBg = () => { const c = tab === 'wall' ? WBG[wallBg] : DEF_BG; if (c === bgCur) return; bgCur = c; document.documentElement.style.setProperty('--bg', c); st.refreshBackground(); st.setLogoColor(c === '#ffffff' ? '#cfcfcf' : '#ffffff'); };
 
     // ---------- 꽃다발 탭: 내 캐릭터(왼쪽 고정) + 받은 다발들(좌우로 넘김) ----------
-    const me = charObj(state.character.look || DEFAULT_LOOK(), { items: DEMO_SINGLE, wrap: 'kraft' }); me.position.set(-0.36, 0, 0.05); me.scale.setScalar(0.56);
+    const me = charObj(state.character.look || DEFAULT_LOOK(), { items: DEMO_SINGLE, wrap: 'kraft' }); me.position.set(-0.32, 0, 0.05); me.scale.setScalar(0.66);
     const bqs = [0, 1, 2].map(k => { const b = bouquetObj(d.items.map((x, j) => ({ ...x, seed: x.seed + k * 13 + j })), d.wrap); b.position.set(k * 1.5, 0, 0); b.scale.setScalar(0.7); return b; });
     const CX0 = 0.32;
     const shelfG = new THREE.Group(), bqG = new THREE.Group(); bqG.position.x = CX0; bqs.forEach(b => bqG.add(b)); shelfG.add(me, bqG);
-    let bi = 0, shelfX = 0, focus = false, fk = 0; const SP = 1.5, CX = 0.32;   // focus: 꽃다발만 가운데로 와서 크게(캐릭터는 사라짐)
+    let bi = 0, shelfX = 0, focus = false, fk = 0, snapNow = false; const SP = 1.5, CX = 0.32;   // focus: 꽃다발만 가운데로 와서 크게(캐릭터는 사라짐)
     const spark = createSparkles(st, out => out.set(CX * (1 - fk) + (Math.random() - 0.5) * 0.9, 0.2 + Math.random() * 1.2, 0.35), { count: 5, size: [0.03, 0.09] });
     const bf = createButterflies(st, out => out.set(CX * (1 - fk), 0.9, 0), { count: 2, radius: 0.5 });
     const redo = el('button', { class: 'btn', style: { position: 'absolute', zIndex: 5, transform: 'translateX(-50%)', whiteSpace: 'nowrap', display: 'none' }, onclick: () => { update(s2 => { s2.afterChar = 'receive-4-box'; }); ctx.go('send-3-character'); } }, t('ui.box.charRedo'));
@@ -74,17 +75,17 @@ export default {
     const V = new THREE.Vector3();
     offs.push(st.onFrame((dt, tm) => {
       if (tab !== 'bouquet'){ spark.step(tm, false); bf.step(tm, false); redo.style.display = 'none'; return; }
-      const k = Math.min(1, dt * 8); shelfX += ((-bi * SP) - shelfX) * k; fk += ((focus ? 1 : 0) - fk) * Math.min(1, dt * 6); if (Math.abs(fk - (focus ? 1 : 0)) < 0.003) fk = focus ? 1 : 0;
-      bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.14 * fk; me.scale.setScalar(0.56 * (1 - fk)); me.visible = fk < 0.99;
-      bqs.forEach((b, j) => { const want = j === bi ? 0.98 + 0.27 * fk : 0.7; b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); b.rotation.y = j === bi ? tm * 0.6 : b.rotation.y * 0.9; });   // 고른 다발은 천천히 돈다
+      const k = snapNow ? 1 : Math.min(1, dt * 8); snapNow = false; shelfX += ((-bi * SP) - shelfX) * k; fk += ((focus ? 1 : 0) - fk) * Math.min(1, dt * 6); if (Math.abs(fk - (focus ? 1 : 0)) < 0.003) fk = focus ? 1 : 0;
+      bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 0.45 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.6; me.visible = fk < 0.99;
+      bqs.forEach((b, j) => { const want = j === bi ? 1.08 + 0.95 * fk : 0.75; b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); b.rotation.y = j === bi ? tm * 0.6 : b.rotation.y * 0.9; });   // 고른 다발은 천천히 돈다
       spark.step(tm, true); bf.step(tm, true);
-      if (fk < 0.5){ me.getWorldPosition(V); V.project(st.camera); const r = ctx.root.getBoundingClientRect(), cr = st.canvas.getBoundingClientRect(); redo.style.display = ''; redo.style.left = Math.round(cr.left - r.left + (V.x + 1) / 2 * cr.width) + 'px'; redo.style.top = Math.round(cr.top - r.top + (1 - V.y) / 2 * cr.height + 6) + 'px'; redo.style.opacity = String(1 - fk * 2); }
+      if (fk < 0.5){ me.getWorldPosition(V); V.project(st.camera); const r = ctx.root.getBoundingClientRect(), cr = st.canvas.getBoundingClientRect(); redo.style.display = ''; redo.style.left = Math.max(70, Math.round(cr.left - r.left + (V.x + 1) / 2 * cr.width)) + "px"; redo.style.top = Math.round(cr.top - r.top + (1 - V.y) / 2 * cr.height + 6) + 'px'; redo.style.opacity = String(1 - fk * 2); }
       else redo.style.display = 'none';
     }));
 
     // ---------- 도감: 포장 없이 꽃 한 송이 ----------
     const silhouette = o => { const dark = new THREE.MeshBasicMaterial({ color: 0x2b3030 }); o.traverse(m => { if (m.isMesh) m.material = dark; }); return o; };
-    const flowerObj = f => { const it = newFlowerItem(f.id), g = bouquetObj([it], 'none'); const bb = new THREE.Box3().setFromObject(g); g.position.y -= bb.min.y; const w = new THREE.Group(); w.add(g); const h = Math.max(0.2, bb.max.y - bb.min.y); w.scale.setScalar(Math.min(1.9, 1.05 / h)); return owned.has(f.id) ? w : silhouette(w); };
+    const flowerObj = f => { const it = newFlowerItem(f.id), g = bouquetObj([it], 'none'); const bb = new THREE.Box3().setFromObject(g); g.position.y -= bb.min.y; const w = new THREE.Group(); w.add(g); const h = Math.max(0.2, bb.max.y - bb.min.y); w.scale.setScalar(Math.min(2.6, 1.45 / h)); return owned.has(f.id) ? w : silhouette(w); };
 
     // ---------- 포토벽 ----------
     const wall = el('div', { class: 'bx-wall' }), wallIn = el('div', { style: { position: 'relative', height: '100%' } }); wall.append(wallIn); wall.style.display = 'none';
@@ -100,25 +101,55 @@ export default {
         return tile;
       }));
     };
-    // 사진 크게 보기: 설정한 배경색을 흐리게 깔고, 검은 반투명 사각형을 뒤에 둔 채 사진이 빙글 돈다
-    let vi = null, spin = 0, viewEl = null, viewCv = null, viewK = -1, raf = 0, last = 0;
+    // 사진 크게 보기: 위쪽 화면 전체(로고·버튼 빼고)를 벽 사진을 픽셀화해 어둡게 깔고, 그 위에서 사진이 앞면부터 빙글 돈다. 화질은 내보내기와 같은 큰 사진을 따로 만들어 바꿔 끼운다
+    let vi = null, spin = 0, viewEl = null, viewCv = null, viewK = -1, viewImgs = null, raf = 0, last = 0;
+    const hqDone = new Map(), hqC = new Map(), hqWaits = new Map(); let hqFrame = null, hqChain = Promise.resolve(), hqReady = false, hqId = 0;
+    const hqMsg = e => { const m = e.data; if (!m) return; if (m.type === 'snapReady') hqReady = true; else if (m.type === 'snapExReady' && hqWaits.has('ex' + m.token)){ hqWaits.get('ex' + m.token)(m); hqWaits.delete('ex' + m.token); } else if (m.type === 'snapFrames' && hqWaits.has(m.id)){ hqWaits.get(m.id)(m); hqWaits.delete(m.id); } };
+    const hqSend = o => hqFrame.contentWindow.postMessage({ type: 'snapCmd', ...o }, '*');
+    const hqWait = (key, ms) => new Promise(res => { hqWaits.set(key, res); setTimeout(() => { if (hqWaits.has(key)){ hqWaits.delete(key); res(null); } }, ms); });
+    const hqGet = i => {
+      if (hqC.has(i)) return hqC.get(i);
+      const p = hqChain = hqChain.then(async () => {
+        if (!alive || !items[i] || !items[i].ex) return null;
+        if (!hqFrame){ hqFrame = el('iframe', { src: '/snap/index.html?host=1&ex=1', title: 'snap', style: { position: 'fixed', left: '-2000px', top: '0', width: '340px', height: '760px', border: 0 } }); hqFrame.setAttribute('scrolling', 'no'); document.body.append(hqFrame); addEventListener('message', hqMsg); }
+        for (let k = 0; k < 40 && !hqReady; k++) await new Promise(r => setTimeout(r, 250));
+        const ex = { ...items[i].ex, __token: 7000 + i }, w1 = hqWait('ex' + ex.__token, 25000); hqSend({ name: 'example', ex }); if (!(await w1)) return null;
+        const id = ++hqId, w2 = hqWait(id, 25000); hqSend({ name: 'frames', id, times: FRAME_T, scale: 1.5, q: 0.88 }); const r = await w2; if (!r) return null;
+        const imgs = (await Promise.all(r.frames.map(loadImg))).filter(Boolean); return imgs.length ? { imgs, w: r.w, h: r.h } : null;
+      }).catch(() => null);
+      hqC.set(i, p); p.then(r => { if (r) hqDone.set(i, r); else hqC.delete(i); }); return p;
+    };
     const closeView = () => { cancelAnimationFrame(raf); raf = 0; if (viewEl) viewEl.remove(); viewEl = viewCv = null; };
-    const openView = i => { vi = i; draw(); };
+    const openView = i => { vi = i; spin = 0; draw(); };
+    const goView = k => { vi = (vi + k + items.length) % items.length; spin = 0; draw(); };   // 넘기면 사진이 앞면에서 다시 시작
     const nearest = () => { const c = wall.scrollLeft + wall.clientWidth / 2; let b = 0, bd = 1e9; items.forEach((_, i) => { const p = lay.tiles[i], dd = Math.abs(p.x + p.w / 2 - c); if (dd < bd){ bd = dd; b = i; } }); return b; };
+    const toggleSheet = () => { const g = ctx.root.querySelector('.sheet .grab'); if (g) g.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
+    const pixBg = (W, H) => {   // 벽을 작게 그려 키우면(픽셀 확대) 픽셀화, 그 위에 어둡게
+      const S = 9, c = document.createElement('canvas'); c.width = Math.ceil(W / S); c.height = Math.ceil(H / S); c.className = 'bx-pix'; const g = c.getContext('2d');
+      g.fillStyle = WBG[wallBg]; g.fillRect(0, 0, c.width, c.height); const sx = wall.scrollLeft, top = wall.offsetTop;
+      lay.tiles.forEach((p, i) => { const it = items[i]; if (!it) return; const x = p.x - sx; if (x > W || x + p.w < 0) return; g.save(); g.translate((x + p.w / 2) / S, (top + p.y + p.h / 2) / S); g.rotate(p.rot * Math.PI / 180); g.drawImage(it.imgs[it.imgs.length - 1], -p.w / 2 / S, -p.h / 2 / S, p.w / S, p.h / S); g.restore(); });
+      g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 0, c.width, c.height); return c;
+    };
     const buildView = () => {
       closeView(); if (vi == null || !items[vi]) return;
-      const it = items[vi], r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, top = Math.round(r.height * 0.1), availH = Math.max(120, r.height - sh - top);
-      let ph = availH * 0.82, pw = ph * it.w / it.h; if (pw > r.width * 0.78){ pw = r.width * 0.78; ph = pw * it.h / it.w; }
-      const cv = el('canvas', { width: it.imgs[0].width, height: it.imgs[0].height }); cv.getContext('2d').drawImage(it.imgs[it.imgs.length - 1], 0, 0); viewCv = cv; viewK = it.imgs.length - 1;
+      const it = items[vi], idx = vi, r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, availH = Math.max(160, r.height - sh), padTop = Math.round(r.height * 0.09);
+      viewImgs = hqDone.has(idx) ? hqDone.get(idx).imgs : it.imgs;
+      let ph = (availH - padTop) * 0.84, pw = ph * it.w / it.h; if (pw > r.width * 0.78){ pw = r.width * 0.78; ph = pw * it.h / it.w; }
+      const cv = el('canvas', { width: viewImgs[0].width, height: viewImgs[0].height }); cv.getContext('2d').drawImage(viewImgs[viewImgs.length - 1], 0, 0); viewCv = cv; viewK = viewImgs.length - 1;
       const sp = el('div', { class: 'bx-spin', style: { width: pw + 'px', height: ph + 'px' } }, el('div', { class: 'bx-face' }, cv), el('div', { class: 'bx-back' }));
-      viewEl = el('div', { class: 'bx-view', style: { top: top + 'px', height: availH + 'px', '--wb': WBG[wallBg] } }, sp); ctx.root.append(viewEl);
+      viewEl = el('div', { class: 'bx-view', style: { height: availH + 'px', paddingTop: padTop + 'px' }, onclick: toggleSheet }, pixBg(r.width, availH), sp);
+      const lg = document.querySelector('.logo')?.getBoundingClientRect();   // 로고 자리는 효과에서 비운다
+      if (lg && lg.width) viewEl.style.clipPath = `path(evenodd,'M0 0H${r.width}V${availH}H0Z M${lg.left - r.left} ${lg.top - r.top}h${lg.width}v${lg.height}h${-lg.width}Z')`;
+      ctx.root.append(viewEl);
       last = performance.now(); const loop = now => { if (!viewEl) return; spin += (now - last) / 1000 * 0.9; last = now; sp.style.transform = `rotateY(${spin}rad)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
+      if (!hqDone.has(idx)) hqGet(idx).then(res => { if (res && vi === idx && alive && viewEl && viewImgs !== res.imgs){ buildView(); } });
     };
     // 사진마다 시간차·속도를 달리해 프레임을 왕복 재생한다(캔버스에 미리 받아 둔 장면을 덧그림: 가볍고 끊기지 않음)
     const fiTimer = setInterval(() => { if (!alive || document.hidden) return; fT++; viewTick(); if (tab !== 'wall') return; const box = wall.getBoundingClientRect();
       wallIn.childNodes.forEach((tile, i) => { const it = items[i]; if (!it || !tile._cv) return; const r = tile.getBoundingClientRect(); if (r.right < box.left || r.left > box.right) return;   // 화면 밖은 건너뜀
         const n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * (0.7 + (i % 3) * 0.2) + i * 3) % m, k = k0 < n ? k0 : m - k0; if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
-    const viewTick = () => { if (!viewCv || vi == null) return; const it = items[vi], n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k !== viewK){ viewK = k; viewCv.getContext('2d').drawImage(it.imgs[k], 0, 0); } };
+    const viewTick = () => { if (!viewCv || vi == null) return; const it = { imgs: viewImgs }, n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k !== viewK){ viewK = k; viewCv.getContext('2d').drawImage(it.imgs[k], 0, 0); } };
+    wall.addEventListener('click', e => { if (e.target === wall || e.target === wallIn) toggleSheet(); });   // 빈 곳을 누르면 하단바가 내려가 벽이 전체 화면으로
     const scrollWall = dir => wall.scrollBy({ left: dir * wall.clientWidth * 0.6, behavior: 'smooth' });
 
     let dr = null;   // 마우스로 끌어서 옆으로 넘기기(터치는 브라우저가 알아서 스크롤)
@@ -145,7 +176,7 @@ export default {
           const pr = wait('ex' + ex.__token, 25000); send({ name: 'example', ex }); if (!(await pr)) continue;
           const id = ++rid, fr = wait(id, 15000); send({ name: 'frames', id, times: FRAME_T, scale: 0.55, q: 0.82 }); const r = await fr; if (!r) continue;
           const imgs = (await Promise.all(r.frames.map(loadImg))).filter(Boolean); if (!imgs.length) continue;
-          out.push({ imgs, w: r.w, h: r.h, flower: ex.flower }); items = out.slice(); making = t('ui.box.wallMaking', { n: out.length, total: WALL_N }); if (alive){ buildWall(); draw(); }
+          out.push({ imgs, w: r.w, h: r.h, flower: ex.flower, ex }); items = out.slice(); making = t('ui.box.wallMaking', { n: out.length, total: WALL_N }); if (alive){ buildWall(); draw(); }
         }
         if (out.length === Math.min(WALL_N, idx.length)) wallCache = out.slice();
       } catch (e) { console.warn('포토벽 만들기 실패', e); }
@@ -187,18 +218,18 @@ export default {
 
     function draw(){
       tabs.replaceChildren(...['bouquet', 'book', 'wall'].map(k => el('button', { class: k === tab ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; vi = null; draw(); L.resetCompact(); } }, t('receive.box.tabs.' + k))));
-      body.replaceChildren(); wall.style.display = tab === 'wall' ? '' : 'none';
+      applyBg(); body.replaceChildren(); wall.style.display = tab === 'wall' ? '' : 'none';
       const big = (cls, txt, fn, dis) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px' }, disabled: !!dis, onclick: fn }, txt);
       if (tab === 'bouquet'){
         st.show(shelfG, { target: [0, 0.46, 0], camera: [0, 0.6, 2.4], sway: false, minDistance: 1, controls: false });
         body.append(arrows(el('div', { style: { textAlign: 'center' } }, el('b', {}, t('ui.box.bouquetOf', { n: bi + 1 })), el('p', { class: 'note', style: { margin: '4px 0 0' } }, t('ui.box.detailLine', { 받은날: t('receive.box.date'), 날짜: new Date().toLocaleDateString(getLang() === 'ko' ? 'ko-KR' : 'en-US'), 선물: d.gift ? t('ui.box.txt01') : t('ui.box.txt02') }))),
-          () => { bi = Math.max(0, bi - 1); draw(); }, () => { bi = Math.min(bqs.length - 1, bi + 1); draw(); }, bi === 0, bi === bqs.length - 1));
+          () => { bi = Math.max(0, bi - 1); snapNow = true; draw(); }, () => { bi = Math.min(bqs.length - 1, bi + 1); snapNow = true; draw(); }, bi === 0, bi === bqs.length - 1));
         body.append(el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => { focus = !focus; draw(); } }, pixIcon(focus ? 'left' : 'right', 14), ' ', focus ? t('ui.box.focusOff') : t('ui.box.focusOn')));
         body.append(big('primary', t('receive.box.again'), () => { rx.cardRead = false; rx.giftOpened = false; ctx.go('receive-1-look'); }));
         if (!state.replySent) body.append(big('', t('ui.box.sendThanks'), () => { setMode('single'); update(s2 => { s2.reply = true; }); ctx.go('send-1-flowers'); }));
       } else if (tab === 'book'){
         const f = list[ci], own = owned.has(f.id), go = k => { ci = (ci + k + list.length) % list.length; draw(); };
-        st.show(flowerObj(f), { target: [0, 0.78, 0], camera: [0.1, 0.8, 1.5], sway: false, minDistance: 0.6, autoRotate: 2.2 });
+        st.show(flowerObj(f), { target: [0, 1.26, 0], camera: [0.1, 1.28, 1.5], sway: false, minDistance: 0.6, autoRotate: 2.2 });
         L.say(own ? t('receive.box.meaning', { 뜻: `${f.meaning}` }) : t('ui.box.lockedPic'));
         const n = list.filter(x => owned.has(x.id)).length;
         body.append(arrows(el('div', { style: { textAlign: 'center' } }, el('b', {}, own ? f.name : t('ui.box.locked')), el('p', { class: 'note', style: { margin: '2px 0 0' } }, t('receive.box.book', { total: list.length, n }))), () => go(-1), () => go(1)),
@@ -206,9 +237,9 @@ export default {
           el('div', { class: 'chips' }, ...list.map((x, i) => chip(owned.has(x.id) ? x.name : t('ui.box.locked'), { dot: owned.has(x.id) ? x.dot : '#9aa', cls: (i === ci ? 'sel ' : '') + (owned.has(x.id) ? '' : 'locked'), onclick: () => { ci = i; draw(); } }))));
       } else {
         st.show(new THREE.Group(), { target: [0, 0.5, 0], camera: [0, 0.6, 2.8], sway: false, controls: false });
-        wall.style.setProperty('--wb', WBG[wallBg]); fitWall(); if (!lay || !wallIn.childNodes.length) buildWall();
+        fitWall(); if (!lay || !wallIn.childNodes.length) buildWall();
         if (vi != null && items[vi]){
-          body.append(arrows(el('p', { class: 'note', style: { margin: 0, textAlign: 'center', flex: 1 } }, `${vi + 1} / ${items.length}`), () => { vi = (vi - 1 + items.length) % items.length; draw(); }, () => { vi = (vi + 1) % items.length; draw(); }),
+          body.append(arrows(el('p', { class: 'note', style: { margin: 0, textAlign: 'center', flex: 1 } }, `${vi + 1} / ${items.length}`), () => goView(-1), () => goView(1)),
             ...(items[vi].flower != null ? [big('primary', t('ui.box.seeFlower'), () => { vi = null; tab = 'bouquet'; draw(); })] : []), big('', t('common.close'), () => { vi = null; draw(); }));
           buildView();
         } else {
@@ -222,9 +253,9 @@ export default {
         makeWall();
       }
     }
-    const sheet = L.addSheet([tabs, body], { grab: false });
-    const ro = new ResizeObserver(() => { if (tab === 'wall'){ fitWall(); if (lay && Math.abs(lay.H - wall.clientHeight) > 8) buildWall(); } }); ro.observe(sheet);
+    const sheet = L.addSheet([tabs, body], {});
+    const ro = new ResizeObserver(() => { if (tab === 'wall'){ fitWall(); if (lay && Math.abs(lay.H - wall.clientHeight) > 8) buildWall(); if (vi != null) buildView(); } }); ro.observe(sheet);
     draw();
-    return () => { alive = false; clearInterval(fiTimer); closeView(); redo.remove(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
+    return () => { alive = false; clearInterval(fiTimer); closeView(); redo.remove(); removeEventListener('message', hqMsg); if (hqFrame) hqFrame.remove(); tab = 'bouquet'; applyBg(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
   },
 };
