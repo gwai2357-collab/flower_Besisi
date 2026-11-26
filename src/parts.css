@@ -1,9 +1,9 @@
 /* theme.css 위에 얹는 부품 모양: 캐릭터 옵션 패널, 설정 아이콘 구름, 공유 액자. 색·둥글기는 theme.css의 변수만 쓴다. */
 
 /* 캐릭터 옵션 패널 (캐릭터 실험 v0의 탭·칩·슬라이더를 그대로 쓰는 곳) */
-.charopts .lbl { font-size: calc(12px * var(--fs)); color: var(--muted); margin: 12px 0 6px; }
-.charopts .seg { display: flex; background: #f1e4e8; border-radius: 10px; padding: 3px; gap: 2px; }
-.charopts .seg button { flex: 1; border: 0; background: transparent; padding: 8px 0; border-radius: 8px; font-size: calc(13px * var(--fs)); color: var(--muted); }
+.charopts .lbl { font-size: calc(var(--t-s) * var(--fs)); color: var(--muted); margin: 12px 0 6px; }
+.charopts .seg { display: flex; background: #f1e4e8; border-radius: var(--r-s); padding: 3px; gap: 2px; }
+.charopts .seg button { flex: 1; border: 0; background: transparent; padding: 8px 0; border-radius: var(--r-s); font-size: calc(var(--t-s) * var(--fs)); color: var(--muted); }
 .charopts .seg.wrap { flex-wrap: wrap; }
 .charopts .seg.wrap button { flex: 1 0 23%; }
 .charopts .seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
@@ -12,19 +12,19 @@
 .charopts .swatches button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(0,0,0,.12); padding: 0; }
 .charopts .swatches button.on { border: 3px solid var(--ink); }
 .charopts .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.charopts .chips button { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--chip-line); background: #fff; font-size: calc(13px * var(--fs)); color: var(--ink); }
+.charopts .chips button { padding: 7px 11px; border-radius: var(--r-pill); border: 1px solid var(--chip-line); background: #fff; font-size: calc(var(--t-s) * var(--fs)); color: var(--ink); }
 .charopts .chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .charopts .row { display: block; margin: 10px 0; }
-.charopts .row label { display: flex; justify-content: space-between; font-size: calc(13px * var(--fs)); margin-bottom: 5px; }
+.charopts .row label { display: flex; justify-content: space-between; font-size: calc(var(--t-s) * var(--fs)); margin-bottom: 5px; }
 .charopts .row label span { color: var(--muted); }
-.charopts .wideBtn, .charopts #reshuffle { width: 100%; margin-top: 8px; padding: 9px; border-radius: 10px; border: 1px solid var(--chip-line); background: #fff; }
+.charopts .wideBtn, .charopts #reshuffle { width: 100%; margin-top: 8px; padding: 9px; border-radius: var(--r-s); border: 1px solid var(--chip-line); background: #fff; }
 
 /* 아래 패널은 가로로 넘치지 않게 */
 .sheet { overflow-x: hidden; }
 
 /* 설정 아이콘 묶음 (스케치: ▶ ♪ ◎ 가 한 구름 안에) */
 .iconcloud { display: flex; gap: 2px; padding: 6px 14px; background-size: 100% 100%; image-rendering: pixelated; }
-.iconcloud button { border: 0; background: none; font-size: calc(15px * var(--fs)); padding: 2px 5px; color: var(--ink); }
+.iconcloud button { border: 0; background: none; font-size: calc(var(--t-m) * var(--fs)); padding: 2px 5px; color: var(--ink); }
 .iconcloud button.off { opacity: .4; }
 
 /* 공유 썸네일 액자 (S4) */
@@ -32,12 +32,12 @@
 
 /* 개발용 이동 리모콘 (?dev=1) */
 #devremote { position: fixed; left: 6px; top: calc(env(safe-area-inset-top) + 96px); z-index: 60; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 16px; background: rgba(43,29,34,.55); }
-#devremote button { border: 0; background: none; color: #fff; height: 26px; min-width: 26px; padding: 0 6px; font-size: calc(13px * var(--fs)); line-height: 1; border-radius: 13px; }
+#devremote button { border: 0; background: none; color: #fff; height: 26px; min-width: 26px; padding: 0 6px; font-size: calc(var(--t-s) * var(--fs)); line-height: 1; border-radius: 13px; }
 #devremote button:disabled { opacity: .3; }
 #devremote .lbl { max-width: 120px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#devmenu { position: fixed; left: 6px; top: calc(env(safe-area-inset-top) + 132px); z-index: 60; width: 150px; max-height: calc(var(--vh) * 70); overflow-y: auto; background: rgba(255,255,255,.96); border-radius: 12px; padding: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 3px; font-size: calc(12px * var(--fs)); }
+#devmenu { position: fixed; left: 6px; top: calc(env(safe-area-inset-top) + 132px); z-index: 60; width: 150px; max-height: calc(var(--vh) * 70); overflow-y: auto; background: rgba(255,255,255,.96); border-radius: 12px; padding: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 3px; font-size: calc(var(--t-s) * var(--fs)); }
 #devmenu b { margin: 6px 4px 2px; color: var(--muted); }
-#devmenu button { border: 0; background: none; text-align: left; padding: 6px 8px; border-radius: 8px; font-size: calc(13px * var(--fs)); }
+#devmenu button { border: 0; background: none; text-align: left; padding: 6px 8px; border-radius: 8px; font-size: calc(var(--t-s) * var(--fs)); }
 #devmenu button.on { background: var(--accent); color: var(--accent-ink); }
 #devmenu .gear { margin-top: 6px; border-top: 1px solid var(--panel-line); border-radius: 0; }
 
@@ -55,12 +55,12 @@ html { overflow-x: hidden; max-width: 100%; }
 .charopts .seg { background-image: var(--dither); }
 
 /* 버튼: 쿠킹마마 UI 사진을 참고해 가공 — 굵은 윤곽선 + 윗면 하이라이트 + 아랫면 두께, 조금 둥근 사각형, 조금 작게 */
-.btn { position: relative; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 10px; font-size: calc(12.5px * var(--fs)); font-weight: 600; line-height: 1.25;
+.btn { position: relative; border: 2px solid var(--ink); border-radius: var(--r-s); padding: 6px 10px; font-size: calc(var(--t-s) * var(--fs)); font-weight: 600; line-height: 1.25;
   background: var(--dither), linear-gradient(#ffffff, #f0e4e8);
   box-shadow: inset 0 2px 0 rgba(255,255,255,.95), inset 0 -3px 0 rgba(43,29,34,.1), 0 2px 0 var(--ink); }
 .btn.primary { background: var(--dither), linear-gradient(#5d4c55, #2b1d22); color: #fff; border-color: #170f12;
   box-shadow: inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.28), 0 2px 0 #000; }
-.btn.big { padding: 10px 10px; font-size: calc(14px * var(--fs)); border-radius: 14px; }
+.btn.big { padding: 10px 10px; font-size: calc(var(--t-m) * var(--fs)); border-radius: var(--r-s); }
 .btn:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 0 0 var(--ink); }
 .btn.ghost { border-color: transparent; background: none; box-shadow: none; }
 .iconbtn { border: 2px solid var(--ink); background: var(--dither), linear-gradient(#fff, #f0e4e8); box-shadow: 0 2px 0 var(--ink); }
@@ -71,7 +71,7 @@ html { overflow-x: hidden; max-width: 100%; }
 /* 구름 그림(로우폴리 3D로 그려 둔 것) + 아래로 달리는 연결 공: 글씨 둘레로 살짝 삐져나옴 */
 /* 3D 구름은 글씨 뒤의 캔버스에 매 프레임 그려짐 (cloud.js). 작아지면(mini) 글씨는 숨고 ··· 만 남는다 */
 .bubble .bg3d { position: absolute; left: -41px; top: -39px; width: calc(100% + 82px); height: calc(100% + 78px); image-rendering: pixelated; z-index: -1; pointer-events: none; }   /* 구름 영역(+22/+44) + 사방 여백 30px */
-.bubble .bdots { display: none; font-size: calc(16px * var(--fs)); letter-spacing: 2px; line-height: 1; }
+.bubble .bdots { display: none; font-size: calc(var(--t-m) * var(--fs)); letter-spacing: 2px; line-height: 1; }
 .bubble { transition: width .5s ease-out, height .5s ease-out; }   /* 위치 이동은 JS 용수철(cloud.js)이 맡음: 튕김 없이 부드럽게 */
 .bubble.expanding { overflow: visible; }
 .bubble.expanding .btext { white-space: nowrap; }
@@ -80,7 +80,7 @@ html { overflow-x: hidden; max-width: 100%; }
 .bubble.mini .bdots { display: block; }
 .bubble.grow { animation: bob 3.4s ease-in-out infinite, grow .4s cubic-bezier(.2, 1.5, .4, 1); }
 /* 작은 꼬리표 말풍선(꽃 이름): 꽃을 따라다니며 큰 말풍선처럼 넓어지고 줄어듦 */
-.bubble.small { position: absolute; left: 0; top: 0; margin: 0; padding: 3px 9px; max-width: none; white-space: nowrap; font-size: calc(11px * var(--fs)); line-height: 1.2; pointer-events: none; cursor: default; z-index: 5; }
+.bubble.small { position: absolute; left: 0; top: 0; margin: 0; padding: 3px 9px; max-width: none; white-space: nowrap; font-size: calc(var(--t-xs) * var(--fs)); line-height: 1.2; pointer-events: none; cursor: default; z-index: 5; }
 .bubble.small.mini { margin: 0; padding: 3px 11px; }
 @keyframes grow { from { scale: .55; } to { scale: 1; } }
 @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
@@ -125,8 +125,8 @@ html { overflow-x: hidden; max-width: 100%; }
 .chip.locked .dot { opacity: .45; }
 
 /* 공유 썸네일 액자(S4): 액자 바깥은 가림막으로 잘라 냄 + 아래에 흰 박스 */
-.frame { width: 100%; box-shadow: 0 0 0 300vmax var(--bg); border-radius: 4px 4px 0 0; border-bottom: 0; }
-.frame-caption { background: #fff; border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 8px 8px; height: 54px; position: relative; z-index: 1; pointer-events: none; }
+.frame { width: 100%; box-shadow: 0 0 0 300vmax var(--bg); border-radius: var(--r-s) var(--r-s) 0 0; border-bottom: 0; }
+.frame-caption { background: #fff; border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 var(--r-s) var(--r-s); height: 54px; position: relative; z-index: 1; pointer-events: none; }
 
 /* 편지지 색 칩: 편지지 좌하단의 네모 버튼 (S2) */
 .paper-chips { position: absolute; left: 6%; bottom: 3.5%; display: flex; gap: 5px; pointer-events: auto; }
@@ -135,7 +135,7 @@ html { overflow-x: hidden; max-width: 100%; }
 
 /* 마감일 화살표(S0-1) */
 .stepper { display: inline-flex; flex-direction: column; gap: 2px; }
-.stepper button { padding: 1px 12px; line-height: 1; font-size: calc(11px * var(--fs)); }
+.stepper button { padding: 1px 12px; line-height: 1; font-size: calc(var(--t-xs) * var(--fs)); }
 
 /* 넓은 화면(컴퓨터)에서도 휴대폰과 같은 모습: 3D 무대도 UI와 같은 폭(최대 520px) 한 줄로 가운데에 둠 */
 #stage3d { left: 50%; right: auto; width: min(100%, 520px); transform: translateX(-50%); }
@@ -144,7 +144,7 @@ html { overflow-x: hidden; max-width: 100%; }
 #app { pointer-events: none; }
 
 /* 휴대폰에서 글 입력 시 화면이 확대되지 않게: 입력칸 글자는 16px 이상 */
-input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !important; }
+input, textarea, select { font-size: max(16px, calc(var(--t-m) * var(--fs))) !important; }
 
 /* 짜잔! 효과 (S4) */
 .pop { animation: pop .7s cubic-bezier(.2, 1.6, .4, 1) both; }
@@ -205,7 +205,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .iconbtn.square::before { clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
 /* 확정 확인 말풍선(예/아니오): 작은 말풍선인데 안의 버튼을 누를 수 있다 */
 .bubble.small.ask { pointer-events: auto; }
-.bubble.small.ask .btn { padding: 2px 9px; margin-left: 6px; font-size: calc(11px * var(--fs)); }
+.bubble.small.ask .btn { padding: 2px 9px; margin-left: 6px; font-size: calc(var(--t-xs) * var(--fs)); }
 
 /* 왼쪽 위 뒤로가기(‹): 클래스(square)가 없는 옛 화면 코드에서도 네모 디더 버튼이 되도록 위치로 지정 */
 .topbar .left .iconbtn { border-radius: 0; clip-path: polygon(0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, calc(100% - 6px) 100%, calc(100% - 6px) calc(100% + 2px), 6px calc(100% + 2px), 6px 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
@@ -218,7 +218,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .charopts.locked .lbl:not(.keep-pose), .charopts.locked .seg:not(.keep-pose) { display: none; }
 
 /* 꾸미기 카테고리 막대(얼굴·머리·몸·소품): 전체에 검은 획을 둘러 위계를 나눈다 */
-.charopts .seg.tabs { border: 2px solid #000; border-radius: 10px; padding: 2px; box-shadow: 0 2px 0 #000; }
+.charopts .seg.tabs { border: 2px solid #000; border-radius: var(--r-s); padding: 2px; box-shadow: 0 2px 0 #000; }
 .charopts .seg.tabs button { border-radius: 6px; }
 
 /* 선택된 카테고리 탭: 흰 버튼 대신 검정(확정 버튼) 스타일 — 디더 띠 + 계단 모서리 */
@@ -252,7 +252,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 /* 로고(왼쪽 위): 3D 무대가 배경과 꽃·캐릭터 사이에 그린다(말풍선은 그 위). 여기 span 은 자리만 잡는다. 그 아래에 ◀ back 글자 버튼 */
 .topbar .left { position: absolute; left: var(--gutter); top: 6px; z-index: 6; flex-direction: column; align-items: flex-start; gap: 0; }
 .topbar .logo { display: block; width: 44px; height: 44px; }
-.backbtn { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px 4px 2px; margin-left: -2px; color: #fff; font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; letter-spacing: .02em; }
+.backbtn { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 6px 4px 2px; margin-left: -2px; color: #fff; font: inherit; font-size: calc(var(--t-m) * var(--fs)); font-weight: 700; letter-spacing: .02em; }
 .backbtn::before { content: ""; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 10px solid #fff; }
 .backbtn:active { opacity: .6; }
 .topbar .gearwrap { margin-left: auto; }
@@ -296,15 +296,15 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .creditoverlay.show .creditbox { transform: none; }
 .creditbox .credit-logo { width: 64px; height: 64px; margin: 0 auto 10px; }
 .creditbox .credit-logo svg { width: 100%; height: 100%; display: block; }
-.creditbox p { margin: 4px 0; font-size: calc(14px * var(--fs)); }
-.creditbox h4 { margin: 16px 0 4px; font-size: calc(13px * var(--fs)); opacity: .7; }
-.creditbox .say { line-height: 1.5; font-size: calc(13px * var(--fs)); }
+.creditbox p { margin: 4px 0; font-size: calc(var(--t-m) * var(--fs)); }
+.creditbox h4 { margin: 16px 0 4px; font-size: calc(var(--t-s) * var(--fs)); opacity: .7; }
+.creditbox .say { line-height: 1.5; font-size: calc(var(--t-s) * var(--fs)); }
 
 .creditbox { position: relative; isolation: isolate; background: none; }
 .creditbox .credit-bg { position: absolute; left: -41px; top: -39px; width: calc(100% + 82px); height: calc(100% + 78px); image-rendering: pixelated; z-index: -1; pointer-events: none; }
 
 .creditbox { width: min(66vw, 260px); padding: 30px 26px 32px; }
-.creditbox .say { font-size: calc(12px * var(--fs)); word-break: keep-all; }
+.creditbox .say { font-size: calc(var(--t-s) * var(--fs)); word-break: keep-all; }
 
 .creditbox .credit-bg { left: -11px; top: -9px; width: calc(100% + 22px); height: calc(100% + 18px); }
 .creditbox { width: min(70vw, 270px); padding: 34px 28px 36px; }
@@ -357,7 +357,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 
 /* 꽃 꾸미기: 버튼 줄과 카테고리(꽃·소재·포장)는 스크롤해도 위에 떠 있고, 카테고리는 외곽선으로 위계를 준다(캐릭터 꾸미기 참고) */
 .stickyhead { position: sticky; top: 9px; z-index: 3; background: var(--dither), var(--panel); padding-bottom: 2px; }
-.stickyhead .tabs { border: 2px solid #000; border-radius: 10px; padding: 2px; box-shadow: 0 2px 0 #000; margin: 6px 0 10px; }
+.stickyhead .tabs { border: 2px solid #000; border-radius: var(--r-s); padding: 2px; box-shadow: 0 2px 0 #000; margin: 6px 0 10px; }
 .stickyhead .tabs button { border-radius: 6px; }
 .stickyhead .tabs button.on { background: var(--lt75) repeat-x 0 0 / 4px 4px, var(--lt50) repeat-x 0 4px / 4px 4px, var(--lt25) repeat-x 0 8px / 4px 4px, var(--dk50) repeat-x 0 100% / 4px 4px, #3b2b32; color: #fff; font-weight: 600; box-shadow: none; border-radius: 0;
   clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
@@ -366,13 +366,13 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .flowerchips .chip { border-radius: 6px; border: 1px solid var(--ink); background: var(--dither), #fff; padding: 7px 10px; }
 .flowerchips .chip.today { background: var(--dither), var(--highlight); border-color: var(--ink); }
 .flowerchips .chip.locked { border-color: #8a8286; background: var(--dither), linear-gradient(135deg, #fff 0%, #e6e1e3 100%); }
-.flowerchips .chip .info { border-radius: 4px; }
+.flowerchips .chip .info { border-radius: var(--r-s); }
 
 /* 뒤로 버튼 밑 단계 표시 */
-.stepnote { font-size: calc(10px * var(--fs)); letter-spacing: .03em; color: #fff; text-shadow: 0 1px 0 rgba(23,15,18,.3); margin: -2px 0 0 2px; pointer-events: none; }
+.stepnote { font-size: calc(var(--t-xs) * var(--fs)); letter-spacing: .03em; color: #fff; text-shadow: 0 1px 0 rgba(23,15,18,.3); margin: -2px 0 0 2px; pointer-events: none; }
 .stepnote:empty { display: none; }
 /* 메인: + 옆 안내 글(+ 를 누르면 사라짐), 여럿이 함께 링크는 진한 그림자 */
-.gearwrap .morehint { display: none; align-self: center; font-size: calc(11px * var(--fs)); color: #fff; text-shadow: 0 1.5px 0 rgba(23,15,18,.85), 0 0 3px rgba(23,15,18,.5); pointer-events: none; white-space: nowrap; }
+.gearwrap .morehint { display: none; align-self: center; font-size: calc(var(--t-xs) * var(--fs)); color: #fff; text-shadow: 0 1.5px 0 rgba(23,15,18,.85), 0 0 3px rgba(23,15,18,.5); pointer-events: none; white-space: nowrap; }
 .gearwrap.showhint:not(.open) .morehint { display: block; }
 .btn.ghost.together { color: #fff; text-shadow: 0 1.5px 0 rgba(23,15,18,.9), 0 0 4px rgba(23,15,18,.55); text-decoration-color: #fff; }
 .gearwrap { position: relative; }
@@ -385,9 +385,9 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .voicebar { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; padding: 6px 8px; border: 1px solid var(--ink); border-radius: 6px; background: var(--dither), #fff; }
 .voicebar[hidden] { display: none; }
 .vwave { flex: 1; min-width: 0; height: 28px; image-rendering: pixelated; }
-.vtime { font-variant-numeric: tabular-nums; font-size: calc(12px * var(--fs)); min-width: 34px; text-align: right; }
+.vtime { font-variant-numeric: tabular-nums; font-size: calc(var(--t-s) * var(--fs)); min-width: 34px; text-align: right; }
 .recdot { width: 8px; height: 8px; background: #d03040; border-radius: 50%; animation: nickblink 1s steps(1) infinite; }
-.voicebar .btn { padding: 4px 8px; font-size: calc(11px * var(--fs)); white-space: nowrap; }
+.voicebar .btn { padding: 4px 8px; font-size: calc(var(--t-xs) * var(--fs)); white-space: nowrap; }
 .voicebar .btn[hidden] { display: none; }
 .vi { display: inline-block; width: 12px; height: 12px; }
 .vi.stop { background: currentColor; }
@@ -399,7 +399,7 @@ input, textarea, select { font-size: max(16px, calc(16px * var(--fs))) !importan
 .infoicon { border: 0; background: none; padding: 0; color: var(--muted); display: inline-grid; place-items: center; }
 .infoicon svg { display: block; }
 
-.relask { font-size: calc(13px * var(--fs)); margin: 10px 0 2px; color: var(--ink); }
+.relask { font-size: calc(var(--t-s) * var(--fs)); margin: 10px 0 2px; color: var(--ink); }
 
 /* 선물 질문 앞 느낌표: 확정을 눌렀는데 아직 답하지 않았을 때 깜빡임 */
 .bang { color: #d03040; font-weight: 800; margin-right: 2px; }
@@ -429,14 +429,14 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 /* 꽃 꾸미기: 송이 수(nn/30)는 되돌리기 옆에 */
 .count-float { height: 44px; display: flex; align-items: center; padding-left: 4px; }
 .stickyhead > .row { flex-wrap: nowrap; gap: 6px; }
-.stickyhead > .row .btn { padding-left: 8px; padding-right: 8px; font-size: calc(12.5px * var(--fs)); white-space: nowrap; flex: none; }
+.stickyhead > .row .btn { padding-left: 8px; padding-right: 8px; font-size: calc(var(--t-s) * var(--fs)); white-space: nowrap; flex: none; }
 
 /* 스크롤로 하단바가 넓어질 때는 높이 애니메이션 없이 바로(여러 프레임 동안 레이아웃을 다시 계산하지 않게) */
 .sheet.compact { transition: none; }
 
 /* 받기 바라보기: 카드를 열면 주변이 어두워지고, 카드 아래에 보이스메모 */
 .rx-dim { position: absolute; inset: 0; z-index: 5; pointer-events: auto; }   /* 투명: 카드 밖을 누르면 닫히게 터치만 받는다(어둡게 하는 건 3D 안의 판) */
-.rx-hint { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 74px); z-index: 6; text-align: center; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); font-size: calc(13px * var(--fs)); pointer-events: none; }
+.rx-hint { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 74px); z-index: 6; text-align: center; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); font-size: calc(var(--t-s) * var(--fs)); pointer-events: none; }
 .rx-voice { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(21.5% + 14px); transition: opacity .25s; z-index: 7; pointer-events: auto; }
 .rx-back { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 4; pointer-events: auto; }
 
@@ -448,8 +448,8 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 .snap-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 .snap-tile.on { box-shadow: 0 5px 12px rgba(20,10,15,.55); transform: translateY(-2px) scale(1.06); z-index: 1; }
 .snap-tile:not(.on) img { opacity: .78; }
-.snap-tile b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 26px; height: 26px; padding: 0 6px; background: var(--ink); color: #fff; font-size: 14px; line-height: 26px; text-align: center; border-radius: 13px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
-.snap-tile i { position: absolute; right: 2px; bottom: 2px; font-style: normal; font-size: 8px; color: #fff; background: rgba(0,0,0,.5); border-radius: 5px; padding: 2px 4px; }
+.snap-tile b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 26px; height: 26px; padding: 0 6px; background: var(--ink); color: #fff; font-size: 14px; line-height: 26px; text-align: center; border-radius: var(--r-s); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.snap-tile i { position: absolute; right: 2px; bottom: 2px; font-style: normal; font-size: 8px; color: #fff; background: rgba(0,0,0,.5); border-radius: var(--r-s); padding: 2px 4px; }
 .snap-sheen { position: absolute; inset: 0; pointer-events: none; overflow: hidden; mix-blend-mode: soft-light; backface-visibility: hidden; }
 .snap-sheen i { position: absolute; top: 0; bottom: 0; left: -100%; width: 300%; background: linear-gradient(100deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.22) 48%, rgba(255,255,255,0) 66%); will-change: transform; }   /* 빛줄기는 위치(transform)만 움직여 다시 그리지 않게 */
 .swrow { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -459,7 +459,7 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 
 .charopts .chip.sel { background: var(--ink); color: #fff; border-color: var(--ink); }   /* 고른 옵션: 진회색 */
 
-.sheet-float.snap-hint { left: 0; right: 0; text-align: center; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); font-size: calc(10px * var(--fs)); pointer-events: none; }
+.sheet-float.snap-hint { left: 0; right: 0; text-align: center; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); font-size: calc(var(--t-xs) * var(--fs)); pointer-events: none; }
 
 .snap-flash { position: absolute; inset: 0; z-index: 8; background: #fff; pointer-events: none; animation: snapflash .55s ease-out forwards; }
 @keyframes snapflash { 0% { opacity: .95; } 100% { opacity: 0; } }
