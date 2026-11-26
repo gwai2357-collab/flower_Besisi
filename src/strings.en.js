@@ -464,6 +464,17 @@ export default {
       title01: '',   // 보관함
       txt01: '',   // 선물 
       txt02: '',   // 선물 없음
+      sendThanks: '',   // 답례 보내기
+      wallMaking: '',   // 사진 붙이는 중… {n}/{total}
+      wallNote: '',   // 감사 스냅을 찍으면 이 벽에 붙어요. 지금은 예시 사진이에요
+      saveVideo: '',   // 5초 영상으로 저장
+      savingVideo: '',   // 영상 만드는 중…
+      videoDone: '',   // 포토벽 영상을 저장했어요
+      videoFail: '',   // 영상을 저장하지 못했어요
+      videoNoRec: '',   // 이 브라우저에서는 영상 저장을 지원하지 않아요
+      bouquetOf: '',   // {n}번째 꽃다발
+      locked: '',   // ???
+      lockedPic: '',   // 아직 모으지 못한 꽃이에요
     },
     receiveKit: {
       txt01: '',   // 이 상자 안에 뭐가 들었을까요?
