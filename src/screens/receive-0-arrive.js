@@ -7,7 +7,7 @@ import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, senderName, decoFor, cardPaper } from './receive-kit.js';
 
 export default {
-  id: 'receive-0-arrive', flow: 'receive', title: '도착',
+  id: 'receive-0-arrive', flow: 'receive', title: t('ui.arrive.title01'),
   mount(ctx){
     const d = getData(ctx), st = ctx.stage;
     const L = layout(ctx, t('receive.arrive', { 이름: senderName(d) }));

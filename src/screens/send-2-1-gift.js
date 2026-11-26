@@ -6,7 +6,7 @@ import { giftSection } from './gift-section.js';
 import { update } from '../state.js';
 
 export default {
-  id: 'send-2-1-gift', flow: 'send', title: '선물 추가',
+  id: 'send-2-1-gift', flow: 'send', title: t('ui.giftPage.title01'),
   mount(ctx){
     const L = layout(ctx, t('send.gift.bubble'));
     const p = parcelObj(0.5); p.rotation.set(0.15, -0.5, 0);

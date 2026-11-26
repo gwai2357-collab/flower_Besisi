@@ -12,7 +12,7 @@ import { bubble } from '../scene3d/cloud.js';
 import { CHAR_TIPS } from '../data/char-tips.js';
 
 export default {
-  id: 'send-3-character', flow: 'send', title: '캐릭터',
+  id: 'send-3-character', flow: 'send', title: t('ui.character.title01'),
   mount(ctx){
     const L = layout(ctx, t('send.character.bubble'));
     if (!state.character.look) update(s => { s.character.look = DEFAULT_LOOK(); });
@@ -53,8 +53,8 @@ export default {
     };
     const change = () => { show(charObj(state.character.look, hold()), true); mount(); syncBtns(); syncNick(); };
     // 닉네임 기본값: '익명의 ○○'(○○ = 캐릭터 종 이름). 직접 고치지 않았으면 종을 바꿀 때 같이 바뀐다.
-    let nickAuto = !state.character.nickname || state.character.nickname.startsWith('익명의 ');
-    const autoNick = () => '익명의 ' + NAMES[state.character.look.k];
+    let nickAuto = !state.character.nickname || state.character.nickname.startsWith(t('ui.character.txt01'));
+    const autoNick = () => t('ui.character.txt01') + NAMES[state.character.look.k];
     const syncNick = () => { if (nickAuto && !locked){ nick.value = autoNick(); setNickname(nick.value); } paintNick(); };
     // 기본 닉네임(직접 입력 전)은 회색 + 글자 끝에서 깜박이는 커서 막대
     const caret = el('span', { class: 'nick-caret', 'aria-hidden': 'true' });
@@ -112,11 +112,11 @@ export default {
       toCategoryTop();   // 다음 카테고리의 맨 위(탭 막대)로
     } }, t('send.character.cont'));
     // 확정하지 않고 소품까지 와서 누르면 먼저 '확정하시겠습니까?'를 묻고, 예면 확정하고 넘어간다(이미 확정했으면 바로 넘어감)
-    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => (state.character.confirmed ? goSend() : askConfirm(sendBtn, goSend)) }, state.afterChar ? '스냅 찍으러 가기' : t('send.character.go'));
+    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => (state.character.confirmed ? goSend() : askConfirm(sendBtn, goSend)) }, state.afterChar ? t('ui.character.btn01') : t('send.character.go'));
     const syncBtns = () => {
       const last = getCharacterTab() === TAB_NAMES[TAB_NAMES.length - 1];
       sendBtn.style.display = last ? '' : 'none'; nextBtn.style.display = last ? 'none' : '';
-      nextBtn.textContent = state.character.confirmed ? (state.afterChar ? '스냅 찍으러 가기' : t('send.character.go')) : t('send.character.cont');
+      nextBtn.textContent = state.character.confirmed ? (state.afterChar ? t('ui.character.txt02') : t('send.character.go')) : t('send.character.cont');
     };
     const confirmBtn = el('button', { class: 'btn primary', onclick: () => askConfirm(confirmBtn, doConfirm) }, t('send.character.confirm'));
     // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 아래 큰 버튼이 '꽃 보내러 가기'로 바뀐다
@@ -136,7 +136,7 @@ export default {
     };
     // 로그인하고 캐릭터 저장(자리만: 아직 로그인이 없다). 보내기·받기 어느 쪽에서 와도 같은 화면에 나온다
     opts.classList.toggle('nopose', !!state.afterChar);   // 스냅을 찍으러 온 경우(꽃을 들고 있지 않음): 자세 고르는 칸을 없앤다
-    const loginSave = el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, '🔒 로그인하고 캐릭터 저장');
+    const loginSave = el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, t('ui.character.toast01'));
     const sheetEl = L.addSheet([
       el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nickWrap), row, kinds, opts, sendBtn, nextBtn, loginSave], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true, scrollCompact: false });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns(); syncNick();

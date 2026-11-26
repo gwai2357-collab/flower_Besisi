@@ -10,7 +10,7 @@ import { state } from '../state.js';
 import { getData, rx } from './receive-kit.js';
 
 export default {
-  id: 'receive-4-box', flow: 'receive', title: '보관함',
+  id: 'receive-4-box', flow: 'receive', title: t('ui.box.title01'),
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, L = layout(ctx, '');
     let tab = 'bouquet', cur = null;
@@ -29,7 +29,7 @@ export default {
       if (tab === 'bouquet'){
         st.show(shelf(), { target: [0.1, 0.45, 0], camera: [0.2, 0.7, 2.6], sway: false, minDistance: 1 });
         body.append(el('div', { class: 'row', style: { justifyContent: 'space-between' } },
-          el('div', {}, el('b', {}, t('receive.box.detail')), el('p', { class: 'note', style: { margin: '4px 0 0' } }, `${t('receive.box.date')}: ${new Date().toLocaleDateString('ko-KR')} · ${d.gift ? '선물 ' + '✓' : '선물 없음'} · 편지 ✓`)),
+          el('div', {}, el('b', {}, t('receive.box.detail')), el('p', { class: 'note', style: { margin: '4px 0 0' } }, `${t('receive.box.date')}: ${new Date().toLocaleDateString('ko-KR')} · ${d.gift ? t('ui.box.txt01') + '✓' : t('ui.box.txt02')} · 편지 ✓`)),
           el('button', { class: 'btn primary', onclick: () => { rx.cardRead = false; rx.giftOpened = false; ctx.go('receive-1-look'); } }, t('receive.box.again'))));
       } else if (tab === 'book'){
         const pick = id => { cur = id; draw(); };

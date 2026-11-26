@@ -12,7 +12,7 @@ import { state, setMode, update } from '../state.js';
 import { getData } from './receive-kit.js';
 
 export default {
-  id: 'receive-3-thanks', flow: 'receive', title: '답례',
+  id: 'receive-3-thanks', flow: 'receive', title: t('ui.thanks.title01'),
   mount(ctx){
     getData(ctx);
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('receive.thanks.bubble'));

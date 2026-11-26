@@ -19,7 +19,7 @@ const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const bounce = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3) * Math.cos(x * 9);   // 튀어나온 뒤 살짝 출렁
 
 export default {
-  id: 'receive-1-look', flow: 'receive', title: '바라보기',
+  id: 'receive-1-look', flow: 'receive', title: t('ui.look.title01'),
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, name = senderName(d), hasGift = !!d.gift, g = d.gift;
     const L = layout(ctx, hasGift ? t('receive.look') : t('receive.lookNoGift'));
@@ -80,7 +80,7 @@ export default {
       L.bubbleEl.style.display = 'none';
       const prevH = st.ps1.height; st.setPS1({ height: Math.max(prevH, 820) });   // 글씨가 또렷하게
       st.controls.enabled = false;
-      const dim = el('div', { class: 'rx-dim' }), hint = el('div', { class: 'rx-hint' }, '카드 밖을 누르면 닫혀요');
+      const dim = el('div', { class: 'rx-dim' }), hint = el('div', { class: 'rx-hint' }, t('ui.look.txt01'));
       const voice = el('button', { class: 'btn big rx-voice', onclick: e => { e.stopPropagation(); toast(t('receive.card.voiceSoon')); } }, '▶ ' + t('receive.card.voice') + '  0:14');
       voice.style.opacity = 0; voice.style.pointerEvents = 'none'; ctx.root.append(dim, hint, voice); requestAnimationFrame(() => dim.classList.add('on'));
       // 뒤를 어둡게: 편지 바로 뒤(꽃다발 앞)에 어두운 판을 둔다 → 편지는 어두워지지 않는다(화면 위에 덮는 방식이면 편지까지 어두워짐)
@@ -114,12 +114,12 @@ export default {
     let phase = rx.giftOpened ? 'done' : 'closed', pt0 = 0, zoomed = false;
     const PZ = hasGift ? parcel.position : null;
     const goParcel = done => flyTo([PZ.x, 0.2, PZ.z], [PZ.x + 0.05, 0.5, PZ.z + 1.4], 1000, done);
-    const backBtn = el('button', { class: 'btn rx-back', style: { display: 'none' }, onclick: () => zoomOut() }, '꽃다발 다시 보기');
+    const backBtn = el('button', { class: 'btn rx-back', style: { display: 'none' }, onclick: () => zoomOut() }, t('ui.look.btn01'));
     ctx.root.append(backBtn);
     const zoomIn = () => { zoomed = true; sfx.play('parcelZoom'); L.say(t('receive.parcel.tap')); L.removeSheet(); backBtn.style.display = ''; goParcel(); };
     const zoomOut = () => { zoomed = false; backBtn.style.display = 'none'; L.say(t('receive.look')); flyTo(HOME.target, HOME.camera, 900, showKeepIfReady); };
     const showGiftSheet = () => {
-      const gname = GIFTS.find(x => x.id === g.kind)?.name || '선물', code = g.code || 'GF4K-82QT-7735-NX09';
+      const gname = GIFTS.find(x => x.id === g.kind)?.name || t('ui.look.txt02'), code = g.code || 'GF4K-82QT-7735-NX09';
       L.say(t('receive.parcel.sent', { 이름: name })); backBtn.style.display = 'none';
       L.removeSheet();
       L.addSheet([

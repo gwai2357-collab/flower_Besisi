@@ -12,7 +12,7 @@ import { bubble } from '../scene3d/cloud.js';
 import { warmCollect } from './send-0-1-collect.js';
 
 export default {
-  id: 'send-0-intro', flow: 'send', title: '시작',
+  id: 'send-0-intro', flow: 'send', title: t('ui.intro.title01'),
   mount(ctx){
     const warmT = setTimeout(() => { if (!document.hidden) warmCollect(); }, 6000);   // 함께 모으기용 미리 만들기는 메인에 충분히 머문 뒤(진입 직후엔 렌더가 바쁨)   // 함께 모으기에 들어갈 때 걸리지 않게, 머무는 동안 틈틈이 그 화면의 꽃다발을 미리 만들어 둠
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('send.intro.bubble'));

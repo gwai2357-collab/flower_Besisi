@@ -12,7 +12,7 @@ import { visitPalette } from '../data/palettes.js';
 // 포장 꾸미기 색 칩(7개씩): 접속할 때마다 서로 충분히 떨어진 색으로 새로 뽑는다(data/palettes.js). 회원은 나중에 자유롭게 고를 수 있게 할 예정.
 
 export default {
-  id: 'send-1-flowers', flow: 'send', title: '꽃 꾸미기',
+  id: 'send-1-flowers', flow: 'send', title: t('ui.flowers.title01'),
   mount(ctx){
     const single = state.mode === 'single';
     const L = layout(ctx, single ? t('send.flowers.singleBubble') : t('send.flowers.bubble'));
@@ -34,7 +34,7 @@ export default {
       el('button', { class: 'btn', onclick: () => { push(); clearFlowers(); } }, t('send.flowers.clear')),
       el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
       el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { const fl = s.items.filter(i => byId[i.flower].tab !== 'foliage').slice(0, SINGLE_FLOWERS), fo = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_TOTAL - fl.length); s.items = [...fl, ...fo]; }); } }, t('send.flowers.suggest')),
-      el('button', { class: 'btn primary', onclick: () => { sfx.play('tab'); sheetRef && sheetRef.scrollTo({ top: sheetRef.scrollHeight, behavior: 'smooth' }); } }, '확정'));   // 누르면 맨 아래('카드 쓰러 가기')로 자동 스크롤
+      el('button', { class: 'btn primary', onclick: () => { sfx.play('tab'); sheetRef && sheetRef.scrollTo({ top: sheetRef.scrollHeight, behavior: 'smooth' }); } }, t('ui.flowers.btn01')));   // 누르면 맨 아래('카드 쓰러 가기')로 자동 스크롤
     const tabBar = el('div', { class: 'tabs' });
     const list = el('div', { class: 'chips flowerchips' });
     // 송이 수(nn/30)는 되돌리기 버튼 옆(패널 위)에 붙인다
@@ -101,7 +101,7 @@ export default {
       if (!state.items.length) return toast(t('send.flowers.empty'));
       if (state.bouquetConfirmed) return goCard();
       if (closeAsk) return; next.scrollIntoView({ block: 'nearest' }); closeAsk = askConfirm(ctx, next, goCard, { onClose: () => { closeAsk = null; } });   // 아니오로 닫혀도 다시 누르면 또 뜸
-    } }, state.reply && !state.member ? '캐릭터 꾸미러 가기' : t('send.flowers.next'));
+    } }, state.reply && !state.member ? t('ui.flowers.txt01') : t('send.flowers.next'));
     sheetRef = L.addSheet([el('div', { class: 'stickyhead' }, actions, tabBar), list, next]);
 
     // 3D 꽃다발 다시 만들기는 무거워서(느린 폰·카톡 브라우저에서 수백 ms) 누른 그 순간에 바로 하면, 같은 순간 낸 효과음이 오디오 쪽으로 넘어가기 전에 화면이 멈춰

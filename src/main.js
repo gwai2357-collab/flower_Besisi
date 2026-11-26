@@ -27,12 +27,12 @@ let curScreen = '', closeBackAsk = null;
 const goBack = () => {
   if (state.bouquetConfirmed && curScreen === 'send-1-flowers'){   // 꽃을 확정한 뒤 꽃 꾸미기 화면에서 뒤로 갈 때만
     if (closeBackAsk) return;
-    closeBackAsk = askConfirm({ root }, backBtn, () => { update(s => { s.items = []; s.bouquetConfirmed = false; }); back(); }, { text: '뒤로 가면 꽃이 저장되지 않아요', below: true, onClose: () => { closeBackAsk = null; } });
+    closeBackAsk = askConfirm({ root }, backBtn, () => { update(s => { s.items = []; s.bouquetConfirmed = false; }); back(); }, { text: t('ui.app.txt01'), below: true, onClose: () => { closeBackAsk = null; } });
     return;
   }
   back();
 };
-const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => goBack() }, '뒤로');   // 검정 삼각형(CSS) + 뒤로
+const backBtn = el('button', { class: 'backbtn', 'aria-label': t('common.back'), onclick: () => goBack() }, t('ui.app.txt02'));   // 검정 삼각형(CSS) + 뒤로
 // 설정: 톱니 버튼 하나. 누르면 효과음·BGM·VR 아이콘이 구름 안에서 왼쪽으로 주르륵 펼쳐진다. 이번 시안엔 자리만, BGM 기본 꺼짐.
 const iconCloud = el('div', { class: 'iconcloud' });
 // 설정 아이콘: 로고처럼 네모 픽셀로 만든 흰 기호(12×12 칸). 켜짐=또렷, 꺼짐=흐림
@@ -48,15 +48,15 @@ const GLYPH = { E: ['11111','10000','10000','11110','10000','10000','11111'], N:
 const word = w => [...w].map((ch, i) => GLYPH[ch].map((row, y) => [...row].map((v, x) => v === '1' ? `M${i * 6 + x} ${y}h1v1h-1z` : '').join('')).join('')).join('');
 ICONS.en = `<path d="${word('EN')}"/>`; ICONS.kr = `<path d="${word('KR')}"/>`;
 const iconBtn = (kind, label, on, handler) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: handler ? () => handler(b) : () => { toast(t('settings.soon')); } }); b.innerHTML = `<svg viewBox="${kind === 'en' || kind === 'kr' ? '0 0 11 7' : '0 0 12 12'}" width="${kind === 'en' || kind === 'kr' ? 26 : 24}" height="${kind === 'en' || kind === 'kr' ? 17 : 24}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${ICONS[kind]}</svg>`; return b; };   // handler 가 있으면 '준비 중' 대신 그걸 한다   // handler 가 있으면 '준비 중' 대신 그걸 한다
-const bgmBtn = iconBtn('bgm', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast('음악을 켜지 못했어요'); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
+const bgmBtn = iconBtn('bgm', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast(t('ui.app.toast01')); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
 installButtonSounds();   // 첫 터치에서 소리 켜기 + 버튼 기본 효과음
 const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle('off'); const on = !b.classList.contains('off'); sfx.setEnabled(on); if (on) sfx.play('chipOn'); });   // 🔊: 효과음 켜기/끄기
 // EN ↔ KR: 번역 준비용 버튼. 지금은 글자만 바뀌고 문서 언어(lang)와 'langchange' 이벤트만 알림.
 let lang = 'ko';
-const langBtn = iconBtn('en', 'English / 한국어', true, b => { lang = lang === 'ko' ? 'en' : 'ko'; b.firstChild.innerHTML = ICONS[lang === 'ko' ? 'en' : 'kr']; document.documentElement.lang = lang; dispatchEvent(new CustomEvent('langchange', { detail: lang })); sfx.play('tab'); });
+const langBtn = iconBtn('en', t('ui.app.txt03'), true, b => { lang = lang === 'ko' ? 'en' : 'ko'; b.firstChild.innerHTML = ICONS[lang === 'ko' ? 'en' : 'kr']; document.documentElement.lang = lang; dispatchEvent(new CustomEvent('langchange', { detail: lang })); sfx.play('tab'); });
 iconCloud.append(langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 // '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 누르면 이번 접속에서는 사라지고, 다음에 접속하면 다시 나온다(저장 안 함).
-const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, '더욱 재미있게 즐길 수 있어요 →'), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); } }, '+'));
+const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, t('ui.app.txt04')), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); } }, '+'));
 gearWrap.classList.add('showhint');
 const stepEl = el('div', { class: 'stepnote' });   // 뒤로 버튼 밑: 꽃·카드·캐릭터 3단계 중 어디까지 왔는지
 const STEP = { 'send-1-flowers': 1, 'send-2-card': 2, 'send-2-1-gift': 2, 'send-3-character': 3 };
@@ -74,7 +74,7 @@ const checkStale = async () => {
     const latest = ((await r.text()).match(/BUILD_TIME = '([^']+)'/) || [])[1]; if (!latest) return;
     const stale = latest !== BUILD_TIME;
     stampEl.classList.toggle('stale', stale);
-    stampEl.textContent = stale ? `옛 버전 ${BUILD_TIME.slice(11)} → 최신 ${latest.slice(11)} · 눌러서 새로고침` : BUILD_TIME;
+    stampEl.textContent = stale ? t('ui.app.txt05', { p0: BUILD_TIME.slice(11), p1: latest.slice(11) }) : BUILD_TIME;
   } catch (e){ /* 오프라인 등 */ }
 };
 stampEl.addEventListener('click', () => { if (stampEl.classList.contains('stale')) location.reload(); });

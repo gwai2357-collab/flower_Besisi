@@ -12,7 +12,7 @@ import { SHARE_TIPS } from '../data/share-tips.js';
 import { state, encodeGift } from '../state.js';
 
 export default {
-  id: 'send-4-share', flow: 'send', title: '보내기',
+  id: 'send-4-share', flow: 'send', title: t('ui.share.title01'),
   mount(ctx){
     const L = layout(ctx, t('send.share.bubble'));
     const variants = THUMB_TEMPLATES;
@@ -30,7 +30,7 @@ export default {
     const thumb = createThumb(); frame.append(thumb.canvas);
     thumb.setData({ spec: state.character.look || DEFAULT_LOOK(), items: state.items, wrap: state.wrap, deco: state.deco });
     ctx.stage.show(null, { controls: false });   // 무대는 비워 두고 썸네일은 이미지로
-    const draw = () => { try { thumb.render(variants[v], state.thumb.dither); } catch (e){ console.error(e); toast('썸네일을 그리지 못했어요: ' + (e && e.message || e)); } };
+    const draw = () => { try { thumb.render(variants[v], state.thumb.dither); } catch (e){ console.error(e); toast(t('ui.share.toast01') + (e && e.message || e)); } };
     const show = n => {
       v = (n + variants.length) % variants.length; const o = variants[v]; state.thumb.template = o.id;
       draw(); label.textContent = `${t('send.share.thumb')} · ${o.name} (${v + 1}/${variants.length})`;
@@ -42,7 +42,7 @@ export default {
     const arrow = d => { const b = el('button', { class: 'tri', 'aria-label': d < 0 ? 'prev' : 'next', style: { pointerEvents: 'auto', position: 'relative', zIndex: 5, touchAction: 'manipulation' }, onclick: () => go(d), onpointerup: () => go(d) });
       b.innerHTML = `<svg viewBox="0 0 8 11" width="24" height="33" shape-rendering="crispEdges" fill="#fff" aria-hidden="true" style="${d > 0 ? 'transform:scaleX(-1)' : ''}"><path d="${TRI.map((r, y) => [...r].map((v, x) => v === '1' ? `M${x} ${y}h1v1h-1z` : '').join('')).join('')}"/></svg>`; return b; };
     // 픽셀화 끔/켬
-    const ditherBtns = [[true, '켬'], [false, '끔']].map(([val, txt]) => el('button', { class: 'btn' + (state.thumb.dither === val ? ' primary' : ''), onclick: () => { state.thumb.dither = val; ditherBtns.forEach((b, i) => b.classList.toggle('primary', [true, false][i] === val)); draw(); } }, txt));
+    const ditherBtns = [[true, t('ui.share.txt01')], [false, t('ui.share.txt02')]].map(([val, txt]) => el('button', { class: 'btn' + (state.thumb.dither === val ? ' primary' : ''), onclick: () => { state.thumb.dither = val; ditherBtns.forEach((b, i) => b.classList.toggle('primary', [true, false][i] === val)); draw(); } }, txt));
     const ditherRow = el('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '10px', marginTop: '6px', pointerEvents: 'auto' } }, el('span', { class: 'hint' }, t('send.share.pixelate')), ...ditherBtns);
     // 시안 확정 버튼은 없다: 링크를 복사·공유·QR 로 만드는 순간의 썸네일 상태 그대로 확정되고, 그 뒤로는 시안 고르기·픽셀화 버튼이 사라진다.
     const arrows = [];
@@ -78,14 +78,14 @@ export default {
       ensureThumb();
       let kind = 'wifi', cv = null;
       const holder = el('div', {});
-      const save = el('a', { class: 'btn', download: 'kkotmangul-qr.png', onclick: e => e.stopPropagation() }, '이미지로 저장');
+      const save = el('a', { class: 'btn', download: 'kkotmangul-qr.png', onclick: e => e.stopPropagation() }, t('ui.share.btn01'));
       const build = () => {
         try { cv = drawQr(link(), { style: kind }); } catch (e){ toast(e.message); closeQr(); return; }
         cv.style.cssText = 'display:block;margin:0 auto;width:min(78vw,320px);height:auto;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)';
         holder.replaceChildren(cv); save.href = cv.toDataURL('image/png');
       };
-      const full = el('button', { class: 'btn', onclick: e => { e.stopPropagation(); openFull(cv); } }, '전체화면');
-      const kinds = [['plain', '기본'], ['wifi', '와이파이']].map(([k, txt]) => el('button', { class: k === kind ? 'on' : '', onclick: e => { e.stopPropagation(); kind = k; kinds.forEach((b, i) => b.classList.toggle('on', ['plain', 'wifi'][i] === k)); build(); } }, txt));
+      const full = el('button', { class: 'btn', onclick: e => { e.stopPropagation(); openFull(cv); } }, t('ui.share.btn02'));
+      const kinds = [['plain', t('ui.share.btn03')], ['wifi', t('ui.share.btn04')]].map(([k, txt]) => el('button', { class: k === kind ? 'on' : '', onclick: e => { e.stopPropagation(); kind = k; kinds.forEach((b, i) => b.classList.toggle('on', ['plain', 'wifi'][i] === k)); build(); } }, txt));
       qrPop = el('div', { style: { position: 'fixed', inset: 0, zIndex: 85, background: 'rgba(10,6,14,.62)', display: 'grid', placeItems: 'center', textAlign: 'center' }, onclick: closeQr },
         el('div', {}, el('div', { class: 'seg', style: { display: 'inline-flex', marginBottom: '12px', background: '#fff' }, onclick: e => e.stopPropagation() }, ...kinds), holder,
           el('div', { style: { display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '12px' } }, save, full)));
@@ -104,7 +104,7 @@ export default {
         (snapBtn = el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => ctx.go('receive-3-1-snap') }, t('receive.thanks.snap'))),
         el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))) : null,
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
-        el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, '▶ 받는 사람 화면 미리보기'),
+        el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, t('ui.share.btn05')),
         el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))], { scrollCompact: false, tapCollapse: false, tapExpand: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔. 화면을 눌러도 하단바가 내려가(전체화면) 않음
     sheet.style.height = 'auto'; sheet.style.maxHeight = '64vh';   // 내용만큼 올려서 스크롤하지 않아도 맨 밑까지 보이게
     return () => { clearInterval(tipTimer); closeFull(); closeQr(); thumb.dispose(); L.dispose(); };

@@ -16,7 +16,7 @@ export function giftSection(onDone, { onKind, noConfirm = false } = {}){   // no
   };
   draw();
   // 선물 종류 옆 동그라미 i: 누르면 안내(받는 사람 화면에 꽃과 함께 보임 + 찾는 선물이 없으면 미스터리 상자)
-  const kindInfo = el('button', { class: 'infoicon', 'aria-label': '안내', onclick: () => { sfx.play('snapTick'); toast('선택한 선물이 받는 사람에게 꽃과 함께 보여져요. TIP: 찾는 선물이 없을 때는 미스터리 상자를 이용해 보세요', 4200); } }); kindInfo.innerHTML = INFO_SVG;
+  const kindInfo = el('button', { class: 'infoicon', 'aria-label': t('ui.giftSection.aria01'), onclick: () => { sfx.play('snapTick'); toast(t('ui.giftSection.toast01'), 4200); } }); kindInfo.innerHTML = INFO_SVG;
   const code = el('input', { class: 'field', placeholder: t('send.gift.codePh'), value: g.code, oninput: e => update(s => { s.gift.code = e.target.value; }) });
   const paste = el('button', { class: 'btn', onclick: async () => { try { const v = await navigator.clipboard.readText(); code.value = v; update(s => { s.gift.code = v; }); } catch (e) { toast(t('common.fakeAction')); } } }, t('send.gift.paste'));
   return el('div', { class: 'gift-section' },

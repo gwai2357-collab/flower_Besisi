@@ -29,9 +29,9 @@ export function snapBouquet(d){
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 
 export default {
-  id: 'receive-3-1-snap', flow: 'receive', title: '감사 스냅',
+  id: 'receive-3-1-snap', flow: 'receive', title: t('ui.snap.title01'),
   mount(ctx){
-    const d = getData(ctx), st = ctx.stage, L = layout(ctx, '화면을 터치해서 크게 볼 수 있어요');
+    const d = getData(ctx), st = ctx.stage, L = layout(ctx, t('ui.snap.txt01'));
     // ---------- 배경 ----------
     // 배경 꽃다발·선물은 없앴다: 사진이 주인공이고 위에는 반짝이만 떠 있다
     const g = new THREE.Group();
@@ -44,7 +44,7 @@ export default {
       if (d.gift){ giftObj = makeGiftAny(d.gift.kind || 'cake'); giftObj.position.set(0.12, 0.5, 0.9); giftObj.scale.setScalar(0.0001); giftObj.visible = false; g.add(giftObj); }
     };
     let exportOn = false, withBq = true, bqK = 0, bgI = 0;
-    const BG6 = [['민트', '#bce1da'], ['흰색', '#ffffff'], ['검정', '#1d1c20'], ['분홍', '#f1d0d9'], ['하늘', '#bcd3ec'], ['연노랑', '#f6ecc0']];
+    const BG6 = [[t('ui.snap.txt02'), '#bce1da'], [t('ui.snap.txt03'), '#ffffff'], [t('ui.snap.txt04'), '#1d1c20'], [t('ui.snap.txt05'), '#f1d0d9'], [t('ui.snap.txt06'), '#bcd3ec'], [t('ui.snap.txt07'), '#f6ecc0']];
     const setBg = i => { bgI = i; document.documentElement.style.setProperty('--bg', BG6[i][1]); st.refreshBackground(); st.setLogoColor(BG6[i][1] === '#ffffff' ? '#cfcfcf' : '#ffffff'); };   // 흰 배경에선 로고를 연한 회색으로   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
     // 반짝이: 십자 도트
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.6, 0.5); }, { count: 3, size: [0.05, 0.13] });
@@ -114,40 +114,40 @@ export default {
     const cmd = (name, o = {}) => frame.contentWindow && frame.contentWindow.postMessage({ type: 'snapCmd', name, ...o }, '*');
     let tab = 'pick';
     const opts = el('div', { class: 'charopts' });
-    const msgIn = el('input', { class: 'field', maxlength: 20, placeholder: '예: 고마워, 꽃 잘 키울게!', style: { width: '100%' } });
+    const msgIn = el('input', { class: 'field', maxlength: 20, placeholder: t('ui.snap.ph01'), style: { width: '100%' } });
     msgIn.addEventListener('input', () => cmd('msg', { v: msgIn.value }));
     const draw = () => {
-      if (!S.ui){ opts.replaceChildren(el('p', { class: 'note' }, '사진을 찍는 중이에요…')); return; }
-      const tabs = el('div', { class: 'seg tabs' }, ...[['pick', '사진 바꾸기'], ['deco', '꾸미기'], ['export', '내보내기']].map(([k, n]) =>
+      if (!S.ui){ opts.replaceChildren(el('p', { class: 'note' }, t('ui.snap.note01'))); return; }
+      const tabs = el('div', { class: 'seg tabs' }, ...[['pick', t('ui.snap.txt08')], ['deco', t('ui.snap.txt09')], ['export', t('ui.snap.txt10')]].map(([k, n]) =>
         el('button', { class: tab === k ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; enterTab(k); draw(); L.resetCompact(); } }, n)));
       const kids = [tabs];
       if (tab === 'pick'){
         const ready = S.tiles.filter(x => x.url).length;
-        kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, ready < S.tiles.length ? `찍는 중… ${ready}/${S.tiles.length}` : `6장 중에서 골라 바꿔 보세요 · ${S.used}/${S.need}칸 (고른 사진을 다시 누르면 빠져요)`));
+        kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, ready < S.tiles.length ? t('ui.snap.txt11', { p0: ready, p1: S.tiles.length }) : t('ui.snap.txt12', { p0: S.used, p1: S.need })));
         kids.push(el('div', { class: 'snap-tiles' }, ...S.tiles.map((x, i) => el('button', { class: 'snap-tile' + (x.on ? ' on' : ''), onclick: () => cmd('pick', { i }) },
-          x.url ? el('img', { src: x.url, alt: '' }) : null, x.badge ? el('b', {}, x.badge) : null, x.span ? el('i', {}, '두 칸') : null))));
+          x.url ? el('img', { src: x.url, alt: '' }) : null, x.badge ? el('b', {}, x.badge) : null, x.span ? el('i', {}, t('ui.snap.txt13')) : null))));
         kids.push(el('div', { class: 'row', style: { marginTop: '10px' } },
-          el('button', { class: 'btn', style: { flex: 1 }, onclick: () => cmd('replay') }, '▶ 다시 재생'),
-          el('button', { class: 'btn', style: { flex: 1 }, disabled: S.reshootLeft <= 0, onclick: () => cmd('reshoot') }, `6장 다시 찍기 (${S.reshootLeft}번)`)));
+          el('button', { class: 'btn', style: { flex: 1 }, onclick: () => cmd('replay') }, t('ui.snap.btn01')),
+          el('button', { class: 'btn', style: { flex: 1 }, disabled: S.reshootLeft <= 0, onclick: () => cmd('reshoot') }, t('ui.snap.btn02', { p0: S.reshootLeft }))));
       } else if (tab === 'export'){
-        kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, `이미지에는 ${PROMO_HANDLE} 가 자동으로 찍혀요`));
+        kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, t('ui.snap.note02', { p0: PROMO_HANDLE })));
         kids.push(el('div', { class: 'row', style: { marginBottom: '10px', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
-          chip('꽃다발·선물 함께', { cls: withBq ? 'sel' : '', onclick: () => { withBq = !withBq; draw(); } }),
-          el('div', { class: 'swrow', style: { marginTop: 0 } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': '배경 ' + n, onclick: () => { setBg(i); draw(); } })))));
-        kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? '만드는 중… (영상 5초)' : '전체 내보내기 (사진 + 5초 영상)'));
-        kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: savePhotoOnly }, busy === 'photo' ? '만드는 중… (영상 5초)' : '스냅 사진만 저장 (사진 + 5초 영상)'));
+          chip(t('ui.snap.txt14'), { cls: withBq ? 'sel' : '', onclick: () => { withBq = !withBq; draw(); } }),
+          el('div', { class: 'swrow', style: { marginTop: 0 } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': t('ui.snap.aria01') + n, onclick: () => { setBg(i); draw(); } })))));
+        kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? t('ui.snap.btn03') : t('ui.snap.btn04')));
+        kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: savePhotoOnly }, busy === 'photo' ? t('ui.snap.btn03') : t('ui.snap.btn05')));
         // 답례 링크를 아직 안 보냈다면, 스냅을 마친 뒤 이어서 한 송이 답례를 보낼 수 있다(이미 링크를 복사해 온 경우엔 나오지 않음)
         if (!state.replySent) kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => { setMode('single'); update(s2 => { s2.reply = true; }); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')));
       } else {
         const sec = (label, node) => { kids.push(el('div', { class: 'lbl', style: { margin: '10px 0 4px' } }, label)); kids.push(node); };
         const setK = (k, v) => cmd('set', { k, v });
-        sec('사진 구성', el('div', { class: 'chips' }, ...[['strip', '네 컷'], ['single', '한 장']].map(([v, n]) => chip(n, { cls: (S.ui.style === v) ? 'sel' : '', onclick: () => setK('style', v) }))));
-        sec(`하단 문구 (20자까지)`, msgIn);
-        sec('배경', el('div', { class: 'swrow' }, ...S.opts.bg.map(([n, c], i) => el('button', { class: 'sw' + (S.ui.bg === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => setK('bg', i) }))));
-        sec('필터', el('div', { class: 'chips' }, ...S.opts.filter.map((n, i) => chip(n, { cls: (S.ui.filter === i) ? 'sel' : '', onclick: () => setK('filter', i) }))));
-        sec('프레임 종류', el('div', { class: 'chips' }, ...S.opts.ftype.map((n, i) => chip(n, { cls: (S.ui.ftype === i) ? 'sel' : '', onclick: () => setK('ftype', i) }))));
-        sec('프레임 색', el('div', { class: 'swrow' }, ...S.opts.frame.map(([n, c], i) => el('button', { class: 'sw' + (S.ui.frame === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => setK('frame', i) }))));
-        sec('스티커', el('div', { class: 'chips' }, ...[[true, '붙이기'], [false, '없이']].map(([v, n]) => chip(n, { cls: (S.ui.sticker === v) ? 'sel' : '', onclick: () => setK('sticker', v) }))));
+        sec(t('ui.snap.txt15'), el('div', { class: 'chips' }, ...[['strip', t('ui.snap.txt16')], ['single', t('ui.snap.txt17')]].map(([v, n]) => chip(n, { cls: (S.ui.style === v) ? 'sel' : '', onclick: () => setK('style', v) }))));
+        sec(t('ui.snap.txt18'), msgIn);
+        sec(t('ui.snap.txt19'), el('div', { class: 'swrow' }, ...S.opts.bg.map(([n, c], i) => el('button', { class: 'sw' + (S.ui.bg === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => setK('bg', i) }))));
+        sec(t('ui.snap.txt20'), el('div', { class: 'chips' }, ...S.opts.filter.map((n, i) => chip(n, { cls: (S.ui.filter === i) ? 'sel' : '', onclick: () => setK('filter', i) }))));
+        sec(t('ui.snap.txt21'), el('div', { class: 'chips' }, ...S.opts.ftype.map((n, i) => chip(n, { cls: (S.ui.ftype === i) ? 'sel' : '', onclick: () => setK('ftype', i) }))));
+        sec(t('ui.snap.txt22'), el('div', { class: 'swrow' }, ...S.opts.frame.map(([n, c], i) => el('button', { class: 'sw' + (S.ui.frame === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => setK('frame', i) }))));
+        sec(t('ui.snap.txt23'), el('div', { class: 'chips' }, ...[[true, t('ui.snap.txt24')], [false, t('ui.snap.txt25')]].map(([v, n]) => chip(n, { cls: (S.ui.sticker === v) ? 'sel' : '', onclick: () => setK('sticker', v) }))));
       }
       opts.replaceChildren(...kids);
     };
@@ -188,7 +188,7 @@ export default {
     };
     // 5초 영상: draw(g2, W, H, 사진 캔버스) 가 매 프레임 그린다
     const recordVideo = async (W, H, draw2, name) => {
-      if (!window.MediaRecorder){ toast('이 브라우저는 영상 저장을 지원하지 않아요'); return; }
+      if (!window.MediaRecorder){ toast(t('ui.snap.toast01')); return; }
       const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'], mime = types.find(x => MediaRecorder.isTypeSupported(x)) || '';
       W -= W % 2; H -= H % 2; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d');
       const rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : {}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
@@ -207,10 +207,10 @@ export default {
         st.setInset(0); await nextFrames(4);   // 하단바에 가리지 않은 전체 화면 장면
         const still = await ask('still'), img = await loadImg(still.url);
         const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; compose(cv.getContext('2d'), 1080, 1920, img);
-        await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), '꽃망울-감사스냅.png');
-        toast('사진을 저장했어요. 이어서 5초 영상을 만들어요');
-        await recordVideo(720, 1280, compose, '꽃망울-감사스냅'); toast('영상을 저장했어요');
-      } catch (e) { console.error(e); toast('내보내기에 실패했어요'); }
+        await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), t('ui.snap.txt26'));
+        toast(t('ui.snap.toast02'));
+        await recordVideo(720, 1280, compose, t('ui.snap.txt27')); toast(t('ui.snap.toast03'));
+      } catch (e) { console.error(e); toast(t('ui.snap.toast04')); }
       if (lg) lg.style.transform = lgPrev; st.setInset(prevInset);
       busy = ''; draw();
     };
@@ -219,10 +219,10 @@ export default {
       if (busy) return; busy = 'photo'; draw();
       try {
         const still = await ask('still'), img = await loadImg(still.url), cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; cv.getContext('2d').drawImage(img, 0, 0);
-        await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), '꽃망울-스냅사진.png');
-        toast('사진을 저장했어요. 이어서 5초 영상을 만들어요');
-        await recordVideo(img.width, img.height, (g2, W, H, ph) => { g2.drawImage(ph, 0, 0, W, H); }, '꽃망울-스냅사진'); toast('영상을 저장했어요');
-      } catch (e) { console.error(e); toast('저장에 실패했어요'); }
+        await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), t('ui.snap.txt28'));
+        toast(t('ui.snap.toast02'));
+        await recordVideo(img.width, img.height, (g2, W, H, ph) => { g2.drawImage(ph, 0, 0, W, H); }, t('ui.snap.txt29')); toast(t('ui.snap.toast03'));
+      } catch (e) { console.error(e); toast(t('ui.snap.toast05')); }
       busy = ''; draw();
     };
     const onMsg2 = e => {
@@ -231,7 +231,7 @@ export default {
     };
     addEventListener('message', onMsg2);
 
-    const hint = el('div', { class: 'snap-hint' }, '사진을 터치하면 찍는 순간이 재생되어요. 확대해 살펴보세요');
+    const hint = el('div', { class: 'snap-hint' }, t('ui.snap.txt30'));
     L.float(hint); hint.dataset.gap = 4;
     const sheet = L.addSheet([opts]);   // 스크롤하면 하단바가 늘어남·화면(꽃다발)을 누르면 내려가 전체화면 등 규칙은 다른 꾸미기 화면과 같다
     draw();

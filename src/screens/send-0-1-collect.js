@@ -10,7 +10,7 @@ import { bubble } from '../scene3d/cloud.js';
 import { sfx } from '../sound.js';
 
 // 캐릭터 머리를 따라다니는 짧고 따뜻한 한마디(메인 화면의 꽃 이름표와 같은 작은 말풍선)
-const WARM = ['생일 축하해', '고마워', '축하해!', '늘 응원해', '수고했어, 오늘도', '네가 있어 다행이야', '보고 싶었어', '행복하길 바라', '사랑해', '덕분이야', '잘 지내고 있지?', '함께라서 좋아', '정말 고마웠어', '멋지다, 너', '오래오래 건강해', '곁에 있을게'];
+const WARM = [t('ui.collect.txt01'), t('ui.collect.txt02'), t('ui.collect.txt03'), t('ui.collect.txt04'), t('ui.collect.txt05'), t('ui.collect.txt06'), t('ui.collect.txt07'), t('ui.collect.txt08'), t('ui.collect.txt09'), t('ui.collect.txt10'), t('ui.collect.txt11'), t('ui.collect.txt12'), t('ui.collect.txt13'), t('ui.collect.txt14'), t('ui.collect.txt15'), t('ui.collect.txt16')];
 const pad = n => String(n).padStart(2, '0');
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const ri = n => Math.floor(Math.random() * n);
@@ -20,10 +20,10 @@ function makeCast(n, examples = []){
   const poses0 = shuffle([0, 1, 2, 3]), picked = shuffle(examples).slice(0, n).map((ex, i) => {
     const s = newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: poses0[i % 4] });   // 예시의 자세는 이미 없앴고, 자세는 칸마다 새로 배정
     const accKeys = Object.keys(s.acc || {});
-    return { spec: s, label: `${ex.name || NAMES[s.k]} · ${NAMES[s.k]} · ${accKeys.length ? accKeys.map(accLabel).join('·') : '악세서리 없음'} · 자세 ${POSE_LABELS[s.pose]}` };
+    return { spec: s, label: `${ex.name || NAMES[s.k]} · ${NAMES[s.k]} · ${accKeys.length ? accKeys.map(accLabel).join('·') : t('ui.collect.txt17')} · 자세 ${POSE_LABELS[s.pose]}` };
   });
   if (picked.length >= n) return picked;
-  const rest = makeCastRandom(n - picked.length); rest.forEach((r, i) => { r.spec.pose = poses0[(picked.length + i) % 4]; r.label = r.label.replace(/자세 .*$/, '자세 ' + POSE_LABELS[r.spec.pose]); });
+  const rest = makeCastRandom(n - picked.length); rest.forEach((r, i) => { r.spec.pose = poses0[(picked.length + i) % 4]; r.label = r.label.replace(/자세 .*$/, t('ui.collect.txt18') + POSE_LABELS[r.spec.pose]); });
   return picked.concat(rest);
 }
 // 서로 다른 캐릭터 n명: 종류·자세·악세서리는 겹치지 않게, 머리 모양과 옷도 제각각
@@ -35,7 +35,7 @@ function makeCastRandom(n){
     else { s.fur = ri(PALETTE[k].fur.length); s.style = hairs[i]; s.hair = ri(PALETTE.human.hair.length); }   // 동물도 머리(모양·색)를 가질 수 있음
     s.acc = { [accs[i % accs.length]]: 1 };
     const accKey = accs[i % accs.length];
-    return { spec: s, label: `${NAMES[k]} · ${accLabel(accKey)} · 머리 ${HAIR_STYLES[s.style] ?? '없음'} · 자세 ${POSE_LABELS[s.pose]}` };
+    return { spec: s, label: `${NAMES[k]} · ${accLabel(accKey)} · 머리 ${HAIR_STYLES[s.style] ?? t('ui.collect.txt19')} · 자세 ${POSE_LABELS[s.pose]}` };
   });
 }
 
@@ -60,7 +60,7 @@ export function warmCollect(){
 }
 
 export default {
-  id: 'send-0-1-collect', flow: 'send', title: '함께 모으기',
+  id: 'send-0-1-collect', flow: 'send', title: t('ui.collect.title01'),
   mount(ctx){
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('send.collect.bubble'));
     const COUNT = 4, N = COUNT * 2;
@@ -107,7 +107,7 @@ export default {
       if (f !== focus){ focusAt = performance.now(); if (f >= 0) setTimeout(() => spawnTag(), 200); }   // 단독샷에 멈추면 0.2초 안에 말풍선
       focus = f;
       if (f >= 0 && slots[f]){ const k = Math.round((-slots[f].a - g.rotation.y) / (Math.PI * 2)); want = -slots[f].a - k * Math.PI * 2; }   // 캐릭터 정보 글(개발 확인용)은 더 이상 띄우지 않음: 안내 글은 늘 같음
-      cap.textContent = '캐릭터를 눌러 자세히 보기';
+      cap.textContent = t('ui.collect.txt20');
     };
     const lerp = (a, b, k) => a + (b - a) * k, cam = st.camera, tg = st.controls.target;
     const off = st.onFrame((dt, tt) => {
@@ -130,22 +130,22 @@ export default {
     const dayOut = el('b', { style: { minWidth: '40px', textAlign: 'center', fontSize: 'calc(16px * var(--fs))' } });
     const maxOut = el('b', { style: { minWidth: '40px', textAlign: 'center', fontSize: 'calc(16px * var(--fs))' } });
     const paint = () => {
-      maxOut.textContent = (state.collect.max || 5) + '명';
+      maxOut.textContent = (state.collect.max || 5) + t('ui.collect.txt21');
       const end = new Date(born.getTime() + state.collect.days * 864e5);
-      dayOut.textContent = state.collect.days + '일';
-      deadline.textContent = `${t('send.collect.left', { n: state.collect.days })} · ${end.getMonth() + 1}월 ${end.getDate()}일 ${pad(end.getHours())}시${pad(end.getMinutes())}분 마감`;
+      dayOut.textContent = state.collect.days + t('ui.collect.txt22');
+      deadline.textContent = t('ui.collect.txt23', { p0: t('send.collect.left', { n: state.collect.days }), p1: end.getMonth() + 1, p2: end.getDate(), p3: pad(end.getHours()), p4: pad(end.getMinutes()) });
       title.textContent = state.collect.to ? t('send.collect.previewTitle', { 이름: state.collect.to }) : t('send.collect.previewTitleEmpty');
     };
     const stepDays = d => { if (d > 0 && state.collect.days >= 7) sfx.play('full'); update(s => { s.collect.days = Math.max(1, Math.min(7, s.collect.days + d)); }); paint(); };
     const stepMax = d => { if (d > 0 && (state.collect.max || 5) >= 20) sfx.play('full'); update(s => { s.collect.max = Math.max(2, Math.min(20, (s.collect.max || 5) + d)); }); paint(); };   // 본인 포함 2~20명
     // i 버튼: 사각 버튼 없이 와인색(안내 글과 같은 색) 픽셀 i. 누르면 아래쪽에 짙은 알약 팝업(다른 화면의 안내 팝업과 같은 스타일)이 잠시 뜬다.
     const closeInfo = () => {};
-    const infoBtn = el('button', { 'aria-label': '안내', style: { width: '30px', height: '30px', padding: 0, border: 0, background: 'none', color: 'var(--muted)', display: 'grid', placeItems: 'center' }, onclick: () => { sfx.play('snapTick'); toast('회원가입 시 최대 40인까지 동시 모집 가능해요', 3200); } });
+    const infoBtn = el('button', { 'aria-label': t('ui.collect.aria01'), style: { width: '30px', height: '30px', padding: 0, border: 0, background: 'none', color: 'var(--muted)', display: 'grid', placeItems: 'center' }, onclick: () => { sfx.play('snapTick'); toast(t('ui.collect.toast01'), 3200); } });
     infoBtn.innerHTML = '<svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/></svg>';
     const to = el('input', { autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'data-lpignore': 'true', 'data-form-type': 'other', name: 'x-' + Math.random().toString(36).slice(2), class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
     // 확정하고 링크 복사를 누르면: 정해진 정보(받는 사람·마감·인원)만 보이고 나머지는 바꿀 수 없다
     const navRow = el('div', { class: 'row', style: { marginBottom: '8px' } }, el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => step(-1) }, '◀'), cap, el('button', { class: 'btn', 'aria-label': 'next', onclick: () => step(1) }, '▶'),
-        el('button', { class: 'btn', onclick: () => setFocus(-1) }, '전체'));
+        el('button', { class: 'btn', onclick: () => setFocus(-1) }, t('ui.collect.btn01')));
     const kv = el('div', { class: 'kv' }, el('span', {}, t('send.collect.to')), to, el('span', {}, t('send.collect.until')),
         el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepDays(-1) }, '▼'), dayOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepDays(1) }, '▲')),
         el('span', {}, t('send.collect.maxPeople')),
@@ -157,8 +157,8 @@ export default {
     } }, t('send.collect.confirm'));
     const lockCollect = () => {
       navRow.style.display = kv.style.display = 'none'; setFocus(-1);
-      maxLine.textContent = `본인 포함 ${state.collect.max || 5}명까지`; maxLine.style.display = '';
-      confirmBtn.textContent = '링크 다시 복사'; paint();
+      maxLine.textContent = t('ui.collect.txt24', { p0: state.collect.max || 5 }); maxLine.style.display = '';
+      confirmBtn.textContent = t('ui.collect.txt25'); paint();
     };
     L.addSheet([navRow, kv, deadline, maxLine, title, confirmBtn], { tapCollapse: e => !st.pick(e, slots.map(x => x.obj)) });   // 손잡이·빈 곳 탭으로 패널 내리기(캐릭터를 누르는 건 자세히 보기)
     paint();

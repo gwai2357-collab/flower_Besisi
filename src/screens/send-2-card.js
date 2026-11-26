@@ -12,7 +12,7 @@ import { giftSection } from './gift-section.js';
 import { state, update, PAPER_COLORS, paperColor, DEFAULT_LETTER } from '../state.js';
 
 export default {
-  id: 'send-2-card', flow: 'send', title: '카드와 선물',
+  id: 'send-2-card', flow: 'send', title: t('ui.card.title01'),
   mount(ctx){
     const st = ctx.stage, THREE = st.THREE, lt = state.letter;
     const L = layout(ctx, t('send.card.bubble'));
@@ -80,7 +80,7 @@ export default {
     pen.addEventListener('pointerup', () => { down = false; const url = pen.toDataURL(); update(s => { s.letter.drawing = url; }); img = new Image(); img.onload = refresh; img.src = url; });
     const chipsBox = el('div', { class: 'paper-chips' });
     over.append(ta, pen, chipsBox);
-    const clearBtn = el('button', { class: 'btn', hidden: true, style: { position: 'absolute', right: '4%', top: '3%', pointerEvents: 'auto', padding: '3px 8px' }, onclick: () => { hist.push({ text: lt.text, drawing: lt.drawing }); syncUndo(); cx.clearRect(0, 0, 512, 708); img = null; update(s => { s.letter.drawing = null; }); } }, '지우기');
+    const clearBtn = el('button', { class: 'btn', hidden: true, style: { position: 'absolute', right: '4%', top: '3%', pointerEvents: 'auto', padding: '3px 8px' }, onclick: () => { hist.push({ text: lt.text, drawing: lt.drawing }); syncUndo(); cx.clearRect(0, 0, 512, 708); img = null; update(s => { s.letter.drawing = null; }); } }, t('ui.card.txt01'));
     over.append(clearBtn);
     // ---- 되돌리기: 글쓰기는 한 번 쓴 것(몇 글자든)이 한 묶음, 그림은 한 획씩. 보이스메모는 포함하지 않음
     const hist = []; let textStart = null;
@@ -112,8 +112,8 @@ export default {
     const duck = down => dispatchEvent(new CustomEvent('bgmduck', { detail: { down } }));   // main.js 가 받아 배경음악 음량을 0.5초 동안 바꿈
     const MAXV = 15, NB = 36, fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
     const wave = el('canvas', { width: NB * 6, height: 28, class: 'vwave' }), vtime = el('span', { class: 'vtime' }, '0:00'), recDot = el('i', { class: 'recdot' });
-    const reBtn = el('button', { class: 'btn', onclick: () => { stopAll(); startRec(); } }, '↻ 다시 녹음');
-    const delBtn = el('button', { class: 'btn', onclick: () => { sfx.play('undo'); stopAll(); vstate = 'idle'; duck(false); vbars = []; vsec = 0; update(x => { x.letter.voice = false; x.letter.voiceLen = 0; x.letter.voiceBars = []; }); vtime.textContent = '0:00'; paintMic(); } }, '녹음 지우기');   // 녹음을 없애고 처음(마이크) 상태로
+    const reBtn = el('button', { class: 'btn', onclick: () => { stopAll(); startRec(); } }, t('ui.card.btn01'));
+    const delBtn = el('button', { class: 'btn', onclick: () => { sfx.play('undo'); stopAll(); vstate = 'idle'; duck(false); vbars = []; vsec = 0; update(x => { x.letter.voice = false; x.letter.voiceLen = 0; x.letter.voiceBars = []; }); vtime.textContent = '0:00'; paintMic(); } }, t('ui.card.txt02'));   // 녹음을 없애고 처음(마이크) 상태로
     const voiceBar = el('div', { class: 'voicebar', hidden: vstate === 'idle' }, recDot, wave, vtime, reBtn, delBtn);
     const micBtn = el('button', { class: 'btn', 'aria-label': t('send.card.tools.mic'), onclick: () => { sfx.play('tab'); if (vstate === 'idle') startRec(); else if (vstate === 'rec') stopRec(); else if (vstate === 'ready') startPlay(); else stopPlay(); } });
     const paintMic = () => {   // 마이크 / 정지 사각형 / 재생 삼각형(네모 픽셀 느낌의 CSS 모양)
@@ -156,7 +156,7 @@ export default {
       syncUndo();
     }
     // 체크: 글쓰기·그림 그리기에서 빠져나와 3D 편지지(디더링)로 돌아간다
-    const doneBtn = el('button', { class: 'btn primary', hidden: true, 'aria-label': '완료', onclick: () => mode(null) }); doneBtn.append(pixIcon('check'));
+    const doneBtn = el('button', { class: 'btn primary', hidden: true, 'aria-label': t('ui.card.aria01'), onclick: () => mode(null) }); doneBtn.append(pixIcon('check'));
     const tBtn = tool(pixIcon('t'), t('send.card.tools.text'), () => mode(ta.hidden ? 'text' : null)), penBtn = tool(pixIcon('pen'), t('send.card.tools.pen'), () => mode(pen.hidden ? 'pen' : null));   // 한 번 더 누르면 빠져나옴
     const tools = el('div', { class: 'row wrap' },
       micBtn,
@@ -169,13 +169,13 @@ export default {
     const giftBox = el('div', { hidden: true, style: { marginTop: '10px', animation: 'fade .35s' } }, giftSection(() => ctx.go('send-3-character'), { onKind: showGift, noConfirm: true }));
     const scrollToGiftCode = () => { const top = giftBox.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - 26; sheet.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); };   // 26px: 맨 위에 붙은 손잡이 줄
     const sel = on => { yes.classList.toggle('primary', on === true); no.classList.toggle('primary', on === false); };   // 평소엔 둘 다 흰색, 고른 쪽은 검정
-    const yes = el('button', { class: 'btn', 'aria-label': '있어요', onclick: () => { update(s => { s.gift.has = true; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); dockConfirm(); giftBox.hidden = false; sel(true); requestAnimationFrame(() => requestAnimationFrame(scrollToGiftCode)); /* 하단바를 크게 열지 않고, 선물코드 칸이 하단바 맨 위에 걸리도록 자동 스크롤 */ } }, pixIcon('check', 18));
-    const no = el('button', { class: 'btn', 'aria-label': '없어요', onclick: () => { update(s => { s.gift.has = false; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); undockConfirm(); giftBox.hidden = true; sel(false); hideGift(); } }, pixIcon('x', 18));
+    const yes = el('button', { class: 'btn', 'aria-label': t('ui.card.aria02'), onclick: () => { update(s => { s.gift.has = true; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); dockConfirm(); giftBox.hidden = false; sel(true); requestAnimationFrame(() => requestAnimationFrame(scrollToGiftCode)); /* 하단바를 크게 열지 않고, 선물코드 칸이 하단바 맨 위에 걸리도록 자동 스크롤 */ } }, pixIcon('check', 18));
+    const no = el('button', { class: 'btn', 'aria-label': t('ui.card.aria03'), onclick: () => { update(s => { s.gift.has = false; s.gift.answered = true; }); confirmBtn.classList.remove('pending'); undockConfirm(); giftBox.hidden = true; sel(false); hideGift(); } }, pixIcon('x', 18));
     sel(state.gift.has ? true : null);
     // 동그라미 i: 눌러서 선물코드·링크 안내(타원 알림)
-    const giftInfo = el('button', { class: 'infoicon', 'aria-label': '안내', onclick: () => { sfx.play('snapTick'); toast('카카오톡 선물코드, 링크 등을 함께 전달할 수 있어요', 3400); } }); giftInfo.innerHTML = INFO_SVG;
+    const giftInfo = el('button', { class: 'infoicon', 'aria-label': t('ui.card.aria04'), onclick: () => { sfx.play('snapTick'); toast(t('ui.card.toast01'), 3400); } }); giftInfo.innerHTML = INFO_SVG;
     const askRow = el('div', { class: 'row', style: { justifyContent: 'space-between', margin: '10px 0 0' } }, el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px' } }, bang, t('send.card.giftAsk'), giftInfo), el('div', { class: 'row' }, yes, no));
-    const toRow = el('div', { class: 'row', style: { marginTop: '8px' } }, el('b', {}, t('send.card.to')), to), relAsk = el('div', { class: 'relask' }, '나에게 이 사람은....');
+    const toRow = el('div', { class: 'row', style: { marginTop: '8px' } }, el('b', {}, t('send.card.to')), to), relAsk = el('div', { class: 'relask' }, t('ui.card.txt03'));
     // 선물 유무에 답하면 확정 버튼은 맨 아래 큰 버튼으로 옮겨 온다
     const bottomWrap = el('div', { style: { marginTop: '12px' } });
     const undockConfirm = () => { confirmBtn.classList.remove('big'); confirmBtn.style.width = ''; tools.append(confirmBtn); };   // 없어요(X): 기존 자리(위 줄)의 확정 버튼이 눌리게 바뀜
@@ -188,7 +188,7 @@ export default {
       giftBox, bottomWrap], { tapCollapse: false, scrollCompact: false });   // 스크롤로 하단바가 커지지 않음(위 화면의 선물이 가려져서)   // 종이를 누르면 글쓰기가 열리므로 3D 탭으로는 패널을 내리지 않음(손잡이 누르기·드래그로만)
     drawDots(); paintPaper();
     if (state.gift.has) dockConfirm();   // 있어요(✓)면 맨 아래 큰 확정 버튼, 없어요(X)면 위 줄 그대로
-    if (state.letterConfirmed) confirmBtn.textContent = '캐릭터 꾸미러 가기';   // 확정 뒤 다시 들어오면 이 이름으로
+    if (state.letterConfirmed) confirmBtn.textContent = t('ui.card.txt04');   // 확정 뒤 다시 들어오면 이 이름으로
     // 확정한 뒤 다시 들어왔다면: 선택 옵션은 모두 숨기고 보이스메모 재생/멈춤(녹음이 있을 때)만 남긴다
     if (state.letterConfirmed){
       for (const n of [tBtn, penBtn, doneBtn, count, undoBtn, toRow, relAsk, rel, askRow, giftBox, chipsBox, reBtn, delBtn]) n.style.display = 'none';

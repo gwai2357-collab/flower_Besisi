@@ -1,4 +1,5 @@
 // 받기 화면들이 같이 쓰는 것: 받은 선물 데이터, 받기 진행 상태, 유리돔.
+import { t } from '../strings.js';
 import { decodeGift, state, paperColor, toHex } from '../state.js';
 import { DEMO_BOUQUET, DEFAULT_LOOK } from '../scene3d/previews.js';
 import { snappable } from '../scene3d/bouquet-v0.js';
@@ -14,13 +15,13 @@ export function getData(ctx){
   if (!rx.d){
     const items = state.items.length ? state.items : DEMO_BOUQUET;
     rx.d = { items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, paper: state.letter.paper },
-      gift: state.gift.has ? { ...state.gift } : { kind: 'cake', ask: '이 상자 안에 뭐가 들었을까요?', code: 'GF4K-82QT-7735-NX09' },
-      from: { nick: state.character.nickname || '하나', look: state.character.look || DEFAULT_LOOK() } };
+      gift: state.gift.has ? { ...state.gift } : { kind: 'cake', ask: t('ui.receiveKit.txt01'), code: 'GF4K-82QT-7735-NX09' },
+      from: { nick: state.character.nickname || t('ui.receiveKit.txt02'), look: state.character.look || DEFAULT_LOOK() } };
   }
   rx.d.from = rx.d.from || {}; rx.d.from.look = rx.d.from.look || DEFAULT_LOOK();
   return rx.d;
 }
-export const senderName = d => d.from?.nick || '누군가';
+export const senderName = d => d.from?.nick || t('ui.receiveKit.txt03');
 
 // 받침대 + 유리돔 (스케치: 꽃다발이 돔 안에). frost: 0~1 김 서림(남은 날이 줄수록 늘어남)
 export function makeDome(frost = 0, R = 0.5, H = 0.62){   // R·H: 돔 반지름·벽 높이(꽃다발 크기에 맞춰 부르는 쪽에서 정함)

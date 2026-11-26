@@ -1,4 +1,5 @@
 // 크레딧 카드 팝업: 위에서 작게 내려오며 커지다가 가운데서 펼쳐지는 3D 편지 카드(편지 화면과 같은 카드). 화면 위에 따로 얹은 투명 캔버스에 PS1 효과(낮은 해상도 + 디더링 + 꼭짓점 흔들림)로 그린다.
+import { t } from '../strings.js';
 import * as THREE from 'three';
 import { makeLetter, CW, CH } from './letter.js';
 import { LOGO_SVG } from '../logo.js';
@@ -14,7 +15,7 @@ function creditsImage(logoImg, done, pressed = false){
   x.fillStyle = '#2a1e18'; x.textAlign = 'center'; x.textBaseline = 'top';
   if (logoImg) x.drawImage(logoImg, 216, 26, 80, 80);
   x.font = `32px ${FONT}`;
-  x.fillText('제작:', 256, 120);
+  x.fillText(t('ui.credits.txt01'), 256, 120);
   // @계정 은 누르는 입체 버튼: 아래 두꺼운 그림자(눌리는 두께) + 위쪽 밝은 테두리 + 아래쪽 어두운 면 + 모서리 계단
   const { x0, y0, x1 } = LINK, yb = LINK.y1 - 8;   // yb: 버튼 윗면의 아래 끝
   const step = (c, a, b, w, h, k) => { x.fillStyle = c; x.fillRect(a + k, b, w - 2 * k, h); x.fillRect(a, b + k, w, h - 2 * k); };
@@ -27,10 +28,10 @@ function creditsImage(logoImg, done, pressed = false){
   // 인스타그램을 떠올리게 하는 사각형 + 원 + 점(9×9 칸 픽셀 그림)
   ['.1111111.', '11.....11', '1..111.11', '1.1...1.1', '1.1...1.1', '1.1...1.1', '1..111..1', '11.....11', '.1111111.'].forEach((row, j) => [...row].forEach((v, i) => { if (v === '1') x.fillRect(x0 + 18 + i * 4, y0 + 6 + j * 4, 4, 4); }));
   x.restore(); x.fillStyle = '#2a1e18';
-  ['클로드', '폰트: 도스 샘물', '음원: '].forEach((l, i) => x.fillText(l, 256, 232 + i * 36));
-  x.font = `24px ${FONT}`; x.fillStyle = 'rgba(42,30,24,.7)'; x.fillText('제작자의 한 마디', 256, 392);
+  [t('ui.credits.txt02'), t('ui.credits.txt03'), t('ui.credits.txt04')].forEach((l, i) => x.fillText(l, 256, 232 + i * 36));
+  x.font = `24px ${FONT}`; x.fillStyle = 'rgba(42,30,24,.7)'; x.fillText(t('ui.credits.txt05'), 256, 392);
   x.fillStyle = '#2a1e18';
-  ['이 이야기가 결국에는 꽃집에 가서', '소중한 사람을 위한 꽃다발을 사는', '것으로 이어지면 좋겠습니다.'].forEach((l, i) => x.fillText(l, 256, 440 + i * 40));
+  [t('ui.credits.txt06'), t('ui.credits.txt07'), t('ui.credits.txt08')].forEach((l, i) => x.fillText(l, 256, 440 + i * 40));
   c.complete = true; done(c);   // letterCanvas 는 .complete 인 그림을 그대로 그림 (바로 그려서 눌림이 즉시 보임)
 }
 

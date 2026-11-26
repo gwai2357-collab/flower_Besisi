@@ -12,7 +12,7 @@ import { getData, makeDome, rx, decoFor, cardPaper } from './receive-kit.js';
 const frostFor = left => left >= 7 ? 0 : [1, 0.85, 0.7, 0.5, 0.32, 0.18, 0.08][Math.max(0, Math.min(6, left))] ?? 0.08;
 
 export default {
-  id: 'receive-2-dome', flow: 'receive', title: '유리돔',
+  id: 'receive-2-dome', flow: 'receive', title: t('ui.dome.title01'),
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, left = rx.daysLeft;
     sfx.play('domeClose');   // 돔이 덮이는 소리
