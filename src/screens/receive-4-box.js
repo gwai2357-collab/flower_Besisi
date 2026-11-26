@@ -7,6 +7,7 @@ import { el, toast } from '../ui.js';
 import { t, getLang } from '../strings.js';
 import { layout, chip, pixIcon } from './_kit.js';
 import { bouquetObj, charObj, DEFAULT_LOOK, DEMO_SINGLE } from '../scene3d/previews.js';
+import { LOGO_SVG } from '../logo.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { createButterflies } from '../scene3d/butterflies.js';
 import { CATALOG, byId } from '../data/flowers.js';
@@ -51,7 +52,8 @@ export default {
 @keyframes bxsway{from{transform:rotate(calc(var(--r) - .9deg)) translateY(-1px)}to{transform:rotate(calc(var(--r) + .9deg)) translateY(2px)}}
 .bx-wall .tile{animation:bxsway var(--d) ease-in-out infinite alternate}
 .bx-wall .tile.wait{background:#f6f6f2;opacity:.55}
-.bx-view{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:center;perspective:1000px;box-sizing:border-box;overflow:hidden;background:rgba(0,0,0,.45)}
+.bx-view{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:center;perspective:1000px;box-sizing:border-box;overflow:hidden}
+.bx-dim{position:fixed;z-index:2;background:rgba(0,0,0,.45);pointer-events:none}
 .bx-spin{position:relative;transform-style:preserve-3d;pointer-events:none}
 .bx-face{position:absolute;inset:0;backface-visibility:hidden}
 .bx-face canvas{position:relative;width:100%;height:100%;display:block;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -103,6 +105,7 @@ export default {
     };
     // 사진 크게 보기: 위쪽 화면 전체(로고·버튼 빼고)를 벽 사진을 픽셀화해 어둡게 깔고, 그 위에서 사진이 앞면부터 빙글 돈다. 화질은 내보내기와 같은 큰 사진을 따로 만들어 바꿔 끼운다
     let tAy = 0, tAx = 0, cAy = 0, cAx = 0;
+    let logoEl = null, dimEl = null, topPrev = '';
     let vi = null, spin = 0, viewEl = null, viewCv = null, viewK = -1, viewImgs = null, raf = 0, last = 0;
     const hqDone = new Map(), hqC = new Map(), hqWaits = new Map(); let hqFrame = null, hqChain = Promise.resolve(), hqReady = false, hqId = 0;
     const hqMsg = e => { const m = e.data; if (!m) return; if (m.type === 'snapReady') hqReady = true; else if (m.type === 'snapExReady' && hqWaits.has('ex' + m.token)){ hqWaits.get('ex' + m.token)(m); hqWaits.delete('ex' + m.token); } else if (m.type === 'snapFrames' && hqWaits.has(m.id)){ hqWaits.get(m.id)(m); hqWaits.delete(m.id); } };
@@ -120,7 +123,7 @@ export default {
       }).catch(() => null);
       hqC.set(i, p); p.then(r => { if (r) hqDone.set(i, r); else hqC.delete(i); }); return p;
     };
-    const closeView = () => { cancelAnimationFrame(raf); raf = 0; if (viewEl) viewEl.remove(); viewEl = viewCv = null; };
+    const closeView = () => { cancelAnimationFrame(raf); raf = 0; if (viewEl) viewEl.remove(); if (logoEl) logoEl.remove(); if (dimEl) dimEl.remove(); const tb = document.querySelector('.topbar'); if (tb && dimEl) tb.style.zIndex = topPrev; viewEl = viewCv = logoEl = dimEl = null; };
     const openView = i => { vi = i; spin = 0; draw(); };
     const goView = k => { vi = (vi + k + items.length) % items.length; spin = 0; draw(); };   // 넘기면 사진이 앞면에서 다시 시작
     const nearest = () => { const c = wall.scrollLeft + wall.clientWidth / 2; let b = 0, bd = 1e9; items.forEach((_, i) => { const p = lay.tiles[i], dd = Math.abs(p.x + p.w / 2 - c); if (dd < bd){ bd = dd; b = i; } }); return b; };
@@ -132,7 +135,7 @@ export default {
       let ph = (availH - padTop) * 0.84, pw = ph * it.w / it.h; if (pw > r.width * 0.78){ pw = r.width * 0.78; ph = pw * it.h / it.w; }
       const cv = el('canvas', { width: viewImgs[0].width, height: viewImgs[0].height }); cv.getContext('2d').drawImage(viewImgs[viewImgs.length - 1], 0, 0); viewCv = cv; viewK = viewImgs.length - 1;
       const sp = el('div', { class: 'bx-spin', style: { width: pw + 'px', height: ph + 'px' } }, el('div', { class: 'bx-face' }, cv));
-      viewEl = el('div', { class: 'bx-view', style: { height: availH + 'px', paddingTop: padTop + 'px' } }, sp);
+      viewEl = el('div', { class: 'bx-view', style: { position: 'fixed', left: r.left + 'px', width: r.width + 'px', top: '0', height: (r.top + availH) + 'px', paddingTop: (r.top + padTop) + 'px' } }, sp);   // 맨 위(로고·버튼 줄)까지 덮는다
       // 터치·마우스·스크롤에 따라 사진이 살짝 기울어진다(나중에 라이브 모드 연결 자리). 짧게 움직임 없이 누른 경우에만 하단바를 내려 전체화면으로
       let dn = null;
       viewEl.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY, t: performance.now(), mv: 0 }; });
@@ -141,9 +144,11 @@ export default {
       viewEl.addEventListener('pointerup', () => { if (dn && dn.mv < 10 && performance.now() - dn.t < 300) toggleSheet(); dn = null; rel(); });
       viewEl.addEventListener('wheel', e => { tAx = Math.max(-0.35, Math.min(0.35, tAx - e.deltaY * 0.002)); clearTimeout(viewEl._wt); viewEl._wt = setTimeout(rel, 250); }, { passive: true });
       viewEl.style.touchAction = 'none';
-      const lg = document.querySelector('.logo')?.getBoundingClientRect();   // 로고 자리는 효과에서 비운다
-      if (lg && lg.width) viewEl.style.clipPath = `path(evenodd,'M0 0H${r.width}V${availH}H0Z M${lg.left - r.left} ${lg.top - r.top}h${lg.width}v${lg.height}h${-lg.width}Z')`;
-      ctx.root.append(viewEl);
+      const lg = document.querySelector('.logo')?.getBoundingClientRect();   // 로고는 3D 무대가 그려 사각형 밑에 깔리므로, 같은 자리에 같은 모양을 위에 한 번 더 얹는다(버튼은 원래 위에 있음)
+      if (lg && lg.width){ const u = `url("data:image/svg+xml;utf8,${encodeURIComponent(LOGO_SVG)}")`; logoEl = el('div', { style: { position: 'fixed', left: lg.left + 'px', top: lg.top + 'px', width: lg.width + 'px', height: lg.height + 'px', zIndex: '60', pointerEvents: 'none', background: WBG[wallBg] === '#ffffff' ? '#cfcfcf' : '#ffffff', webkitMaskImage: u, maskImage: u, webkitMaskSize: '100% 100%', maskSize: '100% 100%', webkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat' } }); document.body.append(logoEl); }
+      dimEl = el('div', { class: 'bx-dim', style: { left: r.left + 'px', width: r.width + 'px', top: '0', height: (r.top + availH) + 'px' } });   // 로고·버튼 줄까지 덮는 어두운 사각형(로고·버튼은 그 위에)
+      const host = ctx.root.parentElement || document.body, tb = document.querySelector('.topbar'); if (tb){ topPrev = tb.style.zIndex; tb.style.zIndex = '4'; }
+      host.append(dimEl, viewEl);
       last = performance.now(); const loop = now => { if (!viewEl) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; cAy += (tAy - cAy) * Math.min(1, dt * 8); cAx += (tAx - cAx) * Math.min(1, dt * 8); sp.style.transform = `rotateY(${cAy + Math.sin(now / 1000 * 0.8) * 0.03}rad) rotateX(${cAx + Math.sin(now / 1000 * 0.6 + 1) * 0.02}rad)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
       if (!hqDone.has(idx)) hqGet(idx).then(res => { if (res && vi === idx && alive && viewEl && viewImgs !== res.imgs){ buildView(); } });
     };
