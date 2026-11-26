@@ -5,7 +5,7 @@
 // 비행 모델(위치·속도를 시간에 따라 쌓아 가는 방식):
 //  ① 방황(wander): 꽃다발 둘레 타원 안에서 1.5~3.5초마다 새 목표점을 고르고 부드럽게 끌려간다(용수철 + 공기저항).
 //  ② 팔랑임(flutter): 0.4~1.2초마다 위쪽으로 치우친 작은 충격이 더해져 나비 특유의 불규칙한 오르내림이 생긴다.
-//  ③ 날갯짓: 짧은 구간(0.7~1.5초)에만 치고 그 사이엔 날개를 V자로 편 채 미끄러진다. 한 번 칠 때마다 몸이 위로 솟았다가 다음 칠 때까지 가라앉는다.
+//  ③ 날갯짓: 빈도는 고정(약 4~6Hz). 날갯짓 구간(0.7~1.5초) 사이의 쉬는 때(0.8~1.9초)엔 날개를 V자로 편 채 미끄러지되, 그 중간중간 한두 번씩 날개를 친다. 한 번 칠 때마다 몸이 위로 솟았다가 가라앉는다.
 //  ④ 방향과 보는 각도: 코(머리)는 날아가는 쪽을 향하고 화면 위에서 비스듬히 기울어 있다. 몸통 축을 천천히 돌려, 날개가 활짝 보이는 정면과 날개가 좁아 보이는 측면을 오간다.
 //  ⑤ 반경 밖으로 나가면 되돌려 끌고, 앞뒤(깊이)로도 천천히 오간다.
 import * as THREE from 'three';
@@ -39,7 +39,7 @@ export function createButterflies(st, centerFn, { count = 2, radius = 0.45, life
   const list = [], c0 = new THREE.Vector3(), R = a => Math.random() * a, L = size * 0.55;
   for (let i = 0; i < count; i++){
     const { root, pivots } = makeButterfly(i + Math.floor(R(5))); root.scale.setScalar(L); st.scene.add(root);
-    list.push({ root, pivots, delay: i * 0.5, r: radius * (0.75 + R(0.5)), ph: R(6.28), flap: 4.2 + R(2), tilt: (Math.random() < 0.5 ? -1 : 1) * (0.35 + R(0.3)), vs: 0.5 + R(0.5), pos: null, vel: new THREE.Vector3(), tgt: new THREE.Vector3(), tgtT: 0, kick: 0, glide: 0.7 + R(0.8), glideT: 0.5 + R(0.8), wing: 0, head: new THREE.Vector3(1, 0.3, 0).normalize() });
+    list.push({ root, pivots, delay: i * 0.5, r: radius * (0.75 + R(0.5)), ph: R(6.28), flap: 4.2 + R(2), tilt: (Math.random() < 0.5 ? -1 : 1) * (0.35 + R(0.3)), vs: 0.5 + R(0.5), pos: null, vel: new THREE.Vector3(), tgt: new THREE.Vector3(), tgtT: 0, kick: 0, glide: 0.7 + R(0.8), glideT: 0.5 + R(0.8), mini: 0, miniT: 0.4, wing: 0, head: new THREE.Vector3(1, 0.3, 0).normalize() });
   }
   let t0 = null, last = null;
   const toCam = new THREE.Vector3(), h = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), X0 = new THREE.Vector3(), M = new THREE.Matrix4(), off = new THREE.Vector3(), to = new THREE.Vector3();
@@ -65,10 +65,15 @@ export function createButterflies(st, centerFn, { count = 2, radius = 0.45, life
         off.copy(o.pos).sub(c); off.z -= zOff; if (off.length() > o.r * 1.5) o.vel.addScaledVector(off.normalize(), -0.4 * dt);
         o.pos.addScaledVector(o.vel, dt);
         // ③ 날갯짓(드문 구간에만) + 한 번 칠 때마다 위로 솟음
-        const sp = o.vel.length(); o.glideT -= dt;
-        if (o.glideT <= -o.glide){ o.glideT = 0.8 + R(1.1); o.glide = 0.7 + R(0.8); }   // glideT > 0 인 동안이 미끄러지는 때
-        const gliding = o.glideT > 0, hz = o.flap + Math.min(1.5, sp * 8), prevBeat = Math.floor(o.wing); o.wing += dt * hz * (gliding ? 0.12 : 1);
-        if (!gliding && Math.floor(o.wing) !== prevBeat) o.vel.y += 0.16;
+        o.glideT -= dt;
+        if (o.glideT <= -o.glide){ o.glideT = 0.8 + R(1.1); o.glide = 0.7 + R(0.8); o.miniT = 0.3 + R(0.5); }   // glideT > 0 인 동안이 쉬는 때(미끄러짐), 그 뒤 0.7~1.5초가 날갯짓 구간
+        // 쉬는 동안 중간중간 날갯짓을 한두 번씩 끼워 넣는다(한 번은 날개 한 바퀴를 온전히 침)
+        const resting = o.glideT > 0;
+        if (resting){ o.miniT -= dt; if (o.miniT <= 0 && !(o.mini > 0)){ o.mini = Math.random() < 0.5 ? 1 : 2; o.miniT = 0.5 + R(0.9); o.wing = Math.floor(o.wing) + 1; } }   // 새 한 바퀴를 처음 위상에서 시작
+        const flapping = !resting || o.mini > 0, hz = o.flap, prevBeat = Math.floor(o.wing);   // 날갯짓 빈도는 고정(속도에 따라 변하지 않음)
+        o.wing += dt * hz * (flapping ? 1 : 0.12);
+        if (flapping && Math.floor(o.wing) !== prevBeat){ o.vel.y += 0.16; if (o.mini > 0) o.mini--; }   // 한 바퀴를 칠 때마다 위로 솟음
+        const gliding = !flapping;
         const ang = gliding ? 0.45 : 0.4 + 0.85 * Math.sin(o.wing * Math.PI * 2);   // 날개가 올라간 각도(rad): 미끄러질 땐 살짝 V자, 칠 땐 크게 위아래
         const lift = gliding ? 0 : Math.sin(o.wing * Math.PI * 2) * 0.02 * (size / 0.055);
         // ④ 방향·자세: 화면 평면에서의 진행 방향(코) + 비스듬한 기울기, 몸통 축 회전(정면↔측면)
