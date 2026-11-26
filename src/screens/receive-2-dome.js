@@ -28,7 +28,7 @@ export default {
     const t0 = performance.now(); dome.position.y = -0.4;
     // 유리돔에도 십자 반짝이: 유리 앞쪽 곡면 위 아무 데나
     const dv = new THREE.Vector3();
-    const spark = createSparkles(st, out => { const an = (Math.random() - 0.5) * 2.0, h = Math.random(); dv.set(Math.sin(an) * R * 0.97, dome.userData.base + 0.05 + h * (dome.userData.height - 0.1), Math.cos(an) * R * 0.97); dome.localToWorld(dv); out.copy(dv); }, { size: [0.03, 0.08] });
+    const spark = createSparkles(st, out => { const an = (Math.random() - 0.5) * 2.0, h = Math.random(); dv.set(Math.sin(an) * R * 0.97, dome.userData.base + 0.05 + h * (dome.userData.height - 0.1), Math.cos(an) * R * 0.97); dome.localToWorld(dv); out.copy(dv); }, { count: 5, size: [0.03, 0.09] });
     const bfly = createButterflies(st, out => out.set(0, dome.userData.base + dome.userData.height * 0.45, 0), { count: 2, radius: R * 0.55, zOff: 0.05 });   // 돔 안에서도 나비가 날아다닌다
     const offSp = st.onFrame((dt, tm) => { spark.step(tm, true); bfly.step(tm, true); });
     const off = st.onFrame(() => { const k = Math.min(1, (performance.now() - t0) / 1400); dome.position.y = -0.4 * (1 - k * k * (3 - 2 * k)); });

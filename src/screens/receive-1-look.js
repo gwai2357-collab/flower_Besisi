@@ -47,8 +47,9 @@ export default {
     // 꽃다발을 바라보는 내내(바라보기 → 유리돔, 보관함에서 다시 받기도 같은 화면을 지남) 사각 몸통의 픽셀 나비가 둘레를 날아다닌다
     const bfly = createButterflies(st, out => out.set(0.1, 0.5, 0), { count: 2, radius: 0.3 });
     const noteObj = bq.userData.noteMesh, np = new THREE.Vector3();
-    const cardSpark = createSparkles(st, out => { noteObj.getWorldPosition(np); const a = Math.random() * Math.PI * 2, r = 0.07 + Math.random() * 0.1; out.set(np.x + Math.cos(a) * r, np.y + 0.02 + Math.sin(a) * r * 0.8, np.z + 0.12); });
-    const giftSpark = hasGift ? createSparkles(st, out => { const a = Math.random() * Math.PI * 2, r = (0.12 + Math.random() * 0.12); out.set(gift.position.x + Math.cos(a) * r, gift.position.y + 0.02 + Math.random() * 0.25 * K * 2, gift.position.z + Math.sin(a) * r * 0.5 + 0.1); }) : null;
+    const bqSpark = createSparkles(st, out => { out.set(0.1 + (Math.random() - 0.5) * 0.9, 0.3 + Math.random() * 0.9, 0.3); }, { count: 4, size: [0.03, 0.09] });   // 꽃다발 둘레에도 반짝이
+    const cardSpark = createSparkles(st, out => { noteObj.getWorldPosition(np); const a = Math.random() * Math.PI * 2, r = 0.07 + Math.random() * 0.1; out.set(np.x + Math.cos(a) * r, np.y + 0.02 + Math.sin(a) * r * 0.8, np.z + 0.12); }, { count: 4, size: [0.02, 0.07] });
+    const giftSpark = hasGift ? createSparkles(st, out => { const a = Math.random() * Math.PI * 2, r = (0.12 + Math.random() * 0.12); out.set(gift.position.x + Math.cos(a) * r, gift.position.y + 0.02 + Math.random() * 0.25 * K * 2, gift.position.z + Math.sin(a) * r * 0.5 + 0.1); }, { count: 4, size: [0.03, 0.08] }) : null;
 
     // ---------- 카메라 이동(소포로 다가가기 / 돌아오기) ----------
     let camJob = null;
@@ -149,7 +150,7 @@ export default {
       if (phase === 'closed'){ phase = 'peel'; pt0 = performance.now(); L.say(''); rx.giftOpened = true; sfx.play('tear'); backBtn.style.display = 'none'; }
     });
     const off2 = st.onFrame((dt, tm) => {
-      bfly.step(tm, !cardOn);
+      bfly.step(tm, !cardOn); bqSpark.step(tm, !cardOn);
       if (noteObj) cardSpark.step(tm, !cardOn);
       if (giftSpark) giftSpark.step(tm, phase === 'done' || phase === 'pop');
       const e = (performance.now() - pt0) / 1000;
@@ -158,6 +159,6 @@ export default {
       else if (phase === 'done' && gift) gift.rotation.y += 0.01;
     });
     showKeepIfReady();
-    return () => { bfly.dispose(); cardSpark.dispose(); if (giftSpark) giftSpark.dispose(); st.setGroundShadow(false); if (cardOn && cardClose) cardClose(); off(); off2(); offCam(); backBtn.remove(); L.dispose(); st.controls.enabled = true; };
+    return () => { bqSpark.dispose(); bfly.dispose(); cardSpark.dispose(); if (giftSpark) giftSpark.dispose(); st.setGroundShadow(false); if (cardOn && cardClose) cardClose(); off(); off2(); offCam(); backBtn.remove(); L.dispose(); st.controls.enabled = true; };
   },
 };

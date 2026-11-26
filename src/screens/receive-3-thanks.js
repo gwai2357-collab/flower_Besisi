@@ -69,7 +69,7 @@ export default {
     // ---- 스냅 사진도 함께 돈다: 꽃다발 두 번에 한 번쯤, 예시 사진(snap-examples/ → public/snap/examples/)이 라이브 포토처럼 움직이며 떠오르고 십자 반짝이가 뜬다
     let sheenI = null, smalls = [], wrapRect = null, shownNow = false, cellRects = [], sheen = null, snapStyle = 'strip', token = 0, photoShown = false, readyTimer = 0, snapList = null, snapFrame = null, snapWrap = null, snapBox = null, spin = 0, snapReady = false, snapW = 236, snapH = 720, photoOn = false, photoK = 0, turn = 0, fitK = 0.5;
     fetch('/public/snap/examples/index.json').then(r => r.json()).then(l => { snapList = l; }).catch(() => {});
-    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.6, 0.35 + Math.random() * 0.9, 0.3); }, { count: 3, size: [0.03, 0.08] });
+    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.6, 0.35 + Math.random() * 0.9, 0.3); }, { count: 6, size: [0.03, 0.09] });
     // 사진은 꽃다발이 보이는 동안 미리 만들어 두고(캐릭터 8명을 만드는 건 무거워서), 차례가 되면 바로 움직이기 시작한다
     let prep = null, nextPhoto = false;   // prep: 만들어 두는 중인 다음 사진 { token, ready }
     const prepareNext = () => {

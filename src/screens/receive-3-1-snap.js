@@ -47,7 +47,7 @@ export default {
     const BG6 = [[t('ui.snap.txt02'), '#bce1da'], [t('ui.snap.txt03'), '#ffffff'], [t('ui.snap.txt04'), '#1d1c20'], [t('ui.snap.txt05'), '#f1d0d9'], [t('ui.snap.txt06'), '#bcd3ec'], [t('ui.snap.txt07'), '#f6ecc0']];
     const setBg = i => { bgI = i; document.documentElement.style.setProperty('--bg', BG6[i][1]); st.refreshBackground(); st.setLogoColor(BG6[i][1] === '#ffffff' ? '#cfcfcf' : '#ffffff'); };   // 흰 배경에선 로고를 연한 회색으로   // exportOn: 내보내기 탭이 열려 있음 / withBq: 꽃다발·선물 함께 보이기 / bqK: 등장 정도(0~1)
     // 반짝이: 십자 도트
-    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.6, 0.5); }, { count: 3, size: [0.05, 0.13] });
+    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.6, 0.5); }, { count: 6, size: [0.05, 0.14] });
     let shiftX = 0, sizeK = 1;   // 내보내기에서 꽃다발이 나오면 사진은 왼쪽으로 비켜 조금 작아진다
     const offBq = st.onFrame((dt, tm) => {
       sparkle.step(tm, true);

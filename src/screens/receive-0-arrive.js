@@ -15,7 +15,7 @@ export default {
     st.show(ch, { target: [0, 0.74, 0], camera: [0, 0.78, 2.0], sway: false, minDistance: 1.0 });   // 캐릭터·꽃을 더 크게, 화면 가운데보다 조금 아래로
     st.ditherIn(); sfx.play('reveal');
     // 받으라고 꽃다발 둘레에서 십자 반짝이가 톡톡 뜬다
-    const spark = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.7, 0.45 + Math.random() * 0.7, 0.5); }, { count: 2, size: [0.04, 0.1] });
+    const spark = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.7, 0.45 + Math.random() * 0.7, 0.5); }, { count: 5, size: [0.04, 0.11] });
     const offSp = st.onFrame((dt, tm) => spark.step(tm, true));
     const off = st.onTap(e => { if (st.pick(e, [ch])){ sfx.play('receive'); ctx.go('receive-1-look'); } });
     return () => { off(); offSp(); spark.dispose(); L.dispose(); };
