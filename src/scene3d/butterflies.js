@@ -41,10 +41,11 @@ export function createButterflies(st, centerFn, { count = 2, radius = 0.45, life
     const { root, pivots } = makeButterfly(i + Math.floor(R(5))); root.scale.setScalar(L); st.scene.add(root);
     list.push({ root, pivots, delay: i * 0.5, r: radius * (0.75 + R(0.5)), ph: R(6.28), flap: 4.2 + R(2), tilt: (Math.random() < 0.5 ? -1 : 1) * (0.35 + R(0.3)), vs: 0.5 + R(0.5), pos: null, vel: new THREE.Vector3(), tgt: new THREE.Vector3(), tgtT: 0, kick: 0, glide: 0.7 + R(0.8), glideT: 0.5 + R(0.8), mini: 0, miniT: 0.4, wing: 0, head: new THREE.Vector3(1, 0.3, 0).normalize() });
   }
-  let t0 = null, last = null;
+  let t0 = null, last = null, scaleK = 1;   // scaleK: 보는 크기에 맞춰 나비·활동 반경을 함께 키움
   const toCam = new THREE.Vector3(), h = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), X0 = new THREE.Vector3(), M = new THREE.Matrix4(), off = new THREE.Vector3(), to = new THREE.Vector3();
   return {
     restart(tm){ t0 = tm; },
+    setScale(k){ scaleK = k; },
     step(tm, on = true){
       if (t0 == null) t0 = tm;
       const dt = Math.min(0.05, last == null ? 0.016 : tm - last); last = tm;
@@ -56,7 +57,7 @@ export function createButterflies(st, centerFn, { count = 2, radius = 0.45, life
         if (!o.pos){ o.pos = new THREE.Vector3(c.x + (R(2) - 1) * o.r, c.y + 0.1 + R(0.3), c.z + zOff); o.tgt.copy(o.pos); }
         // ① 방황: 새 목표점
         o.tgtT -= dt;
-        if (o.tgtT <= 0){ o.tgtT = 1.5 + R(2); o.tgt.set(c.x + (R(2) - 1) * o.r, c.y - 0.05 + R(0.4), c.z + zOff + (R(2) - 1) * o.r * 0.5); }
+        if (o.tgtT <= 0){ o.tgtT = 1.5 + R(2); o.tgt.set(c.x + (R(2) - 1) * o.r * scaleK, c.y - 0.05 + R(0.4) * scaleK, c.z + zOff + (R(2) - 1) * o.r * 0.5); }
         // ② 팔랑임
         o.kick -= dt;
         if (o.kick <= 0){ o.kick = 0.4 + R(0.8); o.vel.x += (R(2) - 1) * 0.05; o.vel.y += 0.02 + R(0.05); o.vel.z += (R(2) - 1) * 0.03; }
@@ -89,7 +90,7 @@ export function createButterflies(st, centerFn, { count = 2, radius = 0.45, life
         M.makeBasis(X, Y, Z); o.root.quaternion.setFromRotationMatrix(M);
         o.root.position.set(o.pos.x, o.pos.y + lift, o.pos.z);
         o.pivots[0].rotation.z = ang; o.pivots[1].rotation.z = ang;   // (왼쪽 날개는 좌우를 뒤집어 붙였으니 같은 각도)
-        o.root.scale.setScalar(L * (1 - leave * 0.7));
+        o.root.scale.setScalar(L * scaleK * (1 - leave * 0.7));
         if (leave > 0) o.pos.y += leave * leave * 0.05;   // 끝날 때는 위로 날아가며 작아져 사라짐
         o.root.visible = leave < 0.99;
       }

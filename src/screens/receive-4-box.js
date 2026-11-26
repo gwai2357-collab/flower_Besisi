@@ -53,7 +53,7 @@ export default {
 .bx-wall .frozen .tile{animation-play-state:paused}
 .bx-wall .tile.live{animation:bxsway var(--d) ease-in-out infinite alternate}
 .bx-wall .tile.wait{background:#f6f6f2;opacity:.55}
-.bx-view{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:center;perspective:1000px;box-sizing:border-box;overflow:hidden}
+.bx-view{pointer-events:auto;position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:center;perspective:1000px;box-sizing:border-box;overflow:hidden}
 .bx-dim{position:fixed;z-index:2;background:rgba(0,0,0,.45);pointer-events:none}
 .bx-spin{position:relative;transform-style:preserve-3d;pointer-events:auto}
 .bx-face{position:absolute;inset:0;backface-visibility:hidden}
@@ -71,8 +71,8 @@ export default {
     const shelfG = new THREE.Group(), bqG = new THREE.Group(); bqG.position.x = CX0; bqs.forEach(b => bqG.add(b)); shelfG.add(me, bqG);
     let bi = 0, shelfX = 0, focus = false, fk = 0, snapNow = false, bqSpin = 0, bqVis = 0;   // 고른 다발이 도는 각도(메인 화면과 같은 속도 0.35rad/s). 넘기면 일정 각도 돌아간 채로 나타남
     const entry = () => { bqSpin = bqVis = (-78 + Math.random() * 12) * Math.PI / 180; }; const SP = 1.5, CX = 0.32;   // focus: 꽃다발만 가운데로 와서 크게(캐릭터는 사라짐)
-    const spark = createSparkles(st, out => out.set(CX * (1 - fk) + (Math.random() - 0.5) * 0.9, 0.2 + Math.random() * 1.2, 0.35), { count: 5, size: [0.03, 0.09] });
-    const bf = createButterflies(st, out => out.set(CX * (1 - fk), 0.9, 0), { count: 2, radius: 0.5 });
+    const spark = createSparkles(st, out => out.set(CX * (1 - fk) + (Math.random() - 0.5) * 0.9 * (1 + 1.1 * fk), (0.2 + Math.random() * 1.2) * (1 + 0.5 * fk) - 0.5 * fk, 0.35), { count: 5, size: [0.03, 0.09] });
+    const bf = createButterflies(st, out => out.set(CX * (1 - fk), 0.9 - 0.5 * fk, 0), { count: 2, radius: 0.5 });
     const redo = el('button', { class: 'btn', style: { position: 'absolute', zIndex: 5, transform: 'translateX(-50%)', whiteSpace: 'nowrap', display: 'none' }, onclick: () => { update(s2 => { s2.afterChar = 'receive-4-box'; }); ctx.go('send-3-character'); } }, t('ui.box.charRedo'));
     ctx.root.append(redo);
     const V = new THREE.Vector3();
@@ -85,7 +85,7 @@ export default {
       const k = snapNow ? 1 : Math.min(1, dt * 8); snapNow = false; shelfX += ((-bi * SP) - shelfX) * k; fk += ((focus ? 1 : 0) - fk) * Math.min(1, dt * 6); if (Math.abs(fk - (focus ? 1 : 0)) < 0.003) fk = focus ? 1 : 0;
       bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 1.0 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35 + meOff; bqSpin += dt * 0.35; bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
       bqs.forEach((b, j) => { const want = j === bi ? 1.08 + 0.95 * fk : 0.75; b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); b.rotation.y = j === bi ? bqVis : 0; });   // 고른 다발은 천천히 돈다
-      spark.step(tm, true); bf.step(tm, true);
+      spark.setScale(1 + 1.1 * fk); bf.setScale(1 + 1.1 * fk); spark.step(tm, true); bf.step(tm, true);
       if (fk < 0.5){ me.getWorldPosition(V); V.project(st.camera); const r = ctx.root.getBoundingClientRect(), cr = st.canvas.getBoundingClientRect(); redo.style.display = ''; redo.style.left = Math.max(70, Math.round(cr.left - r.left + (V.x + 1) / 2 * cr.width)) + "px"; redo.style.top = Math.round(cr.top - r.top + (1 - V.y) / 2 * cr.height + 6) + 'px'; redo.style.opacity = String(1 - fk * 2); }
       else redo.style.display = 'none';
     }));
@@ -112,9 +112,11 @@ export default {
         if (has){ const g = grayOf(items[i]), cv = el('canvas', { width: g.width, height: g.height }); cv.getContext('2d').drawImage(g, 0, 0); tile.append(cv); tile._cv = cv; tile._k = -1; tile._i = i; }
         return tile;
       }));
+      wallIn.childNodes.forEach(t2 => { if (t2._cv && items[t2._i] && items[t2._i].live){ live.push(t2); t2.classList.add('live'); t2._k = -2; t2._t0 = fT; } });   // 다시 그려도(탭을 다녀와도) 이미 컬러가 된 사진은 그대로
     };
     // 사진 크게 보기: 위쪽 화면 전체(로고·버튼 빼고)를 벽 사진을 픽셀화해 어둡게 깔고, 그 위에서 사진이 앞면부터 빙글 돈다. 화질은 내보내기와 같은 큰 사진을 따로 만들어 바꿔 끼운다
     let cAy = 0, cAx = 0, zoomK = 1, panX = 0, panY = 0;
+    const tri = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '30'); s.setAttribute('height', '30'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); p.setAttribute('points', k < 0 ? '18,3 5,12 18,21' : '6,3 19,12 6,21'); p.setAttribute('fill', '#fff'); s.append(p); return s; };   // 하얀 삼각형
     let logoEl = null, dimEl = null, topPrev = '', arrEls = [];
     let vi = null, spin = 0, viewEl = null, viewCv = null, viewK = -1, viewImgs = null, raf = 0, last = 0;
     const hqDone = new Map(), hqC = new Map(), hqWaits = new Map(); let hqFrame = null, hqChain = Promise.resolve(), hqReady = false, hqId = 0;
@@ -129,7 +131,7 @@ export default {
         for (let k = 0; k < 40 && !hqReady; k++) await new Promise(r => setTimeout(r, 250));
         const ex = { ...items[i].ex, __token: 7000 + i }, w1 = hqWait('ex' + ex.__token, 25000); hqSend({ name: 'example', ex }); if (!(await w1)) return null;
         const id = ++hqId, w2 = hqWait(id, 25000); hqSend({ name: 'frames', id, times: FRAME_T, scale: 1.5, q: 0.88 }); const r = await w2; if (!r) return null;
-        const imgs = (await Promise.all(r.frames.map(loadImg))).filter(Boolean); return imgs.length ? { imgs, w: r.w, h: r.h } : null;
+        const imgs = (await Promise.all(r.frames.map(loadImg))).filter(Boolean); return imgs.length ? { imgs, w: imgs[0].width, h: imgs[0].height } : null;
       }).catch(() => null);
       hqC.set(i, p); p.then(r => { if (r) hqDone.set(i, r); else hqC.delete(i); }); return p;
     };
@@ -168,19 +170,19 @@ export default {
       host.append(dimEl, viewEl);
       // 전체보기에서는 넘기는 화살표가 하단바가 아니라 화면 가운데 양옆으로 올라온다
       const midY = r.top + padTop + (availH - padTop) / 2;
-      arrEls = [[-1, 'left', { left: Math.max(6, r.left + 6) + 'px' }], [1, 'right', { left: Math.min(innerWidth - 46, r.left + r.width - 46) + 'px' }]].map(([k, ic2, pos]) => { const b = el('button', { class: 'btn', 'aria-label': k < 0 ? 'prev' : 'next', style: { position: 'fixed', top: Math.round(midY - 20) + 'px', zIndex: '5', ...pos }, onclick: e => { e.stopPropagation(); goView(k); } }, pixIcon(ic2, 14)); host.append(b); return b; });
+      arrEls = [[-1, 'left', { left: Math.max(2, r.left + 2) + 'px' }], [1, 'right', { left: Math.min(innerWidth - 50, r.left + r.width - 50) + 'px' }]].map(([k, ic2, pos]) => { const b = el('button', { 'aria-label': k < 0 ? 'prev' : 'next', style: { position: 'fixed', top: Math.round(midY - 24) + 'px', width: '48px', height: '48px', zIndex: '5', pointerEvents: 'auto', background: 'none', border: 0, padding: 0, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,.6))', ...pos }, onclick: e => { e.stopPropagation(); goView(k); } }, tri(k)); host.append(b); return b; });
       last = performance.now(); const loop = now => { if (!viewEl) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
         if (!viewEl._drag()){ const tgt = Math.PI * 2 * Math.round(cAy / (Math.PI * 2)); cAy += (tgt - cAy) * Math.min(1, dt * 6); cAx += (0 - cAx) * Math.min(1, dt * 6); }
         sp.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomK}) rotateY(${cAy + Math.sin(now / 1000 * 0.8) * 0.03}rad) rotateX(${cAx + Math.sin(now / 1000 * 0.6 + 1) * 0.02}rad)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
       if (!hqDone.has(idx)) hqGet(idx).then(res => { if (res && vi === idx && alive && viewEl && viewImgs !== res.imgs){ buildView(); } });
     };
-        const setLive = (tile, on) => { tile.classList.toggle('live', on); if (on){ tile._k = -2; tile._t0 = fT; } else { tile._k = -1; tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); } };
+        const setLive = (tile, on) => { tile.classList.toggle('live', on); if (items[tile._i]) items[tile._i].live = on; if (on){ tile._k = -2; tile._t0 = fT; } else { tile._k = -1; tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); } };
     let frozen = false;
     const freezeWall = on => { if (on === frozen) return; frozen = on; wallIn.classList.toggle('frozen', on);
       live.forEach(tile => { if (on) tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); else tile._k = -2; }); };   // 한 장을 크게 보는 동안 나머지는 흑백 정지, 닫으면 다시 움직임
     const fiTimer = setInterval(() => { if (!alive || document.hidden) return; fT++; viewTick(); if (tab !== 'wall' || vi != null) return;   // 크게 보는 동안엔 벽을 멈춘다(freezeWall)
       const box = wall.getBoundingClientRect(), vis = tile => { const r = tile.getBoundingClientRect(); return r.right > box.left && r.left < box.right; };
-      if (fT % 9 === 1){ const cand = [...wallIn.childNodes].filter(t2 => t2._cv && !live.includes(t2)); if (cand.length){ const t2 = cand[Math.floor(Math.random() * cand.length)]; live.push(t2); setLive(t2, true); } }   // 1초쯤마다 한 장씩 컬러로 움직이기 시작(한 번 컬러가 된 사진은 계속 움직임)
+      if (fT % 9 === 1){ const cand = [...wallIn.childNodes].filter(t2 => t2._cv && !live.includes(t2) && !items[t2._i].live); if (cand.length){ const t2 = cand[Math.floor(Math.random() * cand.length)]; live.push(t2); setLive(t2, true); } }   // 1초쯤마다 한 장씩 컬러로 움직이기 시작(한 번 컬러가 된 사진은 계속 움직임)
       live.forEach(tile => { const it = items[tile._i]; if (!it) return; const n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor((fT - tile._t0) * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
     const viewTick = () => { if (!viewCv || vi == null) return; const it = { imgs: viewImgs }, n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k !== viewK){ viewK = k; viewCv.getContext('2d').drawImage(it.imgs[k], 0, 0); } };
     wall.addEventListener('click', e => { if (!dragMoved && (e.target === wall || e.target === wallIn)) toggleSheet(); });   // 빈 곳을 누르면 하단바가 내려가 벽이 전체 화면으로
@@ -210,7 +212,7 @@ export default {
           const pr = wait('ex' + ex.__token, 25000); send({ name: 'example', ex }); if (!(await pr)) continue;
           const id = ++rid, fr = wait(id, 15000); send({ name: 'frames', id, times: FRAME_T, scale: 0.55, q: 0.82 }); const r = await fr; if (!r) continue;
           const imgs = (await Promise.all(r.frames.map(loadImg))).filter(Boolean); if (!imgs.length) continue;
-          out.push({ imgs, w: r.w, h: r.h, flower: ex.flower, ex }); items = out.slice(); making = t('ui.box.wallMaking', { n: out.length, total: WALL_N }); if (alive){ buildWall(); draw(); }
+          out.push({ imgs, w: imgs[0].width, h: imgs[0].height, flower: ex.flower, ex }); items = out.slice(); making = t('ui.box.wallMaking', { n: out.length, total: WALL_N }); if (alive){ buildWall(); draw(); }
         }
         if (out.length === Math.min(WALL_N, idx.length)) wallCache = out.slice();
       } catch (e) { console.warn('포토벽 만들기 실패', e); }
@@ -252,7 +254,8 @@ export default {
 
     function draw(){
       tabs.replaceChildren(...['bouquet', 'book', 'wall'].map(k => el('button', { class: k === tab ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; vi = null; draw(); L.resetCompact(); } }, t('receive.box.tabs.' + k))));
-      applyBg(); if (tab !== 'wall'){ closeView(); vi = null; } freezeWall(tab === 'wall' && vi != null); body.replaceChildren(); wall.style.display = tab === 'wall' ? '' : 'none';
+      applyBg(); if (L.bubbleEl && L.bubbleEl.setMini) L.bubbleEl.setMini(tab !== 'book');   // 도감 말풍선은 다른 탭으로 가면 작아졌다가, 돌아오면 커짐
+      if (tab !== 'wall'){ closeView(); vi = null; } freezeWall(tab === 'wall' && vi != null); body.replaceChildren(); wall.style.display = tab === 'wall' ? '' : 'none';
       const big = (cls, txt, fn, dis) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px' }, disabled: !!dis, onclick: fn }, txt);
       if (tab === 'bouquet'){
         st.show(shelfG, { target: [0, 0.46, 0], camera: [0, 0.6, 2.4], sway: false, minDistance: 1, controls: false });
