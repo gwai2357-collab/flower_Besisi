@@ -138,16 +138,12 @@ export default {
     opts.classList.toggle('nopose', !!state.afterChar);   // 스냅을 찍으러 온 경우(꽃을 들고 있지 않음): 자세 고르는 칸을 없앤다
     const loginSave = el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, ...ic('lock', t('ui.character.btn01')));
     const sheetEl = L.addSheet([
-      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nickWrap), row, kinds, opts, sendBtn, nextBtn, loginSave], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true, scrollCompact: false });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
+      el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nickWrap), row, kinds, opts, sendBtn, nextBtn, loginSave], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns(); syncNick();
     // 꽃 보내러 갔다 되돌아왔을 때: 포즈까지 포함해 아무것도 바꿀 수 없게(final) 열고 닉네임도 잠근다
     if (state.character.confirmed){ setCharacterTab(TAB_NAMES[TAB_NAMES.length - 1]); lockUI(); opts.classList.add('final'); syncBtns(); requestAnimationFrame(() => requestAnimationFrame(() => sheetEl.scrollTo({ top: sheetEl.scrollHeight }))); }
-    sheetEl.addEventListener('scroll', () => {   // 스크롤을 내리면 패널이 올라오고 캐릭터가 작아짐(위로 되돌아오면 원래대로). 경계값을 두 개 둬서 떨리지 않게
-      const y = sheetEl.scrollTop, over = sheetEl.scrollHeight - sheetEl.clientHeight, long = over > sheetEl.clientHeight * 0.55 + 10;   // 넓어진 뒤에도 스크롤이 남을 만큼 긴 탭만 넓힘(데이지·장미처럼 짧은 탭은 넓어지자마자 맨 위로 되돌아가 계속 오르락내리락해 스크롤이 안 됐다)
-      const want = compact ? (y > 6 || over <= 8) : (long && y > 50); if (want === compact) return;
-      compact = want; sheetEl.classList.toggle('compact', compact); fitUntil = performance.now() + 700;
-    });
-    new MutationObserver(() => { fitUntil = performance.now() + 700; }).observe(sheetEl, { attributes: true, attributeFilter: ['class'] });   // 패널이 내려가거나 올라올 때도 맞춤
+    // 스크롤로 하단바가 넓어지는 규칙은 공용(_kit.js addSheet). 여기서는 그 결과(compact 클래스)를 따라 캐릭터 크기만 줄인다
+    new MutationObserver(() => { compact = sheetEl.classList.contains('compact'); fitUntil = performance.now() + 700; }).observe(sheetEl, { attributes: true, attributeFilter: ['class'] });   // 패널이 내려가거나 올라올 때도 맞춤
     const offFrame = ctx.stage.onFrame(dt => {
       const c = ctx.stage.content; if (!c || c.userData.baseScale == null) return;
       compactK += ((compact ? 0.8 : 1) - compactK) * Math.min(1, dt * 8); c.scale.setScalar(c.userData.baseScale * compactK);

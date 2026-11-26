@@ -43,9 +43,10 @@ export function layout(ctx, bubbleText){
       // 스크롤을 내리면(비슷한 구성의 화면 모두 같은 규칙): 패널이 위로 올라와 넓어지고(compact) 3D(fitable)는 조금 작아진다. 맨 위로 올리면 원래대로.
       if (scrollCompact && !tall) sheetEl.addEventListener('scroll', () => {
         if (sheetEl.classList.contains('collapsed')) return;
-        const over = sheetEl.scrollHeight - sheetEl.clientHeight;   // 넘치는 양
-        // 아래로 조금 내리면 넓어진다(내용이 짧아도). 넓어진 뒤 넘침이 없어 스크롤이 안 되면 그대로 유지(안 그러면 맨 위로 되돌려져 도로 줄어듦)
-        const want = compact ? (sheetEl.scrollTop > 6 || over <= 8) : (over > 8 && sheetEl.scrollTop > 20); if (want === compact) return;
+        const over = sheetEl.scrollHeight - sheetEl.clientHeight, long = over > sheetEl.clientHeight * 0.55 + 10;   // 넘치는 양 / 넓어진 뒤에도 스크롤이 남을 만큼 긴 내용인가
+        // 하단바 규칙(모든 화면 공통): 긴 내용만, 조금(50px) 내리면 넓어진다. 짧은 내용은 넓어지자마자 맨 위로 되돌아가 계속 오르락내리락하므로 넓히지 않는다.
+        // 되돌아오는 경계(6px)를 따로 둬서 떨리지 않게 하고, 넓어진 뒤 넘침이 없어 스크롤이 안 되면 그대로 유지한다.
+        const want = compact ? (sheetEl.scrollTop > 6 || over <= 8) : (long && sheetEl.scrollTop > 50); if (want === compact) return;
         compact = want; sheetEl.classList.toggle('compact', compact); ctx.stage.setFit(compact ? 0.82 : 1);
       }, { passive: true });
       // 스크롤이 있는 패널은 늘 오른쪽에 스크롤 막대를 보여 줘서 아래에 더 있다는 걸 알린다(폰은 기본 막대가 스크롤할 때만 잠깐 보이므로 따로 그림)
@@ -101,6 +102,9 @@ export const ic = (name, text, size = 14) => [pixIcon(name, size), ' ' + text];
 // 동그라미 i 아이콘 SVG(문자열)
 export const INFO_SVG = '<svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/></svg>';
 
+// 동그라미 i 를 노드로(글자 ⓘ 대신): infoNode(14) / 글자와 함께: ...infoIc('회원 혜택')
+export const infoNode = (size = 14) => { const s = document.createElement('span'); s.innerHTML = INFO_SVG; const v = s.firstChild; v.setAttribute('width', size); v.setAttribute('height', size); s.style.cssText = 'display:inline-block;line-height:0;vertical-align:-2px'; return s; };
+export const infoIc = (text, size = 14) => [infoNode(size), ' ' + text];
 // 되돌리기 아이콘(네모 픽셀로 그린 ↶). 글자 대신 쓴다: undoIcon() → 버튼 안에 넣을 SVG 노드
 const UNDO_ROWS = ['..1.........', '.111........', '11111111111.', '.111......11', '..1.......11', '..........11', '.........11.', '...11111111.', '....1111....'];
 export const undoIcon = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 12 9'); s.setAttribute('width', '22'); s.setAttribute('height', '17'); s.setAttribute('shape-rendering', 'crispEdges'); s.setAttribute('fill', 'currentColor'); s.setAttribute('aria-hidden', 'true');
@@ -127,4 +131,4 @@ export function askConfirm(ctx, anchor, onYes, { text = t('send.character.ask'),
 export const chip = (label, { dot, on, cls = '', onclick, info, minus } = {}) =>
   el('span', { class: 'chip ' + cls, onclick, style: { cursor: 'pointer' } }, dot ? el('i', { class: 'dot', style: { background: dot } }) : null, label,
     minus ? (() => { const b = el('button', { class: 'minus', 'aria-label': 'remove', onclick: e => { e.stopPropagation(); minus(); } }); b.innerHTML = MINUS_SVG; return b; })() : null,
-    info ? el('button', { class: 'info', 'aria-label': 'info', onclick: e => { e.stopPropagation(); info(); } }, 'ⓘ') : null);
+    info ? el('button', { class: 'info', 'aria-label': 'info', onclick: e => { e.stopPropagation(); info(); } }, infoNode(12)) : null);

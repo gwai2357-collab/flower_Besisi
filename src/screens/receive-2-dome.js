@@ -3,7 +3,7 @@ import { sfx } from '../sound.js';
 import * as THREE from 'three';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout } from './_kit.js';
+import { layout, infoIc } from './_kit.js';
 import { bouquetObj } from '../scene3d/previews.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { createButterflies } from '../scene3d/butterflies.js';
@@ -36,9 +36,9 @@ export default {
     L.addSheet([
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, t('receive.dome.start')),
       el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },
-        el('button', { class: 'btn ghost', onclick: () => toast(t('receive.dome.perks')) }, 'ⓘ ' + t('receive.dome.info'))),
+        el('button', { class: 'btn ghost', onclick: () => toast(t('receive.dome.perks')) }, ...infoIc(t('receive.dome.info')))),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-3-thanks') }, t('receive.thanks.bubble')),
-      el('button', { class: 'btn ghost', style: { display: 'block', margin: '8px auto 0' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
+      el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });   // 다음으로 가는 길은 큰 버튼(링크 모양은 안내·옆길용)
     return () => { off(); offSp(); spark.dispose(); bfly.dispose(); L.dispose(); };
   },
 };
