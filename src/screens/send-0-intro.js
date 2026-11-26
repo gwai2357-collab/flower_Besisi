@@ -3,7 +3,7 @@
 import { sfx } from '../sound.js';
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout } from './_kit.js';
+import { layout, ic } from './_kit.js';
 import { loadFlowerExamples, loadCharacterExamples, flowerObj } from '../scene3d/previews.js';
 import { createPeeker } from '../scene3d/peek.js';
 import { setMode, resetCollect } from '../state.js';
@@ -152,7 +152,7 @@ export default {
         el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => start('bouquet') }, t('send.intro.bouquet'), el('small', { style: { display: 'block', fontWeight: 400, opacity: .75 } }, t('send.intro.bouquetSub')))),
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
         el('button', { class: 'btn ghost together', onclick: () => { resetCollect(); ctx.go('send-0-1-collect'); } }, t('send.intro.together')),
-        el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, '⇪ ' + t('send.intro.share'))));
+        el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, ...ic('share', t('send.intro.share')))));
     ctx.root.append(bottom);
     const ro = new ResizeObserver(() => st.setInset(bottom.offsetHeight)); ro.observe(bottom);
     return () => { alive = false; clearTimeout(warmT); clearTimeout(burstTimer); if (peeker) peeker.dispose(); clearTimeout(tagTimer); for (const tg of tags) tg.el.remove(); tags.clear(); mo.disconnect(); clearTimeout(tipTimer); clearTimeout(timer); st.canvas.removeEventListener('pointerdown', hold); removeEventListener('pointerup', release); removeEventListener('pointercancel', release); offSpin(); ro.disconnect(); st.setInset(0); };

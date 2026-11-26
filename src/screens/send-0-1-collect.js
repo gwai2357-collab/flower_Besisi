@@ -2,7 +2,7 @@
 // 캐릭터는 모두 종류·자세·악세서리·머리·옷이 서로 다르게 정해지고, ◀ ▶(또는 캐릭터를 눌러서)로 한 명씩 가까이 보며 무엇을 했는지 글로 확인할 수 있다.
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout } from './_kit.js';
+import { layout, pixIcon } from './_kit.js';
 import { loadFlowerExamples, loadCharacterExamples, flowerObj, charFlowerObj } from '../scene3d/previews.js';
 import { newSpec, SIX, NAMES, PALETTE, HAIR_STYLES, POSE_LABELS, accLabel } from '../scene3d/characters.js';
 import { state, update } from '../state.js';
@@ -144,12 +144,12 @@ export default {
     infoBtn.innerHTML = '<svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/></svg>';
     const to = el('input', { autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'data-lpignore': 'true', 'data-form-type': 'other', name: 'x-' + Math.random().toString(36).slice(2), class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
     // 확정하고 링크 복사를 누르면: 정해진 정보(받는 사람·마감·인원)만 보이고 나머지는 바꿀 수 없다
-    const navRow = el('div', { class: 'row', style: { marginBottom: '8px' } }, el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => step(-1) }, '◀'), cap, el('button', { class: 'btn', 'aria-label': 'next', onclick: () => step(1) }, '▶'),
+    const navRow = el('div', { class: 'row', style: { marginBottom: '8px' } }, el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => step(-1) }, pixIcon('left', 14)), cap, el('button', { class: 'btn', 'aria-label': 'next', onclick: () => step(1) }, pixIcon('right', 14)),
         el('button', { class: 'btn', onclick: () => setFocus(-1) }, t('ui.collect.btn01')));
     const kv = el('div', { class: 'kv' }, el('span', {}, t('send.collect.to')), to, el('span', {}, t('send.collect.until')),
-        el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepDays(-1) }, '▼'), dayOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepDays(1) }, '▲')),
+        el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepDays(-1) }, pixIcon('down', 14)), dayOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepDays(1) }, pixIcon('up', 14))),
         el('span', {}, t('send.collect.maxPeople')),
-        el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, infoBtn, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepMax(-1) }, '▼'), maxOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepMax(1) }, '▲')));   // ▼ 7일 ▲ / ▼ 5명 ▲
+        el('div', { class: 'row', style: { justifyContent: 'flex-end' } }, infoBtn, el('button', { class: 'btn', 'aria-label': '-', onclick: () => stepMax(-1) }, pixIcon('down', 14)), maxOut, el('button', { class: 'btn', 'aria-label': '+', onclick: () => stepMax(1) }, pixIcon('up', 14))));   // ▼ 7일 ▲ / ▼ 5명 ▲
     const maxLine = el('div', { class: 'count', style: { textAlign: 'center', display: 'none' } });
     const confirmBtn = el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => {
       await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied'));

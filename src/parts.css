@@ -466,3 +466,6 @@ a.btn { text-decoration: none; color: var(--ink); display: inline-block; }
 
 #devmenu button.grp { font-weight: 700; color: var(--muted); background: none; }
 #devmenu button.grp.on { color: var(--ink); }
+
+/* 버튼 안 픽셀 아이콘: 글자 옆에 가운데 맞춰 */
+.btn > svg, .iconbtn > svg { vertical-align: -2px; flex: none; }

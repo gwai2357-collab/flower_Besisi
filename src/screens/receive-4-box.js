@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout, chip } from './_kit.js';
+import { layout, chip, pixIcon } from './_kit.js';
 import { bouquetObj, charObj, DEFAULT_LOOK, DEMO_SINGLE } from '../scene3d/previews.js';
 import { CATALOG, byId } from '../data/flowers.js';
 import { newFlowerItem } from '../state.js';
@@ -38,8 +38,8 @@ export default {
           st.show(flowerObj(cur), { target: [0, 0.35, 0], camera: [0.1, 0.55, 1.5], sway: true, minDistance: 0.6 });
           L.say(t('receive.box.meaning', { 뜻: `${f.meaning}` }));
           body.append(el('div', { class: 'row', style: { justifyContent: 'space-between' } },
-            el('button', { class: 'btn', onclick: () => pick(list[(i - 1 + list.length) % list.length].id) }, '◀'), el('b', {}, f.name),
-            el('button', { class: 'btn', onclick: () => pick(list[(i + 1) % list.length].id) }, '▶')),
+            el('button', { class: 'btn', onclick: () => pick(list[(i - 1 + list.length) % list.length].id) }, pixIcon('left', 14)), el('b', {}, f.name),
+            el('button', { class: 'btn', onclick: () => pick(list[(i + 1) % list.length].id) }, pixIcon('right', 14))),
             el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => { cur = null; draw(); } }, t('common.close')));
         } else {
           st.show(shelf(), { target: [0.1, 0.45, 0], camera: [0.2, 0.7, 2.6], sway: false, minDistance: 1 });

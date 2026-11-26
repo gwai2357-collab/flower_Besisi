@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { el, toast } from '../ui.js';
 import { sfx } from '../sound.js';
 import { t } from '../strings.js';
-import { layout, chip } from './_kit.js';
+import { layout, chip, ic } from './_kit.js';
 import { byId } from '../data/flowers.js';
 import { PROMO_HANDLE } from '../data/promo.js';
 import { state, setMode, update } from '../state.js';
@@ -127,7 +127,7 @@ export default {
         kids.push(el('div', { class: 'snap-tiles' }, ...S.tiles.map((x, i) => el('button', { class: 'snap-tile' + (x.on ? ' on' : ''), onclick: () => cmd('pick', { i }) },
           x.url ? el('img', { src: x.url, alt: '' }) : null, x.badge ? el('b', {}, x.badge) : null, x.span ? el('i', {}, t('ui.snap.txt13')) : null))));
         kids.push(el('div', { class: 'row', style: { marginTop: '10px' } },
-          el('button', { class: 'btn', style: { flex: 1 }, onclick: () => cmd('replay') }, t('ui.snap.btn01')),
+          el('button', { class: 'btn', style: { flex: 1 }, onclick: () => cmd('replay') }, ...ic('play', t('ui.snap.btn01'))),
           el('button', { class: 'btn', style: { flex: 1 }, disabled: S.reshootLeft <= 0, onclick: () => cmd('reshoot') }, t('ui.snap.btn02', { p0: S.reshootLeft }))));
       } else if (tab === 'export'){
         kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, t('ui.snap.note02', { p0: PROMO_HANDLE })));

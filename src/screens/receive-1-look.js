@@ -6,7 +6,7 @@ import { sfx } from '../sound.js';
 import * as THREE from 'three';
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout } from './_kit.js';
+import { layout, ic } from './_kit.js';
 import { bouquetObj, charObj, parcelObj, makeGiftAny } from '../scene3d/previews.js';
 import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { GIFTS } from '../data/gifts.js';
@@ -81,7 +81,7 @@ export default {
       const prevH = st.ps1.height; st.setPS1({ height: Math.max(prevH, 820) });   // 글씨가 또렷하게
       st.controls.enabled = false;
       const dim = el('div', { class: 'rx-dim' }), hint = el('div', { class: 'rx-hint' }, t('ui.look.txt01'));
-      const voice = el('button', { class: 'btn big rx-voice', onclick: e => { e.stopPropagation(); toast(t('receive.card.voiceSoon')); } }, '▶ ' + t('receive.card.voice') + '  0:14');
+      const voice = el('button', { class: 'btn big rx-voice', onclick: e => { e.stopPropagation(); toast(t('receive.card.voiceSoon')); } }, ...ic('play', t('receive.card.voice') + '  0:14'));
       voice.style.opacity = 0; voice.style.pointerEvents = 'none'; ctx.root.append(dim, hint, voice); requestAnimationFrame(() => dim.classList.add('on'));
       // 뒤를 어둡게: 편지 바로 뒤(꽃다발 앞)에 어두운 판을 둔다 → 편지는 어두워지지 않는다(화면 위에 덮는 방식이면 편지까지 어두워짐)
       const DIM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#2b1d22', transparent: true, opacity: 0, depthTest: false, depthWrite: false })); DIM.renderOrder = 998; st.scene.add(DIM);

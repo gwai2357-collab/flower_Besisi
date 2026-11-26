@@ -4,7 +4,7 @@
 import { sfx } from '../sound.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout, undoIcon } from './_kit.js';
+import { layout, undoIcon, ic } from './_kit.js';
 import { charObj, CHAR_CAM, DEFAULT_LOOK } from '../scene3d/previews.js';
 import { newSpec, randomSpec, mountCharacterOptions, SIX, NAMES, TAB_NAMES, getCharacterTab, setCharacterTab } from '../scene3d/characters.js';
 import { state, update, setNickname } from '../state.js';
@@ -121,10 +121,10 @@ export default {
     const confirmBtn = el('button', { class: 'btn primary', onclick: () => askConfirm(confirmBtn, doConfirm) }, t('send.character.confirm'));
     // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 아래 큰 버튼이 '꽃 보내러 가기'로 바뀐다
     const row = el('div', { class: 'row', style: { margin: '8px 0' } },
-      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); snap(); update(s => { s.character.look = randomSpec(); s.character.confirmed = false; }); change(); } }, '🎲 ' + t('send.character.random')),
+      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); snap(); update(s => { s.character.look = randomSpec(); s.character.confirmed = false; }); change(); } }, ...ic('dice', t('send.character.random'))),
       confirmBtn,
       el('span', { class: 'spacer' }),
-      el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => saveImage() }, '⬇ ' + t('send.character.save')));
+      el('button', { class: 'btn', 'aria-label': t('send.character.save'), onclick: () => saveImage() }, ...ic('download', t('send.character.save'))));
     // 이미지로 저장: 사진에서는 캐릭터가 아래쪽(몸 맨 아래가 사진 높이의 약 92% 지점)에 오도록 저장하는 순간만 잠깐 내렸다가 되돌린다
     let saving = false;
     const saveImage = async () => {
@@ -136,7 +136,7 @@ export default {
     };
     // 로그인하고 캐릭터 저장(자리만: 아직 로그인이 없다). 보내기·받기 어느 쪽에서 와도 같은 화면에 나온다
     opts.classList.toggle('nopose', !!state.afterChar);   // 스냅을 찍으러 온 경우(꽃을 들고 있지 않음): 자세 고르는 칸을 없앤다
-    const loginSave = el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, t('ui.character.toast01'));
+    const loginSave = el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, ...ic('lock', t('ui.character.btn01')));
     const sheetEl = L.addSheet([
       el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nickWrap), row, kinds, opts, sendBtn, nextBtn, loginSave], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true, scrollCompact: false });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns(); syncNick();

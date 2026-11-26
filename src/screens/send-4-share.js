@@ -3,7 +3,7 @@
 import { sfx } from '../sound.js';
 import { el, copyText, toast, sparkles } from '../ui.js';
 import { t } from '../strings.js';
-import { layout } from './_kit.js';
+import { layout, pixIcon, ic } from './_kit.js';
 import { DEFAULT_LOOK } from '../scene3d/previews.js';
 import { drawQr } from '../qrstyle.js';
 import { createThumb } from '../scene3d/thumb.js';
@@ -94,17 +94,17 @@ export default {
     const sheet = L.addSheet([el('p', { class: 'note', style: { textAlign: 'center', marginTop: 0 } }, t('send.share.thumbNote')),
       el('div', { class: 'row', style: { marginTop: '8px' } },
         el('input', { class: 'field', readonly: true, value: '…' + link().slice(-26), style: { flex: 1 } }),
-        el('button', { class: 'btn primary', style: { minWidth: '44px' }, 'aria-label': t('send.share.copyLink'), onclick: copy }, '⧉'),
-        el('button', { class: 'iconbtn', 'aria-label': t('send.share.share'), onclick: share }, '⇪')),
+        el('button', { class: 'btn primary', style: { minWidth: '44px' }, 'aria-label': t('send.share.copyLink'), onclick: copy }, pixIcon('copy', 16)),
+        el('button', { class: 'iconbtn', 'aria-label': t('send.share.share'), onclick: share }, pixIcon('share', 16))),
       el('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } },
-        el('button', { class: 'btn', onclick: () => openQr() }, '▦ ' + t('send.share.qr'))),
+        el('button', { class: 'btn', onclick: () => openQr() }, ...ic('qr', t('send.share.qr')))),
       el('p', { class: 'note', style: { textAlign: 'right' } }, t('send.share.qrSub')),
       // 답례로 보낸 경우: 감사 스냅 찍기 / 보관함 가기
       state.reply ? el('div', { class: 'row', style: { marginTop: '8px' } },
         (snapBtn = el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => ctx.go('receive-3-1-snap') }, t('receive.thanks.snap'))),
         el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))) : null,
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
-        el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, t('ui.share.btn05')),
+        el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, ...ic('play', t('ui.share.btn05'))),
         el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))], { scrollCompact: false, tapCollapse: false, tapExpand: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔. 화면을 눌러도 하단바가 내려가(전체화면) 않음
     sheet.style.height = 'auto'; sheet.style.maxHeight = '64vh';   // 내용만큼 올려서 스크롤하지 않아도 맨 밑까지 보이게
     return () => { clearInterval(tipTimer); closeFull(); closeQr(); thumb.dispose(); L.dispose(); };
