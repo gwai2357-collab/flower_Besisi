@@ -15,7 +15,7 @@ import { newFlowerItem, state, setMode, update } from '../state.js';
 import { getData, rx } from './receive-kit.js';
 
 const WALL_N = 16;                 // 벽에 붙이는 사진 수
-const FRAME_T = Array.from({ length: 13 }, (_, i) => 1.1 + i * 0.15);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
+const FRAME_T = Array.from({ length: 13 }, (_, i) => 0.5 + i * 0.18);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
 let wallCache = null;              // 한 번 만든 벽 사진(화면을 다시 열어도 바로 보이게): [{ imgs:[Image], w, h }]
 let wallBusy = null, wallBg = 0;
 const WBG = ['#bce1da', '#ffffff', '#1d1c20', '#f1d0d9', '#bcd3ec', '#f6ecc0'];   // 스냅 내보내기 화면과 같은 배경색 6가지
@@ -106,7 +106,7 @@ export default {
     const buildWall = () => {
       live.length = 0;
       const H = Math.max(120, wall.clientHeight), pad = new Array(Math.max(0, WALL_N - items.length)).fill({ w: 236, h: 520 });
-      lay = layoutWall(items.concat(pad), H); lay.H = H; wallIn.style.width = Math.round(lay.W) + 'px';
+      const pv = Math.round(H * 0.05); lay = layoutWall(items.concat(pad), H - pv * 2); lay.tiles.forEach(p2 => { p2.y += pv; }); lay.H = H; wallIn.style.width = Math.round(lay.W) + 'px';
       wallIn.replaceChildren(...lay.tiles.map((p, i) => {
         const has = i < items.length, tile = el('button', { class: 'tile' + (has ? '' : ' wait'), style: { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px', '--r': p.rot + 'deg', '--d': (2.4 + (i % 5) * 0.45) + 's', border: 0, padding: 0, zIndex: String(i % 3) }, onclick: () => { if (has && !dragMoved) openView(i); } });
         if (has){ const g = grayOf(items[i]), cv = el('canvas', { width: g.width, height: g.height }); cv.getContext('2d').drawImage(g, 0, 0); tile.append(cv); tile._cv = cv; tile._k = -1; tile._i = i; }
@@ -183,9 +183,9 @@ export default {
       live.forEach(tile => { if (on) tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); else tile._k = -2; }); };   // 한 장을 크게 보는 동안 나머지는 흑백 정지, 닫으면 다시 움직임
     const fiTimer = setInterval(() => { if (!alive || document.hidden) return; fT++; viewTick(); if (tab !== 'wall' || vi != null) return;   // 크게 보는 동안엔 벽을 멈춘다(freezeWall)
       const box = wall.getBoundingClientRect(), vis = tile => { const r = tile.getBoundingClientRect(); return r.right > box.left && r.left < box.right; };
-      if (fT % 9 === 1){ const t2 = [...wallIn.childNodes].find(x => x._cv && !items[x._i].live); if (t2){ live.push(t2); setLive(t2, true); t2._hold = 8 + Math.random() * 30; } }   // 앞 순서 사진부터 1초쯤마다 한 장씩 컬러+움직임을 덧붙임(한 번 컬러가 되면 계속 컬러)
+      if (fT % 9 === 1){ const t2 = [...wallIn.childNodes].find(x => x._cv && !items[x._i].live); if (t2){ live.push(t2); setLive(t2, true); t2._hold = 3 + Math.random() * 12; } }   // 앞 순서 사진부터 1초쯤마다 한 장씩 컬러+움직임을 덧붙임(한 번 컬러가 되면 계속 컬러)
       live.forEach(tile => { const it = items[tile._i]; if (!it) return; const n = it.imgs.length, ph = fT - tile._t0;
-        if (ph > n / 0.9 + (tile._hold ?? 10)){ tile._t0 = fT; tile._hold = 8 + Math.random() * 40; return; }   // 한 번 재생하고 랜덤한 시간 멈춰 있다가 다시 재생(벽 전체가 끊임없이 움직이는 것처럼)
+        if (ph > n / 0.9 + (tile._hold ?? 6)){ tile._t0 = fT; tile._hold = 3 + Math.random() * 12; return; }   // 한 번 재생하고 랜덤한 시간 멈춰 있다가 다시 재생(벽 전체가 끊임없이 움직이는 것처럼)
         const k = Math.min(n - 1, Math.max(0, Math.floor(ph * 0.9))); if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
     const viewTick = () => { if (!viewCv || vi == null) return; const it = { imgs: viewImgs }, n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k !== viewK){ viewK = k; viewCv.getContext('2d').drawImage(it.imgs[k], 0, 0); } };
     wall.addEventListener('click', e => { if (!dragMoved && (e.target === wall || e.target === wallIn)) toggleSheet(); });   // 빈 곳을 누르면 하단바가 내려가 벽이 전체 화면으로
