@@ -1,0 +1,34 @@
+# 마무리 때 정리할 개발용·임시 흔적 (배포 전 꼭 확인)
+
+> 사용자 결정(2026-11-26): 개발용 흔적은 **마무리(기능이 거의 끝난 뒤)에 한꺼번에** 정리한다.
+> **Claude는 "배포·마무리·서버 연결" 이야기가 나올 때마다 이 문서를 먼저 리마인드한다.**
+
+## A. 개발용 도구·표시 (배포 버전에서는 꺼지거나 빠져야 함)
+| 무엇 | 어디 | 비고 |
+|---|---|---|
+| 개발 리모컨·조절 패널 (`?dev=1`, 이 브라우저에 기억 `localStorage besisi.dev`) | `src/dev.js`, `src/main.js`(mountDev 호출·`devOn`), `src/parts.css`(`#devremote` `#devmenu` `#devpanel`) | 배포에서는 호출 자체를 막거나 `import.meta.env.DEV` 로 감싸기. 주소에 `?dev=1` 만 붙이면 누구나 켤 수 있음 |
+| 프레임 표시 `?fps=1` | `src/main.js` 끝쪽 | 제거 또는 dev 전용 |
+| 업데이트 시각 표시(화면 위 가운데) | `src/version.js`, `tools/stamp.py`, `src/main.js`의 '업데이트 시각' 블록 | 커밋 전 `python tools/stamp.py` 규칙도 같이 폐지 |
+| 시험용 전역 | `window.__besisi`(main.js), `window.__t1st`(stage.js), `window.__snap`(public/snap/index.html), `window.__ready`, `window.__showErr` | `__ready`·`__showErr` 는 오류 상자가 쓰므로 먼저 대체 후 정리 |
+| 빨간 오류 상자 / 10초 감시 | `index.html` 위쪽 `<script>` | 사용자용 문구 + "다시 시도" 버튼으로 교체(UI 정리 항목과 함께) |
+| 데모 데이터 `?demo`, `?embed`, `seedDemo`, `DEMO_*` | `src/state.js`, `src/scene3d/previews.js`, `src/main.js` | 받기 화면의 가짜 기본 선물(`receive-kit.js` getData 의 데모 값)도 포함 |
+| 시험용 주소 값 `?s=화면id`, `?peek=`, `?ex=번호` | `src/main.js`, `src/screens/send-0-intro.js` | |
+| 스토리보드 페이지 | `storyboard.html`, `src/storyboard.js` | 배포 대상에서 제외 |
+| 스냅 엔진의 실험실·시험 코드 | `public/snap/index.html` (`renderLab`, `#lab`, `__snap.setPoses`, 6장 고르기 패널 등 숨김 UI) | 호스트 모드(`?host=1`)에서는 숨겨 둔 상태 |
+| 개발 서버 도구 | `start-server.bat`, `tools/serve.py`, 터널(cloudflared) 사용법 | 배포와 무관 |
+
+## B. 임시·가짜 동작 (실제 기능으로 바꾸거나 문구 정리)
+- "이번 시안에서는 자리만" 류 토스트: `common.fakeAction`, `feedbackSoon`, `micSoon`, `voiceSoon`, `boxSoon`, 회원 혜택 안내 등 (`src/strings.ko.js`).
+- **보이스메모**: 녹음·재생 UI만 있고 실제 녹음 없음(`send-2-card.js`, `receive-1-look.js`의 ▶ 보이스메모 0:14).
+- **로그인**: `state.member` 가 늘 false. "🔒 로그인하고 캐릭터 저장" 버튼은 자리만(`send-3-character.js`).
+- **함께 모으기** 링크 `#together=난수` 는 서버가 없어 아무 데도 연결되지 않음(`send-0-1-collect.js`).
+- 내보내기 이미지 아래 홍보 문구 **`@___`**: 실제 계정으로 교체 → `src/data/promo.js`.
+- **받기 진행 표시 `step n/4`**: 임의로 만든 임시 구성(`src/main.js` `RSTEP`). 단계 구성 확정 후 조정.
+- 답례 흐름의 카드 생략 규칙(`state.reply && !state.member`): 로그인이 생기면 가입자는 카드를 쓰는 쪽으로 바뀜.
+- 임시 캐릭터로 만든 스냅 예시 20개 (`snap-examples/`, `tools/sync_snap.py`): 마음에 드는 짝으로 교체.
+- 받기 상태 `rx` 는 메모리에만 있음(새로고침하면 초기화).
+
+## C. 정리할 때 같이 볼 것
+- 문구는 한 파일(`src/strings.ko.js`)로 모을 예정 → 화면에 흩어진 한글 문구가 약 140개, 캐릭터·선물 이름표가 250여 개 더 있음(`docs/ui-consistency-audit-2026-11-26.md`).
+- 개발용 쿼리를 막은 뒤, 시험 스크립트(스크린샷·프로파일)가 `window.__besisi` 를 쓰는지 확인.
+- `?dev` 를 쓰던 휴대폰 확인 방식 대신 쓸 방법(예: 로컬 전용 빌드 플래그)을 정해 두기.
