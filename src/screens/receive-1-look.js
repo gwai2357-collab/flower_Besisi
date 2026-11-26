@@ -44,8 +44,8 @@ export default {
     scene.userData = { noteMesh: bq.userData.noteMesh, tagPivot: bq.userData.tagPivot, charAnim: tm => { if (ch && ch.parent) ch.userData.charAnim(tm); } };   // 인사(손 흔들기)는 여기서 돌려 줌   // 카드가 살짝 움직여 눌러 보라고 알려 줌
 
     // ---------- 반짝이: 카드 주변 / 선물을 연 뒤엔 선물 주변 ----------
-    // 꽃을 열어볼 때: 픽셀 나비가 꽃다발 둘레를 날아다니다(약 9초) 위로 날아가 사라진다
-    const bfly = createButterflies(st, out => out.set(0.1, 0.5, 0), { count: 4, radius: 0.3, life: 9 });
+    // 꽃다발을 바라보는 내내(바라보기 → 유리돔, 보관함에서 다시 받기도 같은 화면을 지남) 사각 몸통의 픽셀 나비가 둘레를 날아다닌다
+    const bfly = createButterflies(st, out => out.set(0.1, 0.5, 0), { count: 4, radius: 0.3 });
     const noteObj = bq.userData.noteMesh, np = new THREE.Vector3();
     const cardSpark = createSparkles(st, out => { noteObj.getWorldPosition(np); const a = Math.random() * Math.PI * 2, r = 0.07 + Math.random() * 0.1; out.set(np.x + Math.cos(a) * r, np.y + 0.02 + Math.sin(a) * r * 0.8, np.z + 0.12); });
     const giftSpark = hasGift ? createSparkles(st, out => { const a = Math.random() * Math.PI * 2, r = (0.12 + Math.random() * 0.12); out.set(gift.position.x + Math.cos(a) * r, gift.position.y + 0.02 + Math.random() * 0.25 * K * 2, gift.position.z + Math.sin(a) * r * 0.5 + 0.1); }) : null;
