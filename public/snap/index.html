@@ -2066,7 +2066,8 @@ function drawFrame(mark){
 // 컷 하나를 주어진 칸 자리(rs)에 그림. 네 컷 띠와 6장 고르기 썸네일이 같이 씀
 const RS = () => EXMODE ? 0.65 : 0.85;   // 컷 그림 해상도 배율(답례 예시는 작게 보여서 낮춤)
 const SETTLE = SHOT + 0.7;               // 이 시간이 지나면 컷의 움직임은 끝난 것
-const stillCut = c => HOST && c.slots && c.slots.includes(3);   // 네 번째 칸 사진은 움직이지 않고 마지막 자세로 고정(가볍게)
+let allMove = false;   /* 포토벽 사진·영상을 뽑는 동안은 네 번째 칸도 움직인다(평소엔 가볍게 하려고 마지막 자세로 고정) */
+const stillCut = c => HOST && !allMove && !window.__snapRec && c.slots && c.slots.includes(3);   // 네 번째 칸 사진은 움직이지 않고 마지막 자세로 고정(가볍게)
 function drawCut(c, rs, W, H, bg){
     const t = stillCut(c) ? 99 : now - c.t0, lt = Math.max(0, t);
     // ---- 가벼운 길: 움직임이 끝난 컷은 3D 장면을 다시 그리지 않는다(안 그러면 한 컷이라도 움직이는 동안 다른 컷까지 매 프레임 다시 그려짐)
@@ -2358,9 +2359,9 @@ function photoCanvas(scale){
 async function stillPng(){ await preloadStickers(); capturing = true; const now0 = now, keepT = cuts.map(c => c.t0); cuts.forEach(c => { c.t0 = now - 10; c.gKey = null; }); drawFrame(false); /* 움직임이 다 끝난 최종 모습(찰칵 뒤 마지막 자세)으로 그린다 */ const cv = photoCanvas(2); cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; now = now0; dirty = 3; return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height }; }
 
 /* 포토벽용: 여러 순간의 모습을 작은 JPEG 로 뽑는다(컷마다 시간차를 두어 서로 다른 동작이 담김) */
-async function framesJpeg(times, scale, q){ await preloadStickers(); capturing = true; const now0 = now, keepT = cuts.map(c => c.t0), out = [];
+async function framesJpeg(times, scale, q){ await preloadStickers(); capturing = true; allMove = true; const now0 = now, keepT = cuts.map(c => c.t0), out = [];
   for (const tm of times){ now = now0 + tm; cuts.forEach((c, i) => { c.t0 = now - tm - i * 0.3; c.gKey = null; }); drawFrame(false); out.push(photoCanvas(scale).toDataURL('image/jpeg', q)); await new Promise(r => setTimeout(r, 0)); }
-  cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; now = now0; dirty = 3; const cv = photoCanvas(scale); return { frames: out, w: cv.width, h: cv.height }; }
+  cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; allMove = false; now = now0; dirty = 3; const cv = photoCanvas(scale); return { frames: out, w: cv.width, h: cv.height }; }
 
 const recStart = async () => { await preloadStickers(); cuts.forEach(c => { c.quiet = true; c.t0 = now + 0.2 + Math.random()*0.8; }); window.__snapRec = true; };
 const recStop = () => { window.__snapRec = false; };
