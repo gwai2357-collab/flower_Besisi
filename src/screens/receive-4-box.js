@@ -15,7 +15,7 @@ import { newFlowerItem, state, setMode, update } from '../state.js';
 import { getData, rx } from './receive-kit.js';
 
 const WALL_N = 16;                 // 벽에 붙이는 사진 수
-const FRAME_T = Array.from({ length: 13 }, (_, i) => 0.7 + i * 0.17);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
+const FRAME_T = Array.from({ length: 13 }, (_, i) => 1.1 + i * 0.15);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
 let wallCache = null;              // 한 번 만든 벽 사진(화면을 다시 열어도 바로 보이게): [{ imgs:[Image], w, h }]
 let wallBusy = null, wallBg = 0;
 const WBG = ['#bce1da', '#ffffff', '#1d1c20', '#f1d0d9', '#bcd3ec', '#f6ecc0'];   // 스냅 내보내기 화면과 같은 배경색 6가지
@@ -50,7 +50,7 @@ export default {
 .bx-wall .tile{position:absolute;display:block;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.35);overflow:hidden}
 .bx-wall .tile canvas{width:100%;height:100%;display:block}
 @keyframes bxsway{from{transform:rotate(calc(var(--r) - .9deg)) translateY(-1px)}to{transform:rotate(calc(var(--r) + .9deg)) translateY(2px)}}
-.bx-wall .tile{animation:bxsway var(--d) ease-in-out infinite alternate}
+.bx-wall .tile.live{animation:bxsway var(--d) ease-in-out infinite alternate}
 .bx-wall .tile.wait{background:#f6f6f2;opacity:.55}
 .bx-view{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:center;perspective:1000px;box-sizing:border-box;overflow:hidden}
 .bx-dim{position:fixed;z-index:2;background:rgba(0,0,0,.45);pointer-events:none}
@@ -75,10 +75,14 @@ export default {
     const redo = el('button', { class: 'btn', style: { position: 'absolute', zIndex: 5, transform: 'translateX(-50%)', whiteSpace: 'nowrap', display: 'none' }, onclick: () => { update(s2 => { s2.afterChar = 'receive-4-box'; }); ctx.go('send-3-character'); } }, t('ui.box.charRedo'));
     ctx.root.append(redo);
     const V = new THREE.Vector3();
+    let meOff = 0, dragB = null;   // 끌어서 돌린 각도(캐릭터는 따로 누적)
+    const cv0 = st.canvas, bdown = e => { if (tab === 'bouquet') dragB = { x: e.clientX }; }, bmove = e => { if (!dragB) return; const dx = e.clientX - dragB.x; dragB.x = e.clientX; bqSpin += dx * 0.012; meOff += dx * 0.012; }, bup = () => { dragB = null; };
+    cv0.addEventListener('pointerdown', bdown); addEventListener('pointermove', bmove); addEventListener('pointerup', bup); addEventListener('pointercancel', bup);
+    offs.push(() => { cv0.removeEventListener('pointerdown', bdown); removeEventListener('pointermove', bmove); removeEventListener('pointerup', bup); removeEventListener('pointercancel', bup); });
     offs.push(st.onFrame((dt, tm) => {
       if (tab !== 'bouquet'){ spark.step(tm, false); bf.step(tm, false); redo.style.display = 'none'; return; }
       const k = snapNow ? 1 : Math.min(1, dt * 8); snapNow = false; shelfX += ((-bi * SP) - shelfX) * k; fk += ((focus ? 1 : 0) - fk) * Math.min(1, dt * 6); if (Math.abs(fk - (focus ? 1 : 0)) < 0.003) fk = focus ? 1 : 0;
-      bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 1.0 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35; bqSpin += dt * 0.35; bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
+      bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 1.0 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35 + meOff; bqSpin += dt * 0.35; bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
       bqs.forEach((b, j) => { const want = j === bi ? 1.08 + 0.95 * fk : 0.75; b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); b.rotation.y = j === bi ? bqVis : 0; });   // 고른 다발은 천천히 돈다
       spark.step(tm, true); bf.step(tm, true);
       if (fk < 0.5){ me.getWorldPosition(V); V.project(st.camera); const r = ctx.root.getBoundingClientRect(), cr = st.canvas.getBoundingClientRect(); redo.style.display = ''; redo.style.left = Math.max(70, Math.round(cr.left - r.left + (V.x + 1) / 2 * cr.width)) + "px"; redo.style.top = Math.round(cr.top - r.top + (1 - V.y) / 2 * cr.height + 6) + 'px'; redo.style.opacity = String(1 - fk * 2); }
@@ -94,17 +98,22 @@ export default {
     ctx.root.append(wall);
     let dragMoved = false;
     let items = wallCache ? wallCache.slice() : [], making = '', fT = 0, lay = null;
+    // 가벼운 벽: 모든 사진은 먼저 완성본 흑백 정지 사진으로 깔고, 몇 장씩만 차례로 컬러로 움직이게 한다(폰에서 느려서)
+    const grayOf = it => { if (it.gray) return it.gray; const im = it.imgs[it.imgs.length - 1], c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4){ const y = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11; a[i] = a[i + 1] = a[i + 2] = y; } g.putImageData(d, 0, 0); return (it.gray = c); };
+    const live = [];
     const buildWall = () => {
+      live.length = 0;
       const H = Math.max(120, wall.clientHeight), pad = new Array(Math.max(0, WALL_N - items.length)).fill({ w: 236, h: 520 });
       lay = layoutWall(items.concat(pad), H); lay.H = H; wallIn.style.width = Math.round(lay.W) + 'px';
       wallIn.replaceChildren(...lay.tiles.map((p, i) => {
         const has = i < items.length, tile = el('button', { class: 'tile' + (has ? '' : ' wait'), style: { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px', '--r': p.rot + 'deg', '--d': (2.4 + (i % 5) * 0.45) + 's', border: 0, padding: 0, zIndex: String(i % 3) }, onclick: () => { if (has && !dragMoved) openView(i); } });
-        if (has){ const n0 = items[i].imgs.length - 1, im = items[i].imgs[n0], cv = el('canvas', { width: im.width, height: im.height }); cv.getContext('2d').drawImage(im, 0, 0); tile.append(cv); tile._cv = cv; tile._k = n0; }
+        if (has){ const g = grayOf(items[i]), cv = el('canvas', { width: g.width, height: g.height }); cv.getContext('2d').drawImage(g, 0, 0); tile.append(cv); tile._cv = cv; tile._k = -1; tile._i = i; }
         return tile;
       }));
     };
     // 사진 크게 보기: 위쪽 화면 전체(로고·버튼 빼고)를 벽 사진을 픽셀화해 어둡게 깔고, 그 위에서 사진이 앞면부터 빙글 돈다. 화질은 내보내기와 같은 큰 사진을 따로 만들어 바꿔 끼운다
-    let tAy = 0, tAx = 0, cAy = 0, cAx = 0;
+    let cAy = 0, cAx = 0, zoomK = 1, panX = 0, panY = 0;
     let logoEl = null, dimEl = null, topPrev = '';
     let vi = null, spin = 0, viewEl = null, viewCv = null, viewK = -1, viewImgs = null, raf = 0, last = 0;
     const hqDone = new Map(), hqC = new Map(), hqWaits = new Map(); let hqFrame = null, hqChain = Promise.resolve(), hqReady = false, hqId = 0;
@@ -124,8 +133,9 @@ export default {
       hqC.set(i, p); p.then(r => { if (r) hqDone.set(i, r); else hqC.delete(i); }); return p;
     };
     const closeView = () => { cancelAnimationFrame(raf); raf = 0; if (viewEl) viewEl.remove(); if (logoEl) logoEl.remove(); if (dimEl) dimEl.remove(); const tb = document.querySelector('.topbar'); if (tb && dimEl) tb.style.zIndex = topPrev; viewEl = viewCv = logoEl = dimEl = null; };
-    const openView = i => { vi = i; spin = 0; draw(); };
-    const goView = k => { vi = (vi + k + items.length) % items.length; spin = 0; draw(); };   // 넘기면 사진이 앞면에서 다시 시작
+    const resetView = () => { cAy = cAx = 0; zoomK = 1; panX = panY = 0; };
+    const openView = i => { vi = i; spin = 0; resetView(); draw(); };
+    const goView = k => { vi = (vi + k + items.length) % items.length; spin = 0; resetView(); draw(); };   // 넘기면 사진이 앞면에서 다시 시작
     const nearest = () => { const c = wall.scrollLeft + wall.clientWidth / 2; let b = 0, bd = 1e9; items.forEach((_, i) => { const p = lay.tiles[i], dd = Math.abs(p.x + p.w / 2 - c); if (dd < bd){ bd = dd; b = i; } }); return b; };
     const toggleSheet = () => { const g = ctx.root.querySelector('.sheet .grab'); if (g) g.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
     const buildView = () => {
@@ -134,28 +144,38 @@ export default {
       viewImgs = hqDone.has(idx) ? hqDone.get(idx).imgs : it.imgs;
       let ph = (availH - padTop) * 0.84, pw = ph * it.w / it.h; if (pw > r.width * 0.78){ pw = r.width * 0.78; ph = pw * it.h / it.w; }
       const cv = el('canvas', { width: viewImgs[0].width, height: viewImgs[0].height }); cv.getContext('2d').drawImage(viewImgs[viewImgs.length - 1], 0, 0); viewCv = cv; viewK = viewImgs.length - 1;
-      const sp = el('div', { class: 'bx-spin', style: { width: pw + 'px', height: ph + 'px' } }, el('div', { class: 'bx-face' }, cv));
+      const sp = el('div', { class: 'bx-spin', style: { width: pw + 'px', height: ph + 'px' } }, el('div', { class: 'bx-face' }, cv), el('div', { class: 'bx-back' }));
       viewEl = el('div', { class: 'bx-view', style: { position: 'fixed', left: r.left + 'px', width: r.width + 'px', top: '0', height: (r.top + availH) + 'px', paddingTop: (r.top + padTop) + 'px' } }, sp);   // 맨 위(로고·버튼 줄)까지 덮는다
-      // 터치·마우스·스크롤에 따라 사진이 살짝 기울어진다(나중에 라이브 모드 연결 자리). 짧게 움직임 없이 누른 경우에만 하단바를 내려 전체화면으로
-      let dn = null;
-      viewEl.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY, t: performance.now(), mv: 0 }; });
-      viewEl.addEventListener('pointermove', e => { if (!dn && e.pointerType === 'touch') return; const b = viewEl.getBoundingClientRect(); tAy = Math.max(-0.5, Math.min(0.5, (e.clientX - b.left - b.width / 2) / b.width * 1.0)); tAx = Math.max(-0.35, Math.min(0.35, -(e.clientY - b.top - b.height / 2) / b.height * 0.7)); if (dn) dn.mv = Math.max(dn.mv, Math.hypot(e.clientX - dn.x, e.clientY - dn.y)); });
-      const rel = () => { tAy = tAx = 0; }; viewEl.addEventListener('pointerleave', rel); viewEl.addEventListener('pointercancel', () => { dn = null; rel(); });
-      viewEl.addEventListener('pointerup', () => { if (dn && dn.mv < 10 && performance.now() - dn.t < 300) toggleSheet(); dn = null; rel(); });
-      viewEl.addEventListener('wheel', e => { tAx = Math.max(-0.35, Math.min(0.35, tAx - e.deltaY * 0.002)); clearTimeout(viewEl._wt); viewEl._wt = setTimeout(rel, 250); }, { passive: true });
+      // 끌면 사진이 돌고(놓으면 앞면으로 돌아옴), 두 손가락·휠로 확대, 확대한 뒤엔 끌어서 옮겨 본다. 움직임 없이 짧게 누르면 하단바가 내려가 전체화면
+      let dn = null; const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
+      const clampZ = () => { zoomK = Math.max(1, Math.min(3, zoomK)); if (zoomK <= 1.001){ zoomK = 1; panX = panY = 0; } };
+      viewEl.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2){ const [p1, p2] = [...ptrs.values()]; pinch0 = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]); zoom0 = zoomK; dn = null; return; }
+        dn = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), mv: 0 }; try { viewEl.setPointerCapture(e.pointerId); } catch (e2) { /* 무시 */ } });
+      viewEl.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+        if (ptrs.size === 2){ const [p1, p2] = [...ptrs.values()]; zoomK = zoom0 * Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) / Math.max(1, pinch0); clampZ(); return; }
+        if (!dn) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn.x = e.clientX; dn.y = e.clientY; dn.mv = Math.max(dn.mv, Math.hypot(e.clientX - dn.x0, e.clientY - dn.y0));
+        if (zoomK > 1.02){ panX += dx; panY += dy; return; } cAy += dx * 0.012; cAx = Math.max(-0.5, Math.min(0.5, cAx - dy * 0.006)); });
+      const up = e => { ptrs.delete(e.pointerId); if (dn && e.type === 'pointerup' && dn.mv < 10 && performance.now() - dn.t < 300) toggleSheet(); dn = null; };
+      viewEl.addEventListener('pointerup', up); viewEl.addEventListener('pointercancel', up);
+      viewEl.addEventListener('wheel', e => { e.preventDefault(); zoomK *= e.deltaY < 0 ? 1.1 : 1 / 1.1; clampZ(); }, { passive: false });
+      viewEl._drag = () => !!dn || ptrs.size > 0;
       viewEl.style.touchAction = 'none';
       const lg = document.querySelector('.logo')?.getBoundingClientRect();   // 로고는 3D 무대가 그려 사각형 밑에 깔리므로, 같은 자리에 같은 모양을 위에 한 번 더 얹는다(버튼은 원래 위에 있음)
       if (lg && lg.width){ const u = `url("data:image/svg+xml;utf8,${encodeURIComponent(LOGO_SVG)}")`; logoEl = el('div', { style: { position: 'fixed', left: lg.left + 'px', top: lg.top + 'px', width: lg.width + 'px', height: lg.height + 'px', zIndex: '60', pointerEvents: 'none', background: WBG[wallBg] === '#ffffff' ? '#cfcfcf' : '#ffffff', webkitMaskImage: u, maskImage: u, webkitMaskSize: '100% 100%', maskSize: '100% 100%', webkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat' } }); document.body.append(logoEl); }
       dimEl = el('div', { class: 'bx-dim', style: { left: r.left + 'px', width: r.width + 'px', top: '0', height: (r.top + availH) + 'px' } });   // 로고·버튼 줄까지 덮는 어두운 사각형(로고·버튼은 그 위에)
       const host = ctx.root.parentElement || document.body, tb = document.querySelector('.topbar'); if (tb){ topPrev = tb.style.zIndex; tb.style.zIndex = '4'; }
       host.append(dimEl, viewEl);
-      last = performance.now(); const loop = now => { if (!viewEl) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; cAy += (tAy - cAy) * Math.min(1, dt * 8); cAx += (tAx - cAx) * Math.min(1, dt * 8); sp.style.transform = `rotateY(${cAy + Math.sin(now / 1000 * 0.8) * 0.03}rad) rotateX(${cAx + Math.sin(now / 1000 * 0.6 + 1) * 0.02}rad)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
+      last = performance.now(); const loop = now => { if (!viewEl) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        if (!viewEl._drag()){ const tgt = Math.PI * 2 * Math.round(cAy / (Math.PI * 2)); cAy += (tgt - cAy) * Math.min(1, dt * 6); cAx += (0 - cAx) * Math.min(1, dt * 6); }
+        sp.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomK}) rotateY(${cAy + Math.sin(now / 1000 * 0.8) * 0.03}rad) rotateX(${cAx + Math.sin(now / 1000 * 0.6 + 1) * 0.02}rad)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
       if (!hqDone.has(idx)) hqGet(idx).then(res => { if (res && vi === idx && alive && viewEl && viewImgs !== res.imgs){ buildView(); } });
     };
-    // 사진마다 시간차·속도를 달리해 프레임을 왕복 재생한다(캔버스에 미리 받아 둔 장면을 덧그림: 가볍고 끊기지 않음)
-    const fiTimer = setInterval(() => { if (!alive || document.hidden) return; fT++; viewTick(); if (tab !== 'wall') return; const box = wall.getBoundingClientRect();
-      wallIn.childNodes.forEach((tile, i) => { const it = items[i]; if (!it || !tile._cv) return; const r = tile.getBoundingClientRect(); if (r.right < box.left || r.left > box.right) return;   // 화면 밖은 건너뜀
-        const n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * (0.7 + (i % 3) * 0.2) + i * 3) % m, k = k0 < n ? k0 : m - k0; if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
+    const MAXLIVE = matchMedia('(pointer:coarse)').matches ? 3 : 6;
+    const setLive = (tile, on) => { tile.classList.toggle('live', on); if (on){ tile._k = -2; tile._t0 = fT; } else { tile._k = -1; tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); } };
+    const fiTimer = setInterval(() => { if (!alive || document.hidden) return; fT++; viewTick(); if (tab !== 'wall' || vi != null) return;   // 크게 보는 동안엔 벽을 멈춘다
+      const box = wall.getBoundingClientRect(), vis = tile => { const r = tile.getBoundingClientRect(); return r.right > box.left && r.left < box.right; };
+      if (fT % 9 === 1){ const cand = [...wallIn.childNodes].filter(t2 => t2._cv && !live.includes(t2) && vis(t2)); if (cand.length){ const t2 = cand[Math.floor(Math.random() * cand.length)]; live.push(t2); setLive(t2, true); if (live.length > MAXLIVE) setLive(live.shift(), false); } }   // 1초쯤마다 한 장씩 컬러로 움직이기 시작
+      live.forEach(tile => { const it = items[tile._i]; if (!it) return; const n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor((fT - tile._t0) * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
     const viewTick = () => { if (!viewCv || vi == null) return; const it = { imgs: viewImgs }, n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k !== viewK){ viewK = k; viewCv.getContext('2d').drawImage(it.imgs[k], 0, 0); } };
     wall.addEventListener('click', e => { if (!dragMoved && (e.target === wall || e.target === wallIn)) toggleSheet(); });   // 빈 곳을 누르면 하단바가 내려가 벽이 전체 화면으로
     const scrollWall = dir => wall.scrollBy({ left: dir * wall.clientWidth * 0.6, behavior: 'smooth' });
