@@ -474,6 +474,11 @@ export default {
       videoNoRec: '',   // 이 브라우저에서는 영상 저장을 지원하지 않아요
       bouquetOf: '',   // {n}번째 꽃다발
       locked: '',   // ???
+      viewBig: '',   // 크게 보기
+      charRedo: '',   // 캐릭터 다시 설정
+      focusOn: '',   // 꽃다발만 크게 보기
+      focusOff: '',   // 캐릭터와 함께 보기
+      seeFlower: '',   // 꽃 보러 가기
       lockedPic: '',   // 아직 모으지 못한 꽃이에요
     },
     receiveKit: {
