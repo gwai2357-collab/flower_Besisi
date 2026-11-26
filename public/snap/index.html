@@ -2359,7 +2359,7 @@ async function stillPng(){ await preloadStickers(); capturing = true; const now0
 
 /* 포토벽용: 여러 순간의 모습을 작은 JPEG 로 뽑는다(컷마다 시간차를 두어 서로 다른 동작이 담김) */
 async function framesJpeg(times, scale, q){ await preloadStickers(); capturing = true; const now0 = now, keepT = cuts.map(c => c.t0), out = [];
-  for (const tm of times){ cuts.forEach((c, i) => { c.t0 = now - tm - i * 0.37; c.gKey = null; }); drawFrame(false); out.push(photoCanvas(scale).toDataURL('image/jpeg', q)); await new Promise(r => setTimeout(r, 0)); }
+  for (const tm of times){ now = now0 + tm; cuts.forEach((c, i) => { c.t0 = now - tm - i * 0.3; c.gKey = null; }); drawFrame(false); out.push(photoCanvas(scale).toDataURL('image/jpeg', q)); await new Promise(r => setTimeout(r, 0)); }
   cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; now = now0; dirty = 3; const cv = photoCanvas(scale); return { frames: out, w: cv.width, h: cv.height }; }
 
 const recStart = async () => { await preloadStickers(); cuts.forEach(c => { c.quiet = true; c.t0 = now + 0.2 + Math.random()*0.8; }); window.__snapRec = true; };

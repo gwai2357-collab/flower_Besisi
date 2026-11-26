@@ -269,6 +269,8 @@ function buildBouquet(){
       const tw = new THREE.Mesh(new THREE.CylinderGeometry(tieR+0.0015, tieR+0.0005, 0.0035, 10, 1, true), twMat);
       tw.position.y = tieY+dy; tw.castShadow = true; group.add(tw);
     }
+  } else if (layout.wrap === 'none'){   // 포장 없음(보관함 도감: 꽃 한 송이만)
+    tieY = TIE.y - 0.235; tieR = 0.07;
   } else {
     // 종이 포장지 3장 + 리본
     const rTop = 0.19 + 0.07*Math.min(1, N/45);
