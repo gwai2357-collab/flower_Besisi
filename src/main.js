@@ -60,6 +60,8 @@ const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class:
 gearWrap.classList.add('showhint');
 const stepEl = el('div', { class: 'stepnote' });   // 뒤로 버튼 밑: 꽃·카드·캐릭터 3단계 중 어디까지 왔는지
 const STEP = { 'send-1-flowers': 1, 'send-2-card': 2, 'send-2-1-gift': 2, 'send-3-character': 3 };
+// [임시·임의로 만든 진행 표시] 받기 흐름: 도착 → 바라보기 → 유리돔 → 답례(스냅·보관함 포함) 4단계. 단계 구성은 마무리 때 다시 정한다(docs/cleanup-before-launch.md)
+const RSTEP = { 'receive-0-arrive': 1, 'receive-1-look': 2, 'receive-2-dome': 3, 'receive-3-thanks': 4, 'receive-3-1-snap': 4, 'receive-4-box': 4 };
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)
 topbar.append(el('div', { class: 'left' }, logoSpot, backBtn, stepEl), gearWrap);
 // 업데이트 시각(확인용): 모든 화면 위 가운데에 옅은 회색으로. 지우려면 이 줄과 import 를 없애면 된다. tools/stamp.py 가 시각을 갱신.
@@ -103,7 +105,7 @@ stage.setLogo({ svg: LOGO_SVG, anchor: logoSpot, color: '#ffffff' });
 let cardFocus = false;
 addEventListener('cardfocus', e => { cardFocus = !!(e.detail && e.detail.on); setBgmLevel(cardFocus ? 0.2 : bgmLevel, false, 0.6); });
 stage.onTap(e => { if (cardFocus || creditsOpen || !stage.content || bgmLevel >= 0.4 || !stage.pick(e, [stage.content])) return; bgmLevel = 0.4; setBgmLevel(0.4, false, 1); });
-init({ root, stage }, (def, canBack) => { curScreen = def.id; stepEl.textContent = STEP[def.id] ? (state.reply && !state.member ? `step ${def.id === 'send-1-flowers' ? 1 : 2}/2` : `step ${STEP[def.id]}/3`) : '';   /* 답례(가입 전)는 카드가 없어 2단계 */  if (closeBackAsk){ closeBackAsk(); } backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = screenLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
+init({ root, stage }, (def, canBack) => { curScreen = def.id; stepEl.textContent = RSTEP[def.id] ? `step ${RSTEP[def.id]}/4` : STEP[def.id] ? (state.reply && !state.member ? `step ${def.id === 'send-1-flowers' ? 1 : 2}/2` : `step ${STEP[def.id]}/3`) : '';   /* 답례(가입 전)는 카드가 없어 2단계 */  if (closeBackAsk){ closeBackAsk(); } backBtn.style.visibility = canBack ? 'visible' : 'hidden'; document.title = `${t('app.name')} · ${def.title}`; gearWrap.classList.remove('open');   /* 다른 화면으로 가면 아이콘은 다시 접힘 */ bgmLevel = screenLevel = def.id === 'send-0-intro' ? 0.5 : 0.2; setBgmLevel(creditsOpen ? 0.2 : bgmLevel); sfx.tickGain = def.id === 'send-0-intro' ? 2 : 1; });   // 메인은 50%, 다른 화면으로 들어가면 서서히 20%까지
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
 window.__ready = true;

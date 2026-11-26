@@ -12,6 +12,7 @@ import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { GIFTS } from '../data/gifts.js';
 import { state, DEFAULT_LETTER } from '../state.js';
 import { createSparkles } from '../scene3d/sparkle.js';
+import { createButterflies } from '../scene3d/butterflies.js';
 import { getData, senderName, rx, decoFor, cardPaper } from './receive-kit.js';
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
@@ -43,6 +44,8 @@ export default {
     scene.userData = { noteMesh: bq.userData.noteMesh, tagPivot: bq.userData.tagPivot, charAnim: tm => { if (ch && ch.parent) ch.userData.charAnim(tm); } };   // 인사(손 흔들기)는 여기서 돌려 줌   // 카드가 살짝 움직여 눌러 보라고 알려 줌
 
     // ---------- 반짝이: 카드 주변 / 선물을 연 뒤엔 선물 주변 ----------
+    // 꽃을 열어볼 때: 픽셀 나비가 꽃다발 둘레를 날아다니다(약 9초) 위로 날아가 사라진다
+    const bfly = createButterflies(st, out => out.set(0.1, 0.5, 0), { count: 4, radius: 0.3, life: 9 });
     const noteObj = bq.userData.noteMesh, np = new THREE.Vector3();
     const cardSpark = createSparkles(st, out => { noteObj.getWorldPosition(np); const a = Math.random() * Math.PI * 2, r = 0.07 + Math.random() * 0.1; out.set(np.x + Math.cos(a) * r, np.y + 0.02 + Math.sin(a) * r * 0.8, np.z + 0.12); });
     const giftSpark = hasGift ? createSparkles(st, out => { const a = Math.random() * Math.PI * 2, r = (0.12 + Math.random() * 0.12); out.set(gift.position.x + Math.cos(a) * r, gift.position.y + 0.02 + Math.random() * 0.25 * K * 2, gift.position.z + Math.sin(a) * r * 0.5 + 0.1); }) : null;
@@ -146,6 +149,7 @@ export default {
       if (phase === 'closed'){ phase = 'peel'; pt0 = performance.now(); L.say(''); rx.giftOpened = true; sfx.play('tear'); backBtn.style.display = 'none'; }
     });
     const off2 = st.onFrame((dt, tm) => {
+      bfly.step(tm, !cardOn);
       if (noteObj) cardSpark.step(tm, !cardOn);
       if (giftSpark) giftSpark.step(tm, phase === 'done' || phase === 'pop');
       const e = (performance.now() - pt0) / 1000;
@@ -154,6 +158,6 @@ export default {
       else if (phase === 'done' && gift) gift.rotation.y += 0.01;
     });
     showKeepIfReady();
-    return () => { cardSpark.dispose(); if (giftSpark) giftSpark.dispose(); st.setGroundShadow(false); if (cardOn && cardClose) cardClose(); off(); off2(); offCam(); backBtn.remove(); L.dispose(); st.controls.enabled = true; };
+    return () => { bfly.dispose(); cardSpark.dispose(); if (giftSpark) giftSpark.dispose(); st.setGroundShadow(false); if (cardOn && cardClose) cardClose(); off(); off2(); offCam(); backBtn.remove(); L.dispose(); st.controls.enabled = true; };
   },
 };
