@@ -1,10 +1,3 @@
-// 카드 꾸미기 화면(send-2-card)에서 말풍선이 30초 간격으로 띄우는 TIP. 섞어서 한 바퀴 돌면 다시 섞는다.
-export const CARD_TIPS = [
-  'TIP: 선물코드를 함께 전달할 수 있어요',
-  'TIP: 보이스메모를 남길 수 있어요',
-  'TIP: 낙서를 할 수 있어요',
-  'TIP: 편지지 색을 바꾸면 꽃다발 속 카드 색도 같이 바뀌어요',
-  'TIP: 두 손가락으로 편지를 크게 볼 수 있어요',
-  'TIP: 받는 사람 이름을 적으면 편지 위에 TO가 생겨요',
-  'TIP: 편지 밖 빈 곳을 누르면 쓰기가 끝나요',
-];
+// 카드 꾸미기 화면(send-2-card)에서 말풍선이 30초 간격으로 띄우는 TIP. 문구는 src/strings.ko.js 의 tips.card (영어판은 strings.en.js).
+import { t } from '../strings.js';
+export const CARD_TIPS = [...t('tips.card')];

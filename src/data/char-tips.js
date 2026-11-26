@@ -1,10 +1,3 @@
-// 캐릭터 꾸미기 화면(send-3-character)에서 말풍선이 중간중간 띄우는 TIP. 첫 번째는 항상 먼저, 나머지는 섞어서 되풀이한다.
-export const CHAR_TIPS = [
-  'TIP: 캐릭터를 드래그해 돌려볼 수 있어요',
-  'TIP: 서로가 알아볼 닉네임을 지정할 수 있어요',
-  'TIP: 포즈를 선택해 꽃을 어떻게 건네줄지 정할 수 있어요',
-  'TIP: 🎲 랜덤을 누르면 소품과 포즈까지 한꺼번에 바뀌어요',
-  'TIP: 소품 탭에서 모자·안경·헤드폰을 씌워 볼 수 있어요',
-  'TIP: 캐릭터를 누르면 아래 창이 내려가요',
-  'TIP: 확정하고 나면 포즈 말고는 바꿀 수 없어요',
-];
+// 캐릭터 꾸미기 화면(send-3-character)에서 말풍선이 중간중간 띄우는 TIP. 첫 번째는 항상 먼저, 나머지는 섞어서 되풀이한다. 문구는 src/strings.ko.js 의 tips.char.
+import { t } from '../strings.js';
+export const CHAR_TIPS = [...t('tips.char')];

@@ -3,6 +3,7 @@
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, pixIcon } from './_kit.js';
+import { WARM } from '../data/warm-texts.js';
 import { loadFlowerExamples, loadCharacterExamples, flowerObj, charFlowerObj } from '../scene3d/previews.js';
 import { newSpec, SIX, NAMES, PALETTE, HAIR_STYLES, POSE_LABELS, accLabel } from '../scene3d/characters.js';
 import { state, update } from '../state.js';
@@ -10,7 +11,6 @@ import { bubble } from '../scene3d/cloud.js';
 import { sfx } from '../sound.js';
 
 // 캐릭터 머리를 따라다니는 짧고 따뜻한 한마디(메인 화면의 꽃 이름표와 같은 작은 말풍선)
-const WARM = [t('ui.collect.txt01'), t('ui.collect.txt02'), t('ui.collect.txt03'), t('ui.collect.txt04'), t('ui.collect.txt05'), t('ui.collect.txt06'), t('ui.collect.txt07'), t('ui.collect.txt08'), t('ui.collect.txt09'), t('ui.collect.txt10'), t('ui.collect.txt11'), t('ui.collect.txt12'), t('ui.collect.txt13'), t('ui.collect.txt14'), t('ui.collect.txt15'), t('ui.collect.txt16')];
 const pad = n => String(n).padStart(2, '0');
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const ri = n => Math.floor(Math.random() * n);
@@ -20,7 +20,7 @@ function makeCast(n, examples = []){
   const poses0 = shuffle([0, 1, 2, 3]), picked = shuffle(examples).slice(0, n).map((ex, i) => {
     const s = newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: poses0[i % 4] });   // 예시의 자세는 이미 없앴고, 자세는 칸마다 새로 배정
     const accKeys = Object.keys(s.acc || {});
-    return { spec: s, label: `${ex.name || NAMES[s.k]} · ${NAMES[s.k]} · ${accKeys.length ? accKeys.map(accLabel).join('·') : t('ui.collect.txt17')} · 자세 ${POSE_LABELS[s.pose]}` };
+    return { spec: s, label: t('ui.collect.castLabelA', { 이름: ex.name || NAMES[s.k], 종: NAMES[s.k], 소품: accKeys.length ? accKeys.map(accLabel).join('·') : t('ui.collect.txt17'), 자세: POSE_LABELS[s.pose] }) };
   });
   if (picked.length >= n) return picked;
   const rest = makeCastRandom(n - picked.length); rest.forEach((r, i) => { r.spec.pose = poses0[(picked.length + i) % 4]; r.label = r.label.replace(/자세 .*$/, t('ui.collect.txt18') + POSE_LABELS[r.spec.pose]); });
@@ -35,7 +35,7 @@ function makeCastRandom(n){
     else { s.fur = ri(PALETTE[k].fur.length); s.style = hairs[i]; s.hair = ri(PALETTE.human.hair.length); }   // 동물도 머리(모양·색)를 가질 수 있음
     s.acc = { [accs[i % accs.length]]: 1 };
     const accKey = accs[i % accs.length];
-    return { spec: s, label: `${NAMES[k]} · ${accLabel(accKey)} · 머리 ${HAIR_STYLES[s.style] ?? t('ui.collect.txt19')} · 자세 ${POSE_LABELS[s.pose]}` };
+    return { spec: s, label: t('ui.collect.castLabelB', { 종: NAMES[k], 소품: accLabel(accKey), 머리: HAIR_STYLES[s.style] ?? t('ui.collect.txt19'), 자세: POSE_LABELS[s.pose] }) };
   });
 }
 

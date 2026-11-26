@@ -2,7 +2,7 @@ import './bundle.js';
 import { createStage } from './scene3d/stage.js';
 import { init, go, back, register, registry } from './router.js';
 import { el, toast } from './ui.js';
-import { t } from './strings.js';
+import { t, getLang, setLang } from './strings.js';
 import { mountDev } from './dev.js';
 import { setBubbleAnchor } from './scene3d/cloud.js';
 import { askConfirm } from './screens/_kit.js';
@@ -52,8 +52,9 @@ const bgmBtn = iconBtn('bgm', t('settings.bgm'), false, async b => { const want 
 installButtonSounds();   // 첫 터치에서 소리 켜기 + 버튼 기본 효과음
 const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle('off'); const on = !b.classList.contains('off'); sfx.setEnabled(on); if (on) sfx.play('chipOn'); });   // 🔊: 효과음 켜기/끄기
 // EN ↔ KR: 번역 준비용 버튼. 지금은 글자만 바뀌고 문서 언어(lang)와 'langchange' 이벤트만 알림.
-let lang = 'ko';
-const langBtn = iconBtn('en', t('ui.app.txt03'), true, b => { lang = lang === 'ko' ? 'en' : 'ko'; b.firstChild.innerHTML = ICONS[lang === 'ko' ? 'en' : 'kr']; document.documentElement.lang = lang; dispatchEvent(new CustomEvent('langchange', { detail: lang })); sfx.play('tab'); });
+// 언어를 바꾸면(영어판: src/strings.en.js) 페이지를 다시 불러와 처음부터 그 언어로 만든다.
+const langBtn = iconBtn('en', t('ui.app.txt03'), true, () => { sfx.play('tab'); setLang(getLang() === 'ko' ? 'en' : 'ko'); });
+if (getLang() === 'en') langBtn.firstChild.innerHTML = ICONS.kr;
 iconCloud.append(langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 // '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 누르면 이번 접속에서는 사라지고, 다음에 접속하면 다시 나온다(저장 안 함).
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, t('ui.app.txt04')), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); } }, '+'));

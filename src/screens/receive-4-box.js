@@ -1,7 +1,7 @@
 // R4 보관함 (화면만): 내 캐릭터 + 받은 다발 진열 / 도감 / 포토박스 벽. 다발을 열면 포즈 장면 없이 바로 바라보기 + "다시 받아 보기".
 import * as THREE from 'three';
 import { el, toast } from '../ui.js';
-import { t } from '../strings.js';
+import { t, getLang } from '../strings.js';
 import { layout, chip, pixIcon } from './_kit.js';
 import { bouquetObj, charObj, DEFAULT_LOOK, DEMO_SINGLE } from '../scene3d/previews.js';
 import { CATALOG, byId } from '../data/flowers.js';
@@ -29,7 +29,7 @@ export default {
       if (tab === 'bouquet'){
         st.show(shelf(), { target: [0.1, 0.45, 0], camera: [0.2, 0.7, 2.6], sway: false, minDistance: 1 });
         body.append(el('div', { class: 'row', style: { justifyContent: 'space-between' } },
-          el('div', {}, el('b', {}, t('receive.box.detail')), el('p', { class: 'note', style: { margin: '4px 0 0' } }, `${t('receive.box.date')}: ${new Date().toLocaleDateString('ko-KR')} · ${d.gift ? t('ui.box.txt01') + '✓' : t('ui.box.txt02')} · 편지 ✓`)),
+          el('div', {}, el('b', {}, t('receive.box.detail')), el('p', { class: 'note', style: { margin: '4px 0 0' } }, t('ui.box.detailLine', { 받은날: t('receive.box.date'), 날짜: new Date().toLocaleDateString(getLang() === 'ko' ? 'ko-KR' : 'en-US'), 선물: d.gift ? t('ui.box.txt01') + '✓' : t('ui.box.txt02') }))),
           el('button', { class: 'btn primary', onclick: () => { rx.cardRead = false; rx.giftOpened = false; ctx.go('receive-1-look'); } }, t('receive.box.again'))));
       } else if (tab === 'book'){
         const pick = id => { cur = id; draw(); };
