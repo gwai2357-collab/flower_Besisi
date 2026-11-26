@@ -40,7 +40,7 @@ export default {
     const d = getData(ctx), st = ctx.stage, L = layout(ctx, '');
     let tab = 'bouquet', alive = true;
     const owned = new Set(d.items.map(i => i.flower));   // 받은 다발에 들어 있던 꽃 = 모은 꽃
-    const list = CATALOG.filter(f => f.tab !== 'foliage').slice(0, 24);
+    const list = CATALOG.filter(f => f.tab !== 'foliage' && !/부품|한 송이/.test(f.name) && !(f.design && (f.design.part || (f.design.ui && f.design.ui.part)))).slice(0, 24);
     let ci = Math.max(0, list.findIndex(f => owned.has(f.id)));
     const tabs = el('div', { class: 'tabs' }), body = el('div');
     const style = el('style', {}, `.bx-bar{height:12px;border:2px solid #000;border-radius:3px;background:#fff;margin:6px 0 8px;overflow:hidden}.bx-bar b{display:block;height:100%;background:#2f3a3a}
@@ -51,9 +51,8 @@ export default {
 @keyframes bxsway{from{transform:rotate(calc(var(--r) - .9deg)) translateY(-1px)}to{transform:rotate(calc(var(--r) + .9deg)) translateY(2px)}}
 .bx-wall .tile{animation:bxsway var(--d) ease-in-out infinite alternate}
 .bx-wall .tile.wait{background:#f6f6f2;opacity:.55}
-.bx-view{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:center;perspective:1000px;box-sizing:border-box;overflow:hidden}
-.bx-pix{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.bx-spin{position:relative;transform-style:preserve-3d}
+.bx-view{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:center;perspective:1000px;box-sizing:border-box;overflow:hidden;background:rgba(0,0,0,.45)}
+.bx-spin{position:relative;transform-style:preserve-3d;pointer-events:none}
 .bx-face{position:absolute;inset:0;backface-visibility:hidden}
 .bx-face canvas{position:relative;width:100%;height:100%;display:block;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .bx-back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}`);
@@ -77,7 +76,7 @@ export default {
     offs.push(st.onFrame((dt, tm) => {
       if (tab !== 'bouquet'){ spark.step(tm, false); bf.step(tm, false); redo.style.display = 'none'; return; }
       const k = snapNow ? 1 : Math.min(1, dt * 8); snapNow = false; shelfX += ((-bi * SP) - shelfX) * k; fk += ((focus ? 1 : 0) - fk) * Math.min(1, dt * 6); if (Math.abs(fk - (focus ? 1 : 0)) < 0.003) fk = focus ? 1 : 0;
-      bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 0.45 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35; bqSpin += dt * 0.35; bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
+      bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 1.0 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35; bqSpin += dt * 0.35; bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
       bqs.forEach((b, j) => { const want = j === bi ? 1.08 + 0.95 * fk : 0.75; b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); b.rotation.y = j === bi ? bqVis : 0; });   // 고른 다발은 천천히 돈다
       spark.step(tm, true); bf.step(tm, true);
       if (fk < 0.5){ me.getWorldPosition(V); V.project(st.camera); const r = ctx.root.getBoundingClientRect(), cr = st.canvas.getBoundingClientRect(); redo.style.display = ''; redo.style.left = Math.max(70, Math.round(cr.left - r.left + (V.x + 1) / 2 * cr.width)) + "px"; redo.style.top = Math.round(cr.top - r.top + (1 - V.y) / 2 * cr.height + 6) + 'px'; redo.style.opacity = String(1 - fk * 2); }
@@ -103,6 +102,7 @@ export default {
       }));
     };
     // 사진 크게 보기: 위쪽 화면 전체(로고·버튼 빼고)를 벽 사진을 픽셀화해 어둡게 깔고, 그 위에서 사진이 앞면부터 빙글 돈다. 화질은 내보내기와 같은 큰 사진을 따로 만들어 바꿔 끼운다
+    let tAy = 0, tAx = 0, cAy = 0, cAx = 0;
     let vi = null, spin = 0, viewEl = null, viewCv = null, viewK = -1, viewImgs = null, raf = 0, last = 0;
     const hqDone = new Map(), hqC = new Map(), hqWaits = new Map(); let hqFrame = null, hqChain = Promise.resolve(), hqReady = false, hqId = 0;
     const hqMsg = e => { const m = e.data; if (!m) return; if (m.type === 'snapReady') hqReady = true; else if (m.type === 'snapExReady' && hqWaits.has('ex' + m.token)){ hqWaits.get('ex' + m.token)(m); hqWaits.delete('ex' + m.token); } else if (m.type === 'snapFrames' && hqWaits.has(m.id)){ hqWaits.get(m.id)(m); hqWaits.delete(m.id); } };
@@ -125,24 +125,26 @@ export default {
     const goView = k => { vi = (vi + k + items.length) % items.length; spin = 0; draw(); };   // 넘기면 사진이 앞면에서 다시 시작
     const nearest = () => { const c = wall.scrollLeft + wall.clientWidth / 2; let b = 0, bd = 1e9; items.forEach((_, i) => { const p = lay.tiles[i], dd = Math.abs(p.x + p.w / 2 - c); if (dd < bd){ bd = dd; b = i; } }); return b; };
     const toggleSheet = () => { const g = ctx.root.querySelector('.sheet .grab'); if (g) g.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
-    const pixBg = (W, H) => {   // 벽을 작게 그려 키우면(픽셀 확대) 픽셀화, 그 위에 어둡게
-      const S = 9, c = document.createElement('canvas'); c.width = Math.ceil(W / S); c.height = Math.ceil(H / S); c.className = 'bx-pix'; const g = c.getContext('2d');
-      g.fillStyle = WBG[wallBg]; g.fillRect(0, 0, c.width, c.height); const sx = wall.scrollLeft, top = wall.offsetTop;
-      lay.tiles.forEach((p, i) => { const it = items[i]; if (!it) return; const x = p.x - sx; if (x > W || x + p.w < 0) return; g.save(); g.translate((x + p.w / 2) / S, (top + p.y + p.h / 2) / S); g.rotate(p.rot * Math.PI / 180); g.drawImage(it.imgs[it.imgs.length - 1], -p.w / 2 / S, -p.h / 2 / S, p.w / S, p.h / S); g.restore(); });
-      g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, 0, c.width, c.height); return c;
-    };
     const buildView = () => {
       closeView(); if (vi == null || !items[vi]) return;
       const it = items[vi], idx = vi, r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, availH = Math.max(160, r.height - sh), padTop = Math.round(r.height * 0.09);
       viewImgs = hqDone.has(idx) ? hqDone.get(idx).imgs : it.imgs;
       let ph = (availH - padTop) * 0.84, pw = ph * it.w / it.h; if (pw > r.width * 0.78){ pw = r.width * 0.78; ph = pw * it.h / it.w; }
       const cv = el('canvas', { width: viewImgs[0].width, height: viewImgs[0].height }); cv.getContext('2d').drawImage(viewImgs[viewImgs.length - 1], 0, 0); viewCv = cv; viewK = viewImgs.length - 1;
-      const sp = el('div', { class: 'bx-spin', style: { width: pw + 'px', height: ph + 'px' } }, el('div', { class: 'bx-face' }, cv), el('div', { class: 'bx-back' }));
-      viewEl = el('div', { class: 'bx-view', style: { height: availH + 'px', paddingTop: padTop + 'px' }, onclick: toggleSheet }, pixBg(r.width, availH), sp);
+      const sp = el('div', { class: 'bx-spin', style: { width: pw + 'px', height: ph + 'px' } }, el('div', { class: 'bx-face' }, cv));
+      viewEl = el('div', { class: 'bx-view', style: { height: availH + 'px', paddingTop: padTop + 'px' } }, sp);
+      // 터치·마우스·스크롤에 따라 사진이 살짝 기울어진다(나중에 라이브 모드 연결 자리). 짧게 움직임 없이 누른 경우에만 하단바를 내려 전체화면으로
+      let dn = null;
+      viewEl.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY, t: performance.now(), mv: 0 }; });
+      viewEl.addEventListener('pointermove', e => { if (!dn && e.pointerType === 'touch') return; const b = viewEl.getBoundingClientRect(); tAy = Math.max(-0.5, Math.min(0.5, (e.clientX - b.left - b.width / 2) / b.width * 1.0)); tAx = Math.max(-0.35, Math.min(0.35, -(e.clientY - b.top - b.height / 2) / b.height * 0.7)); if (dn) dn.mv = Math.max(dn.mv, Math.hypot(e.clientX - dn.x, e.clientY - dn.y)); });
+      const rel = () => { tAy = tAx = 0; }; viewEl.addEventListener('pointerleave', rel); viewEl.addEventListener('pointercancel', () => { dn = null; rel(); });
+      viewEl.addEventListener('pointerup', () => { if (dn && dn.mv < 10 && performance.now() - dn.t < 300) toggleSheet(); dn = null; rel(); });
+      viewEl.addEventListener('wheel', e => { tAx = Math.max(-0.35, Math.min(0.35, tAx - e.deltaY * 0.002)); clearTimeout(viewEl._wt); viewEl._wt = setTimeout(rel, 250); }, { passive: true });
+      viewEl.style.touchAction = 'none';
       const lg = document.querySelector('.logo')?.getBoundingClientRect();   // 로고 자리는 효과에서 비운다
       if (lg && lg.width) viewEl.style.clipPath = `path(evenodd,'M0 0H${r.width}V${availH}H0Z M${lg.left - r.left} ${lg.top - r.top}h${lg.width}v${lg.height}h${-lg.width}Z')`;
       ctx.root.append(viewEl);
-      last = performance.now(); const loop = now => { if (!viewEl) return; spin += (now - last) / 1000 * 0.9; last = now; sp.style.transform = `rotateY(${spin}rad)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
+      last = performance.now(); const loop = now => { if (!viewEl) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; cAy += (tAy - cAy) * Math.min(1, dt * 8); cAx += (tAx - cAx) * Math.min(1, dt * 8); sp.style.transform = `rotateY(${cAy + Math.sin(now / 1000 * 0.8) * 0.03}rad) rotateX(${cAx + Math.sin(now / 1000 * 0.6 + 1) * 0.02}rad)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
       if (!hqDone.has(idx)) hqGet(idx).then(res => { if (res && vi === idx && alive && viewEl && viewImgs !== res.imgs){ buildView(); } });
     };
     // 사진마다 시간차·속도를 달리해 프레임을 왕복 재생한다(캔버스에 미리 받아 둔 장면을 덧그림: 가볍고 끊기지 않음)
@@ -150,7 +152,7 @@ export default {
       wallIn.childNodes.forEach((tile, i) => { const it = items[i]; if (!it || !tile._cv) return; const r = tile.getBoundingClientRect(); if (r.right < box.left || r.left > box.right) return;   // 화면 밖은 건너뜀
         const n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * (0.7 + (i % 3) * 0.2) + i * 3) % m, k = k0 < n ? k0 : m - k0; if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
     const viewTick = () => { if (!viewCv || vi == null) return; const it = { imgs: viewImgs }, n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k !== viewK){ viewK = k; viewCv.getContext('2d').drawImage(it.imgs[k], 0, 0); } };
-    wall.addEventListener('click', e => { if (e.target === wall || e.target === wallIn) toggleSheet(); });   // 빈 곳을 누르면 하단바가 내려가 벽이 전체 화면으로
+    wall.addEventListener('click', e => { if (!dragMoved && (e.target === wall || e.target === wallIn)) toggleSheet(); });   // 빈 곳을 누르면 하단바가 내려가 벽이 전체 화면으로
     const scrollWall = dir => wall.scrollBy({ left: dir * wall.clientWidth * 0.6, behavior: 'smooth' });
 
     let dr = null;   // 마우스로 끌어서 옆으로 넘기기(터치는 브라우저가 알아서 스크롤)
@@ -219,7 +221,7 @@ export default {
 
     function draw(){
       tabs.replaceChildren(...['bouquet', 'book', 'wall'].map(k => el('button', { class: k === tab ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; vi = null; draw(); L.resetCompact(); } }, t('receive.box.tabs.' + k))));
-      applyBg(); body.replaceChildren(); wall.style.display = tab === 'wall' ? '' : 'none';
+      applyBg(); if (tab !== 'wall'){ closeView(); vi = null; } body.replaceChildren(); wall.style.display = tab === 'wall' ? '' : 'none';
       const big = (cls, txt, fn, dis) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px' }, disabled: !!dis, onclick: fn }, txt);
       if (tab === 'bouquet'){
         st.show(shelfG, { target: [0, 0.46, 0], camera: [0, 0.6, 2.4], sway: false, minDistance: 1, controls: false });
