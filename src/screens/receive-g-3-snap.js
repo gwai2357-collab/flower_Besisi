@@ -43,7 +43,7 @@ export default {
     const fit = () => {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, top = r.height * 0.06, availH = Math.max(160, r.height - sh - top - 10);
       scale = Math.min(availH / S.h, (r.width - 24) / S.w);
-      wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;pointer-events:none;perspective:1200px;`;
+      wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;pointer-events:none;`;
       photo.style.width = S.w + 'px'; photo.style.height = S.h + 'px'; photo.style.flex = '0 0 auto'; photo.style.pointerEvents = 'auto';
       frame.style.width = S.w + 'px'; frame.style.height = S.h + 'px';
     };
@@ -53,7 +53,7 @@ export default {
     const offPtr = () => setTilt(0, 0);
     ctx.root.addEventListener('pointermove', onPtr); ctx.root.addEventListener('pointerleave', offPtr);
     const off = st.onFrame((dt, tm) => { const k = Math.min(1, dt * 5); tilt.x += (tilt.tx - tilt.x) * k; tilt.y += (tilt.ty - tilt.y) * k;
-      photo.style.transform = `translateY(${Math.sin(tm * 1.5) * 5}px) scale(${scale}) rotateY(${tilt.x * 12}deg) rotateX(${-tilt.y * 9}deg) rotate(${Math.sin(tm * 0.7) * 0.6}deg)`; });
+      photo.style.transform = `translateY(${Math.sin(tm * 1.5) * 5}px) scale(${scale}) perspective(${Math.round(Math.max(S.w, S.h) * 2.2)}px) rotateY(${tilt.x * 10}deg) rotateX(${-tilt.y * 7}deg) rotate(${Math.sin(tm * 0.7) * 0.6}deg)`; });   // 원근은 사진 크기에 맞춰(사진 안에서) → 큰 단체 사진도 제자리에서 살짝만 기울어짐
     photo.addEventListener('click', () => cmd('replay'));   // 사진을 누르면 라이브 다시
 
     // ---------- 엔진과 주고받기 ----------
