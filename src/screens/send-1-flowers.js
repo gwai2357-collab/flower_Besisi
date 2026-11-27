@@ -109,7 +109,7 @@ export default {
     }
     // 카드 쓰러 가기: 처음엔 '확정하시겠습니까? 예/아니오' 구름 팝업 → 예면 확정(다시 들어오면 고칠 수 있는 옵션이 모두 사라짐)하고 넘어간다
     let closeAsk = null;
-    const goCard = () => { state.bouquetConfirmed = true; ctx.go(state.reply && !state.member ? 'send-3-character' : 'send-2-card'); };   // 답례는 가입 전엔 카드를 쓰지 않고 바로 캐릭터 꾸미기
+    const goCard = () => { state.bouquetConfirmed = true; ctx.go((state.reply && !state.member) || state.joinCollect ? 'send-3-character' : 'send-2-card'); };   // 함께 모으기 자리에 꽃을 놓을 때도 카드 없이 캐릭터로   // 답례는 가입 전엔 카드를 쓰지 않고 바로 캐릭터 꾸미기
     const next = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '12px' }, onclick: () => {
       if (!state.items.length) return toast(t('send.flowers.empty'));
       if (state.bouquetConfirmed) return goCard();

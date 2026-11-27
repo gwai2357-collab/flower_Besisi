@@ -255,6 +255,11 @@ export default {
       until: '{p1}월 {p2}일 {p3}:{p4} 마감',
       ofMax: '{n}자리 중',
       empty: '빈 자리',
+      claim: '자리 잡기',
+      invite: '초대하기',
+      invited: '초대 링크를 복사했어요. 이 자리에 친구를 불러 보세요',
+      askPlace: '이 자리에 내 꽃을 놓을까요?',
+      placed: '내 꽃을 놓았어요!',
       note: '{n}자리 더 모을 수 있어요. 마감되면 한꺼번에 전해져요',
       full: '자리가 다 찼어요! 마감되면 한꺼번에 전해져요',
       copy: '초대 링크 복사',
@@ -327,6 +332,8 @@ export default {
       confirmGoReply: '확정하고 답례 꽃 보내러 가기',
       goSend: '꽃 보내러 가기',
       confirmGoSend: '확정하고 꽃 보내러 가기',
+      goPlace: '자리에 꽃 놓기',
+      confirmGoPlace: '확정하고 자리에 꽃 놓기',
     },
     // 공유(보내기 완료)
     share: {

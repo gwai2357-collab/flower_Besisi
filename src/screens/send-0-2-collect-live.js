@@ -3,7 +3,7 @@
 //  서버가 없어 참여자는 시험용(이 화면을 열 때 몇 명이 들어와 있는 것으로 보여 줌). 실제로는 모임 id 로 서버에서 받아 온다(docs/handoff-server-v1.md).
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout, ic } from './_kit.js';
+import { layout, ic, askConfirm } from './_kit.js';
 import { loadFlowerExamples, loadCharacterExamples, charFlowerObj, charObj, THREE as T3 } from '../scene3d/previews.js';
 import { newSpec, SIX } from '../scene3d/characters.js';
 import { createSparkles } from '../scene3d/sparkle.js';
@@ -38,17 +38,24 @@ export default {
     const end = state.collect.at + days * 864e5;
     // 시험용 참여자: 나 + 몇 명(빈 자리가 꼭 남도록). 이름은 문구 파일에서
     const names = t('ui.collectLive.demoNames').split(',');
-    const joinedN = Math.max(1, Math.min(max - 1, Math.round(max * 0.55)));
-    const joined = Array.from({ length: joinedN }, (_, i) => ({ img: null, name: i === 0 ? (state.character.nickname || t('ui.collectLive.me')) : names[(i - 1) % names.length], dot: DOTS[i % DOTS.length], me: i === 0 }));
-    const left = max - joinedN;
+    const guest = /together=/.test(location.hash);   // 함께 모으기 링크로 들어온 사람(만든 사람이 아님)
+    if (state.joinCollect && state.character.confirmed && state.collect.claim != null){ update(s => { s.collect.mine = s.collect.claim; s.joinCollect = false; s.afterChar = null; }); setTimeout(() => { sfx.play('twinkle'); toast(t('ui.collectLive.placed')); }, 600); }   // 꽃을 놓고 돌아옴
+    const others = Math.max(1, Math.min(max - 1, Math.round(max * 0.55)) - (guest ? 0 : 1));   // 시험용: 이미 모인 다른 사람 수
+    const mine = guest ? state.collect.mine : 0;   // 내 자리(만든 사람은 0번, 링크로 온 사람은 자리를 잡은 뒤에만)
+    const joined = new Array(max).fill(null);
+    if (mine != null && mine < max) joined[mine] = { me: true };
+    for (let k = 0, n = 0; k < max && n < others; k++) if (!joined[k]){ joined[k] = { me: false }; n++; }
+    joined.forEach((p, i) => { if (p) Object.assign(p, { img: null, name: p.me ? (state.character.nickname || t('ui.collectLive.me')) : names[i % names.length] }); });
+    const joinedN = joined.filter(Boolean).length, left = max - joinedN, canClaim = guest && mine == null;
 
     // ---------- 3D: 모인 사람들(꽃다발을 든 캐릭터)과 빈 자리(반투명 발판)가 둥글게 돈다 ----------
     const g = new THREE.Group(), R = Math.max(0.42, 0.52 * max / (Math.PI * 2)), upd = [], chars = [];   // 원 둘레 = 자리 수 × 사람 간격(0.52). 인원이 적으면 작은 원
     const ang = k => (k / max) * Math.PI * 2;
     const ghostM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false });
     const ghosts = [];
-    for (let k = joinedN; k < max; k++){   // 빈 자리: 얇은 원판 + 위에 떠 있는 작은 십자(+)
-      const a = ang(k), m = new THREE.Group();
+    for (let k = 0; k < max; k++){   // 빈 자리: 얇은 원판 + 위에 떠 있는 작은 십자(+)
+      if (joined[k]) continue;
+      const a = ang(k), m = new THREE.Group(); m.userData.slot = k;
       m.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 10), ghostM));
       const plus = new THREE.Group(); plus.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.03), ghostM), new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.11, 0.03), ghostM)); plus.position.y = 0.32; m.add(plus);
       m.position.set(Math.sin(a) * R, 0.01, Math.cos(a) * R); g.add(m); ghosts.push({ m, plus, ph: Math.random() * 6 });
@@ -56,10 +63,11 @@ export default {
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
     Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]).then(async ([exs, charExs]) => {
       const held = shuffle(exs), cast = shuffle(charExs);
-      for (let k = 0; k < joinedN && alive; k++){   // 한 명씩 프레임을 나눠 만든다(화면이 멈추지 않게)
+      for (let k = 0; k < max && alive; k++){   // 한 명씩 프레임을 나눠 만든다(화면이 멈추지 않게)
+        if (!joined[k]) continue;
         await nextFrame(); if (!alive) return;
-        const ex = cast[k % Math.max(1, cast.length)], spec = k === 0 && state.character.look ? { ...state.character.look, hold: 1, pose: 1 } : ex ? newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: k % 4 }) : newSpec(SIX[k % SIX.length], { hold: 1, pose: k % 4 });
-        const c = charFlowerObj(spec, held[k % held.length]), a = ang(k);
+        const ex = cast[k % Math.max(1, cast.length)], spec = joined[k].me && state.character.look ? { ...state.character.look, hold: 1, pose: 1 } : ex ? newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: k % 4 }) : newSpec(SIX[k % SIX.length], { hold: 1, pose: k % 4 });
+        const c = joined[k].me && state.items.length ? charObj(spec, { items: state.items, wrap: state.wrap, deco: state.deco }) : charFlowerObj(spec, held[k % held.length]), a = ang(k);   // 나는 내가 만든 꽃을 들고
         const url = portrait(spec), im = joined[k] && joined[k].img; if (url && im){ im.src = url; im.style.visibility = ''; }
         c.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); c.rotation.y = a; c.scale.setScalar(0.5); g.add(c); chars.push(c); upd.push(c.userData.bouquetUpdate);
         c.scale.setScalar(0.0001); c.userData.popT = performance.now();   // 톡 하고 나타남
@@ -67,6 +75,7 @@ export default {
     }).catch(e => console.warn('함께 모으기 진행 화면: 예시 불러오기 실패', e));
     const RING = { camera: [0, 0.58 + R * 0.12, 1.65 + R * 1.2], target: [0, 0.36, 0] };   // 원 크기에 맞춰 카메라 거리
     st.show(g, { ...RING, sway: false, minDistance: 1.2 });
+    const offTap = st.onTap(e => { const hit = st.pick(e, ghosts.map(gh => gh.m)); if (!hit) return; let o = hit.object; while (o && o.userData.slot == null) o = o.parent; if (o) tapEmpty(o.userData.slot); });
     const spark = createSparkles(st, out => out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.1, 0.4), { count: 4, size: [0.03, 0.08] });
     const off = st.onFrame((dt, tm) => {
       g.rotation.y += dt * 0.25;
@@ -90,11 +99,19 @@ export default {
       const e = new Date(end); timeS.title = t('ui.collectLive.until', { p1: e.getMonth() + 1, p2: e.getDate(), p3: pad(e.getHours()), p4: pad(e.getMinutes()) });
     };
     tick(); const timer = setInterval(tick, 1000);
-    // 자리 칸: 채워진 칸은 픽셀 꽃 + 이름, 빈 칸은 점선 + '+'
+    // 빈 자리 누르기: 링크로 온 사람은 '이 자리에 꽃 놓기' → 꽃 꾸미기 → 캐릭터 → 돌아오면 그 자리에. 이미 참여한 사람은 초대 링크 복사
+    const emptyBtns = [];
+    const copyInvite = async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); sfx.play('twinkle'); toast(t('ui.collectLive.invited')); };
+    const tapEmpty = (i, anchor) => {
+      if (!canClaim) return copyInvite();
+      askConfirm(ctx, anchor || emptyBtns[i], () => { update(s => { s.collect.claim = i; s.joinCollect = true; s.afterChar = 'send-0-2-collect-live'; s.character.confirmed = false; s.bouquetConfirmed = false; }); ctx.go('send-1-flowers'); }, { text: t('ui.collectLive.askPlace') });
+    };
+    // 자리 칸: 참여한 칸은 평평하게(얼굴 + 이름), 빈 칸은 누를 수 있는 버튼
     const grid = el('div', { class: 'cl-grid' }, ...Array.from({ length: max }, (_, i) => {
       const p = joined[i];
       if (p){ const c = el('div', { class: 'cl-slot on' + (p.me ? ' me' : '') }); p.img = el('img', { alt: '', style: { visibility: 'hidden' } }); c.append(p.img, el('span', {}, p.name)); return c; }
-      return el('div', { class: 'cl-slot' }, el('i', {}, '+'), el('span', {}, t('ui.collectLive.empty')));
+      const b = el('button', { class: 'btn cl-slot open', onclick: () => tapEmpty(i, b) }, el('i', {}, '+'), el('span', {}, canClaim ? t('ui.collectLive.claim') : t('ui.collectLive.invite')));
+      emptyBtns[i] = b; return b;
     }));
     const title = el('div', { style: { textAlign: 'center', fontWeight: 600, margin: '0 0 8px' } }, state.collect.to ? t('send.collect.previewTitle', { 이름: state.collect.to }) : t('send.collect.previewTitleEmpty'));
     const note = el('p', { class: 'note', style: { textAlign: 'center', margin: '8px 0 0' } }, left > 0 ? t('ui.collectLive.note', { n: left }) : t('ui.collectLive.full'));
@@ -107,14 +124,15 @@ export default {
 .cl-big{font-size:calc(26px * var(--fs));line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .cl-sub{font-size:calc(var(--t-xs) * var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
 .cl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-.cl-slot{aspect-ratio:5/4;border:2px dashed rgba(0,0,0,.28);border-radius:var(--r-s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--muted);overflow:hidden}
+.cl-slot{aspect-ratio:5/4;border-radius:var(--r-s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;overflow:hidden;padding:0;min-height:0}
+.cl-slot.open{color:var(--ink);font-size:11px}
 .cl-slot i{font-style:normal;font-size:16px;line-height:1;opacity:.55}
 .cl-slot img{width:30px;height:30px;image-rendering:pixelated;display:block}
 .cl-slot span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
-.cl-slot.on{border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
-.cl-slot.me{background:#fff6d6}`);
+.cl-slot.on{border:0;background:rgba(255,255,255,.55);color:var(--ink);box-shadow:none}
+.cl-slot.me{background:#fff3c4}`);
     document.head.append(style);
     L.addSheet([title, tiles, grid, note, copyBtn, closeBtn]);
-    return () => { alive = false; clearInterval(timer); off(); spark.dispose(); style.remove(); ghostM.dispose(); L.dispose(); };
+    return () => { alive = false; clearInterval(timer); off(); offTap(); spark.dispose(); style.remove(); ghostM.dispose(); L.dispose(); };
   },
 };
