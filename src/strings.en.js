@@ -233,6 +233,12 @@ export default {
     soon: '',   // 이 화면은 다음 단계에서 만들어요
   },
   dev: {
+    together: '',   // 함께
+    tgMake: '',   // 함께 모으기 만들기
+    tgOwner: '',   // 진행 중 · 만든 사람
+    tgGuest: '',   // 진행 중 · 링크로 온 참여자
+    tgClosed: '',   // 진행 중 · 마감 뒤
+    tgReceive: '',   // 함께 받기
     fs: '',   // 글자 크기 배율
     remote: '',   // 화면 이동 리모콘
     send: '',   // 보내기
