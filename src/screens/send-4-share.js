@@ -29,7 +29,7 @@ export default {
     // 썸네일: 검은 테두리 없이 중간 농도의 그림자
     const frame = el('div', { class: 'frame', style: { aspectRatio: '1200 / 630', overflow: 'hidden', boxShadow: 'none', border: 0, borderRadius: 0 } });
     const thumb = createThumb(); frame.append(thumb.canvas);
-    thumb.setData({ spec: state.character.look || DEFAULT_LOOK(), items: state.items, wrap: state.wrap, deco: state.deco });
+    if (!state.collectShare) thumb.setData({ spec: state.character.look || DEFAULT_LOOK(), items: state.items, wrap: state.wrap, deco: state.deco });   // 함께 모으기는 모인 사람들을 불러온 뒤에 그린다(그 전에 기본 고양이가 잠깐 보이던 것)
     // 함께 모으기를 마감하고 보낼 때: 썸네일은 여러 캐릭터가 꽃다발을 들고 모인 모습(참여자는 서버 전까지 시험용 예시). 다 불러오면 다시 그림
     if (state.collectShare) Promise.all([loadCharacterExamples().catch(() => []), loadFlowerExamples()]).then(([cs, fs]) => {
       const n = Math.max(3, Math.min(6, (state.collect.max || 5))), sh = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]), c2 = sh(cs), f2 = sh(fs);

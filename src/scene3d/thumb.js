@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { makeCharacter } from './characters.js';
 import { snappable } from './bouquet-v0.js';
-import { giftBouquet, charFlowerObj, charObj as plainChar, flowerObj } from './previews.js';
+import { giftBouquet, charFlowerObj, flowerObj } from './previews.js';
 import { SNAP } from './stage.js';
 
 const rad = d => d * Math.PI / 180;
@@ -65,7 +65,7 @@ export function createThumb(){
       groupWrap.visible = !!mode;
       if (mode){
         charWrap.visible = false; ledge.visible = false;
-        if (mode === 'faces' && !groupFaces.length) groupFaces = groupData.map(m => { const o = plainChar({ ...m.spec, hold: 0, pose: 0 }); groupWrap.add(o); return o; });
+        if (mode === 'faces' && !groupFaces.length) groupFaces = groupData.map((m, i) => { const o = charFlowerObj({ ...m.spec, hold: 1, pose: i % 4 }, m.ex, 0.5); groupWrap.add(o); return o; });   // 각자 자기가 보낸 꽃다발을 들고(얼굴을 가리지 않게 작게)
         if (mode === 'bouquets' && !groupBqs.length) groupBqs = groupData.map(m => { const o = flowerObj(m.ex); groupWrap.add(o); return o; });
         groupFaces.forEach(o => { o.visible = mode === 'faces'; }); groupBqs.forEach(o => { o.visible = mode === 'bouquets'; });
         const tn = Math.tan(rad(15)), asp = 1200 / 630;
