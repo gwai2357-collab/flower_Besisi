@@ -10,7 +10,7 @@ import { createSparkles } from '../scene3d/sparkle.js';
 import { WARM } from '../data/warm-texts.js';
 import { state, setMode, update } from '../state.js';
 import { getData } from './receive-kit.js';
-import { loadGroupBig } from './group-wall.js';
+import { loadGroupBig, paint, fitPx } from './group-wall.js';
 
 export default {
   id: 'receive-3-thanks', flow: 'receive', title: t('ui.thanks.title01'),
@@ -109,6 +109,7 @@ export default {
       snapWrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(r.height - top)}px;display:flex;align-items:flex-start;justify-content:center;pointer-events:none;z-index:1;perspective:1000px;visibility:${shownNow ? 'visible' : 'hidden'};`;
       snapBox.style.cssText = `position:relative;width:${snapW}px;height:${snapH}px;flex:0 0 auto;transform-style:preserve-3d;pointer-events:auto;touch-action:none;transform-origin:50% 0;`;
       snapFrame.style.cssText = `width:${snapW}px;height:${snapH}px;border:0;background:transparent;display:${gOn ? 'none' : 'block'};pointer-events:none;position:absolute;left:0;top:0;backface-visibility:hidden;`;
+      if (gCv && gOn && gCur){ const [pw, ph] = fitPx(gCur.sh.w, gCur.sh.h, snapW * fitK); if (gCv.width !== pw || gCv.height !== ph){ gCv.width = pw; gCv.height = ph; gCur.k = -1; } }   // 보이는 크기의 해상도로(작게 볼 때 글씨가 깨지지 않게)
       if (gCv) gCv.style.cssText = `width:${snapW}px;height:${snapH}px;display:${gOn ? 'block' : 'none'};position:absolute;left:0;top:0;backface-visibility:hidden;box-shadow:0 6px 18px rgba(0,0,0,.18);`;
       wrapRect = snapWrap.getBoundingClientRect();
     };
@@ -119,9 +120,9 @@ export default {
       const e = gNext || gPick(); gNext = null; const sh = await gSheet(e); if (!alive) return;
       if (!sh){ showNext(); return; }
       ensureSnap(); if (!gCv){ gCv = el('canvas'); snapBox.insertBefore(gCv, snapFrame); }
-      const fw = sh.w, fh = sh.h; gCv.width = fw; gCv.height = fh; gCur = { e, sh, k: -1, fw, fh };   /* 캔버스는 큰 장면 크기, 화면 자리(snapW·H)는 작은 크기 기준 */ gT0 = performance.now(); gOn = true;
+      gCur = { e, sh, k: -1 };   /* 화면 자리(snapW·H)는 작은 크기 기준, 캔버스 해상도는 refit 이 보이는 크기에 맞춤 */ gT0 = performance.now(); gOn = true;
       snapW = e.w; snapH = e.h; snapStyle = e.kind === 'group' ? 'group' : 'strip'; cellRects = e.cells || []; refit();
-      gCv.getContext('2d').drawImage(sh.draw(0), 0, 0);
+      paint(gCv, sh.draw(0));
       photoOn = true; photoShown = true; spin = (-78 + Math.random() * 12) * Math.PI / 180; timer = setTimeout(showNext, 5500);
     };
     const gEnd = () => {   // 단체 사진이 끝남: 비우고, 크기는 1:1 사진 엔진이 마지막으로 알려 준 것으로
@@ -130,7 +131,7 @@ export default {
     };
     const gStep = () => {   // 매 프레임: 라이브 시간에 맞춰 장면을 넘김(끝 장면에서 멈춤)
       if (!gOn || !gCur) return; const { e, sh } = gCur, dur = (gList.dur && gList.dur[e.kind]) || 2.8, k = Math.min(e.n - 1, Math.floor((performance.now() - gT0) / 1000 / dur * (e.n - 1)));
-      if (k !== gCur.k){ gCur.k = k; gCv.getContext('2d').drawImage(sh.draw(k), 0, 0); }
+      if (k !== gCur.k){ gCur.k = k; paint(gCv, sh.draw(k)); }
     };
     const showPhoto = () => {
       clearTags(); clearTimeout(burstTimer); cur = null; st.show(new THREE.Group(), { ...BIG, sway: false, minDistance: 0.9 });
