@@ -16,7 +16,7 @@ OUT = os.path.join(ROOT, 'public', 'splash'); os.makedirs(OUT, exist_ok=True)
 JS = r"""(async (N, SIZE) => {
   const st = window.__besisi.stage, pv = await import('/src/scene3d/previews.js'); if (pv.ensureFlower) await pv.ensureFlower();
   document.querySelectorAll('#screen, .topbar, #splash, .sheet, .bubble').forEach(e => { e.style.visibility = 'hidden'; });
-  const bg = '#00ff00'; document.documentElement.style.setProperty('--bg', bg); st.refreshBackground();   // 배경을 초록으로 칠해 찍은 뒤 그 색만 투명하게 뺀다(크로마키)
+  const bg = '#00ff00'; document.documentElement.style.setProperty('--bg', bg); st.refreshBackground(); st.showLogo(false);   // 로고는 끔(색을 배경색으로 바꿔도 얇은 그림자가 남아 얼룩처럼 찍혔음). 배경을 초록으로 칠해 찍은 뒤 그 색만 투명하게 뺀다(크로마키)
   const b = pv.bouquetObj(pv.DEMO_SINGLE, 'kraft'); const holder = new st.THREE.Group(); holder.add(b);
   st.show(holder, { target: [0, 0.42, 0], camera: [0, 0.5, 1.25], sway: false, controls: false }); st.setLogoColor(bg);
   const raf = () => new Promise(r => requestAnimationFrame(r));
