@@ -31,7 +31,7 @@ export default {
     const left = max - joinedN;
 
     // ---------- 3D: 모인 사람들(꽃다발을 든 캐릭터)과 빈 자리(반투명 발판)가 둥글게 돈다 ----------
-    const g = new THREE.Group(), R = 0.95, upd = [], chars = [];
+    const g = new THREE.Group(), R = Math.max(0.42, 0.52 * max / (Math.PI * 2)), upd = [], chars = [];   // 원 둘레 = 자리 수 × 사람 간격(0.52). 인원이 적으면 작은 원
     const ang = k => (k / max) * Math.PI * 2;
     const ghostM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false });
     const ghosts = [];
@@ -52,7 +52,7 @@ export default {
         c.scale.setScalar(0.0001); c.userData.popT = performance.now();   // 톡 하고 나타남
       }
     }).catch(e => console.warn('함께 모으기 진행 화면: 예시 불러오기 실패', e));
-    const RING = { camera: [0, 1.25, 3.9], target: [0, 0.2, 0] };
+    const RING = { camera: [0, 0.95 + R * 0.45, 2.5 + R * 1.5], target: [0, 0.25, 0] };   // 원 크기에 맞춰 카메라 거리
     st.show(g, { ...RING, sway: false, minDistance: 1.2 });
     const spark = createSparkles(st, out => out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.1, 0.4), { count: 4, size: [0.03, 0.08] });
     const off = st.onFrame((dt, tm) => {
