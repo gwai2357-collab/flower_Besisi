@@ -1,0 +1,75 @@
+"""단체 감사 스냅 예시 사진 미리 굽기 — 답례 메인 화면(receive-3-thanks)에 1:1 감사 스냅 예시와 섞여 도는 사진, 보관함 포토월(receive-4-box)에 섞이는 사진.
+
+  (먼저 python tools/serve.py 8000 으로 서버를 켜 둔 상태에서)
+  python tools/bake_group_wall.py
+
+단체 감사 스냅 엔진(public/group-snap)을 그대로 열어, 4인 네 컷(예시 구성)과 여러 인원의 단체 한 장 사진을 만들고
+라이브(모여드는 움직임) 장면 n장을 가로로 이어 붙여 저장한다.
+
+만드는 것(public/group-snap/wall/):
+  index.json — { v, dur(라이브 초), stills, items:[{ id, kind:'four'|'group', w, h, n, sheet, still:[x,y], cells:[[x,y,w,h]...] }] }
+  stills.jpg — 모든 사진의 완성 장면을 가로로 이어 붙인 한 장(보관함 포토월이 먼저 흑백 벽을 깔 때)
+  gNN.jpg    — 그 사진의 장면 n장을 가로로 이어 붙인 한 장
+캐릭터·꽃·포즈를 바꾸면(엔진 수정) 다시 돌릴 것.
+"""
+import json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bake_wall import CDP, BASE, save_url
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+OUT = os.path.join(ROOT, 'public', 'group-snap', 'wall')
+N_FR, SCALE, Q = 12, 0.5, 0.74
+
+# 4인 네 컷: 엔진의 예시 구성(PRESETS) 번호 + 프레임 종류
+FOURS = [(0, 'plain'), (1, 'pola'), (2, 'plain'), (4, 'film')]
+# 단체 한 장: 참여자 수, 포즈, 배경, 프레임 종류, 문구
+GROUPS = [(10, 'give', '#bfd8ef', 'plain', '꽃 정말 고마워'), (13, 'vall', '#f2c6cf', 'pola', '고마워요, 다들!'),
+          (18, 'faces', '#cfe5c8', 'plain', '다 같이 찰칵'), (22, 'free', '#f5e3b5', 'plain', '최고의 생일'), (25, 'vall', '#bcd3ec', 'plain', '모두 고마워요!')]   # 10명 아래는 사람이 작고 위가 비어 보여서 뺌
+
+GRAB = r"""(async (nfr, scale, q) => {
+  const W = ms => new Promise(r => setTimeout(r, ms)), cv0 = document.getElementById('photo');
+  __liveFrame(1); await W(400);   // 스티커 그림이 처음 한 번 불러와지도록
+  const g = __snap.geom, w = Math.round(g.W * scale), h = Math.round(g.H * scale);
+  const sh = document.createElement('canvas'); sh.width = w * nfr; sh.height = h; const x = sh.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  for (let i = 0; i < nfr; i++){ __liveFrame(i / (nfr - 1)); x.drawImage(cv0, 0, 0, g.W, g.H, i * w, 0, w, h); }
+  return { w, h, n: nfr, group: g.group, sheet: sh.toDataURL('image/jpeg', q), cells: g.cells.map(c => [c.x, c.y, c.w, c.h].map(v => Math.round(v * scale))) };
+})"""
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):
+        if f.endswith('.jpg'): os.remove(os.path.join(OUT, f))
+    c = CDP(1100, 1000)
+    try:
+        c.call('Page.enable'); c.call('Page.navigate', url=BASE + '/public/group-snap/index.html')
+        for _ in range(120):
+            if c.eval('!!(window.__snap && __snap.people[0] && __snap.people[0].obj && __snap.geom)'): break
+            time.sleep(0.5)
+        time.sleep(2)
+        items = []
+        def grab(kind):
+            r = c.eval(f'{GRAB}({N_FR}, {SCALE}, {Q})'); iid = 'g%02d' % (len(items) + 1)
+            save_url(r['sheet'], os.path.join(OUT, iid + '.jpg'))
+            items.append({'id': iid, 'kind': kind, 'w': r['w'], 'h': r['h'], 'n': r['n'], 'sheet': iid + '.jpg', 'cells': r['cells']})
+            print(f'  {iid} {kind}: {r["w"]}x{r["h"]} x{r["n"]}')
+        for pi, ft in FOURS:
+            c.eval(f'(async()=>{{ __loadSnap(__presetJson({pi})); Object.assign(__gs.look, {{ ftype: {json.dumps(ft)}, mark: false, names: false, sticker: true }}); __snap.add(0); __snap.setFrozen(true); await new Promise(r => setTimeout(r, 2500)); }})()')
+            grab('four')
+        c.eval('(async()=>{ __loadSnap(__presetJson(0)); await new Promise(r => setTimeout(r, 1500)); })()')
+        for n, pose, bg, ft, text in GROUPS:
+            c.eval(f'(async()=>{{ Object.assign(__gs.look, {{ bg: {json.dumps(bg)}, frame: "#fbfaf7", ftype: {json.dumps(ft)}, text: {json.dumps(text)}, mark: false, names: false, sticker: true }}); __snap.add({n} - (__snap.people.length - 1));'
+                   f' __snap.group(__snap.POSES.findIndex(p => p.id === {json.dumps(pose)})); __snap.setFrozen(true); await new Promise(r => setTimeout(r, 4000)); }})()')
+            grab('group')
+        # 완성 장면(마지막 장면)만 가로로 이어 붙인 한 장: 보관함 포토월이 흑백 벽을 먼저 깔 때 쓴다(public/snap/wall 의 stills.jpg 와 같은 방식)
+        from PIL import Image
+        lasts = [Image.open(os.path.join(OUT, it['sheet'])).crop(((it['n'] - 1) * it['w'], 0, it['n'] * it['w'], it['h'])) for it in items]
+        st = Image.new('RGB', (sum(im.width for im in lasts), max(im.height for im in lasts)), 'white'); x = 0
+        for it, im in zip(items, lasts): st.paste(im, (x, 0)); it['still'] = [x, 0]; x += im.width
+        st.save(os.path.join(OUT, 'stills.jpg'), quality=int(Q * 100))
+        json.dump({'v': 1, 'dur': {'four': 2.6, 'group': 3.0}, 'stills': 'stills.jpg', 'items': items}, open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, separators=(',', ':'))
+        tot = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
+        print(f'단체 스냅 굽기 완료: {len(items)}장, 합계 {tot / 1024:.0f}KB → public/group-snap/wall/')
+    finally: c.close()
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8'); main()

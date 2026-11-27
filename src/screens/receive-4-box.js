@@ -136,7 +136,7 @@ export default {
       const p = hqChain = hqChain.then(async () => {
         if (!alive || !items[i]) return null;
         const hb = items[i].hq;   // 미리 구워 둔 큰 장면 묶음이 있으면 그것(빠르고 작게 볼 때와 똑같음)
-        if (hb){ const sh = await loadImg('/public/snap/wall/' + hb.sheet); if (sh){ const n = items[i].n || Math.round(sh.width / hb.w); return { imgs: Array.from({ length: n }, (_, k) => cut(sh, k * hb.w, 0, hb.w, hb.h)), w: hb.w, h: hb.h }; } }
+        if (hb){ const sh = await loadImg((items[i].dir || '/public/snap/wall/') + hb.sheet); if (sh){ const n = items[i].n || Math.round(sh.width / hb.w); return { imgs: Array.from({ length: n }, (_, k) => cut(sh, k * hb.w, 0, hb.w, hb.h)), w: hb.w, h: hb.h }; } }
         if (!items[i].ex) return null;
         if (!hqFrame){ hqFrame = el('iframe', { src: '/snap/index.html?host=1&ex=1', title: 'snap', style: { position: 'fixed', left: '-2000px', top: '0', width: '340px', height: '760px', border: 0 } }); hqFrame.setAttribute('scrolling', 'no'); document.body.append(hqFrame); addEventListener('message', hqMsg); }
         for (let k = 0; k < 40 && !hqReady; k++) await new Promise(r => setTimeout(r, 250));
@@ -223,10 +223,17 @@ export default {
     const loadBaked = async () => {
       const idx = await fetch('/public/snap/wall/index.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
       if (!idx || !idx.items || !idx.items.length) return false;
-      const list = idx.items.slice(0, WALL_N), stills = await loadImg('/public/snap/wall/' + idx.stills); if (!stills || !alive) return false;
-      items = list.map(e => ({ imgs: [cut(stills, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower, ex: e.ex, ready: false, hq: e.hq || null, n: e.n }));
+      const D1 = '/public/snap/wall/', D2 = '/public/group-snap/wall/';
+      // 단체 감사 스냅(4인 네 컷·단체 한 장, tools/bake_group_wall.py)도 섞는다: 벽 전체에 고르게
+      const [stills, gIdx] = await Promise.all([loadImg(D1 + idx.stills), fetch(D2 + 'index.json').then(r => (r.ok ? r.json() : null)).catch(() => null)]); if (!stills || !alive) return false;
+      const gSt = gIdx && gIdx.items && gIdx.items.length ? await loadImg(D2 + gIdx.stills) : null; if (!alive) return false;
+      const one = idx.items.slice(0, WALL_N).map(e => ({ e, st: stills, dir: D1 })), grp = gSt ? gIdx.items.map(e => ({ e, st: gSt, dir: D2 })) : [], list = [];
+      const fo = grp.filter(g => g.e.kind === 'four'), gr = grp.filter(g => g.e.kind !== 'four'), mix = []; while (fo.length || gr.length){ if (fo.length) mix.push(fo.shift()); if (gr.length) mix.push(gr.shift()); }   // 네 컷·단체 한 장 번갈아
+      const at = mix.map((_, j) => Math.round((j + 1) * one.length / (mix.length + 1)));   // 벽 전체에 고르게
+      one.forEach((o, i) => { list.push(o); mix.forEach((g, j) => { if (at[j] === i + 1) list.push(g); }); }); if (!one.length) list.push(...mix);
+      items = list.map(({ e, st, dir }) => ({ imgs: [cut(st, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower ?? null, ex: e.ex || null, ready: false, hq: e.hq || (dir === D2 ? { w: e.w, h: e.h, sheet: e.sheet } : null), n: e.n, dir }));   // 단체 사진은 큰 사진 묶음을 따로 굽지 않아 같은 묶음으로 크게 본다
       wallCache = items.slice(); refreshWall();
-      list.forEach((e, i) => loadImg('/public/snap/wall/' + e.sheet).then(sh => {   // 브라우저가 요청한 순서(앞쪽)부터 받아 온다
+      list.forEach(({ e, dir }, i) => loadImg(dir + e.sheet).then(sh => {   // 브라우저가 요청한 순서(앞쪽)부터 받아 온다
         if (!sh) return; items[i].imgs = Array.from({ length: e.n }, (_, k) => cut(sh, k * e.w, 0, e.w, e.h)); items[i].ready = true; }));
       return true;
     };

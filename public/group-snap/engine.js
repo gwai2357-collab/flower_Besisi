@@ -882,7 +882,7 @@ window.__presetJson = presetJson; window.__CUTS = CUTS; window.__cutJson = cutJs
 start().then(renderPresets).catch(e => { $('count').textContent = '불러오지 못했어요: ' + e.message; console.error(e); });
 window.__snap = { bq: (i, k) => { people[i].bq = k; build(people[i]); redraw(); }, setEx: (i, ex) => { const p = people[i]; p.ex = ex; p.spec = exSpec(ex); build(p); renderPeople(); redraw(); }, people, layout, POSES, get geom(){ return geom; }, setFrozen, add, cut: (a) => { cutPoses = a; renderPoseUI(); redraw(); }, seeds: a => { cutSeeds = a; redraw(); }, group: g => { groupPose = g; renderPoseUI(); redraw(); } };
 // 시험용: 라이브 진행도 s에서 한 장 그리기
-window.__liveFrame = (s, poses) => { if (poses){ cutPoses = poses.map(id => POSES.findIndex(p => p.id === id)); groupPose = cutPoses[0]; } frozen = true; drawFrame(); geom.cells.forEach((_, k) => renderCell(k, tNow - (1 - s) * LIVE_DUR, s)); drawFoot(); };
+window.__liveFrame = (s, poses) => { if (poses){ cutPoses = poses.map(id => POSES.findIndex(p => p.id === id)); groupPose = cutPoses[0]; } frozen = true; drawFrame(); geom.cells.forEach((_, k) => renderCell(k, tNow - (1 - s) * LIVE_DUR, s)); drawFoot(); drawStickers(); };   /* 스티커까지(tools/bake_group_wall.py 가 이걸로 장면을 굽는다) */
 
 
 // ================= 앱(호스트)과 주고받기 =================
