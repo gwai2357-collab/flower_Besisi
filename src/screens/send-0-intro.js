@@ -70,7 +70,7 @@ export default {
       const bx = new THREE.Box3().setFromObject(s.obj), h = bx.max.y - bx.min.y, w = bx.max.x - bx.min.x;
       let lift = Math.min(0.2, 0.6 * (Math.max(0, 1.08 - h) + 0.8 * Math.max(0, 0.7 - w)));   // 아주 작은 다발이 화면 위로 넘치지 않게 상한
       if (small) lift = SMALL_LIFT;   // 송이다발은 위로 올리지 않고 조금 내려서, 위쪽 말풍선에 꽃이 가리지 않게
-      st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) + lift });
+      st.show(s.obj, { ...s.cam, sway: false, minDistance: 0.9, y: 0.5 * (1 - sc) + lift - (small ? 0 : 0.07) });   // 꽃다발은 포장 밑단(주름)이 생긴 만큼 조금 낮춤
     };
     const next = () => { if (dragging) return; showAt(i + 1); timer = setTimeout(next, 3000 + Math.random() * 2000); };   // 3~5초 간격
     // 꽃다발을 드래그하는 동안은 시간이 지나도 다른 꽃다발로 넘어가지 않고, 손을 떼면 1초쯤 뒤에 넘어간다

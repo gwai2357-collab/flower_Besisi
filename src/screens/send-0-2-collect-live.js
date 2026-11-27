@@ -1,0 +1,106 @@
+// S0-2 함께 모으기 진행 중 (화면만): 링크를 나눈 뒤, 지금까지 모인 사람들의 꽃다발·캐릭터가 둥글게 돌고
+//  빈 자리는 반투명 발판으로 남아 있다. 하단바에는 '남은 시간'(초 단위로 줄어듦)과 '남은 자리'를 크게, 그 아래 자리 칸(채워진 칸·빈 칸).
+//  서버가 없어 참여자는 시험용(이 화면을 열 때 몇 명이 들어와 있는 것으로 보여 줌). 실제로는 모임 id 로 서버에서 받아 온다(docs/handoff-server-v1.md).
+import { el, copyText, toast } from '../ui.js';
+import { t } from '../strings.js';
+import { layout, ic } from './_kit.js';
+import { loadFlowerExamples, loadCharacterExamples, flowerObj, charFlowerObj } from '../scene3d/previews.js';
+import { newSpec, SIX } from '../scene3d/characters.js';
+import { createSparkles } from '../scene3d/sparkle.js';
+import { state, update } from '../state.js';
+import { sfx } from '../sound.js';
+
+const pad = n => String(n).padStart(2, '0');
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+// 칸 안의 작은 픽셀 꽃(채워진 자리)
+const FLOWER_SVG = c => `<svg viewBox="0 0 10 10" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="${c}" d="M4 1h2v2H4zM1 4h2v2H1zM7 4h2v2H7zM4 7h2v-1H4z"/><path fill="${c}" d="M3 3h4v4H3z"/><path fill="#f6c344" d="M4 4h2v2H4z"/><path fill="#6f9b5a" d="M4 7h2v3H4z"/></svg>`;
+const DOTS = ['#ef7d97', '#f39a6b', '#c79be8', '#8fc7e8', '#f6c344', '#e86f7f', '#9ad18b', '#f1d0d9'];
+
+export default {
+  id: 'send-0-2-collect-live', flow: 'send', title: t('ui.collectLive.title01'),
+  mount(ctx){
+    const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('ui.collectLive.bubble', { 이름: state.collect.to || t('ui.collectLive.someone') }));
+    let alive = true;
+    const max = state.collect.max || 5, days = state.collect.days || 7;
+    if (!state.collect.at) update(s => { s.collect.at = Date.now() - 37 * 60 * 1000; });   // 시험용: 링크를 만든 지 조금 지난 것으로
+    const end = state.collect.at + days * 864e5;
+    // 시험용 참여자: 나 + 몇 명(빈 자리가 꼭 남도록). 이름은 문구 파일에서
+    const names = t('ui.collectLive.demoNames').split(',');
+    const joinedN = Math.max(1, Math.min(max - 1, Math.round(max * 0.55)));
+    const joined = Array.from({ length: joinedN }, (_, i) => ({ name: i === 0 ? (state.character.nickname || t('ui.collectLive.me')) : names[(i - 1) % names.length], dot: DOTS[i % DOTS.length], me: i === 0 }));
+    const left = max - joinedN;
+
+    // ---------- 3D: 모인 사람들(꽃다발을 든 캐릭터)과 빈 자리(반투명 발판)가 둥글게 돈다 ----------
+    const g = new THREE.Group(), R = 0.95, upd = [], chars = [];
+    const ang = k => (k / max) * Math.PI * 2;
+    const ghostM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false });
+    const ghosts = [];
+    for (let k = joinedN; k < max; k++){   // 빈 자리: 얇은 원판 + 위에 떠 있는 작은 십자(+)
+      const a = ang(k), m = new THREE.Group();
+      m.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 10), ghostM));
+      const plus = new THREE.Group(); plus.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.03), ghostM), new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.11, 0.03), ghostM)); plus.position.y = 0.32; m.add(plus);
+      m.position.set(Math.sin(a) * R, 0.01, Math.cos(a) * R); g.add(m); ghosts.push({ m, plus, ph: Math.random() * 6 });
+    }
+    const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+    Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]).then(async ([exs, charExs]) => {
+      const held = shuffle(exs), cast = shuffle(charExs);
+      for (let k = 0; k < joinedN && alive; k++){   // 한 명씩 프레임을 나눠 만든다(화면이 멈추지 않게)
+        await nextFrame(); if (!alive) return;
+        const ex = cast[k % Math.max(1, cast.length)], spec = k === 0 && state.character.look ? { ...state.character.look, hold: 1, pose: 1 } : ex ? newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: k % 4 }) : newSpec(SIX[k % SIX.length], { hold: 1, pose: k % 4 });
+        const c = charFlowerObj(spec, held[k % held.length]), a = ang(k);
+        c.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); c.rotation.y = a; c.scale.setScalar(0.5); g.add(c); chars.push(c); upd.push(c.userData.bouquetUpdate);
+        c.scale.setScalar(0.0001); c.userData.popT = performance.now();   // 톡 하고 나타남
+      }
+    }).catch(e => console.warn('함께 모으기 진행 화면: 예시 불러오기 실패', e));
+    const RING = { camera: [0, 1.25, 3.9], target: [0, 0.2, 0] };
+    st.show(g, { ...RING, sway: false, minDistance: 1.2 });
+    const spark = createSparkles(st, out => out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.1, 0.4), { count: 4, size: [0.03, 0.08] });
+    const off = st.onFrame((dt, tm) => {
+      g.rotation.y += dt * 0.25;
+      const now = performance.now() / 1000, az = st.controls.getAzimuthalAngle();
+      for (const c of chars){ if (c.userData.charAnim) c.userData.charAnim(now); if (c.userData.popT){ const k = Math.min(1, (performance.now() - c.userData.popT) / 450); c.scale.setScalar(0.5 * (k < 1 ? 1 - Math.pow(1 - k, 3) * (1 - 0.15 * Math.sin(k * 9)) : 1)); if (k >= 1) c.userData.popT = 0; } }
+      for (const f of upd) f && f(dt, now, az);
+      for (const gh of ghosts){ gh.plus.position.y = 0.32 + Math.sin(tm * 1.6 + gh.ph) * 0.03; gh.plus.rotation.y += dt * 0.8; }
+      spark.step(tm, true);
+    });
+
+    // ---------- 하단바: 남은 시간 · 남은 자리 ----------
+    const timeV = el('b', { class: 'cl-big' }), timeS = el('span', { class: 'cl-sub' });
+    const slotV = el('b', { class: 'cl-big' }, String(left)), slotS = el('span', { class: 'cl-sub' }, t('ui.collectLive.ofMax', { n: max }));
+    const tiles = el('div', { class: 'cl-tiles' },
+      el('div', { class: 'cl-tile' }, el('span', { class: 'cl-lbl' }, ...ic('clock', t('ui.collectLive.timeLeft'))), timeV, timeS),
+      el('div', { class: 'cl-tile' }, el('span', { class: 'cl-lbl' }, ...ic('people', t('ui.collectLive.slotsLeft'))), slotV, slotS));
+    const tick = () => {
+      const ms = Math.max(0, end - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1000) % 60;
+      timeV.textContent = d > 0 ? t('ui.collectLive.dLeft', { n: d }) : `${pad(h)}:${pad(m)}:${pad(s)}`;
+      timeS.textContent = d > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : t('ui.collectLive.today');
+      const e = new Date(end); timeS.title = t('ui.collectLive.until', { p1: e.getMonth() + 1, p2: e.getDate(), p3: pad(e.getHours()), p4: pad(e.getMinutes()) });
+    };
+    tick(); const timer = setInterval(tick, 1000);
+    // 자리 칸: 채워진 칸은 픽셀 꽃 + 이름, 빈 칸은 점선 + '+'
+    const grid = el('div', { class: 'cl-grid' }, ...Array.from({ length: max }, (_, i) => {
+      const p = joined[i];
+      if (p){ const c = el('div', { class: 'cl-slot on' + (p.me ? ' me' : '') }); c.innerHTML = FLOWER_SVG(p.dot); c.append(el('span', {}, p.name)); return c; }
+      return el('div', { class: 'cl-slot' }, el('i', {}, '+'), el('span', {}, t('ui.collectLive.empty')));
+    }));
+    const title = el('div', { style: { textAlign: 'center', fontWeight: 600, margin: '0 0 8px' } }, state.collect.to ? t('send.collect.previewTitle', { 이름: state.collect.to }) : t('send.collect.previewTitleEmpty'));
+    const note = el('p', { class: 'note', style: { textAlign: 'center', margin: '8px 0 0' } }, left > 0 ? t('ui.collectLive.note', { n: left }) : t('ui.collectLive.full'));
+    const copyBtn = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '10px' }, onclick: async () => {
+      await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); sfx.play('twinkle'); toast(t('common.copied')); } }, ...ic('copy', t('ui.collectLive.copy')));
+    const closeBtn = el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, t('ui.collectLive.closeNow'));
+    const style = el('style', {}, `.cl-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cl-tile{border:2px solid var(--ink);border-radius:var(--r-s);background:#fff;padding:8px 6px 6px;text-align:center;box-shadow:0 2px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.cl-lbl{display:inline-flex;align-items:center;gap:4px;font-size:calc(var(--t-xs) * var(--fs));color:var(--muted)}
+.cl-big{font-size:calc(26px * var(--fs));line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.cl-sub{font-size:calc(var(--t-xs) * var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
+.cl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.cl-slot{aspect-ratio:1/1;border:2px dashed rgba(0,0,0,.28);border-radius:var(--r-s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--muted);overflow:hidden}
+.cl-slot i{font-style:normal;font-size:18px;line-height:1;opacity:.55}
+.cl-slot span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.cl-slot.on{border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.cl-slot.me{background:#fff6d6}`);
+    document.head.append(style);
+    L.addSheet([title, tiles, grid, note, copyBtn, closeBtn]);
+    return () => { alive = false; clearInterval(timer); off(); spark.dispose(); style.remove(); ghostM.dispose(); L.dispose(); };
+  },
+};

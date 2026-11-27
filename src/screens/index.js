@@ -1,6 +1,7 @@
 // 등록할 화면 목록 (순서 = 스토리보드 순서)
 import intro from './send-0-intro.js';
 import collect from './send-0-1-collect.js';
+import collectLive from './send-0-2-collect-live.js';
 import flowers from './send-1-flowers.js';
 import card from './send-2-card.js';
 import gift from './send-2-1-gift.js';
@@ -12,4 +13,4 @@ import r2 from './receive-2-dome.js';
 import r3 from './receive-3-thanks.js';
 import r31 from './receive-3-1-snap.js';
 import r4 from './receive-4-box.js';
-export const screens = [intro, collect, flowers, card, gift, character, share, r0, r1, r2, r3, r31, r4];
+export const screens = [intro, collect, collectLive, flowers, card, gift, character, share, r0, r1, r2, r3, r31, r4];

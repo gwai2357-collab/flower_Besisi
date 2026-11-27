@@ -26,7 +26,7 @@ export const state = {
   afterChar: null, // 캐릭터 꾸미기를 마치고 갈 화면(받기에서 스냅 찍으러 왔을 때 'receive-3-1-snap'). 없으면 보내기 화면
   replySent: false, // 답례 링크를 이미 복사·공유한 경우(스냅 내보내기에서 '답례 꽃 보내기' 버튼을 숨긴다)
   reply: false,    // 받기 '한 송이 답례하기'로 시작한 답례 흐름인지(가입 전에는 카드 없이 바로 캐릭터 꾸미기)
-  collect: { to: '', days: 7, max: 5, confirmed: false },   // confirmed: '확정하고 링크 복사' 뒤에는 정해진 정보만 보이고 고칠 수 없다
+  collect: { to: '', days: 7, max: 5, confirmed: false, at: 0 },   // at: 확정(링크를 만든) 시각 → 진행 화면의 남은 시간   // confirmed: '확정하고 링크 복사' 뒤에는 정해진 정보만 보이고 고칠 수 없다
   receive: { opened: false },
 };
 const subs = new Set();
@@ -70,7 +70,7 @@ export function addFlower(id){
   update(s => { s.items.push(newFlowerItem(f.id)); });
   return true;
 }
-export const resetCollect = () => update(s => { s.collect = { to: '', days: 7, max: 5, confirmed: false }; });   // 메인에서 새로 시작할 때
+export const resetCollect = () => update(s => { s.collect = { to: '', days: 7, max: 5, confirmed: false, at: 0 }; });   // 메인에서 새로 시작할 때
 export const clearFlowers = () => update(s => { s.items = []; });
 // 위치 섞기: 송이마다 시드를 새로 뽑고(꽃 모양·기울기가 달라짐) 꽃을 꽂는 순서도 무작위로 섞어서 자리가 실제로 재배치된다. 꽃 색·종류·개수는 그대로.
 export const shuffleFlowers = () => update(s => {

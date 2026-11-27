@@ -4,7 +4,7 @@
   python tools/bake_splash.py
 
 만드는 것: public/splash/bouquet.webp — 한 바퀴를 N장(가로로 이어 붙임). index.html 의 #splash 가 CSS steps 로 돌린다.
-배경은 앱 기본 배경색(#bce1da)으로 칠해져 있다(투명 아님). 꽃다발 모양을 바꾸면 다시 돌릴 것.
+배경은 투명(초록 배경으로 찍어 그 색만 뺌). 꽃다발 모양을 바꾸면 다시 돌릴 것.
 """
 import base64, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +16,7 @@ OUT = os.path.join(ROOT, 'public', 'splash'); os.makedirs(OUT, exist_ok=True)
 JS = r"""(async (N, SIZE) => {
   const st = window.__besisi.stage, pv = await import('/src/scene3d/previews.js'); if (pv.ensureFlower) await pv.ensureFlower();
   document.querySelectorAll('#screen, .topbar, #splash, .sheet, .bubble').forEach(e => { e.style.visibility = 'hidden'; });
-  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#bce1da';
+  const bg = '#00ff00'; document.documentElement.style.setProperty('--bg', bg); st.refreshBackground();   // 배경을 초록으로 칠해 찍은 뒤 그 색만 투명하게 뺀다(크로마키)
   const b = pv.bouquetObj(pv.DEMO_SINGLE, 'kraft'); const holder = new st.THREE.Group(); holder.add(b);
   st.show(holder, { target: [0, 0.42, 0], camera: [0, 0.5, 1.25], sway: false, controls: false }); st.setLogoColor(bg);
   const raf = () => new Promise(r => requestAnimationFrame(r));
@@ -31,7 +31,10 @@ JS = r"""(async (N, SIZE) => {
     holder.rotation.y = -1.2 + k / N * Math.PI * 2; st.setLogoColor(bg); await raf(); await raf();
     await new Promise(r => requestAnimationFrame(() => { g.drawImage(cv, sx, sy, side, side, k * SIZE, 0, SIZE, SIZE); r(); }));
   }
-  return sheet.toDataURL('image/webp', 0.9);
+  const id = g.getImageData(0, 0, sheet.width, sheet.height), d = id.data;
+  for (let i = 0; i < d.length; i += 4){ const r = d[i], gg = d[i + 1], b = d[i + 2]; if (gg > 150 && gg - Math.max(r, b) > 70) d[i + 3] = 0; else if (gg > 120 && gg - Math.max(r, b) > 40){ d[i + 1] = Math.max(r, b); } }   // 초록 배경 → 투명, 가장자리 초록 번짐은 덜어냄
+  g.putImageData(id, 0, 0);
+  return sheet.toDataURL('image/webp', 0.92);
 })"""
 
 def main():

@@ -153,14 +153,15 @@ export default {
     const maxLine = el('div', { class: 'count', style: { textAlign: 'center', display: 'none' } });
     const confirmBtn = el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: async () => {
       await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); toast(t('common.copied'));
-      if (!state.collect.confirmed){ update(s => { s.collect.confirmed = true; }); lockCollect(); }
+      if (!state.collect.confirmed){ update(s => { s.collect.confirmed = true; s.collect.at = Date.now(); }); lockCollect(); }
     } }, t('send.collect.confirm'));
+    const liveBtn = el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px', display: 'none' }, onclick: () => ctx.go('send-0-2-collect-live') }, t('ui.collectLive.go'));   // 확정 뒤: 남은 시간·자리를 보는 진행 화면으로
     const lockCollect = () => {
-      navRow.style.display = kv.style.display = 'none'; setFocus(-1);
+      navRow.style.display = kv.style.display = 'none'; setFocus(-1); liveBtn.style.display = '';
       maxLine.textContent = t('ui.collect.txt24', { p0: state.collect.max || 5 }); maxLine.style.display = '';
       confirmBtn.textContent = t('ui.collect.txt25'); paint();
     };
-    L.addSheet([navRow, kv, deadline, maxLine, title, confirmBtn], { tapCollapse: e => !st.pick(e, slots.map(x => x.obj)) });   // 손잡이·빈 곳 탭으로 패널 내리기(캐릭터를 누르는 건 자세히 보기)
+    L.addSheet([navRow, kv, deadline, maxLine, title, confirmBtn, liveBtn], { tapCollapse: e => !st.pick(e, slots.map(x => x.obj)) });   // 손잡이·빈 곳 탭으로 패널 내리기(캐릭터를 누르는 건 자세히 보기)
     paint();
     if (state.collect.confirmed) lockCollect();
     // ---- 머리 따라다니는 말풍선: 캐릭터들이 저절로 도는 동안 일정 확률로 하나씩(최대 3개) 나타나 머리를 따라다니다 흐려지며 사라진다. 나올 때마다 틱 소리.
