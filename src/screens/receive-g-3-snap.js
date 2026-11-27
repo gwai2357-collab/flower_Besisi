@@ -31,7 +31,7 @@ export default {
     // ---------- 엔진에 넘길 사람·꾸미기 ----------
     const recv = { role: 'recv', nick: state.character.nickname || t('ui.groupSnap.me'), spec: state.character.look || DEFAULT_LOOK() };
     const parts = together.people.filter(p => p.spec).map(p => ({ role: 'part', nick: p.name, spec: p.spec, bq: p.ex }));
-    const look = { bg: BGS[0][0], frame: FRAMES[1][0], filter: 0, ftype: 'plain', text: t('ui.groupSnap.defaultText') };
+    const look = { bg: BGS[0][0], frame: FRAMES[1][0], filter: 0, ftype: 'plain', sticker: true, text: '' };   // 문구는 비워 둠(위에 thank you 제목이 있음)
     try { sessionStorage.setItem('besisi.groupSnap', JSON.stringify({ people: parts.length ? [recv, ...parts] : [], count: parts.length ? 0 : Math.max(2, Math.min(40, (state.replyGroupN || 3))), look })); } catch (e) { /* 시험용 기본값 */ }
 
     const frame = el('iframe', { src: '/public/group-snap/index.html?host=1', title: 'group snap', style: { border: 0, background: 'transparent', pointerEvents: 'none', display: 'block' } });
@@ -106,6 +106,7 @@ export default {
         sec(t('ui.snap.txt19'), el('div', { class: 'swrow' }, ...BGS.map(([c]) => el('button', { class: 'sw' + (cur.bg === c ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => cmd('look', { k: 'bg', v: c }) }))));
         sec(t('ui.snap.txt22'), el('div', { class: 'swrow' }, ...FRAMES.map(([c]) => el('button', { class: 'sw' + (cur.frame === c ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => cmd('look', { k: 'frame', v: c }) }))));
         sec(t('ui.snap.txt20'), el('div', { class: 'chips' }, ...t('ui.groupSnap.filters').split(',').map((n, i) => chip(n, { cls: cur.filter === i ? 'sel' : '', onclick: () => cmd('look', { k: 'filter', v: i }) }))));
+        sec(t('ui.snap.txt23'), el('div', { class: 'chips' }, ...[[true, t('ui.snap.txt24')], [false, t('ui.snap.txt25')]].map(([v, n]) => chip(n, { cls: (cur.sticker !== false) === v ? 'sel' : '', onclick: () => cmd('look', { k: 'sticker', v }) }))));   // 스티커: 붙이기 / 없이(지금 웹과 같음)
         sec(t('ui.snap.txt21'), el('div', { class: 'chips' }, ...t('ui.groupSnap.ftypes').split(',').map((n, i) => chip(n, { cls: (cur.ftype || 'plain') === FTYPES[i] ? 'sel' : '', onclick: () => cmd('look', { k: 'ftype', v: FTYPES[i] }) }))));
       } else {
         kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, t('ui.groupSnap.exportNote')));

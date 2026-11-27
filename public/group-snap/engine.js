@@ -106,7 +106,7 @@ function addParticipant(){
 for (let i = 0; i < 3; i++) addParticipant();
 let me = 1;   // 링크를 연 사람(기기 토큰이 맞은 참여자). -1 = 참여자가 아님
 
-const look = { vmix: true, bg: '#f2c6cf', frame: '#fffaf6', filter: 0, names: false, mark: true, text: '고마워요, 다들!' };
+const look = { sticker: true, vmix: true, bg: '#f2c6cf', frame: '#fffaf6', filter: 0, names: false, mark: true, text: '고마워요, 다들!' };
 let cutPoses = [0, 1, 9, 4], cutSeeds = [0, 1, 2, 3].map(k => 7919 + k * 104729 + 17), focusK = 0, groupPose = 10,   // 네 컷: 칸마다 포즈와 자리(seed)를 따로 가짐 → 칸 하나만 떼어 저장·교체 가능
  frozen = false, flash = 0;
 
@@ -574,12 +574,22 @@ function drawFoot(){
     ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `${big}px ${HAND}`; ctx.fillText(look.text || ' ', pad, y0 + big + 18);
     ctx.font = `${geom.group ? 18 : 15}px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + big + 52, W - pad * 2, geom.group ? 24 : 20, geom.group ? 3 : 2);
   } else if (geom.group){
-    ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `34px ${FONT}`; ctx.fillText(look.text || ' ', pad, y0 + 52);
+    ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `34px ${FONT}`; ctx.fillText(look.text || 'thank you', pad, y0 + 52);
     ctx.font = `18px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 88, W - pad * 2, 24, 3);
   } else {
     ctx.fillStyle = look.frame; ctx.fillRect(0, 0, W, geom.head);
-    ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = `30px ${FONT}`; ctx.fillText(look.text || ' ', W / 2, 52);
-    ctx.textAlign = 'left'; ctx.font = `16px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 34, W - pad * 2, 21, 2);
+    // 위 제목: 지금 웹 감사 스냅과 같은 'thank you / FOR THE FLOWERS'(필름은 한 줄로 왼쪽에 작게). 사용자 문구는 아래 줄에
+    const sp = (str, px) => { if ('letterSpacing' in ctx) ctx.letterSpacing = px; return str; };
+    if (geom.ft === 'film'){
+      ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `600 17px -apple-system, "Apple SD Gothic Neo", sans-serif`; ctx.fillText(sp('THANK YOU', '4px'), pad, geom.head - 22);
+      const tw = ctx.measureText('THANK YOU').width; ctx.globalAlpha = 0.6; ctx.fillText('FOR THE FLOWERS', pad + tw + 20, geom.head - 22); ctx.globalAlpha = 1; sp('', '0px');
+    } else {
+      ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = `italic 600 36px Georgia, "Times New Roman", serif`; ctx.fillText(sp('thank you', '1px'), W / 2, 42);
+      ctx.font = `500 14px -apple-system, "Apple SD Gothic Neo", sans-serif`; ctx.globalAlpha = 0.6; ctx.fillText(sp('FOR THE FLOWERS', '3px'), W / 2, 64); ctx.globalAlpha = 1; sp('', '0px');
+    }
+    ctx.textAlign = 'left';
+    if (look.text){ ctx.font = `22px ${FONT}`; ctx.fillStyle = ink; ctx.fillText(look.text, pad, y0 + 32); ctx.font = `15px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 58, W - pad * 2, 19, 1); }
+    else { ctx.font = `16px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 34, W - pad * 2, 21, 2); }
   }
   const d = new Date(), ds = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
   ctx.font = geom.ft === 'pola' ? `22px "Nanum Pen Script", cursive` : `16px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = sub; ctx.fillText(ds, W - pad, geom.H - 16);
@@ -590,6 +600,36 @@ function wrapText(s, x, y, maxW, lh, maxLines){
   if (line) ctx.fillText(line, x, y + n * lh);
 }
 function luminance(hex){ const c = new THREE.Color(hex); return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b; }
+
+
+// ---------- 스티커(지금 웹 감사 스냅과 같은 모양·색, public/snap/index.html 의 STK·STK_C 를 그대로) ----------
+const STK = [
+  c => `<svg width="34" height="30" viewBox="0 0 34 30"><path d="M17 27C8 20 2 15 3 8c1-5 7-7 11-3l3 3 3-3c4-4 10-2 11 3 1 7-5 12-14 19z" fill="${c}" stroke="#fff" stroke-width="2.5"/></svg>`,
+  c => `<svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 2l3 9 9 1-7 6 2 9-7-5-7 5 2-9-7-6 9-1z" fill="${c}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+  c => `<svg width="40" height="22" viewBox="0 0 40 22"><path d="M3 15c6-9 11 4 17-3s10-6 17 1" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  // 꽃 모양: 다섯 꽃잎 꽃, 튤립, 데이지
+  c => `<svg width="32" height="32" viewBox="0 0 32 32"><g stroke="#fff" stroke-width="2.2">${[0,72,144,216,288].map(a => `<circle cx="${16 + 7.5*Math.sin(a*Math.PI/180)}" cy="${16 - 7.5*Math.cos(a*Math.PI/180)}" r="6.5" fill="${c}"/>`).join('')}</g><circle cx="16" cy="16" r="4.2" fill="#f6c344" stroke="#fff" stroke-width="1.5"/></svg>`,
+  c => `<svg width="26" height="36" viewBox="0 0 26 36"><path d="M13 21v13" stroke="#5c8f45" stroke-width="3" stroke-linecap="round"/><path d="M13 29c-4-1-7-4-8-8 4 0 7 3 8 8z" fill="#7fb069" stroke="#fff" stroke-width="1.5"/><path d="M4 6l4 4 5-7 5 7 4-4v8c0 5-4 9-9 9s-9-4-9-9z" fill="${c}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+  c => `<svg width="34" height="34" viewBox="0 0 34 34"><g fill="#fff" stroke="${c}" stroke-width="1.6">${Array.from({ length: 10 }, (_, i) => `<ellipse cx="17" cy="7" rx="3.2" ry="6.5" transform="rotate(${i*36} 17 17)"/>`).join('')}</g><circle cx="17" cy="17" r="5" fill="#f6c344" stroke="#fff" stroke-width="1.5"/></svg>`,
+];
+const STK_C = ['#f6c344', '#ef7d97', '#ffffff', '#8fc7e8', '#c79be8', '#f39a6b'];
+const stkImgs = new Map();   // 모양·색 → 그림(처음 한 번 만들어 둠)
+function stkImg(si, ci){ const key = si + ':' + ci; if (!stkImgs.has(key)){ const im = new Image(); im.onload = () => { dirty = true; }; im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(STK[si](STK_C[ci]).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));   /* 이미지로 쓰려면 xmlns 가 있어야 함 */ stkImgs.set(key, im); } return stkImgs.get(key); }
+// 칸마다 스티커 자리(가장자리 쪽, 칸의 seed 로 정해서 다시 그려도 같은 자리). 네 컷은 칸마다 1개, 단체는 3~4개
+function drawStickers(){
+  if (!look.sticker) return;
+  geom.cells.forEach((c, k) => {
+    if (HOST && !geom.group && Array.isArray(picks) && picks[k] == null) return;
+    const r = rng((geom.group ? 7936 : cutSeeds[k]) * 13 + k + 5), n = geom.group ? 3 + Math.floor(r() * 2) : 1;
+    for (let j = 0; j < n; j++){
+      const si = Math.floor(r() * STK.length), ci = Math.floor(r() * STK_C.length), im = stkImg(si, ci); if (!im.complete || !im.naturalWidth) continue;
+      const side = Math.floor(r() * 4), sc = (geom.group ? 1.9 : 1.6) * (0.85 + r() * 0.3), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+      const x = side === 0 ? c.x - w * 0.3 : side === 1 ? c.x + c.w - w * 0.7 : c.x + w * 0.4 + r() * (c.w - w * 1.8);
+      const y = side < 2 ? c.y + h * 0.3 + r() * (c.h - h * 1.6) : side === 2 ? c.y - h * 0.3 : c.y + c.h - h * 0.7;
+      ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate((r() * 50 - 25) * Math.PI / 180); ctx.imageSmoothingEnabled = true; ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+    }
+  });
+}
 
 // ---------- 루프 ----------
 const clock = new THREE.Clock(); let tNow = 0;
@@ -603,7 +643,7 @@ function frame(){
   dirty = false;
   drawFrame();
   geom.cells.forEach((_, k) => renderCell(k, tt, s));
-  drawFoot();
+  drawFoot(); drawStickers();
   if (flash > 0){ ctx.fillStyle = `rgba(255,255,255,${flash})`; ctx.fillRect(0, 0, geom.W, geom.H); flash = Math.max(0, flash - 0.08); }
 }
 let dirty = true, live = null;   // live: { t0, hold, done }
@@ -836,7 +876,7 @@ const RESHOOT_MAX = 3;
 let cands = [], picks = [], reshootLeft = RESHOOT_MAX, candThumbs = [];
 function applyInit(){
   let d = null; try { d = JSON.parse(sessionStorage.getItem('besisi.groupSnap') || 'null'); } catch (e) { d = null; }
-  me = -1; look.vmix = true; look.names = false; look.mark = true; Object.assign(look, { bg: '#bcd3ec', frame: '#fbfaf7', text: 'thank you', ftype: 'plain' });   // 앱 안 기본: 지금 웹 감사 스냅 색
+  me = -1; look.vmix = true; look.names = false; look.mark = true; Object.assign(look, { bg: '#bcd3ec', frame: '#fbfaf7', text: '', ftype: 'plain' });   // 앱 안 기본: 지금 웹 감사 스냅 색
   if (!d) return;
   if (d.people && d.people.length){
     people.length = 0;
@@ -914,3 +954,5 @@ if (HOST) addEventListener('message', async e => {
     } catch (err){ parent.postMessage({ type: 'gsVideo', id: m.id, error: String(err) }, '*'); }
   }
 });
+
+window.__gs = { look, get picks(){ return picks; }, stkImgs };   // 확인용

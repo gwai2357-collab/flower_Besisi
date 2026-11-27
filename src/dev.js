@@ -55,10 +55,12 @@ function mountRemote(panel){
     { id: 'receive-g-1-together', label: t('dev.tgReceive') + ' · 25', hash: '#togetherGift=dev&n=25' },
     { id: 'receive-g-2-dome', label: t('dev.tgDome') + ' · 25', hash: '#n=25' },
     { id: 'receive-g-3-snap', label: t('dev.tgSnap') },
+    { id: 'receive-g-3-snap', label: t('dev.tgSnap') + ' · 25', n: 25 },
   ];
   const TG_IDS = new Set(TOGETHER.map(x => x.id));
   const jumpTg = x => {
-    if (x.id === 'receive-g-2-dome') together.people = [];   // 유리돔을 바로 열 땐 예시로 채움
+    if (x.id === 'receive-g-2-dome' || x.id === 'receive-g-3-snap') together.people = [];   // 바로 열 땐 예시로 채움
+    if (x.id === 'receive-g-3-snap') update(s2 => { s2.replyGroupN = x.n || 3; });   // 단체 감사 스냅: 참여자 수(25 → 한 장 단체)   // 유리돔을 바로 열 땐 예시로 채움
     if ('hash' in x) history.replaceState(null, '', location.pathname + location.search + x.hash);
     update(s => { s.collect.closed = !!x.closed; if (x.hash === '#together=dev'){ s.collect.mine = null; s.collect.claim = null; s.joinCollect = false; } });
     jump(x.id);
