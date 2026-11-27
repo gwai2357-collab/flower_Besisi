@@ -104,11 +104,11 @@ export default {
       const lively = phase !== 'walk' && (burst > now || focus >= 0 || solo);
       spark.step(tm, !!lively); bf.step(tm, phase !== 'walk');
     });
-    let readyShown = false, blinkUntil = 0;
-    const blinkT = setInterval(() => body.classList.toggle('tg-blink', performance.now() < blinkUntil), 120);   // 유리돔 버튼을 눌렀는데 안 본 마음이 있으면 잠깐 더 빠르게 반짝
+    let readyShown = false, flash = '';   // flash: 다음에 그릴 때 안 본 칩을 깜빡일 방식('once' 처음 한 번 / 'warn' 유리돔을 눌렀을 때 여러 번)
 
     // ---------- 꽃다발만 보기 ----------
     if (new URLSearchParams(location.search).has('dev')) window.__tg = { get solo(){ return solo; }, get yaw(){ return yaw; } };   // 개발 확인용
+    const offTapC = st.onTap(e => { if (phase === 'walk' || solo || cardOn) return; const hit = st.pick(e, people.map(p => p.c)); if (!hit) return; const k = people.findIndex(p => { let o = hit.object; while (o){ if (o === p.c) return true; o = o.parent; } return false; }); if (k >= 0 && k !== focus){ sfx.play('tab'); setFocus(k); } });   // 캐릭터를 누르면 그 사람 화면으로
     const toggleSolo = () => {
       const p = people[focus]; if (!p) return;
       if (solo){ g.remove(solo); solo = null; people.forEach(q => { q.c.visible = true; }); draw(); return; }
@@ -144,9 +144,10 @@ export default {
     const big = (cls, kids, fn, extra = {}) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px', ...extra }, onclick: fn }, ...[].concat(kids));
     const reveal = () => { if (phase !== 'walk') return;
       { const halfW = (N - 1) / 2 * SP2 + 0.13, tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect; Z2 = Math.min(ROW.c[2] - 0.9, ROW.c[2] - halfW / tanH); }   // 양 끝 사람 바깥쪽이 화면 끝에 닿게
-      phase = 'view'; revealT = performance.now(); burst = revealT + 3200; sfx.play('twinkle'); L.say(t('ui.together.revealed', { n: N })); draw(); };
+      phase = 'view'; flash = 'once'; setTimeout(() => { flash = ''; }, 50); revealT = performance.now(); burst = revealT + 3200; sfx.play('twinkle'); L.say(t('ui.together.revealed', { n: N })); draw(); };
     const setFocus = f => {
       if (solo) toggleSolo();
+      yaw = 0; vYaw = 0;   // 돌려 본 각도는 화면을 바꿀 때 처음으로
       focus = f; const p = people[f];
       if (p && p.gift && !p.giftObj){ try { const o = makeGiftAny(p.gift); o.scale.setScalar(0.12); g.add(o); p.giftObj = o; } catch (e) { p.gift = null; } }
       L.say(p ? t('ui.together.from', { 이름: p.name }) : t('ui.together.revealed', { n: N })); draw();
@@ -160,8 +161,8 @@ export default {
       }
       if (focus < 0){
         body.append(el('p', { class: 'note', style: { textAlign: 'center', margin: '0 0 4px' } }, t('ui.together.pick', { n: N })),
-          el('div', { class: 'tg-row' }, ...people.map((p, k) => el('button', { class: 'chip' + (p.cardRead ? '' : ' unseen'), onclick: () => setFocus(k) }, p.name, p.gift ? el('span', { style: { marginLeft: '4px', display: 'inline-flex' } }, pixIcon('gift', 12)) : ''))),
-          big('primary' + (people.some(p => !p.cardRead) ? ' locked' : ''), t('ui.together.dome'), () => { const un = people.filter(p => !p.cardRead); if (un.length){ sfx.play('full'); toast(t('ui.together.unseen', { n: un.length })); blinkUntil = performance.now() + 2400; return; } toast(t('ui.together.soon')); }));
+          el('div', { class: 'tg-row' + (flash ? ' ' + flash : '') }, ...people.map((p, k) => el('button', { class: 'chip ' + (p.cardRead ? 'read' : 'unseen'), onclick: () => setFocus(k) }, p.name, p.gift ? el('span', { style: { marginLeft: '4px', display: 'inline-flex' } }, pixIcon('gift', 12)) : ''))),
+          big('primary' + (people.some(p => !p.cardRead) ? ' locked' : ''), t('ui.together.dome'), () => { const un = people.filter(p => !p.cardRead); if (un.length){ sfx.play('full'); toast(t('ui.together.unseen', { n: un.length })); flash = 'warn'; draw(); flash = ''; return; } toast(t('ui.together.soon')); }));
         return;
       }
       const p = people[focus];
@@ -181,16 +182,18 @@ export default {
     }
     const style = el('style', {}, `.tg-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}
 .tg-row .chip{display:inline-flex;align-items:center}
-.tg-row .chip.unseen{animation:tgblink 1.1s steps(1) infinite}
-.tg-blink .tg-row .chip.unseen{animation-duration:.36s}
-@keyframes tgblink{0%{background:#fff;color:var(--ink);border-color:var(--ink)}50%{background:var(--ink);color:#fff;border-color:var(--ink)}}
+.tg-row .chip.unseen{background:#fff;color:var(--ink);border-color:var(--ink)}
+.tg-row .chip.read{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tg-row.once .chip.unseen{animation:tgblink .5s steps(1) 1}
+.tg-row.warn .chip.unseen{animation:tgblink .36s steps(1) 4}
+@keyframes tgblink{0%{background:var(--ink);color:#fff}50%{background:#fff;color:var(--ink)}}
 .btn.locked{opacity:.55}
 .tg-gift{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 8px;border:2px solid var(--ink);border-radius:var(--r-s);background:#fff;box-shadow:0 2px 0 var(--ink)}
 .tg-gift .tg-gi{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;color:var(--ink)}
 .tg-gift b{display:block}.tg-gift small{color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums}`);
     document.head.append(style);
-    L.addSheet([body]);   // 화면(3D)을 누르면 하단바가 내려가 전체화면, 다시 누르면 올라옴(다른 화면과 같은 규칙)
+    L.addSheet([body], { tapCollapse: e => !(phase !== 'walk' && !solo && st.pick(e, people.map(p => p.c))) });   // 캐릭터를 누른 건 그 사람 보기(하단바는 그대로)   // 화면(3D)을 누르면 하단바가 내려가 전체화면, 다시 누르면 올라옴(다른 화면과 같은 규칙)
     draw();
-    return () => { alive = false; clearInterval(blinkT); off(); cv0.removeEventListener('pointerdown', pdown); cv0.removeEventListener('wheel', pwheel); removeEventListener('pointermove', pmove); removeEventListener('pointerup', pup); removeEventListener('pointercancel', pup); spark.dispose(); bf.dispose(); style.remove(); L.dispose(); };
+    return () => { alive = false; offTapC(); off(); cv0.removeEventListener('pointerdown', pdown); cv0.removeEventListener('wheel', pwheel); removeEventListener('pointermove', pmove); removeEventListener('pointerup', pup); removeEventListener('pointercancel', pup); spark.dispose(); bf.dispose(); style.remove(); L.dispose(); };
   },
 };
