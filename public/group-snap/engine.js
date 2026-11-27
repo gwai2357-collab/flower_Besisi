@@ -397,6 +397,8 @@ function place(L, t, lv){   // L.cam.faces: 얼굴 모으기 → 꽃다발·팔�
     u.poseN = q.pose; u.phase = q.sync ? 0 : u.phase0;
     if (u.Fs0 == null) u.Fs0 = u.F.scale.x; u.F.scale.setScalar(u.Fs0);
     u.charAnim(t);
+    // 꾸벅(내밀기·수줍게·짠)의 몸 앞뒤 기울기는 발을 축으로 몸 전체가 앞으로 넘어가 보여서 없애고, 그만큼 고개만 숙임
+    if (u.poseG.rotation.x){ u.headPivot.rotation.x += u.poseG.rotation.x * 0.8; u.poseG.rotation.x = 0; }
     u.pillar.visible = !geom.group; u.legs.visible = geom.group;
     u.hf.forEach(h => h.visible = false);
     if (q.g === 'v' || q.g === 'heart') applyV(u, q.v, 1, q.g === 'heart');   // 브이·하트 포즈: 계속 들고 있음
@@ -493,8 +495,8 @@ function computeGeom(){
     // 무리 모양(나란히 서기 기준)에 맞춰 사진 비율을 정함: 1:1 ~ 16:9
     const E = extents(layout(0, 0, true), true), asp = Math.min(16 / 9, Math.max(1, (E.x1 - E.x0) * 1.12 / (E.y1 + 0.12 - E.cut)));   // 앞줄이 원근으로 더 넓어 보이는 만큼 조금 넓게
     const ft = look.ftype || 'plain', [m, foot] = { plain: [20, 190], film: [46, 170], pola: [20, 250], thin: [10, 10] }[ft] || [20, 190];
-    const W = 1000, cw = W - m * 2, ch = Math.round(cw / asp);
-    geom = { group, W, H: m + ch + foot, cells: [{ x: m, y: m, w: cw, h: ch }], foot: m + ch, ft, m };
+    const W = 1000, cw = W - m * 2, ch = Math.round(cw / asp), head = ft === 'plain' ? 116 : m;   // 기본 프레임: 위에 세리프 'thank you' 제목 자리
+    geom = { group, W, H: head + ch + foot, cells: [{ x: m, y: head, w: cw, h: ch }], head, foot: head + ch, ft, m };
   }
   out.width = geom.W; out.height = geom.H; $('stage').classList.toggle('group', group);
   const c = geom.cells[0]; gl.width = c.w; gl.height = c.h; renderer.setSize(c.w, c.h, false);
@@ -574,8 +576,18 @@ function drawFoot(){
     ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `${big}px ${HAND}`; ctx.fillText(look.text || ' ', pad, y0 + big + 18);
     ctx.font = `${geom.group ? 18 : 15}px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + big + 52, W - pad * 2, geom.group ? 24 : 20, geom.group ? 3 : 2);
   } else if (geom.group){
-    ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `34px ${FONT}`; ctx.fillText(look.text || 'thank you', pad, y0 + 52);
-    ctx.font = `18px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 88, W - pad * 2, 24, 3);
+    if (geom.ft === 'plain'){   // 기본 프레임: 네 컷과 같은 세리프 'thank you / FOR THE FLOWERS' 제목(단체 사진 크기에 맞춰 크게)
+      const sp = (str, px) => { if ('letterSpacing' in ctx) ctx.letterSpacing = px; return str; };
+      ctx.fillStyle = look.frame; ctx.fillRect(0, 0, W, geom.head);
+      ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = `italic 600 56px Georgia, "Times New Roman", serif`; ctx.fillText(sp('thank you', '1px'), W / 2, 66);
+      ctx.font = `500 19px -apple-system, "Apple SD Gothic Neo", sans-serif`; ctx.globalAlpha = 0.6; ctx.fillText(sp('FOR THE FLOWERS', '4px'), W / 2, 98); ctx.globalAlpha = 1; sp('', '0px');
+      ctx.textAlign = 'left';
+      if (look.text){ ctx.font = `30px ${FONT}`; ctx.fillStyle = ink; ctx.fillText(look.text, pad, y0 + 50); ctx.font = `18px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 86, W - pad * 2, 24, 3); }
+      else { ctx.font = `18px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 46, W - pad * 2, 24, 4); }
+    } else {
+      ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `34px ${FONT}`; ctx.fillText(look.text || 'thank you', pad, y0 + 52);
+      ctx.font = `18px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 88, W - pad * 2, 24, 3);
+    }
   } else {
     ctx.fillStyle = look.frame; ctx.fillRect(0, 0, W, geom.head);
     // 위 제목: 지금 웹 감사 스냅과 같은 'thank you / FOR THE FLOWERS'(필름은 한 줄로 왼쪽에 작게). 사용자 문구는 아래 줄에
