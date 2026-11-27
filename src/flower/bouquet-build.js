@@ -114,7 +114,7 @@ function ribbonTail(side, ty, tieR, len, mat){
 }
 // 포장 밑부분(layout.bottomWrap): 리본 바로 아래로 짧게 삐져나온 주름 종이(묶은 자리에서 모인 종이 끝). 아래는 열려 있고 살짝 벌어진다
 function bottomWrap(yTop, rTop, rng, mat=PAPER){
-  const segA=12, rings=2, pos=[], idx=[], uv=[], H=0.055, ph=[rng()*6.28, rng()*6.28];
+  const segA=12, rings=3, pos=[], idx=[], uv=[], H=0.095, ph=[rng()*6.28, rng()*6.28];
   for (let j=0;j<=rings;j++){
     const t=j/rings, r0=rTop*(1 + 0.38*t), y=yTop - H*t;
     for (let s=0;s<=segA;s++){
