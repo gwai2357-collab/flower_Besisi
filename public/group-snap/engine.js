@@ -133,7 +133,8 @@ const postMat = new THREE.ShaderMaterial({
       vec3 c = gl_FragColor.rgb; float g = dot(c, vec3(0.299,0.587,0.114));
       if (uFilter > 0.5 && uFilter < 1.5) c = vec3(g);
       else if (uFilter > 1.5 && uFilter < 2.5) c = vec3(g*1.07+0.04, g*0.93+0.02, g*0.74);
-      else if (uFilter > 2.5) c = mix(c, vec3(1.0), 0.16) * vec3(1.02, 0.99, 1.0) + 0.02;
+      else if (uFilter > 2.5 && uFilter < 3.5) c = mix(c, vec3(g), 0.32) * vec3(1.08, 0.97, 0.82) + vec3(0.05, 0.03, 0.0);
+      else if (uFilter > 3.5) c = mix(c, vec3(1.0), 0.16) * vec3(1.02, 0.99, 1.0) + 0.02;
       float d=bayer(floor(vUv*uSize))/uLevels; gl_FragColor.rgb=floor((c+d)*uLevels+0.5)/uLevels; }`,
   depthTest: false, depthWrite: false });
 post.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
@@ -227,7 +228,7 @@ function layout(poseIdx, t, group){
         for (let j = 1; j < r.length; j++){ const a = r[j - 1], b = r[j]; gap.push((hw_(a) + hw_(b)) / 2 * (FACES ? 1.0 : 0.84)); xs.push(xs[j - 1] + gap[j - 1]); }
         const mid = (xs[0] + xs[xs.length - 1]) / 2;
         r.forEach((e, j) => { e.fx = (xs[j] - mid) / ap(e.fz) * ap(r[0].fz); e.fy = -hh_(e) * 0.15;
-          const d = Math.max(gap[j - 1] || 0, gap[j] || 0); e.bodyX = r.length > 1 ? Math.min(1.5, Math.max(1, d * 1.02 / bw_(e))) : 1; });   // 앞줄은 더 내림(아래가 잘려도 됨)
+          const d = Math.max(gap[j - 1] || 0, gap[j] || 0); e.bodyX = r.length > 1 ? Math.min(1.85, Math.max(1.18, d * 1.14 / bw_(e))) : 1.1; });   /* 앞줄 몸통을 넉넉히 넓혀 포즈 중에도 뒷사람 하반신이 덜 보이게 */   // 앞줄은 더 내림(아래가 잘려도 됨)
         return;
       }
       // 앞줄 얼굴들의 틈(사이 + 양 바깥) 중 가운데부터 차례로 자리 잡기
@@ -484,14 +485,16 @@ function computeGeom(){
   const group = people.length - 1 > FOUR_MAX; LIVE_DUR = group ? LIVE_DUR_GROUP : LIVE_DUR_FOUR;
   if (!group){
     // 2×2 네 컷, 칸은 세로 2:3 (사진 부스 참고 이미지 비율). 위에 문구, 아래에 이름·날짜
-    const W = 600, m = 24, gap = 10, head = 78, foot = 92, cw = Math.round((W - m * 2 - gap) / 2), ch = Math.round(cw * 1.5);
+    const ft = look.ftype || 'plain', F = { plain: [24, 10, 78, 92], film: [44, 10, 70, 84], pola: [24, 10, 26, 150], thin: [8, 6, 8, 8] }[ft] || [24, 10, 78, 92];
+    const W = 600, [m, gap, head, foot] = F, cw = Math.round((W - m * 2 - gap) / 2), ch = Math.round(cw * 1.5);
     const cells = [0, 1, 2, 3].map(k => ({ x: m + (k % 2) * (cw + gap), y: head + Math.floor(k / 2) * (ch + gap), w: cw, h: ch }));
-    geom = { group, W, H: head + ch * 2 + gap + foot, cells, head, foot: head + ch * 2 + gap };
+    geom = { group, W, H: head + ch * 2 + gap + foot, cells, head, foot: head + ch * 2 + gap, ft, m };
   } else {
     // 무리 모양(나란히 서기 기준)에 맞춰 사진 비율을 정함: 1:1 ~ 16:9
     const E = extents(layout(0, 0, true), true), asp = Math.min(16 / 9, Math.max(1, (E.x1 - E.x0) * 1.12 / (E.y1 + 0.12 - E.cut)));   // 앞줄이 원근으로 더 넓어 보이는 만큼 조금 넓게
-    const W = 1000, cw = 960, ch = Math.round(cw / asp), m = 20, foot = 190;
-    geom = { group, W, H: m + ch + foot, cells: [{ x: m, y: m, w: cw, h: ch }], foot: m + ch };
+    const ft = look.ftype || 'plain', [m, foot] = { plain: [20, 190], film: [46, 170], pola: [20, 250], thin: [10, 10] }[ft] || [20, 190];
+    const W = 1000, cw = W - m * 2, ch = Math.round(cw / asp);
+    geom = { group, W, H: m + ch + foot, cells: [{ x: m, y: m, w: cw, h: ch }], foot: m + ch, ft, m };
   }
   out.width = geom.W; out.height = geom.H; $('stage').classList.toggle('group', group);
   const c = geom.cells[0]; gl.width = c.w; gl.height = c.h; renderer.setSize(c.w, c.h, false);
@@ -517,6 +520,11 @@ function tag(x, y, text, strong){
 }
 
 function renderCell(k, t, s){
+  if (HOST && !geom.group && Array.isArray(picks) && picks.length === 4 && picks[k] == null){   // 앱에서 사진을 뺀 칸: 비워 두고 번호만
+    const c = geom.cells[k], dark = luminance(look.bg) < 0.45; ctx.fillStyle = look.bg; ctx.fillRect(c.x, c.y, c.w, c.h);
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.22)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.strokeRect(c.x + 8, c.y + 8, c.w - 16, c.h - 16); ctx.setLineDash([]);
+    ctx.fillStyle = dark ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.35)'; ctx.font = `40px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+', c.x + c.w / 2, c.y + c.h / 2); return;
+  }
   const cell = geom.cells[k], poseIdx = geom.group ? okGroup(groupPose) : cutPoses[k]; curCut = k;
   landK = s != null ? 1 - sm((s - 0.6) / 0.3) : frozen ? 0 : 1;
   const L = layout(poseIdx, t + k * 0.7, geom.group);
@@ -549,13 +557,23 @@ function renderCell(k, t, s){
 }
 
 function drawFoot(){
-  const y0 = geom.foot, W = geom.W, pad = 26;
+  const y0 = geom.foot, W = geom.W, pad = 26 + (geom.ft === 'film' ? geom.m - 24 : 0);
   ctx.fillStyle = look.frame; ctx.fillRect(0, y0, W, geom.H - y0);
+  if (geom.ft === 'film'){   // 필름: 양옆에 구멍 줄
+    const hc = luminance(look.frame) < 0.45 ? 'rgba(240,236,228,.9)' : 'rgba(40,34,38,.75)', hw = Math.round(geom.m * 0.32), hx = [Math.round(geom.m * 0.34), W - Math.round(geom.m * 0.34) - hw];
+    ctx.fillStyle = hc; for (const x of hx) for (let y = 10; y < geom.H - 14; y += 22) ctx.fillRect(x, y, hw, 12);
+  }
+  if (geom.ft === 'thin') return;   // 얇은 테두리: 글자 없이 꽉
   const dark = luminance(look.frame) < 0.45, ink = dark ? '#fdf6f2' : '#2c2326', sub = dark ? 'rgba(253,246,242,.7)' : 'rgba(44,35,38,.62)';
   const recv = people[0], parts = people.slice(1);
   const line = `${recv.nick}에게 꽃을 보낸 ${parts.length}명 · ` + parts.map((p, i) => (i + 1 === me && look.mark ? `[${p.nick}]` : p.nick)).join(' ');
   ctx.textBaseline = 'alphabetic';
-  if (geom.group){
+  if (geom.ft === 'pola'){   // 폴라로이드: 아래 넓은 여백에 손글씨 문구·날짜, 이름 줄은 작게
+    const HAND = '"Nanum Pen Script", "Apple SD Gothic Neo", cursive', big = geom.group ? 44 : 34;
+    if (!geom.group){ ctx.fillStyle = look.frame; ctx.fillRect(0, 0, W, geom.head); }
+    ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `${big}px ${HAND}`; ctx.fillText(look.text || ' ', pad, y0 + big + 18);
+    ctx.font = `${geom.group ? 18 : 15}px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + big + 52, W - pad * 2, geom.group ? 24 : 20, geom.group ? 3 : 2);
+  } else if (geom.group){
     ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `34px ${FONT}`; ctx.fillText(look.text || ' ', pad, y0 + 52);
     ctx.font = `18px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 88, W - pad * 2, 24, 3);
   } else {
@@ -564,7 +582,7 @@ function drawFoot(){
     ctx.textAlign = 'left'; ctx.font = `16px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 34, W - pad * 2, 21, 2);
   }
   const d = new Date(), ds = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-  ctx.font = `16px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = sub; ctx.fillText(ds, W - pad, geom.H - 16);
+  ctx.font = geom.ft === 'pola' ? `22px "Nanum Pen Script", cursive` : `16px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = sub; ctx.fillText(ds, W - pad, geom.H - 16);
 }
 function wrapText(s, x, y, maxW, lh, maxLines){
   let line = '', n = 0;
@@ -818,7 +836,7 @@ const RESHOOT_MAX = 3;
 let cands = [], picks = [], reshootLeft = RESHOOT_MAX, candThumbs = [];
 function applyInit(){
   let d = null; try { d = JSON.parse(sessionStorage.getItem('besisi.groupSnap') || 'null'); } catch (e) { d = null; }
-  me = -1; look.vmix = true; look.names = false; look.mark = true; Object.assign(look, { bg: '#bcd3ec', frame: '#fbfaf7', text: 'thank you' });   // 앱 안 기본: 지금 웹 감사 스냅 색
+  me = -1; look.vmix = true; look.names = false; look.mark = true; Object.assign(look, { bg: '#bcd3ec', frame: '#fbfaf7', text: 'thank you', ftype: 'plain' });   // 앱 안 기본: 지금 웹 감사 스냅 색
   if (!d) return;
   if (d.people && d.people.length){
     people.length = 0;
@@ -840,7 +858,7 @@ function newCands(){
 }
 function applyPicks(){
   if (geom.group){ const c = cands[picks[0]]; if (c) groupPose = POSES.findIndex(p => p.id === c.pose); }
-  else picks.forEach((ci, k) => { const c = cands[ci]; if (c){ cutPoses[k] = POSES.findIndex(p => p.id === c.pose); cutSeeds[k] = c.seed; } });
+  else picks.forEach((ci, k) => { const c = ci == null ? null : cands[ci]; if (c){ cutPoses[k] = POSES.findIndex(p => p.id === c.pose); cutSeeds[k] = c.seed; } });
 }
 // 후보마다 작은 그림: 칸 하나를 끝 장면으로 그려 잘라 낸다
 function makeThumbs(){
@@ -857,7 +875,7 @@ function makeThumbs(){
 function hostPost(){
   if (!HOST) return;
   const need = geom.group ? 1 : 4;
-  parent.postMessage({ type: 'gsState', w: geom.W, h: geom.H, group: geom.group, need, used: picks.length, reshootLeft, look: { ...look },
+  parent.postMessage({ type: 'gsState', w: geom.W, h: geom.H, group: geom.group, need, used: picks.filter(v => v != null).length, reshootLeft, look: { ...look },
     cands: cands.map((c, i) => { const at = picks.indexOf(i); return { label: POSES.find(p => p.id === c.pose).label, url: candThumbs[i] || '', on: at >= 0, badge: at >= 0 ? String(at + 1) : '' }; }) }, '*');
 }
 function hostReady(){
@@ -867,17 +885,20 @@ function hostReady(){
 if (HOST) addEventListener('message', async e => {
   const m = e.data; if (!m || m.type !== 'gsCmd' || !geom) return;
   if (m.name === 'pick'){
-    const i = +m.i, at = picks.indexOf(i), need = geom.group ? 1 : 4;
-    if (geom.group) picks = [i];
-    else if (at >= 0){ if (picks.length > 1) picks.splice(at, 1); }   // 빼기(마지막 한 칸은 남김)
-    else { if (picks.length >= need) picks.shift(); picks.push(i); }   // 꽉 찼으면 가장 먼저 넣은 칸을 빼고 새로
-    if (picks.length === need){ applyPicks(); frozen = true; playLive(); }
+    const i = +m.i, at = picks.indexOf(i);
+    if (geom.group){ picks = [i]; applyPicks(); frozen = true; playLive(); }
+    else {
+      if (at >= 0) picks[at] = null;   // 빼기: 그 칸이 바로 빈다
+      else { let k = picks.indexOf(null); if (k < 0) k = 3; picks[k] = i; }   // 넣기: 첫 빈 칸에(꽉 찼으면 마지막 칸을 바꿈)
+      applyPicks(); frozen = true;
+      if (picks.every(v => v != null)) playLive(); else { live = null; dirty = true; }
+    }
     hostPost();
   } else if (m.name === 'reshoot'){
     if (reshootLeft > 0){ reshootLeft--; newCands(); frozen = true; playLive(); hostPost(); }
   } else if (m.name === 'replay'){ if (!live) playLive(); }
   else if (m.name === 'look'){
-    if (m.k in look){ look[m.k] = m.v; dirty = true; if (m.k !== 'text') makeThumbs(); hostPost(); }
+    if (m.k in look || m.k === 'ftype'){ look[m.k] = m.v; if (m.k === 'ftype'){ computeGeom(); out.style.width = geom.W + 'px'; out.style.height = geom.H + 'px'; } dirty = true; if (m.k !== 'text') makeThumbs(); hostPost(); }
   } else if (m.name === 'still'){
     live = null; frozen = true; dirty = true; frame();   // 끝 장면으로
     parent.postMessage({ type: 'gsStill', id: m.id, url: out.toDataURL('image/png'), w: out.width, h: out.height }, '*');

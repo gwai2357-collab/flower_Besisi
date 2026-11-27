@@ -16,6 +16,9 @@ import { together } from './together-kit.js';
 // 지금 웹 감사 스냅과 같은 색(public/snap/index.html 의 BGS·FRAMES)
 const BGS = [['#bcd3ec'], ['#d8d8de'], ['#f1d0d9'], ['#cfe6d9']];
 const FRAMES = [['#1d1c20'], ['#fbfaf7'], ['#f4c6d1'], ['#d3e4f4']];
+const FTYPES = ['plain', 'film', 'pola', 'thin'];   // 기본 · 필름 · 폴라로이드 · 얇은 테두리(지금 웹과 같은 네 가지)
+// 내보내기 배경(1:1 감사 스냅 내보내기와 같은 6색): 화면 배경이 바뀌고, '배경 포함' 사진에 쓰인다
+const BG6 = [['ui.snap.txt02', '#bce1da'], ['ui.snap.txt03', '#ffffff'], ['ui.snap.txt04', '#1d1c20'], ['ui.snap.txt05', '#f1d0d9'], ['ui.snap.txt06', '#bcd3ec'], ['ui.snap.txt07', '#f6ecc0']];
 
 export default {
   id: 'receive-g-3-snap', flow: 'receive', title: t('ui.groupSnap.title01'),
@@ -28,7 +31,7 @@ export default {
     // ---------- 엔진에 넘길 사람·꾸미기 ----------
     const recv = { role: 'recv', nick: state.character.nickname || t('ui.groupSnap.me'), spec: state.character.look || DEFAULT_LOOK() };
     const parts = together.people.filter(p => p.spec).map(p => ({ role: 'part', nick: p.name, spec: p.spec, bq: p.ex }));
-    const look = { bg: BGS[0][0], frame: FRAMES[1][0], filter: 0, text: t('ui.groupSnap.defaultText') };
+    const look = { bg: BGS[0][0], frame: FRAMES[1][0], filter: 0, ftype: 'plain', text: t('ui.groupSnap.defaultText') };
     try { sessionStorage.setItem('besisi.groupSnap', JSON.stringify({ people: parts.length ? [recv, ...parts] : [], count: parts.length ? 0 : Math.max(2, Math.min(40, (state.replyGroupN || 3))), look })); } catch (e) { /* 시험용 기본값 */ }
 
     const frame = el('iframe', { src: '/public/group-snap/index.html?host=1', title: 'group snap', style: { border: 0, background: 'transparent', pointerEvents: 'none', display: 'block' } });
@@ -40,11 +43,17 @@ export default {
     const fit = () => {
       const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, top = r.height * 0.06, availH = Math.max(160, r.height - sh - top - 10);
       scale = Math.min(availH / S.h, (r.width - 24) / S.w);
-      wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;pointer-events:none;`;
+      wrap.style.cssText = `position:absolute;left:0;right:0;top:${Math.round(top)}px;height:${Math.round(availH)}px;display:flex;align-items:center;justify-content:center;z-index:1;pointer-events:none;perspective:1200px;`;
       photo.style.width = S.w + 'px'; photo.style.height = S.h + 'px'; photo.style.flex = '0 0 auto'; photo.style.pointerEvents = 'auto';
       frame.style.width = S.w + 'px'; frame.style.height = S.h + 'px';
     };
-    const off = st.onFrame((dt, tm) => { photo.style.transform = `translateY(${Math.sin(tm * 1.5) * 5}px) scale(${scale}) rotate(${Math.sin(tm * 0.7) * 0.6}deg)`; });
+    // 기울기: 화면 위 커서(손가락) 위치를 따라 사진이 살짝 기울어진다. tilt(x, y)(-1~1)만 바꾸면 되므로, 서버 이식 뒤 라이브 모드(기울기 센서)도 여기에 넣으면 된다
+    const tilt = { tx: 0, ty: 0, x: 0, y: 0 }, setTilt = (x, y) => { tilt.tx = Math.max(-1, Math.min(1, x)); tilt.ty = Math.max(-1, Math.min(1, y)); };
+    const onPtr = e => { const r = ctx.root.getBoundingClientRect(); setTilt((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / (r.height * 0.7) * 2 - 1); };
+    const offPtr = () => setTilt(0, 0);
+    ctx.root.addEventListener('pointermove', onPtr); ctx.root.addEventListener('pointerleave', offPtr);
+    const off = st.onFrame((dt, tm) => { const k = Math.min(1, dt * 5); tilt.x += (tilt.tx - tilt.x) * k; tilt.y += (tilt.ty - tilt.y) * k;
+      photo.style.transform = `translateY(${Math.sin(tm * 1.5) * 5}px) scale(${scale}) rotateY(${tilt.x * 12}deg) rotateX(${-tilt.y * 9}deg) rotate(${Math.sin(tm * 0.7) * 0.6}deg)`; });
     photo.addEventListener('click', () => cmd('replay'));   // 사진을 누르면 라이브 다시
 
     // ---------- 엔진과 주고받기 ----------
@@ -64,6 +73,16 @@ export default {
     const msgIn = el('input', { class: 'field', maxlength: 20, placeholder: t('ui.snap.ph01'), style: { width: '100%' }, value: look.text });
     msgIn.addEventListener('input', () => cmd('look', { k: 'text', v: msgIn.value }));
     const saveBlob = (blob, name) => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000); };
+    let bgI = 0;
+    const setBg = i => { bgI = i; document.documentElement.style.setProperty('--bg', BG6[i][1]); st.refreshBackground(); st.setLogoColor(BG6[i][1] === '#ffffff' ? '#cfcfcf' : '#ffffff'); };
+    const loadImg = url => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+    // 배경 포함 사진: 9:16 화면에 고른 배경색을 깔고 사진을 그림자와 함께 가운데에
+    const saveFull = async () => { if (busy) return; busy = 'full'; draw();
+      try { const r = await ask('still'), im = await loadImg(r.url), W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+        g.fillStyle = BG6[bgI][1]; g.fillRect(0, 0, W, H); let ph = H * 0.74, pw = ph * im.width / im.height; if (pw > W * 0.86){ pw = W * 0.86; ph = pw * im.height / im.width; }
+        g.save(); g.shadowColor = 'rgba(30,15,20,.4)'; g.shadowBlur = 36; g.shadowOffsetY = 14; g.imageSmoothingEnabled = false; g.drawImage(im, (W - pw) / 2, (H - ph) / 2, pw, ph); g.restore();
+        saveBlob(await new Promise(res => cv.toBlob(res, 'image/png')), t('ui.groupSnap.fileName') + '_full.png'); toast(t('ui.groupSnap.savedPng'));
+      } catch (e){ toast(t('ui.snap.toast05')); } busy = ''; draw(); };
     const savePng = async () => { if (busy) return; busy = 'png'; draw(); try { const r = await ask('still'); const b = await (await fetch(r.url)).blob(); saveBlob(b, t('ui.groupSnap.fileName') + '.png'); toast(t('ui.groupSnap.savedPng')); } catch (e){ toast(t('ui.snap.toast05')); } busy = ''; draw(); };
     const saveVideo = async () => { if (busy) return; if (!window.MediaRecorder){ toast(t('ui.snap.toast01')); return; } busy = 'video'; draw();
       try { const r = await ask('record', { sec: 5 }); if (r.error || !r.blob) throw new Error(r.error); saveBlob(r.blob, `${t('ui.groupSnap.fileName')}.${r.mime.includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.snap.toast03')); } catch (e){ toast(t('ui.snap.toast05')); }
@@ -87,9 +106,12 @@ export default {
         sec(t('ui.snap.txt19'), el('div', { class: 'swrow' }, ...BGS.map(([c]) => el('button', { class: 'sw' + (cur.bg === c ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => cmd('look', { k: 'bg', v: c }) }))));
         sec(t('ui.snap.txt22'), el('div', { class: 'swrow' }, ...FRAMES.map(([c]) => el('button', { class: 'sw' + (cur.frame === c ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => cmd('look', { k: 'frame', v: c }) }))));
         sec(t('ui.snap.txt20'), el('div', { class: 'chips' }, ...t('ui.groupSnap.filters').split(',').map((n, i) => chip(n, { cls: cur.filter === i ? 'sel' : '', onclick: () => cmd('look', { k: 'filter', v: i }) }))));
+        sec(t('ui.snap.txt21'), el('div', { class: 'chips' }, ...t('ui.groupSnap.ftypes').split(',').map((n, i) => chip(n, { cls: (cur.ftype || 'plain') === FTYPES[i] ? 'sel' : '', onclick: () => cmd('look', { k: 'ftype', v: FTYPES[i] }) }))));
       } else {
         kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, t('ui.groupSnap.exportNote')));
-        kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: savePng }, busy === 'png' ? t('ui.snap.btn03') : t('ui.groupSnap.savePng')));
+        kids.push(el('div', { class: 'swrow', style: { marginBottom: '10px' } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': t('ui.snap.aria01') + t(n), onclick: () => { setBg(i); draw(); } }))));
+        kids.push(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '8px' }, disabled: !!busy, onclick: saveFull }, busy === 'full' ? t('ui.snap.btn03') : t('ui.groupSnap.saveFull')));
+        kids.push(el('button', { class: 'btn big', style: { width: '100%' }, disabled: !!busy, onclick: savePng }, busy === 'png' ? t('ui.snap.btn03') : t('ui.groupSnap.savePng')));
         kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: saveVideo }, busy === 'video' ? t('ui.snap.btn03') : t('ui.groupSnap.saveVideo')));
       }
       opts.replaceChildren(...kids);
@@ -97,6 +119,6 @@ export default {
     const sheet = L.addSheet([opts]);
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
-    return () => { removeEventListener('message', onMsg); off(); offSp(); sparkle.dispose(); ro.disconnect(); wrap.remove(); L.dispose(); };
+    return () => { if (bgI) setBg(0); ctx.root.removeEventListener('pointermove', onPtr); ctx.root.removeEventListener('pointerleave', offPtr); removeEventListener('message', onMsg); off(); offSp(); sparkle.dispose(); ro.disconnect(); wrap.remove(); L.dispose(); };
   },
 };
