@@ -56,11 +56,12 @@ export default {
     const bf = createButterflies(st, out => center(out), { count: 2, radius: 0.35 });
     let burst = 0;
     // 손으로 돌려 보기: 좌우로 끌면 장면이 돈다(놓으면 조금 더 밀려 돎). 꽃다발만 볼 땐 그 다발을 돌린다
-    let yaw = 0, vYaw = 0, drag = null, soloZoom = 1;
+    let yaw = 0, vYaw = 0, drag = null, soloZoom = 1, soloPitch = 0.2;   // soloPitch: 꽃다발만 볼 때 위아래 각도(오르빗)
     const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
     const zoomBy = k => { soloZoom = Math.max(1, Math.min(2.6, soloZoom * k)); };   // 꽃다발만 볼 때의 확대(1~2.6배)
-    const cv0 = st.canvas, pdown = e => { if (cardOn) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2 && solo){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = soloZoom; drag = null; return; } drag = { x: e.clientX, t: performance.now() }; vYaw = 0; },
-      pmove = e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2 && solo){ const [a, b] = [...ptrs.values()]; soloZoom = zoom0; zoomBy(Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, pinch0)); return; } if (!drag) return; const dx = e.clientX - drag.x, t2 = performance.now(), dts = Math.max(0.008, (t2 - drag.t) / 1000); drag.x = e.clientX; drag.t = t2;
+    const cv0 = st.canvas, pdown = e => { if (cardOn) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2 && solo){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = soloZoom; drag = null; return; } drag = { x: e.clientX, y: e.clientY, t: performance.now() }; vYaw = 0; },
+      pmove = e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2 && solo){ const [a, b] = [...ptrs.values()]; soloZoom = zoom0; zoomBy(Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, pinch0)); return; } if (!drag) return; const dx = e.clientX - drag.x, t2 = performance.now(), dts = Math.max(0.008, (t2 - drag.t) / 1000); const dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.t = t2;
+        if (solo) soloPitch = Math.max(-0.35, Math.min(1.25, soloPitch + dy * 0.008));   // 위아래로 끌면 위·아래에서 보기
         const a = dx * (solo ? 0.014 : 0.01); if (solo) solo.rotation.y += a; else yaw = Math.max(-1.2, Math.min(1.2, yaw - a)); vYaw = vYaw * 0.5 + (a / dts) * 0.5; },
       pup = e => { ptrs.delete(e.pointerId); drag = null; },
       pwheel = e => { if (!solo) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1); };
@@ -96,7 +97,7 @@ export default {
       if (solo){ if (!drag) solo.rotation.y += dt * 0.35; if (solo.userData.update) solo.userData.update(dt, now / 1000, 0); }
       // 카메라: 전체(한 줄) ↔ 한 사람 가까이 ↔ 꽃다발만
       if (!cardOn){
-        const fp = focus >= 0 && people[focus], goal = solo ? { c: [0.12, 0.62 + 0.38 / soloZoom, 0.55 + 1.6 / soloZoom], t: [0, 0.7, 0] } : fp ? { c: [fp.c.position.x + 0.06, 0.42, fp.c.position.z + 1.3], t: [fp.c.position.x + 0.06, 0.27, fp.c.position.z] } : ROW, kk = Math.min(1, dt * 3.5);
+        const fp = focus >= 0 && people[focus], goal = solo ? (() => { const D = 1.75 / soloZoom; return { c: [0.12, 0.7 + D * Math.sin(soloPitch), D * Math.cos(soloPitch)], t: [0, 0.7, 0] }; })() : fp ? { c: [fp.c.position.x + 0.06, 0.42, fp.c.position.z + 1.3], t: [fp.c.position.x + 0.06, 0.27, fp.c.position.z] } : ROW, kk = Math.min(1, dt * 3.5);
         const ox = goal.c[0] - goal.t[0], oz = goal.c[2] - goal.t[2], yw = solo ? 0 : yaw, gx = goal.t[0] + ox * Math.cos(yw) + oz * Math.sin(yw), gz = goal.t[2] - ox * Math.sin(yw) + oz * Math.cos(yw);   // 끌어서 돌린 만큼 카메라를 둘레로
         cam.position.set(lerp(cam.position.x, gx, kk), lerp(cam.position.y, goal.c[1], kk), lerp(cam.position.z, gz, kk));
         tg.set(lerp(tg.x, goal.t[0], kk), lerp(tg.y, goal.t[1], kk), lerp(tg.z, goal.t[2], kk)); cam.lookAt(tg);
@@ -112,7 +113,7 @@ export default {
     const toggleSolo = () => {
       const p = people[focus]; if (!p) return;
       if (solo){ g.remove(solo); solo = null; people.forEach(q => { q.c.visible = true; }); draw(); return; }
-      solo = flowerObj(p.ex); solo.scale.setScalar(1.25); soloZoom = 1; solo.position.set(0, 0, 0); solo.rotation.y = (-78 + Math.random() * 12) * Math.PI / 180; g.add(solo);
+      solo = flowerObj(p.ex); solo.scale.setScalar(1.25); soloZoom = 1; soloPitch = 0.2; solo.position.set(0, 0, 0); solo.rotation.y = (-78 + Math.random() * 12) * Math.PI / 180; g.add(solo);
       people.forEach(q => { q.c.visible = false; }); sfx.play('twinkle'); draw();
     };
 
