@@ -27,6 +27,7 @@
 - 답례 흐름의 카드 생략 규칙(`state.reply && !state.member`): 로그인이 생기면 가입자는 카드를 쓰는 쪽으로 바뀜.
 - 임시 캐릭터로 만든 스냅 예시 20개 (`snap-examples/`, `tools/sync_snap.py`): 마음에 드는 짝으로 교체.
 - 받기 상태 `rx` 는 메모리에만 있음(새로고침하면 초기화).
+- **포토월 예시 사진**(`public/snap/wall/`, `tools/bake_wall.py` 로 구움, 약 3MB): 회원 스냅 저장이 생기면 실제 사진으로 교체. 예시(`public/snap/examples`)를 바꾸면 다시 구울 것.
 
 ## C. 정리할 때 같이 볼 것
 - 문구는 한 파일(`src/strings.ko.js`)로 모을 예정 → 화면에 흩어진 한글 문구가 약 140개, 캐릭터·선물 이름표가 250여 개 더 있음(`docs/ui-consistency-audit-2026-11-26.md`).

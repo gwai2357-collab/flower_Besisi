@@ -190,10 +190,11 @@ export default {
       live.forEach(tile => { if (on) tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); else tile._k = -2; }); };   // 한 장을 크게 보는 동안 나머지는 흑백 정지, 닫으면 다시 움직임
     const fiTimer = setInterval(() => { if (!alive || document.hidden) return; fT++; viewTick(); if (tab !== 'wall' || vi != null) return;   // 크게 보는 동안엔 벽을 멈춘다(freezeWall)
       const box = wall.getBoundingClientRect(), vis = tile => { const r = tile.getBoundingClientRect(); return r.right > box.left && r.left < box.right; };
-      if (fT % 9 === 1){ const t2 = [...wallIn.childNodes].find(x => x._cv && !items[x._i].live); if (t2){ live.push(t2); setLive(t2, true); } }   // 앞 순서 사진부터 1초쯤마다 한 장씩 컬러+움직임을 덧붙임(한 번 컬러가 되면 계속 컬러)
+      if (fT % 4 === 1){ const t2 = [...wallIn.childNodes].find(x => x._cv && !items[x._i].live); if (t2 && items[t2._i].ready !== false){ live.push(t2); setLive(t2, true); } }   // 앞 순서 사진부터 1초쯤마다 한 장씩 컬러+움직임을 덧붙임(한 번 컬러가 되면 계속 컬러)
       live.forEach(tile => { const it = items[tile._i]; if (!it) return; if (it._t0 == null){ it._t0 = fT - Math.random() * 10; it._hold = 3 + Math.random() * 12; } const n = it.imgs.length, ph = fT - it._t0;
-        if (ph > n / 0.9 + (it._hold ?? 6)){ it._t0 = fT; it._hold = 3 + Math.random() * 12; return; }   // 한 번 재생하고 랜덤한 시간 멈춰 있다가 다시 재생(벽 전체가 끊임없이 움직이는 것처럼)
-        const k = Math.min(n - 1, Math.max(0, Math.floor(ph * 0.9))); if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
+        const k0s = Math.min(3, n - 1);   /* 첫 몇 장면은 아직 사람이 들어오기 전이라(빈 화면) 건너뛰고 재생 */
+        if (ph > (n - k0s) / 0.9 + (it._hold ?? 6)){ it._t0 = fT; it._hold = 3 + Math.random() * 12; return; }   // 한 번 재생하고 랜덤한 시간 멈춰 있다가 다시 재생(벽 전체가 끊임없이 움직이는 것처럼)
+        const k = Math.min(n - 1, k0s + Math.max(0, Math.floor(ph * 0.9))); if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
     const viewTick = () => { if (!viewCv || vi == null) return; const it = { imgs: viewImgs }, n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k !== viewK){ viewK = k; viewCv.getContext('2d').drawImage(it.imgs[k], 0, 0); } };
     wall.addEventListener('click', e => { if (!dragMoved && (e.target === wall || e.target === wallIn)) toggleSheet(); });   // 빈 곳을 누르면 하단바가 내려가 벽이 전체 화면으로
     const scrollWall = dir => wall.scrollBy({ left: dir * wall.clientWidth * 0.6, behavior: 'smooth' });
@@ -207,9 +208,25 @@ export default {
     wall.addEventListener('pointerup', endDrag); wall.addEventListener('pointercancel', endDrag); wall.addEventListener('pointerleave', endDrag);
 
     // 벽 사진 만들기: 보이지 않는 사진 엔진 하나에 예시 사진을 차례로 올려 여러 순간을 뽑는다
+    const refreshWall = () => { if (!alive) return; if (tab === 'wall'){ buildWall(); draw(); } else lay = null; };
+    // 미리 구워 둔 포토월(public/snap/wall, tools/bake_wall.py): 완성 장면 한 장(stills.jpg)으로 흑백 벽을 먼저 쫙 깔고, 사진마다 움직임 장면 묶음을 받는 대로 앞쪽부터 컬러로
+    //  같은 형식을 나중에 회원이 찍은 스냅 저장에도 쓴다(docs/handoff-server-v1.md 할 일)
+    const cut = (img, x, y, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h); return c; };
+    const loadBaked = async () => {
+      const idx = await fetch('/public/snap/wall/index.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
+      if (!idx || !idx.items || !idx.items.length) return false;
+      const list = idx.items.slice(0, WALL_N), stills = await loadImg('/public/snap/wall/' + idx.stills); if (!stills || !alive) return false;
+      items = list.map(e => ({ imgs: [cut(stills, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower, ex: e.ex, ready: false }));
+      wallCache = items.slice(); refreshWall();
+      list.forEach((e, i) => loadImg('/public/snap/wall/' + e.sheet).then(sh => {   // 브라우저가 요청한 순서(앞쪽)부터 받아 온다
+        if (!sh) return; items[i].imgs = Array.from({ length: e.n }, (_, k) => cut(sh, k * e.w, 0, e.w, e.h)); items[i].ready = true; }));
+      return true;
+    };
     const makeWall = async () => {
       if (wallCache || wallBusy) return;
-      wallBusy = true; making = t('ui.box.wallMaking', { n: 0, total: WALL_N }); draw();
+      wallBusy = true;
+      if (await loadBaked()){ wallBusy = null; return; }
+      making = t('ui.box.wallMaking', { n: 0, total: WALL_N }); if (tab === 'wall') draw();
       const frame = el('iframe', { src: '/snap/index.html?host=1&ex=1', title: 'snap', style: { position: 'fixed', left: '-2000px', top: '0', width: '340px', height: '760px', border: 0 } }); frame.setAttribute('scrolling', 'no'); document.body.append(frame);
       const waits = new Map(); let rid = 0, ready = false;
       const onM = e => { const m = e.data; if (!m) return; if (m.type === 'snapReady') ready = true; else if (m.type === 'snapExReady' && waits.has('ex' + m.token)){ waits.get('ex' + m.token)(m); waits.delete('ex' + m.token); } else if (m.type === 'snapFrames' && waits.has(m.id)){ waits.get(m.id)(m); waits.delete(m.id); } };
@@ -225,11 +242,11 @@ export default {
           const id = ++rid, fr = wait(id, 15000); send({ name: 'frames', id, times: FRAME_T, scale: 0.55, q: 0.82 }); const r = await fr; if (!r) continue;
           const imgs = (await Promise.all(r.frames.map(loadImg))).filter(Boolean); if (!imgs.length) continue;
           if (r.stickers) ex.ui = { ...(ex.ui || {}), stickers: r.stickers };   // 스티커도 사진 값으로 저장
-          out.push({ imgs, w: imgs[0].width, h: imgs[0].height, flower: ex.flower, ex }); items = out.slice(); making = t('ui.box.wallMaking', { n: out.length, total: WALL_N }); if (alive){ buildWall(); draw(); }
+          out.push({ imgs, w: imgs[0].width, h: imgs[0].height, flower: ex.flower, ex }); items = out.slice(); making = t('ui.box.wallMaking', { n: out.length, total: WALL_N }); refreshWall();
         }
         if (out.length === Math.min(WALL_N, idx.length)) wallCache = out.slice();
       } catch (e) { console.warn('포토벽 만들기 실패', e); }
-      removeEventListener('message', onM); frame.remove(); wallBusy = null; making = ''; if (alive) draw();
+      removeEventListener('message', onM); frame.remove(); wallBusy = null; making = ''; if (alive && tab === 'wall') draw();
     };
 
     // ---------- 5초 영상 ----------
@@ -287,7 +304,7 @@ export default {
           el('div', { class: 'chips' }, ...list.map((x, i) => chip(owned.has(x.id) ? x.name : t('ui.box.locked'), { dot: owned.has(x.id) ? x.dot : '#9aa', cls: (i === ci ? 'sel ' : '') + (owned.has(x.id) ? '' : 'locked'), onclick: () => { ci = i; draw(); } }))));
       } else {
         st.show(new THREE.Group(), { target: [0, 0.5, 0], camera: [0, 0.6, 2.8], sway: false, controls: false });
-        fitWall(); if (!lay || !wallIn.childNodes.length) buildWall();
+        fitWall(); if (!lay || !wallIn.childNodes.length || Math.abs(lay.H - wall.clientHeight) > 8) buildWall();
         if (vi != null && items[vi]){
           body.append(el('p', { class: 'note', style: { margin: '0 0 4px', textAlign: 'center' } }, `${vi + 1} / ${items.length}`),
             ...(items[vi].flower != null ? [big('primary', t('ui.box.seeFlower'), () => { vi = null; tab = 'bouquet'; draw(); })] : []), big('', t('common.close'), () => { vi = null; draw(); }));
@@ -306,6 +323,7 @@ export default {
     const sheet = L.addSheet([tabs, body], {});
     const ro = new ResizeObserver(() => { if (tab === 'wall'){ fitWall(); if (lay && Math.abs(lay.H - wall.clientHeight) > 8) buildWall(); if (vi != null && viewEl && viewEl._place) viewEl._place(); } }); ro.observe(sheet);
     draw();
-    return () => { alive = false; clearInterval(fiTimer); closeView(); redo.remove(); removeEventListener('message', hqMsg); if (hqFrame) hqFrame.remove(); tab = 'bouquet'; applyBg(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
+    const preT = setTimeout(makeWall, 400);
+    return () => { clearTimeout(preT); alive = false; clearInterval(fiTimer); closeView(); redo.remove(); removeEventListener('message', hqMsg); if (hqFrame) hqFrame.remove(); tab = 'bouquet'; applyBg(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
   },
 };
