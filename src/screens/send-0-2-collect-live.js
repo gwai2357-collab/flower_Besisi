@@ -46,7 +46,9 @@ export default {
     if (mine != null && mine < max) joined[mine] = { me: true };
     for (let k = 0, n = 0; k < max && n < others; k++) if (!joined[k]){ joined[k] = { me: false }; n++; }
     joined.forEach((p, i) => { if (p) Object.assign(p, { img: null, name: p.me ? (state.character.nickname || t('ui.collectLive.me')) : names[i % names.length] }); });
-    const joinedN = joined.filter(Boolean).length, left = max - joinedN, canClaim = guest && mine == null;
+    // 동시 접속: 다른 사람이 자리를 잡고 꾸미는 중이면 그 자리는 잠긴다(누를 수 없음, '꾸미는 중' + 움직이는 …). 서버가 생기면 자리 잡기 = 잠금, 완료·시간 초과 = 풀림
+    const free0 = joined.map((p, k) => (p ? -1 : k)).filter(k => k >= 0), busy = new Set(free0.length >= 2 ? [free0[0]] : []);   // 시험용
+    const joinedN = joined.filter(Boolean).length, left = max - joinedN - busy.size, canClaim = guest && mine == null;
 
     // ---------- 3D: 모인 사람들(꽃다발을 든 캐릭터)과 빈 자리(반투명 발판)가 둥글게 돈다 ----------
     const g = new THREE.Group(), R = Math.max(0.42, 0.52 * max / (Math.PI * 2)), upd = [], chars = [];   // 원 둘레 = 자리 수 × 사람 간격(0.52). 인원이 적으면 작은 원
@@ -55,10 +57,13 @@ export default {
     const ghosts = [];
     for (let k = 0; k < max; k++){   // 빈 자리: 얇은 원판 + 위에 떠 있는 작은 십자(+)
       if (joined[k]) continue;
-      const a = ang(k), m = new THREE.Group(); m.userData.slot = k;
+      const a = ang(k), m = new THREE.Group(); m.userData.slot = k; const isBusy = busy.has(k);
       m.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 10), ghostM));
-      const plus = new THREE.Group(); plus.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.03), ghostM), new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.11, 0.03), ghostM)); plus.position.y = 0.32; m.add(plus);
-      m.position.set(Math.sin(a) * R, 0.01, Math.cos(a) * R); g.add(m); ghosts.push({ m, plus, ph: Math.random() * 6 });
+      const plus = new THREE.Group(), dots = [];
+      if (isBusy) for (let d = 0; d < 3; d++){ const q = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.04), ghostM); q.position.x = (d - 1) * 0.06; plus.add(q); dots.push(q); }   // 꾸미는 중: 점 세 개가 차례로 통통
+      else plus.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.03), ghostM), new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.11, 0.03), ghostM));
+      plus.position.y = 0.32; m.add(plus);
+      m.position.set(Math.sin(a) * R, 0.01, Math.cos(a) * R); g.add(m); ghosts.push({ m, plus, dots, busy: isBusy, ph: Math.random() * 6 });
     }
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
     Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => [])]).then(async ([exs, charExs]) => {
@@ -82,7 +87,7 @@ export default {
       const now = performance.now() / 1000, az = st.controls.getAzimuthalAngle();
       for (const c of chars){ if (c.userData.charAnim) c.userData.charAnim(now); if (c.userData.popT){ const k = Math.min(1, (performance.now() - c.userData.popT) / 450); c.scale.setScalar(0.5 * (k < 1 ? 1 - Math.pow(1 - k, 3) * (1 - 0.15 * Math.sin(k * 9)) : 1)); if (k >= 1) c.userData.popT = 0; } }
       for (const f of upd) f && f(dt, now, az);
-      for (const gh of ghosts){ gh.plus.position.y = 0.32 + Math.sin(tm * 1.6 + gh.ph) * 0.03; gh.plus.rotation.y += dt * 0.8; }
+      for (const gh of ghosts){ gh.plus.position.y = 0.32 + Math.sin(tm * 1.6 + gh.ph) * 0.03; if (gh.busy){ gh.plus.quaternion.copy(st.camera.quaternion); gh.dots.forEach((q, d) => { q.position.y = Math.max(0, Math.sin(tm * 6 - d * 0.9)) * 0.04; }); } else gh.plus.rotation.y += dt * 0.8; }
       spark.step(tm, true);
     });
 
@@ -103,6 +108,7 @@ export default {
     const emptyBtns = [];
     const copyInvite = async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); sfx.play('twinkle'); toast(t('ui.collectLive.invited')); };
     const tapEmpty = (i, anchor) => {
+      if (busy.has(i)){ sfx.play('full'); return toast(t('ui.collectLive.busy')); }   // 누가 꾸미는 중인 자리는 누를 수 없음
       if (!canClaim) return copyInvite();
       askConfirm(ctx, anchor || emptyBtns[i], () => { update(s => { s.collect.claim = i; s.joinCollect = true; s.afterChar = 'send-0-2-collect-live'; s.character.confirmed = false; s.bouquetConfirmed = false; }); ctx.go('send-1-flowers'); }, { text: t('ui.collectLive.askPlace') });
     };
@@ -110,6 +116,7 @@ export default {
     const grid = el('div', { class: 'cl-grid' }, ...Array.from({ length: max }, (_, i) => {
       const p = joined[i];
       if (p){ const c = el('div', { class: 'cl-slot on' + (p.me ? ' me' : '') }); p.img = el('img', { alt: '', style: { visibility: 'hidden' } }); c.append(p.img, el('span', {}, p.name)); return c; }
+      if (busy.has(i)) return el('div', { class: 'cl-slot busy', role: 'status', 'aria-label': t('ui.collectLive.busy'), onclick: () => tapEmpty(i) }, el('b', { class: 'cl-dots' }, el('i'), el('i'), el('i')), el('span', {}, t('ui.collectLive.busyShort')));
       const b = el('button', { class: 'btn cl-slot open', onclick: () => tapEmpty(i, b) }, el('i', {}, '+'), el('span', {}, canClaim ? t('ui.collectLive.claim') : t('ui.collectLive.invite')));
       emptyBtns[i] = b; return b;
     }));
@@ -130,7 +137,10 @@ export default {
 .cl-slot img{width:30px;height:30px;image-rendering:pixelated;display:block}
 .cl-slot span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 .cl-slot.on{border:0;background:rgba(255,255,255,.55);color:var(--ink);box-shadow:none}
-.cl-slot.me{background:#fff3c4}`);
+.cl-slot.me{background:#fff3c4}
+.cl-slot.busy{border:2px dashed rgba(0,0,0,.25);color:var(--muted);cursor:not-allowed}
+.cl-dots{display:flex;gap:3px;height:14px;align-items:flex-end}.cl-dots i{width:4px;height:4px;background:currentColor;animation:cldot 1s steps(2) infinite}.cl-dots i:nth-child(2){animation-delay:.17s}.cl-dots i:nth-child(3){animation-delay:.34s}
+@keyframes cldot{0%{transform:translateY(0)}50%{transform:translateY(-5px)}}`);
     document.head.append(style);
     L.addSheet([title, tiles, grid, note, copyBtn, closeBtn]);
     return () => { alive = false; clearInterval(timer); off(); offTap(); spark.dispose(); style.remove(); ghostM.dispose(); L.dispose(); };
