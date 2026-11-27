@@ -26,12 +26,17 @@ export default {
   mount(ctx){
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('ui.together.arrive'));
     let alive = true, phase = 'walk', focus = -1, revealT = 0, solo = null, cardOn = false;
-    const N = Math.max(2, Math.min(8, state.collect.max && state.collect.confirmed ? state.collect.max - 1 : 5));
+    const hn = +((location.hash.match(/[#&]n=(\d+)/) || [])[1] || 0);   // 시험용: 주소의 #…&n=25 로 인원 지정(최대 30)
+    const N = Math.max(2, Math.min(30, hn || (state.collect.max && state.collect.confirmed ? state.collect.max - 1 : 5)));
     const names = t('ui.collectLive.demoNames').split(','), toName = state.collect.to || t('ui.together.you');
-    const SP = 0.42, X = k => (k - (N - 1) / 2) * SP;   // 처음 한 줄로 선 자리
-    const SP2 = 0.34, X2 = k => (k - (N - 1) / 2) * SP2;   // 공개 뒤: 화면 쪽으로 다가와 조금 촘촘하게
-    let Z2 = 0.7;   // 다가오는 깊이: 공개할 때 양 끝 사람이 화면 좌우에 닿는 거리로 정함(reveal)
-    const ROW = { c: [0, 0.66, 1.4 + N * 0.72], t: [0, 0.3, 0.35] };
+    // 자리: 8명까지는 한 줄, 더 많으면 여러 줄(뒷줄은 반 칸 어긋나게, 카메라가 조금 높아져 뒷줄도 보임)
+    const rows = Math.ceil(N / 8), perRow = Math.ceil(N / rows), rowOf = k => Math.floor(k / perRow), inRow = r => Math.min(perRow, N - r * perRow);
+    const slotX = (k, sp) => { const r = rowOf(k), i = k % perRow; return (i - (inRow(r) - 1) / 2) * sp + (r % 2 ? sp * 0.25 : 0); };
+    const SP = 0.42, X = k => slotX(k, SP), Z = k => 0.15 - rowOf(k) * 0.42;   // 처음 선 자리
+    const SP2 = 0.34, X2 = k => slotX(k, SP2), RZ2 = 0.34;   // 공개 뒤: 화면 쪽으로 다가와 조금 촘촘하게
+    let Z2 = 0.7;   // 앞줄이 다가오는 깊이: 공개할 때 앞줄 양 끝 사람이 화면 좌우에 닿는 거리로 정함(reveal)
+    const ROW = { c: [0, 0.66 + (rows - 1) * 0.24, 1.4 + perRow * 0.72], t: [0, 0.3 + (rows - 1) * 0.06, 0.35 - (rows - 1) * 0.2] };
+    const CS = N > 10 ? 0.42 : 0.45;   // 사람 크기
     const g = new THREE.Group(), people = [];
     st.show(g, { camera: ROW.c, target: ROW.t, sway: false, controls: false });
 
@@ -42,11 +47,11 @@ export default {
       const withGift = new Set(shuffle([...Array(N).keys()]).slice(0, Math.ceil(N / 2)));   // 절반 정도는 선물이 딸려 있음(선물은 그 사람의 꽃다발에 귀속)
       for (let k = 0; k < N && alive; k++){
         await nextFrame(); if (!alive) return;
-        const ex = cast[k % Math.max(1, cast.length)], spec = ex ? newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: 1 }) : newSpec(SIX[k % SIX.length], { hold: 1, pose: 1 });
-        const bq = held[k % held.length], c = charFlowerObj(spec, bq); c.scale.setScalar(0.45);
-        c.position.set(3.2 + k * 0.55, 0, 0.15); c.rotation.y = -Math.PI / 2; g.add(c);   // 오른쪽 화면 밖에서 줄지어 대기(옆모습)
+        const ex = cast[k % Math.max(1, cast.length)], spec = ex ? newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: k % 4 }) : newSpec(SIX[k % SIX.length], { hold: 1, pose: k % 4 });   // 자세는 시험용으로 돌려 가며(실제로는 참여자가 고른 자세)
+        const bq = held[k % held.length], c = charFlowerObj(spec, bq); c.scale.setScalar(CS);
+        c.position.set(3.2 + (k % perRow) * 0.55 + rowOf(k) * 0.3, 0, Z(k)); c.rotation.y = -Math.PI / 2; g.add(c);   // 오른쪽 화면 밖에서 줄지어 대기(옆모습)
         const gift = withGift.has(k) && gifts.length ? gifts[k % gifts.length] : null;
-        people.push({ c, ex: bq, name: names[k % names.length], card: warm[k % warm.length], paper: PAPER_COLORS[k % PAPER_COLORS.length], gift, code: gift ? `${code4()}-${code4()}-${code4()}` : '', giftObj: null, thumb: '', start: performance.now() + k * 260, ph: Math.random() * 6 });
+        people.push({ c, ex: bq, name: names[k % names.length] + (k >= names.length ? Math.floor(k / names.length) + 1 : ''), card: warm[k % warm.length], paper: PAPER_COLORS[k % PAPER_COLORS.length], gift, code: gift ? `${code4()}-${code4()}-${code4()}` : '', giftObj: null, thumb: '', start: performance.now() + k * (N > 10 ? 120 : 260), ph: Math.random() * 6 });
       }
     }).catch(e => console.warn('함께 받기: 예시 불러오기 실패', e));
 
@@ -83,10 +88,10 @@ export default {
           p.c.rotation.y += ((wk ? -Math.PI / 2 : Math.PI) - p.c.rotation.y) * Math.min(1, dt * 6);
         } else {
           // ② 공개: 한꺼번에 휙 돌며 폴짝 → 화면 쪽으로 쭉 다가와 간격을 좁힘
-          const q = ease((now - revealT - k * 40) / 650); p.c.rotation.y = Math.PI * (1 - q);
+          const q = ease((now - revealT - (N > 10 ? (k % perRow) * 30 + rowOf(k) * 60 : k * 40)) / 650); p.c.rotation.y = Math.PI * (1 - q);
           if (q > 0 && q < 1) p.c.position.y = Math.sin(q * Math.PI) * 0.12;
           else if (q >= 1){
-            const tx = X2(k), dx = tx - p.c.position.x, dz = Z2 - p.c.position.z, moving = Math.abs(dx) > 0.004 || dz > 0.004;
+            const tx = X2(k), dx = tx - p.c.position.x, dz = Z2 - rowOf(k) * RZ2 - p.c.position.z, moving = Math.abs(dx) > 0.004 || Math.abs(dz) > 0.004;
             if (moving){ const sp = dt * 0.75, d = Math.hypot(dx, dz), m = Math.min(1, sp / Math.max(d, 1e-4)); p.c.position.x += dx * m; p.c.position.z += dz * m; hop(10, 0.03); }
             else { p.c.position.y *= 0.8; p.c.rotation.z *= 0.8; }
           }
@@ -145,7 +150,7 @@ export default {
     const body = el('div');
     const big = (cls, kids, fn, extra = {}) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px', ...extra }, onclick: fn }, ...[].concat(kids));
     const reveal = () => { if (phase !== 'walk') return;
-      { const halfW = (N - 1) / 2 * SP2 + 0.13, tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect; Z2 = Math.min(ROW.c[2] - 0.9, ROW.c[2] - halfW / tanH); }   // 양 끝 사람 바깥쪽이 화면 끝에 닿게
+      { const halfW = (perRow - 1) / 2 * SP2 + 0.13, tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect; Z2 = Math.min(ROW.c[2] - 0.9, ROW.c[2] - halfW / tanH); }   // 양 끝 사람 바깥쪽이 화면 끝에 닿게
       phase = 'view'; flash = 'once'; setTimeout(() => { flash = ''; }, 50); revealT = performance.now(); burst = revealT + 3200; sfx.play('twinkle'); L.say(t('ui.together.revealed', { n: N })); draw(); };
     const setFocus = f => {
       if (solo) toggleSolo();

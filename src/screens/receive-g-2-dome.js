@@ -20,21 +20,26 @@ export default {
   mount(ctx){
     const st = ctx.stage, left = rx.daysLeft;
     let alive = true, offs = [], spark = null, bfly = null;
-    const N0 = together.people.length || 5, L = layout(ctx, left <= 1 ? t('receive.dome.last') : t('ui.togetherDome.bubble', { n: N0, d: left }));
+    const N0 = together.people.length || Math.max(2, Math.min(30, +((location.hash.match(/[#&]n=(\d+)/) || [])[1] || 5))), L = layout(ctx, left <= 1 ? t('receive.dome.last') : t('ui.togetherDome.bubble', { n: N0, d: left }));
     const g = new THREE.Group(); st.show(g, { target: [0, 0.45, 0], camera: [0.2, 0.75, 2.6], sway: false, minDistance: 0.8 });
-    const build = people => {
+    const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+    const build = async people => {
       if (!alive) return;
       const N = people.length;
       sfx.play('domeClose');
       // 꽃다발들: 가운데 하나 + 둘레에 동그랗게(뒤쪽 줄은 조금 높게 보이도록 바깥쪽으로). 크기는 다 같은 키로 맞춤
-      const cluster = new THREE.Group(), upd = [], ring = Math.max(0, N - 1), rr = 0.12 + ring * 0.035;
-      people.forEach((p, k) => {
-        const b = flowerObj(p.ex); b.updateMatrixWorld(true);
-        const bb = new THREE.Box3().setFromObject(b), h = Math.max(0.2, bb.max.y - bb.min.y), s = 0.62 / h; b.scale.setScalar(s);
-        if (k === 0 && N > 1){ b.position.set(0, 0, 0); }
-        else { const a = ((k - (N > 1 ? 1 : 0)) / Math.max(1, ring)) * Math.PI * 2 + 0.3; b.position.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); b.rotation.y = a * 0.5 + (Math.random() - 0.5) * 0.6; }
+      // 자리: 8개까지는 가운데 하나 + 둘레 한 줄. 더 많으면 가운데 + 겹겹의 둥근 줄(6·12·18…개), 바깥 줄일수록 키를 조금 낮춰 안쪽이 보이게
+      const cluster = new THREE.Group(), upd = [], spots = [];
+      if (N <= 8){ const ring = Math.max(0, N - 1), rr = 0.12 + ring * 0.035; for (let k = 0; k < N; k++) spots.push(k === 0 && N > 1 ? [0, 0, 1] : [((k - (N > 1 ? 1 : 0)) / Math.max(1, ring)) * Math.PI * 2 + 0.3, rr, 1]); }
+      else { spots.push([0, 0, 1.05]); for (let ring = 1; spots.length < N; ring++){ const cap = ring * 6; for (let i = 0; i < cap && spots.length < N; i++) spots.push([i / cap * Math.PI * 2 + ring * 0.4, ring * 0.15, 1 - ring * 0.08]); } }
+      const H0 = N > 8 ? 0.5 : 0.62;
+      for (let k = 0; k < N; k++){
+        if (k && k % 2 === 0){ await nextFrame(); if (!alive) return; }   // 꽃다발 여러 개를 한꺼번에 만들면 화면이 멈춘다
+        const b = flowerObj(people[k].ex); b.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(b), h = Math.max(0.2, bb.max.y - bb.min.y), [a, rr, hk] = spots[k]; b.scale.setScalar(H0 * hk / h);
+        b.position.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); if (rr) b.rotation.y = a * 0.5 + (Math.random() - 0.5) * 0.6;
         b.rotation.z = (Math.random() - 0.5) * 0.12; cluster.add(b); upd.push(b.userData.update);
-      });
+      }
       cluster.updateMatrixWorld(true);
       const cb = new THREE.Box3().setFromObject(cluster), halfW = Math.max(cb.max.x - cb.min.x, cb.max.z - cb.min.z) / 2, cH = cb.max.y - cb.min.y;
       const R = Math.max(0.34, halfW + 0.06), H = Math.max(0.14, cH - R * 1.2 + 0.06);
@@ -50,8 +55,9 @@ export default {
       const mid = dome.userData.height / 2 + 0.06, dist = 2.2 + R * 1.6;
       st.show(g, { target: [0, mid + 0.05, 0], camera: [0.2, mid + 0.3, dist], sway: false, minDistance: 0.8 });
     };
+    const hn = +((location.hash.match(/[#&]n=(\d+)/) || [])[1] || 0);   // 시험용: 주소의 #n=25 로 꽃다발 수 지정
     if (together.people.length) build(together.people);
-    else loadFlowerExamples().then(exs => build(shuffle(exs).slice(0, 5).map((ex, i) => ({ ex, name: t('ui.collectLive.demoNames').split(',')[i] })))).catch(e => console.warn('함께 받기 유리돔: 예시 불러오기 실패', e));
+    else loadFlowerExamples().then(exs => build(Array.from({ length: Math.max(2, Math.min(30, hn || 5)) }, (_, i) => shuffle(exs)[i % exs.length]).map((ex, i) => ({ ex, name: t('ui.collectLive.demoNames').split(',')[i] })))).catch(e => console.warn('함께 받기 유리돔: 예시 불러오기 실패', e));
     L.addSheet([
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, t('receive.dome.start')),
       el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },

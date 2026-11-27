@@ -3,6 +3,7 @@ import { el } from './ui.js';
 import { t } from './strings.js';
 import { registry, go, current } from './router.js';
 import { state, seedDemo, update } from './state.js';
+import { together } from './screens/together-kit.js';
 
 export function mountDev(stage){
   const panel = el('div', { id: 'devpanel' }, el('h3', {}, t('dev.title')));
@@ -50,10 +51,13 @@ function mountRemote(panel){
     { id: 'send-0-2-collect-live', label: t('dev.tgGuest'), hash: '#together=dev' },
     { id: 'send-0-2-collect-live', label: t('dev.tgClosed'), hash: '', closed: true },
     { id: 'receive-g-1-together', label: t('dev.tgReceive'), hash: '#togetherGift=dev' },
-    { id: 'receive-g-2-dome', label: t('dev.tgDome') },
+    { id: 'receive-g-2-dome', label: t('dev.tgDome'), hash: '' },
+    { id: 'receive-g-1-together', label: t('dev.tgReceive') + ' · 25', hash: '#togetherGift=dev&n=25' },
+    { id: 'receive-g-2-dome', label: t('dev.tgDome') + ' · 25', hash: '#n=25' },
   ];
   const TG_IDS = new Set(TOGETHER.map(x => x.id));
   const jumpTg = x => {
+    if (x.id === 'receive-g-2-dome') together.people = [];   // 유리돔을 바로 열 땐 예시로 채움
     if ('hash' in x) history.replaceState(null, '', location.pathname + location.search + x.hash);
     update(s => { s.collect.closed = !!x.closed; if (x.hash === '#together=dev'){ s.collect.mine = null; s.collect.claim = null; s.joinCollect = false; } });
     jump(x.id);
