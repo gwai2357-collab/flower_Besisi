@@ -234,6 +234,8 @@ export default {
       focusOn: '꽃다발만 크게 보기',
       focusOff: '캐릭터와 함께 보기',
       seeFlower: '함께 받은 꽃 보러 가기',
+      saveOne: '이 사진 5초 영상으로 저장',
+      videoDone1: '사진 영상을 저장했어요',
       lockedPic: '아직 모으지 못한 꽃이에요',
     },
     // 받기 공용

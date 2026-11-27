@@ -255,6 +255,26 @@ export default {
     // ---------- 5초 영상 ----------
     let recording = false;
     const saveBlob = (blob, name) => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000); };
+    // 한 장 보기에서: 그 사진만 5초 영상으로(움직임을 한 번 재생 → 잠깐 멈춤 → 다시, 를 5초 동안). 크게 보기용 고화질 장면이 있으면 그것으로
+    const exportOne = async i => {
+      if (recording || !items[i]) return;
+      if (!window.MediaRecorder){ toast(t('ui.box.videoNoRec')); return; }
+      recording = true; draw();
+      try {
+        const big = hqDone.get(i) || (await hqGet(i)) || null, fr = big ? big.imgs : items[i].imgs, n = fr.length, k0s = Math.min(3, n - 1);
+        let W = fr[0].width, H = fr[0].height; const up = Math.max(1, Math.round(720 / W)); W = W * up; H = H * up; W -= W % 2; H -= H % 2;   // 너무 작으면 정수배로 키움(픽셀 또렷하게)
+        const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'], mime = types.find(x => MediaRecorder.isTypeSupported(x)) || '';
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+        const rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 5000000 } : {}), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+        const stopped = new Promise(r => { rec.onstop = r; }), fps = 8, play = (n - k0s) / fps, cycle = play + 0.7;   // 한 번 재생 + 0.7초 멈춤
+        rec.start(200); const t0 = performance.now();
+        await new Promise(res => { const loop = () => { const e0 = (performance.now() - t0) / 1000, c = e0 % cycle, k = Math.min(n - 1, k0s + Math.floor(c * fps));
+          g.drawImage(fr[k], 0, 0, W, H); if (e0 < 5) requestAnimationFrame(loop); else res(); }; loop(); });
+        rec.stop(); await stopped;
+        saveBlob(new Blob(chunks, { type: mime || 'video/webm' }), `snap-${String(i + 1).padStart(2, '0')}.${(mime || 'webm').includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.box.videoDone1'));
+      } catch (e) { console.error(e); toast(t('ui.box.videoFail')); }
+      recording = false; if (alive) draw();
+    };
     const exportVideo = async () => {
       if (recording || !items.length) return;
       if (!window.MediaRecorder){ toast(t('ui.box.videoNoRec')); return; }
@@ -310,7 +330,8 @@ export default {
         fitWall(); if (!lay || !wallIn.childNodes.length || Math.abs(lay.H - wall.clientHeight) > 8) buildWall();
         if (vi != null && items[vi]){
           body.append(el('p', { class: 'note', style: { margin: '0 0 4px', textAlign: 'center' } }, `${vi + 1} / ${items.length}`),
-            ...(items[vi].flower != null ? [big('primary', t('ui.box.seeFlower'), () => { vi = null; tab = 'bouquet'; draw(); })] : []), big('', t('common.close'), () => { vi = null; draw(); }));
+            big('primary', recording ? t('ui.box.savingVideo') : t('ui.box.saveOne'), () => exportOne(vi), recording),
+            ...(items[vi].flower != null ? [big('', t('ui.box.seeFlower'), () => { vi = null; tab = 'bouquet'; draw(); })] : []), big('', t('common.close'), () => { vi = null; draw(); }));
           buildView();
         } else {
           closeView();
