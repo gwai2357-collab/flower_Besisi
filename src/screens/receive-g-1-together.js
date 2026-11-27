@@ -1,48 +1,80 @@
 // RG1 함께 받기 (시안): 함께 모으기로 보낸 꽃을 받는 사람이 여는 화면.
-//  ① 참여한 사람들이 꽃다발을 들고 한 줄로 걸어 들어와 등을 돌린 채 나란히 선다 → [한 번에 보기] 를 누르면 모두 한꺼번에 돌아서며 꽃다발 공개(반짝)
-//  ② 다발 단위로 보기: ◀ ▶ 로 한 사람씩 가까이, 그 사람의 카드와 선물(선물은 그 꽃다발에 딸림)
+//  ① 참여한 사람들이 꽃다발을 들고 한 줄로 걸어 들어와 등을 돌린 채 나란히 선다 → [한 번에 보기] 를 누르면 모두 한꺼번에 돌아서며 공개(반짝)
+//     → 돌아선 뒤 화면 쪽으로 쭉 다가오며 간격을 좁힌다
+//  ② 다발 단위로 보기: ◀ ▶ 로 한 사람씩 가까이. 선물은 그 사람 바로 앞에. 하단: 카드 열어보기(꽃다발에서 실물 카드가 날아와 펼쳐짐) · 선물코드 복사 · 꽃다발만 보기
 //  ③ 다음 단계(만드는 중): 여러 다발을 한 유리돔에 → 한 번에 답례 → 보관함엔 다발별로 (docs/together-decisions.md)
 //  서버가 없어 참여자·카드·선물은 시험용(예시 캐릭터·꽃다발·따뜻한 한마디).
-import { el, toast } from '../ui.js';
+import { el, toast, copyText } from '../ui.js';
 import { t } from '../strings.js';
-import { layout, pixIcon } from './_kit.js';
-import { loadFlowerExamples, loadCharacterExamples, loadGiftExamples, GIFT_EXAMPLES, charFlowerObj, makeGiftAny } from '../scene3d/previews.js';
+import { layout, pixIcon, ic } from './_kit.js';
+import { loadFlowerExamples, loadCharacterExamples, loadGiftExamples, GIFT_EXAMPLES, charFlowerObj, flowerObj, makeGiftAny, THREE as T3 } from '../scene3d/previews.js';
+import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { newSpec, SIX } from '../scene3d/characters.js';
 import { createSparkles } from '../scene3d/sparkle.js';
+import { createButterflies } from '../scene3d/butterflies.js';
 import { WARM } from '../data/warm-texts.js';
-import { state } from '../state.js';
+import { state, PAPER_COLORS } from '../state.js';
 import { sfx } from '../sound.js';
 
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const code4 = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+
+// 선물 작은 그림(픽셀): 선물을 따로 작게(36px) 그려 픽셀 느낌 그대로 하단바에 넣는다
+let GR = null;
+function giftThumb(id){
+  try {
+    if (!GR){ const r = new T3.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(36, 36, false);
+      const sc = new T3.Scene(); sc.add(new T3.HemisphereLight('#fff6f2', '#d9c6cf', 1.6)); const dl = new T3.DirectionalLight('#ffffff', 1.4); dl.position.set(1, 2, 2.5); sc.add(dl);
+      GR = { r, sc, cam: new T3.PerspectiveCamera(30, 1, 0.05, 20) }; }
+    const o = makeGiftAny(id); o.rotation.y = -0.5; GR.sc.add(o); o.updateMatrixWorld(true);
+    const box = new T3.Box3().setFromObject(o), c = box.getCenter(new T3.Vector3()), s = box.getSize(new T3.Vector3()), d = Math.max(s.x, s.y, s.z) / 2 / Math.tan(15 * Math.PI / 180) * 1.15;
+    GR.cam.position.set(c.x, c.y + d * 0.35, c.z + d); GR.cam.lookAt(c); GR.r.render(GR.sc, GR.cam);
+    const url = GR.r.domElement.toDataURL('image/png'); GR.sc.remove(o); return url;
+  } catch (e){ return ''; }
+}
 
 export default {
   id: 'receive-g-1-together', flow: 'receive', title: t('ui.together.title01'),
   mount(ctx){
     const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('ui.together.arrive'));
-    let alive = true, phase = 'walk', focus = -1, revealT = 0;
+    let alive = true, phase = 'walk', focus = -1, revealT = 0, solo = null, cardOn = false;
     const N = Math.max(2, Math.min(8, state.collect.max && state.collect.confirmed ? state.collect.max - 1 : 5));
     const names = t('ui.collectLive.demoNames').split(','), toName = state.collect.to || t('ui.together.you');
-    const SP = 0.42, X = k => (k - (N - 1) / 2) * SP;   // 한 줄로 선 자리
+    const SP = 0.42, X = k => (k - (N - 1) / 2) * SP;   // 처음 한 줄로 선 자리
+    const SP2 = 0.34, X2 = k => (k - (N - 1) / 2) * SP2, Z2 = 0.7;   // 공개 뒤: 화면 쪽으로 다가와 조금 촘촘하게
+    const ROW = { c: [0, 0.66, 1.4 + N * 0.72], t: [0, 0.3, 0.35] };
     const g = new THREE.Group(), people = [];
-    st.show(g, { camera: [0, 0.7, 1.0 + N * 0.8], target: [0, 0.28, 0], sway: false, controls: false });
+    st.show(g, { camera: ROW.c, target: ROW.t, sway: false, controls: false });
 
     // ---------- 사람들(시험용) ----------
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
     Promise.all([loadFlowerExamples(), loadCharacterExamples().catch(() => []), loadGiftExamples().catch(() => ({}))]).then(async ([exs, charExs]) => {
       const held = shuffle(exs), cast = shuffle(charExs), warm = shuffle(WARM), gifts = shuffle(Object.keys(GIFT_EXAMPLES));
-      const withGift = new Set(shuffle([...Array(N).keys()]).slice(0, Math.ceil(N / 2)));   // 절반 정도는 선물이 딸려 있음
+      const withGift = new Set(shuffle([...Array(N).keys()]).slice(0, Math.ceil(N / 2)));   // 절반 정도는 선물이 딸려 있음(선물은 그 사람의 꽃다발에 귀속)
       for (let k = 0; k < N && alive; k++){
         await nextFrame(); if (!alive) return;
         const ex = cast[k % Math.max(1, cast.length)], spec = ex ? newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: 1 }) : newSpec(SIX[k % SIX.length], { hold: 1, pose: 1 });
-        const c = charFlowerObj(spec, held[k % held.length]); c.scale.setScalar(0.45);
+        const bq = held[k % held.length], c = charFlowerObj(spec, bq); c.scale.setScalar(0.45);
         c.position.set(3.2 + k * 0.55, 0, 0.15); c.rotation.y = -Math.PI / 2; g.add(c);   // 오른쪽 화면 밖에서 줄지어 대기(옆모습)
-        people.push({ c, name: names[k % names.length], card: warm[k % warm.length], gift: withGift.has(k) && gifts.length ? gifts[k % gifts.length] : null, giftObj: null, start: performance.now() + k * 260, ph: Math.random() * 6 });
+        const gift = withGift.has(k) && gifts.length ? gifts[k % gifts.length] : null;
+        people.push({ c, ex: bq, name: names[k % names.length], card: warm[k % warm.length], paper: PAPER_COLORS[k % PAPER_COLORS.length], gift, code: gift ? `${code4()}-${code4()}-${code4()}` : '', giftObj: null, thumb: '', start: performance.now() + k * 260, ph: Math.random() * 6 });
       }
     }).catch(e => console.warn('함께 받기: 예시 불러오기 실패', e));
 
-    const spark = createSparkles(st, out => { const p = people[Math.floor(Math.random() * Math.max(1, people.length))]; out.set(p ? p.c.position.x + (Math.random() - 0.5) * 0.4 : 0, 0.3 + Math.random() * 0.7, 0.4); }, { count: 6, size: [0.03, 0.09] });
+    // 반짝이·나비: 다른 받기 화면처럼. 한 사람을 보면 그 사람의 꽃다발 둘레, 전체면 줄 가운데, 꽃다발만 볼 땐 그 다발
+    const C0 = new THREE.Vector3();
+    const center = out => { const p = focus >= 0 && people[focus]; if (solo) return out.set(0, 0.75, 0.1); if (p) return out.set(p.c.position.x, 0.42, p.c.position.z + 0.1); return out.set(0, 0.45, Z2 * 0.5); };
+    const spark = createSparkles(st, out => { center(C0); out.set(C0.x + (Math.random() - 0.5) * (focus >= 0 || solo ? 0.5 : 1.6), C0.y - 0.15 + Math.random() * 0.5, C0.z + 0.2); }, { count: 6, size: [0.025, 0.08] });
+    const bf = createButterflies(st, out => center(out), { count: 2, radius: 0.35 });
     let burst = 0;
+    // 손으로 돌려 보기: 좌우로 끌면 장면이 돈다(놓으면 조금 더 밀려 돎). 꽃다발만 볼 땐 그 다발을 돌린다
+    let yaw = 0, vYaw = 0, drag = null;
+    const cv0 = st.canvas, pdown = e => { if (cardOn) return; drag = { x: e.clientX, t: performance.now() }; vYaw = 0; },
+      pmove = e => { if (!drag) return; const dx = e.clientX - drag.x, t2 = performance.now(), dts = Math.max(0.008, (t2 - drag.t) / 1000); drag.x = e.clientX; drag.t = t2;
+        const a = dx * 0.01; if (solo) solo.rotation.y += a; else yaw = Math.max(-1.2, Math.min(1.2, yaw - a)); vYaw = vYaw * 0.5 + (a / dts) * 0.5; },
+      pup = () => { drag = null; };
+    cv0.addEventListener('pointerdown', pdown); addEventListener('pointermove', pmove); addEventListener('pointerup', pup); addEventListener('pointercancel', pup);
     const cam = st.camera, tg = st.controls.target, lerp = (a, b, k) => a + (b - a) * k;
     const off = st.onFrame((dt, tm) => {
       const now = performance.now();
@@ -50,31 +82,79 @@ export default {
       people.forEach((p, k) => {
         if (p.c.userData.charAnim) p.c.userData.charAnim(now / 1000);
         if (p.c.userData.bouquetUpdate) p.c.userData.bouquetUpdate(dt, now / 1000, 0);
-        // ① 걸어 들어오기: 왼쪽으로 걸어 제자리까지(통통 걸음), 도착하면 등을 돌림
-        const tx = X(k), wk = now > p.start && p.c.position.x > tx + 0.005;
-        if (wk){ p.c.position.x = Math.max(tx, p.c.position.x - dt * 1.1); p.c.position.y = Math.abs(Math.sin(now / 1000 * 11 + p.ph)) * 0.035; p.c.rotation.z = Math.sin(now / 1000 * 11 + p.ph) * 0.05; }
-        else if (now > p.start){ p.c.position.y *= 0.8; p.c.rotation.z *= 0.8; arrived++; }
-        const want = phase === 'walk' ? (wk ? -Math.PI / 2 : Math.PI) : 0;   // 도착하면 등을 돌리고(꽃다발이 안 보이게), 공개하면 앞으로
-        if (phase !== 'walk' && revealT){ const q = ease((now - revealT - k * 40) / 650); p.c.rotation.y = Math.PI * (1 - q) + (q >= 1 ? 0 : 0); if (q > 0 && q < 1) p.c.position.y = Math.sin(q * Math.PI) * 0.12; }   // 공개: 한꺼번에 휙 돌며 폴짝
-        else p.c.rotation.y += (want - p.c.rotation.y) * Math.min(1, dt * 6);
-        if (p.giftObj){ p.giftObj.visible = focus === k; if (focus === k){ p.giftObj.position.set(p.c.position.x + 0.3, 0.06 + Math.sin(tm * 1.8) * 0.02, 0.3); p.giftObj.rotation.y += dt * 0.6; } }
+        const hop = (sp, amt) => { p.c.position.y = Math.abs(Math.sin(now / 1000 * sp + p.ph)) * amt; p.c.rotation.z = Math.sin(now / 1000 * sp + p.ph) * 0.05; };
+        if (phase === 'walk'){
+          // ① 걸어 들어오기: 왼쪽으로 걸어 제자리까지(통통 걸음), 도착하면 등을 돌림
+          const tx = X(k), wk = now > p.start && p.c.position.x > tx + 0.005;
+          if (wk){ p.c.position.x = Math.max(tx, p.c.position.x - dt * 1.1); hop(11, 0.035); }
+          else if (now > p.start){ p.c.position.y *= 0.8; p.c.rotation.z *= 0.8; arrived++; }
+          p.c.rotation.y += ((wk ? -Math.PI / 2 : Math.PI) - p.c.rotation.y) * Math.min(1, dt * 6);
+        } else {
+          // ② 공개: 한꺼번에 휙 돌며 폴짝 → 화면 쪽으로 쭉 다가와 간격을 좁힘
+          const q = ease((now - revealT - k * 40) / 650); p.c.rotation.y = Math.PI * (1 - q);
+          if (q > 0 && q < 1) p.c.position.y = Math.sin(q * Math.PI) * 0.12;
+          else if (q >= 1){
+            const tx = X2(k), dx = tx - p.c.position.x, dz = Z2 - p.c.position.z, moving = Math.abs(dx) > 0.004 || dz > 0.004;
+            if (moving){ const sp = dt * 0.75, d = Math.hypot(dx, dz), m = Math.min(1, sp / Math.max(d, 1e-4)); p.c.position.x += dx * m; p.c.position.z += dz * m; hop(10, 0.03); }
+            else { p.c.position.y *= 0.8; p.c.rotation.z *= 0.8; }
+          }
+        }
+        if (p.giftObj){ const on = focus === k && !solo; p.giftObj.visible = on; if (on){ p.giftObj.position.set(p.c.position.x, 0.02 + Math.sin(tm * 1.8) * 0.012, p.c.position.z + 0.24); p.giftObj.rotation.y += dt * 0.5; } }   // 선물은 그 사람 바로 앞에
       });
       if (phase === 'walk' && people.length === N && arrived === N && !readyShown){ readyShown = true; L.say(t('ui.together.ready', { n: N })); draw(); }
-      // 카메라: 전체(한 줄) ↔ 한 사람 가까이
-      const fp = focus >= 0 && people[focus], goal = fp ? { c: [fp.c.position.x + 0.1, 0.5, 2.1], t: [fp.c.position.x + 0.1, 0.3, 0] } : { c: [0, 0.7, 1.0 + N * 0.8], t: [0, 0.28, 0] }, kk = Math.min(1, dt * 3.5);
-      cam.position.set(lerp(cam.position.x, goal.c[0], kk), lerp(cam.position.y, goal.c[1], kk), lerp(cam.position.z, goal.c[2], kk));
-      tg.set(lerp(tg.x, goal.t[0], kk), lerp(tg.y, goal.t[1], kk), lerp(tg.z, goal.t[2], kk)); cam.lookAt(tg);
-      spark.step(tm, phase !== 'walk' && (burst > now || focus >= 0));
+      if (!drag && Math.abs(vYaw) > 0.01){ if (solo) solo.rotation.y += vYaw * dt; else yaw = Math.max(-1.2, Math.min(1.2, yaw - vYaw * dt)); vYaw *= Math.exp(-dt * 3.5); }
+      if (solo){ solo.rotation.y += dt * 0.35; if (solo.userData.update) solo.userData.update(dt, now / 1000, 0); }
+      // 카메라: 전체(한 줄) ↔ 한 사람 가까이 ↔ 꽃다발만
+      if (!cardOn){
+        const fp = focus >= 0 && people[focus], goal = solo ? { c: [0.15, 0.85, 2.1], t: [0, 0.62, 0] } : fp ? { c: [fp.c.position.x + 0.08, 0.48, fp.c.position.z + 1.95], t: [fp.c.position.x + 0.08, 0.3, fp.c.position.z] } : ROW, kk = Math.min(1, dt * 3.5);
+        const ox = goal.c[0] - goal.t[0], oz = goal.c[2] - goal.t[2], yw = solo ? 0 : yaw, gx = goal.t[0] + ox * Math.cos(yw) + oz * Math.sin(yw), gz = goal.t[2] - ox * Math.sin(yw) + oz * Math.cos(yw);   // 끌어서 돌린 만큼 카메라를 둘레로
+        cam.position.set(lerp(cam.position.x, gx, kk), lerp(cam.position.y, goal.c[1], kk), lerp(cam.position.z, gz, kk));
+        tg.set(lerp(tg.x, goal.t[0], kk), lerp(tg.y, goal.t[1], kk), lerp(tg.z, goal.t[2], kk)); cam.lookAt(tg);
+      }
+      const lively = phase !== 'walk' && (burst > now || focus >= 0 || solo);
+      spark.step(tm, !!lively); bf.step(tm, phase !== 'walk');
     });
     let readyShown = false;
 
+    // ---------- 꽃다발만 보기 ----------
+    const toggleSolo = () => {
+      const p = people[focus]; if (!p) return;
+      if (solo){ g.remove(solo); solo = null; people.forEach(q => { q.c.visible = true; }); draw(); return; }
+      solo = flowerObj(p.ex); solo.scale.setScalar(0.95); solo.position.set(0, 0, 0); solo.rotation.y = (-78 + Math.random() * 12) * Math.PI / 180; g.add(solo);
+      people.forEach(q => { q.c.visible = false; }); sfx.play('twinkle'); draw();
+    };
+
+    // ---------- 카드 열어보기: 그 사람의 꽃다발에서 실물 카드가 날아와 펼쳐진다(바라보기 화면과 같은 방식). 밖을 누르면 되돌아감 ----------
+    const openCard = () => {
+      const p = people[focus]; if (!p || cardOn) return; cardOn = true; sfx.play('cardOpen');
+      const letter = makeLetter({ text: p.card, paper: p.paper, drawing: null, to: toName, res: 2 }), lg = letter.group; letter.open(0); let rk = 1000;
+      lg.traverse(o => { if (o.isMesh){ Object.assign(o.material, { depthTest: false, depthWrite: false, transparent: true }); o.renderOrder = rk++; } });
+      const p0 = new THREE.Vector3(p.c.position.x + 0.05, 0.3, p.c.position.z + 0.12), s0 = 0.08 / CW; lg.position.copy(p0); lg.scale.setScalar(s0); st.scene.add(lg);
+      const sheet = ctx.root.querySelector('.sheet'); if (sheet) sheet.style.display = 'none'; L.bubbleEl.style.display = 'none';
+      const dim = el('div', { class: 'rx-dim' }), hint = el('div', { class: 'rx-hint' }, t('ui.look.txt01')); ctx.root.append(dim, hint);
+      const DIM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#2b1d22', transparent: true, opacity: 0, depthTest: false, depthWrite: false })); DIM.renderOrder = 998; st.scene.add(DIM);
+      let tt = 0, closing = false; const dir = new THREE.Vector3(), up = new THREE.Vector3(), pos = new THREE.Vector3(), q0 = new THREE.Quaternion();
+      const offF = st.onFrame(dt => {
+        tt = closing ? Math.max(0, tt - dt / 0.9) : Math.min(1, tt + dt / 1.4);
+        const fly = ease(tt / 0.6), open = ease((tt - 0.45) / 0.55), D = 0.6, visH = 2 * D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), visW = visH * cam.aspect, S = Math.min(0.62 * visH / (2 * CH), 0.86 * visW / CW);
+        dir.set(0, 0, -1).applyQuaternion(cam.quaternion); up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+        pos.copy(cam.position).addScaledVector(dir, D).addScaledVector(up, -S * CH / 2);
+        lg.position.lerpVectors(p0, pos, fly); lg.quaternion.copy(q0).slerp(cam.quaternion, fly); lg.rotateY(Math.PI * 2 * (1 - fly)); lg.scale.setScalar(s0 + (S - s0) * fly);
+        letter.open(open);
+        DIM.position.copy(cam.position).addScaledVector(dir, 0.9); DIM.quaternion.copy(cam.quaternion); DIM.scale.set(10, 10, 1); DIM.material.opacity = 0.4 * fly;
+        if (closing && tt <= 0){ offF(); st.scene.remove(lg); st.scene.remove(DIM); DIM.geometry.dispose(); DIM.material.dispose(); letter.dispose(); dim.remove(); hint.remove(); if (sheet) sheet.style.display = ''; L.bubbleEl.style.display = ''; cardOn = false; }
+      });
+      dim.addEventListener('click', () => { if (tt > 0.5) closing = true; });
+    };
+
     // ---------- 하단바 ----------
     const body = el('div');
-    const big = (cls, txt, fn) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px' }, onclick: fn }, txt);
-    const reveal = () => { if (phase !== 'walk') return; phase = 'view'; revealT = performance.now(); burst = revealT + 2600; sfx.play('twinkle'); L.say(t('ui.together.revealed', { n: N })); draw(); };
+    const big = (cls, kids, fn, extra = {}) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px', ...extra }, onclick: fn }, ...[].concat(kids));
+    const reveal = () => { if (phase !== 'walk') return; phase = 'view'; revealT = performance.now(); burst = revealT + 3200; sfx.play('twinkle'); L.say(t('ui.together.revealed', { n: N })); draw(); };
     const setFocus = f => {
+      if (solo) toggleSolo();
       focus = f; const p = people[f];
-      if (p && p.gift && !p.giftObj){ try { const o = makeGiftAny(p.gift); o.scale.setScalar(0.13); g.add(o); p.giftObj = o; } catch (e) { p.gift = null; } }
+      if (p && p.gift && !p.giftObj){ try { const o = makeGiftAny(p.gift); o.scale.setScalar(0.12); g.add(o); p.giftObj = o; p.thumb = giftThumb(p.gift); } catch (e) { p.gift = null; } }
       L.say(p ? t('ui.together.from', { 이름: p.name }) : t('ui.together.revealed', { n: N })); draw();
     };
     function draw(){
@@ -96,16 +176,22 @@ export default {
           el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => setFocus((focus - 1 + N) % N) }, pixIcon('left', 14)),
           el('b', {}, t('ui.together.bouquetOf', { 이름: p.name, i: focus + 1, n: N })),
           el('button', { class: 'btn', 'aria-label': 'next', onclick: () => setFocus((focus + 1) % N) }, pixIcon('right', 14))),
-        el('div', { class: 'tg-card' }, el('small', {}, t('ui.together.cardTo', { 이름: toName })), el('p', {}, p.card), el('small', { style: { textAlign: 'right' } }, t('ui.together.cardFrom', { 이름: p.name }))),
-        p.gift ? el('p', { class: 'note', style: { margin: '6px 0 0' } }, t('ui.together.withGift', { 선물: (GIFT_EXAMPLES[p.gift] && GIFT_EXAMPLES[p.gift].name) || t('ui.together.gift') })) : null,
-        big('', t('ui.together.all'), () => setFocus(-1)));
+        // 선물(이 꽃다발에 딸림): 픽셀 그림 + 이름 + 선물코드 복사
+        p.gift ? el('div', { class: 'tg-gift' }, p.thumb ? el('img', { src: p.thumb, alt: '' }) : null,
+          el('div', { style: { flex: 1 } }, el('b', {}, (GIFT_EXAMPLES[p.gift] && GIFT_EXAMPLES[p.gift].name) || t('ui.together.gift')), el('small', {}, p.code)),
+          el('button', { class: 'btn', onclick: async () => { await copyText(p.code); sfx.play('twinkle'); toast(t('ui.together.codeCopied')); } }, ...ic('copy', t('ui.together.copyCode')))) : null,
+        big('primary', t('ui.together.openCard'), openCard),
+        el('div', { class: 'row', style: { gap: '8px', marginTop: '8px' } },
+          el('button', { class: 'btn big', style: { flex: 1 }, onclick: toggleSolo }, solo ? t('ui.together.withPeople') : t('ui.together.onlyBouquet')),
+          el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => setFocus(-1) }, t('ui.together.all'))));
     }
     const style = el('style', {}, `.tg-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}
-.tg-card{margin-top:8px;padding:10px 12px;border:2px solid var(--ink);border-radius:var(--r-s);background:#fffaf0;box-shadow:0 2px 0 var(--ink);display:flex;flex-direction:column;gap:4px}
-.tg-card p{margin:0;line-height:1.5}.tg-card small{color:var(--muted)}`);
+.tg-gift{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 8px;border:2px solid var(--ink);border-radius:var(--r-s);background:#fff;box-shadow:0 2px 0 var(--ink)}
+.tg-gift img{width:54px;height:54px;image-rendering:pixelated;flex:0 0 auto}
+.tg-gift b{display:block}.tg-gift small{color:var(--muted);letter-spacing:.06em;font-variant-numeric:tabular-nums}`);
     document.head.append(style);
-    L.addSheet([body], { tapCollapse: false });
+    L.addSheet([body]);   // 화면(3D)을 누르면 하단바가 내려가 전체화면, 다시 누르면 올라옴(다른 화면과 같은 규칙)
     draw();
-    return () => { alive = false; off(); spark.dispose(); style.remove(); L.dispose(); };
+    return () => { alive = false; off(); cv0.removeEventListener('pointerdown', pdown); removeEventListener('pointermove', pmove); removeEventListener('pointerup', pup); removeEventListener('pointercancel', pup); spark.dispose(); bf.dispose(); style.remove(); L.dispose(); };
   },
 };
