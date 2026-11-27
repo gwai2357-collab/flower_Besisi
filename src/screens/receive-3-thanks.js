@@ -10,6 +10,7 @@ import { createSparkles } from '../scene3d/sparkle.js';
 import { WARM } from '../data/warm-texts.js';
 import { state, setMode, update } from '../state.js';
 import { getData } from './receive-kit.js';
+import { loadGroupBig } from './group-wall.js';
 
 export default {
   id: 'receive-3-thanks', flow: 'receive', title: t('ui.thanks.title01'),
@@ -72,7 +73,8 @@ export default {
     // 단체 감사 스냅(4인 네 컷·단체 한 장)도 섞어 돈다: 미리 구워 둔 장면 묶음(public/group-snap/wall, tools/bake_group_wall.py)을 캔버스로 재생
     const GW = '/public/group-snap/wall/', gImgs = new Map(); let eng = null, gList = null, gOn = false, gCv = null, gCur = null, gT0 = 0, nextGroup = false;
     fetch(GW + 'index.json').then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.items && d.items.length) gList = d; }).catch(() => {});
-    const gSheet = e => { if (!gImgs.has(e.id)) gImgs.set(e.id, new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = GW + (e.hq ? e.hq.sheet : e.sheet); })); return gImgs.get(e.id); };   // 크게 도는 사진이라 큰 장면 묶음(_hq)으로
+    const gSheet = e => { if (!gImgs.has(e.id)) gImgs.set(e.id, loadGroupBig(GW, e)); return gImgs.get(e.id); };   // 크게 도는 사진: 원래 크기 바탕 + 칸 장면(src/screens/group-wall.js)
+    const gFree = () => { for (const [id, p] of gImgs) if (!gNext || id !== gNext.id){ p.then(o => o && o.release()); gImgs.delete(id); } };   // 다 본 단체 사진은 바로 비움(폰 메모리: 같이 쓰는 1:1 사진 엔진 WebGL 이 꺼지지 않게)
     const gPick = () => gList.items[Math.floor(Math.random() * gList.items.length)];
     let gNext = null;   // 다음에 보여 줄 단체 사진(꽃다발이 보이는 동안 미리 받아 둠)
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.6, 0.35 + Math.random() * 0.9, 0.3); }, { count: 6, size: [0.03, 0.09] });
@@ -117,17 +119,20 @@ export default {
       const e = gNext || gPick(); gNext = null; const sh = await gSheet(e); if (!alive) return;
       if (!sh){ showNext(); return; }
       ensureSnap(); if (!gCv){ gCv = el('canvas'); snapBox.insertBefore(gCv, snapFrame); }
-      const fw = e.hq ? e.hq.w : e.w, fh = e.hq ? e.hq.h : e.h; gCv.width = fw; gCv.height = fh; gCur = { e, sh, k: -1, fw, fh };   // 캔버스는 큰 장면 크기, 화면 자리(snapW·H)는 작은 크기 기준 gT0 = performance.now(); gOn = true;
+      const fw = sh.w, fh = sh.h; gCv.width = fw; gCv.height = fh; gCur = { e, sh, k: -1, fw, fh };   /* 캔버스는 큰 장면 크기, 화면 자리(snapW·H)는 작은 크기 기준 */ gT0 = performance.now(); gOn = true;
       snapW = e.w; snapH = e.h; snapStyle = e.kind === 'group' ? 'group' : 'strip'; cellRects = e.cells || []; refit();
-      gCv.getContext('2d').drawImage(sh, 0, 0, fw, fh, 0, 0, fw, fh);
+      gCv.getContext('2d').drawImage(sh.draw(0), 0, 0);
       photoOn = true; photoShown = true; spin = (-78 + Math.random() * 12) * Math.PI / 180; timer = setTimeout(showNext, 5500);
     };
+    const gEnd = () => {   // 단체 사진이 끝남: 비우고, 크기는 1:1 사진 엔진이 마지막으로 알려 준 것으로
+      if (!gOn) return; gOn = false; gCur = null; if (gCv) gCv.width = gCv.height = 0; gFree();
+      if (eng){ snapW = eng.w; snapH = eng.h; snapStyle = eng.style; cellRects = eng.cells; }
+    };
     const gStep = () => {   // 매 프레임: 라이브 시간에 맞춰 장면을 넘김(끝 장면에서 멈춤)
-      if (!gOn || !gCur) return; const { e, sh, fw, fh } = gCur, dur = (gList.dur && gList.dur[e.kind]) || 2.8, k = Math.min(e.n - 1, Math.floor((performance.now() - gT0) / 1000 / dur * (e.n - 1)));
-      if (k !== gCur.k){ gCur.k = k; gCv.getContext('2d').drawImage(sh, k * fw, 0, fw, fh, 0, 0, fw, fh); }
+      if (!gOn || !gCur) return; const { e, sh } = gCur, dur = (gList.dur && gList.dur[e.kind]) || 2.8, k = Math.min(e.n - 1, Math.floor((performance.now() - gT0) / 1000 / dur * (e.n - 1)));
+      if (k !== gCur.k){ gCur.k = k; gCv.getContext('2d').drawImage(sh.draw(k), 0, 0); }
     };
     const showPhoto = () => {
-      if (gOn){ gOn = false; gCur = null; if (eng){ snapW = eng.w; snapH = eng.h; snapStyle = eng.style; cellRects = eng.cells; } }   // 단체 사진 다음의 1:1 사진: 엔진이 마지막으로 알려 준 크기로
       clearTags(); clearTimeout(burstTimer); cur = null; st.show(new THREE.Group(), { ...BIG, sway: false, minDistance: 0.9 });
       ensureSnap(); refit(); photoOn = true; photoShown = false;
       if (!prep) prepareNext();   // 미리 만들어 둔 게 없으면 지금 만든다
@@ -184,7 +189,7 @@ export default {
     // ---- 송이다발(꽃 6송이 이하)만 골라 보여 준다
     const showNext = () => {
       if (!alive || !exs.length) return;
-      const wasPhoto = photoOn; if (wasPhoto){ pauseSnap(); dismissWarm(); } photoOn = false;
+      const wasPhoto = photoOn; if (wasPhoto){ pauseSnap(); dismissWarm(); } photoOn = false; gEnd();
       if (snapList && snapList.length && (nextPhoto || !snapFrame && Math.random() < 0.4)){ nextPhoto = false; if (nextGroup || (!snapFrame && gList && Math.random() < 0.45)){ nextGroup = false; showGroup(); } else showPhoto(); return; }   // 사진 차례: 단체 사진이거나 1:1 사진   // 꽃다발과 사진 사이엔 순서·횟수 규칙 없이 무작위(다음이 사진인지는 꽃다발이 나올 때 미리 정함)
       if (!smalls.length) return;
       if (n >= order.length){ order = smalls.slice().sort(() => Math.random() - 0.5); n = 0; }   // 송이다발(6송이 이하)만 미리 골라 둔 목록에서 한 번에 하나만 만든다

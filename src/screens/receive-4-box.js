@@ -14,6 +14,7 @@ import { createButterflies } from '../scene3d/butterflies.js';
 import { CATALOG, byId } from '../data/flowers.js';
 import { newFlowerItem, state, setMode, update } from '../state.js';
 import { getData, rx } from './receive-kit.js';
+import { loadGroupBig } from './group-wall.js';
 
 const WALL_N = 16;                 // 벽에 붙이는 사진 수
 const FRAME_T = Array.from({ length: 13 }, (_, i) => 0.5 + i * 0.225);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
@@ -135,6 +136,7 @@ export default {
       if (hqC.has(i)) return hqC.get(i);
       const p = hqChain = hqChain.then(async () => {
         if (!alive || !items[i]) return null;
+        if (items[i].big){ const g = await loadGroupBig(items[i].dir, items[i]); return g ? { imgs: g.frames, w: g.w, h: g.h } : null; }   // 단체 사진: 원래 크기 바탕 + 칸 장면(src/screens/group-wall.js)
         const hb = items[i].hq;   // 미리 구워 둔 큰 장면 묶음이 있으면 그것(빠르고 작게 볼 때와 똑같음)
         if (hb){ const sh = await loadImg((items[i].dir || '/public/snap/wall/') + hb.sheet); if (sh){ const n = items[i].n || Math.round(sh.width / hb.w); return { imgs: Array.from({ length: n }, (_, k) => cut(sh, k * hb.w, 0, hb.w, hb.h)), w: hb.w, h: hb.h }; } }
         if (!items[i].ex) return null;
@@ -231,7 +233,7 @@ export default {
       const fo = grp.filter(g => g.e.kind === 'four'), gr = grp.filter(g => g.e.kind !== 'four'), mix = []; while (fo.length || gr.length){ if (fo.length) mix.push(fo.shift()); if (gr.length) mix.push(gr.shift()); }   // 네 컷·단체 한 장 번갈아
       const at = mix.map((_, j) => Math.round((j + 1) * one.length / (mix.length + 1)));   // 벽 전체에 고르게
       one.forEach((o, i) => { list.push(o); mix.forEach((g, j) => { if (at[j] === i + 1) list.push(g); }); }); if (!one.length) list.push(...mix);
-      items = list.map(({ e, st, dir }) => ({ imgs: [cut(st, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower ?? null, ex: e.ex || null, ready: false, hq: e.hq || null, n: e.n, dir }));
+      items = list.map(({ e, st, dir }) => ({ imgs: [cut(st, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower ?? null, ex: e.ex || null, ready: false, hq: e.hq || null, big: e.big || null, n: e.n, dir }));
       wallCache = items.slice(); refreshWall();
       list.forEach(({ e, dir }, i) => loadImg(dir + e.sheet).then(sh => {   // 브라우저가 요청한 순서(앞쪽)부터 받아 온다
         if (!sh) return; items[i].imgs = Array.from({ length: e.n }, (_, k) => cut(sh, k * e.w, 0, e.w, e.h)); items[i].ready = true; }));
