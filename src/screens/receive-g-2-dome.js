@@ -1,0 +1,63 @@
+// RG2 함께 받기 · 유리돔: 함께 받은 꽃다발 여러 개를 한 유리돔에 담는다(받침대가 올라오고 돔이 덮임, 남은 날이 줄면 김이 서림).
+//  꽃다발들은 돔 안에 동그랗게 모여 서고, 반짝이·나비. 아래: 꽃 보관(가입, 가짜 동작) · 모두에게 답례(다음 단계) · 보관함에 다발별로 보관
+//  함께 받기 화면에서 넘겨준 꽃다발(together.people)이 없으면(바로 열었을 때) 예시 꽃다발로 채운다.
+import * as THREE from 'three';
+import { el, toast } from '../ui.js';
+import { t } from '../strings.js';
+import { layout, infoIc } from './_kit.js';
+import { flowerObj, loadFlowerExamples } from '../scene3d/previews.js';
+import { createSparkles } from '../scene3d/sparkle.js';
+import { createButterflies } from '../scene3d/butterflies.js';
+import { makeDome, rx } from './receive-kit.js';
+import { together } from './together-kit.js';
+import { sfx } from '../sound.js';
+
+const frostFor = left => left >= 7 ? 0 : [1, 0.85, 0.7, 0.5, 0.32, 0.18, 0.08][Math.max(0, Math.min(6, left))] ?? 0.08;
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+
+export default {
+  id: 'receive-g-2-dome', flow: 'receive', title: t('ui.togetherDome.title01'),
+  mount(ctx){
+    const st = ctx.stage, left = rx.daysLeft;
+    let alive = true, offs = [], spark = null, bfly = null;
+    const N0 = together.people.length || 5, L = layout(ctx, left <= 1 ? t('receive.dome.last') : t('ui.togetherDome.bubble', { n: N0, d: left }));
+    const g = new THREE.Group(); st.show(g, { target: [0, 0.45, 0], camera: [0.2, 0.75, 2.6], sway: false, minDistance: 0.8 });
+    const build = people => {
+      if (!alive) return;
+      const N = people.length;
+      sfx.play('domeClose');
+      // 꽃다발들: 가운데 하나 + 둘레에 동그랗게(뒤쪽 줄은 조금 높게 보이도록 바깥쪽으로). 크기는 다 같은 키로 맞춤
+      const cluster = new THREE.Group(), upd = [], ring = Math.max(0, N - 1), rr = 0.12 + ring * 0.035;
+      people.forEach((p, k) => {
+        const b = flowerObj(p.ex); b.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(b), h = Math.max(0.2, bb.max.y - bb.min.y), s = 0.62 / h; b.scale.setScalar(s);
+        if (k === 0 && N > 1){ b.position.set(0, 0, 0); }
+        else { const a = ((k - (N > 1 ? 1 : 0)) / Math.max(1, ring)) * Math.PI * 2 + 0.3; b.position.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); b.rotation.y = a * 0.5 + (Math.random() - 0.5) * 0.6; }
+        b.rotation.z = (Math.random() - 0.5) * 0.12; cluster.add(b); upd.push(b.userData.update);
+      });
+      cluster.updateMatrixWorld(true);
+      const cb = new THREE.Box3().setFromObject(cluster), halfW = Math.max(cb.max.x - cb.min.x, cb.max.z - cb.min.z) / 2, cH = cb.max.y - cb.min.y;
+      const R = Math.max(0.34, halfW + 0.06), H = Math.max(0.14, cH - R * 1.2 + 0.06);
+      const dome = makeDome(frostFor(left), R, H); cluster.position.y = dome.userData.base - cb.min.y; dome.add(cluster); g.add(dome);
+      const t0 = performance.now(); dome.position.y = -0.4;
+      const dv = new THREE.Vector3();
+      spark = createSparkles(st, out => { const an = (Math.random() - 0.5) * 2.0, hh = Math.random(); dv.set(Math.sin(an) * R * 0.97, dome.userData.base + 0.05 + hh * (dome.userData.height - 0.1), Math.cos(an) * R * 0.97); dome.localToWorld(dv); out.copy(dv); }, { count: 6, size: [0.03, 0.09] });
+      bfly = createButterflies(st, out => out.set(0, dome.userData.base + dome.userData.height * 0.45, 0), { count: 2, radius: R * 0.55, zOff: 0.05 });
+      offs.push(st.onFrame((dt, tm) => {
+        const k = Math.min(1, (performance.now() - t0) / 1400); dome.position.y = -0.4 * (1 - k * k * (3 - 2 * k));
+        upd.forEach(f => f && f(dt, tm, 0)); spark.step(tm, true); bfly.step(tm, true);
+      }));
+      const mid = dome.userData.height / 2 + 0.06, dist = 2.2 + R * 1.6;
+      st.show(g, { target: [0, mid + 0.05, 0], camera: [0.2, mid + 0.3, dist], sway: false, minDistance: 0.8 });
+    };
+    if (together.people.length) build(together.people);
+    else loadFlowerExamples().then(exs => build(shuffle(exs).slice(0, 5).map((ex, i) => ({ ex, name: t('ui.collectLive.demoNames').split(',')[i] })))).catch(e => console.warn('함께 받기 유리돔: 예시 불러오기 실패', e));
+    L.addSheet([
+      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, t('receive.dome.start')),
+      el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },
+        el('button', { class: 'btn ghost', onclick: () => toast(t('receive.dome.perks')) }, ...infoIc(t('receive.dome.info')))),
+      el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('ui.togetherDome.thanksSoon')) }, t('ui.togetherDome.thanks')),
+      el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('ui.togetherDome.box'))], { grab: false });
+    return () => { alive = false; offs.forEach(f => f()); if (spark) spark.dispose(); if (bfly) bfly.dispose(); L.dispose(); };
+  },
+};

@@ -14,4 +14,5 @@ import r3 from './receive-3-thanks.js';
 import r31 from './receive-3-1-snap.js';
 import r4 from './receive-4-box.js';
 import rg1 from './receive-g-1-together.js';
-export const screens = [intro, collect, collectLive, flowers, card, gift, character, share, r0, r1, r2, r3, r31, r4, rg1];
+import rg2 from './receive-g-2-dome.js';
+export const screens = [intro, collect, collectLive, flowers, card, gift, character, share, r0, r1, r2, r3, r31, r4, rg1, rg2];

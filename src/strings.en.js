@@ -239,6 +239,7 @@ export default {
     tgGuest: '',   // 진행 중 · 링크로 온 참여자
     tgClosed: '',   // 진행 중 · 마감 뒤
     tgReceive: '',   // 함께 받기
+    tgDome: '',   // 함께 받기 · 유리돔
     fs: '',   // 글자 크기 배율
     remote: '',   // 화면 이동 리모콘
     send: '',   // 보내기
@@ -485,6 +486,7 @@ export default {
       videoFail: '',   // 영상을 저장하지 못했어요
       videoNoRec: '',   // 이 브라우저에서는 영상 저장을 지원하지 않아요
       bouquetOf: '',   // {n}번째 꽃다발
+      groupOf: '',   // {이름}의 꽃다발 · 함께 받기
       locked: '',   // ???
       viewBig: '',   // 크게 보기
       charRedo: '',   // 캐릭터 다시 설정
@@ -549,6 +551,13 @@ export default {
       codeCopied: '',   // 선물코드를 복사했어요
       onlyBouquet: '',   // 꽃다발만 보기
       withPeople: '',   // 사람과 함께 보기
+    },
+    togetherDome: {
+      title01: '',   // 함께 받기 · 유리돔
+      bubble: '',   // {n}개의 꽃다발이 한 돔에 담겼어요.<br>{d}일 동안 함께 머물러요
+      thanks: '',   // 모두에게 답례하기
+      thanksSoon: '',   // 한 번에 답례하기(같은 꽃·카드·단체 스냅)는 다음 단계에서 만들어요
+      box: '',   // 보관함에 다발별로 보관하기
     },
     receiveKit: {
       txt01: '',   // 이 상자 안에 뭐가 들었을까요?

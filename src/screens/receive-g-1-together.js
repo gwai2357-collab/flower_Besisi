@@ -15,6 +15,7 @@ import { createButterflies } from '../scene3d/butterflies.js';
 import { WARM } from '../data/warm-texts.js';
 import { state, PAPER_COLORS } from '../state.js';
 import { sfx } from '../sound.js';
+import { together } from './together-kit.js';
 
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
@@ -163,7 +164,7 @@ export default {
       if (focus < 0){
         body.append(el('p', { class: 'note', style: { textAlign: 'center', margin: '0 0 4px' } }, t('ui.together.pick', { n: N })),
           el('div', { class: 'tg-row' + (flash ? ' ' + flash : '') }, ...people.map((p, k) => el('button', { class: 'chip ' + (p.cardRead ? 'read' : 'unseen'), onclick: () => setFocus(k) }, p.name, p.gift ? el('span', { style: { marginLeft: '4px', display: 'inline-flex' } }, pixIcon('gift', 12)) : ''))),
-          big('primary' + (people.some(p => !p.cardRead) ? ' locked' : ''), t('ui.together.dome'), () => { const un = people.filter(p => !p.cardRead); if (un.length){ sfx.play('full'); toast(t('ui.together.unseen', { n: un.length })); flash = 'warn'; draw(); flash = ''; return; } toast(t('ui.together.soon')); }));
+          big('primary' + (people.some(p => !p.cardRead) ? ' locked' : ''), t('ui.together.dome'), () => { const un = people.filter(p => !p.cardRead); if (un.length){ sfx.play('full'); toast(t('ui.together.unseen', { n: un.length })); flash = 'warn'; draw(); flash = ''; return; } together.people = people.map(p => ({ ex: p.ex, name: p.name, card: p.card, gift: p.gift, code: p.code })); together.to = toName; sfx.play('twinkle'); ctx.go('receive-g-2-dome'); }));   // 모두 본 뒤: 한 유리돔에
         return;
       }
       const p = people[focus];

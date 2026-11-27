@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { el, toast } from '../ui.js';
 import { t, getLang } from '../strings.js';
 import { layout, chip, pixIcon } from './_kit.js';
-import { bouquetObj, charObj, DEFAULT_LOOK, DEMO_SINGLE } from '../scene3d/previews.js';
+import { bouquetObj, charObj, flowerObj as exampleObj, DEFAULT_LOOK, DEMO_SINGLE } from '../scene3d/previews.js';
+import { together } from './together-kit.js';
 import { LOGO_SVG } from '../logo.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { createButterflies } from '../scene3d/butterflies.js';
@@ -66,7 +67,11 @@ export default {
 
     // ---------- 꽃다발 탭: 내 캐릭터(왼쪽 고정) + 받은 다발들(좌우로 넘김) ----------
     const me = charObj(state.character.look || DEFAULT_LOOK(), { items: DEMO_SINGLE, wrap: 'kraft' }); me.position.set(-0.32, 0, 0.05); me.scale.setScalar(0.66);
-    const bqs = [0, 1, 2].map(k => { const b = bouquetObj(d.items.map((x, j) => ({ ...x, seed: x.seed + k * 13 + j })), d.wrap); b.position.set(k * 1.5, 0, 0); b.scale.setScalar(0.7); return b; });
+    // 받은 꽃다발들. 함께 받은 꽃이 있으면 다발별로 따로 보관(보낸 사람 이름과 함께). 없으면 시험용으로 받은 다발을 3개로 보여 줌
+    const own = [0, 1, 2].slice(0, together.people.length ? 1 : 3).map(k => { const b = bouquetObj(d.items.map((x, j) => ({ ...x, seed: x.seed + k * 13 + j })), d.wrap); b.userData.meta = {}; return b; });
+    const refH = (() => { own[0].updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(own[0]); return Math.max(0.2, bb.max.y - bb.min.y); })();
+    const group = together.people.map(p => { const b = exampleObj(p.ex); b.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(b); b.userData.k = refH / Math.max(0.2, bb.max.y - bb.min.y); b.userData.meta = { name: p.name, gift: !!p.gift }; return b; });
+    const bqs = [...own, ...group]; bqs.forEach((b, k) => { b.position.set(k * 1.5, 0, 0); b.scale.setScalar(0.7 * (b.userData.k || 1)); });
     const CX0 = 0.32;
     const shelfG = new THREE.Group(), bqG = new THREE.Group(); bqG.position.x = CX0; bqs.forEach(b => bqG.add(b)); shelfG.add(me, bqG);
     let bi = 0, shelfX = 0, focus = false, fk = 0, snapNow = false, bqSpin = 0, bqVis = 0;   // 고른 다발이 도는 각도(메인 화면과 같은 속도 0.35rad/s). 넘기면 일정 각도 돌아간 채로 나타남
@@ -84,7 +89,7 @@ export default {
       if (tab !== 'bouquet'){ spark.step(tm, false); bf.step(tm, false); redo.style.display = 'none'; return; }
       const k = snapNow ? 1 : Math.min(1, dt * 8); snapNow = false; shelfX += ((-bi * SP) - shelfX) * k; fk += ((focus ? 1 : 0) - fk) * Math.min(1, dt * 6); if (Math.abs(fk - (focus ? 1 : 0)) < 0.003) fk = focus ? 1 : 0;
       bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 1.0 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35 + meOff; bqSpin += dt * 0.35; if (!dragB && Math.abs(vB) > 0.01){ bqSpin += vB * dt; meOff += vB * dt; vB *= Math.exp(-dt * 3.5); } bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
-      bqs.forEach((b, j) => { const want = j === bi ? 1.08 + 0.95 * fk : 0.75; b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); b.rotation.y = j === bi ? bqVis : 0; });   // 고른 다발은 천천히 돈다
+      bqs.forEach((b, j) => { const want = (j === bi ? 1.08 + 0.95 * fk : 0.75) * (b.userData.k || 1); b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); if (b.userData.update) b.userData.update(dt, tm, 0); b.rotation.y = j === bi ? bqVis : 0; });   // 고른 다발은 천천히 돈다
       spark.setScale(1 + 1.1 * fk); bf.setScale(1 + 1.1 * fk); spark.step(tm, true); bf.step(tm, true);
       if (fk < 0.5){ me.getWorldPosition(V); V.project(st.camera); const r = ctx.root.getBoundingClientRect(), cr = st.canvas.getBoundingClientRect(); redo.style.display = ''; redo.style.left = Math.max(70, Math.round(cr.left - r.left + (V.x + 1) / 2 * cr.width)) + "px"; redo.style.top = Math.round(cr.top - r.top + (1 - V.y) / 2 * cr.height + 6) + 'px'; redo.style.opacity = String(1 - fk * 2); }
       else redo.style.display = 'none';
@@ -312,10 +317,11 @@ export default {
       const big = (cls, txt, fn, dis) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px' }, disabled: !!dis, onclick: fn }, txt);
       if (tab === 'bouquet'){
         st.show(shelfG, { target: [0, 0.46, 0], camera: [0, 0.6, 2.4], sway: false, minDistance: 1, controls: false });
-        body.append(arrows(el('div', { style: { textAlign: 'center' } }, el('b', {}, t('ui.box.bouquetOf', { n: bi + 1 })), el('p', { class: 'note', style: { margin: '4px 0 0' } }, t('ui.box.detailLine', { 받은날: t('receive.box.date'), 날짜: new Date().toLocaleDateString(getLang() === 'ko' ? 'ko-KR' : 'en-US'), 선물: d.gift ? t('ui.box.txt01') : t('ui.box.txt02') }))),
+        body.append(arrows(el('div', { style: { textAlign: 'center' } }, el('b', {}, bqs[bi].userData.meta.name ? t('ui.box.groupOf', { 이름: bqs[bi].userData.meta.name }) : t('ui.box.bouquetOf', { n: bi + 1 })), el('p', { class: 'note', style: { margin: '4px 0 0' } }, t('ui.box.detailLine', { 받은날: t('receive.box.date'), 날짜: new Date().toLocaleDateString(getLang() === 'ko' ? 'ko-KR' : 'en-US'), 선물: (bqs[bi].userData.meta.name ? bqs[bi].userData.meta.gift : d.gift) ? t('ui.box.txt01') : t('ui.box.txt02') }))),
           () => { bi = Math.max(0, bi - 1); snapNow = true; entry(); draw(); }, () => { bi = Math.min(bqs.length - 1, bi + 1); snapNow = true; entry(); draw(); }, bi === 0, bi === bqs.length - 1));
         body.append(el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => { focus = !focus; bqVis -= 1.6; draw(); } }, pixIcon(focus ? 'left' : 'right', 14), ' ', focus ? t('ui.box.focusOff') : t('ui.box.focusOn')));
-        body.append(big('primary', t('receive.box.again'), () => { rx.cardRead = false; rx.giftOpened = false; ctx.go('receive-1-look'); }));
+        body.append(big('primary', t('receive.box.again'), () => { if (bqs[bi].userData.meta.name) return ctx.go('receive-g-1-together');   // 함께 받은 다발은 함께 받기 화면부터 다시
+          rx.cardRead = false; rx.giftOpened = false; ctx.go('receive-1-look'); }));
         if (!state.replySent) body.append(big('', t('ui.box.sendThanks'), () => { setMode('single'); update(s2 => { s2.reply = true; }); ctx.go('send-1-flowers'); }));
       } else if (tab === 'book'){
         const f = list[ci], own = owned.has(f.id), go = k => { ci = (ci + k + list.length) % list.length; draw(); };
