@@ -91,7 +91,7 @@ export default {
     }));
 
     // ---------- 도감: 포장 없이 꽃 한 송이 ----------
-    const silhouette = o => { const dark = new THREE.MeshBasicMaterial({ color: 0x2b3030 }); o.traverse(m => { if (m.isMesh) m.material = dark; }); return o; };
+    const silhouette = o => { const dark = new THREE.MeshBasicMaterial({ color: 0x2b3030, side: THREE.DoubleSide }); o.traverse(m => { if (m.isMesh) m.material = dark; }); return o; };
     const flowerObj = f => { const it = newFlowerItem(f.id), g = bouquetObj([it], 'none'); const bb = new THREE.Box3().setFromObject(g); g.position.y -= bb.min.y; const w = new THREE.Group(); w.add(g); w.rotation.y = (-78 + Math.random() * 12) * Math.PI / 180; const h = Math.max(0.2, bb.max.y - bb.min.y); w.scale.setScalar(Math.min(2.6, 1.45 / h)); return owned.has(f.id) ? w : silhouette(w); };
 
     // ---------- 포토벽 ----------
