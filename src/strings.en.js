@@ -552,11 +552,17 @@ export default {
       onlyBouquet: '',   // 꽃다발만 보기
       withPeople: '',   // 사람과 함께 보기
     },
+    togetherReply: {
+      toAll: '',   // 함께해 준 모두에게
+      shareBubble: '',   // {n}명 모두에게 보낼 답례가 준비됐어요
+      note: '',   // 이 링크 하나로 {n}명 모두에게 같은 꽃과 카드가 가요. 한 기기에서 한 번만 받을 수 있어요
+      snap: '',   // 단체 감사 스냅 찍기
+      snapSoon: '',   // 단체 감사 스냅은 만드는 중이에요
+    },
     togetherDome: {
       title01: '',   // 함께 받기 · 유리돔
       bubble: '',   // {n}개의 꽃다발이 한 돔에 담겼어요.<br>{d}일 동안 함께 머물러요
       thanks: '',   // 모두에게 답례하기
-      thanksSoon: '',   // 한 번에 답례하기(같은 꽃·카드·단체 스냅)는 다음 단계에서 만들어요
       box: '',   // 보관함에 다발별로 보관하기
     },
     receiveKit: {

@@ -25,6 +25,7 @@ export const state = {
   member: false,   // 회원가입(로그인) 한 상태인지. 아직 가입 기능이 없어 늘 false(나중에 로그인과 연결)
   afterChar: null, // 캐릭터 꾸미기를 마치고 갈 화면(받기에서 스냅 찍으러 왔을 때 'receive-3-1-snap'). 없으면 보내기 화면
   replySent: false, // 답례 링크를 이미 복사·공유한 경우(스냅 내보내기에서 '답례 꽃 보내기' 버튼을 숨긴다)
+  replyGroup: false, replyGroupN: 0,   // 함께 받기에서 '모두에게 답례하기': 같은 꽃·같은 카드를 링크 하나로 모두에게(한 기기 한 번은 서버)
   reply: false,    // 받기 '한 송이 답례하기'로 시작한 답례 흐름인지(가입 전에는 카드 없이 바로 캐릭터 꾸미기)
   collect: { to: '', days: 7, max: 5, confirmed: false, at: 0, claim: null, mine: null, closed: false },   // closed: 만든 사람이 마감함. at: 확정(링크를 만든) 시각 → 진행 화면의 남은 시간. claim: 링크로 온 사람이 잡은 자리, mine: 꽃을 놓은 자리
   joinCollect: false,   // 함께 모으기 빈 자리를 잡고 꽃을 만드는 중(꽃 → 캐릭터 → 진행 화면으로 돌아옴)   // confirmed: '확정하고 링크 복사' 뒤에는 정해진 정보만 보이고 고칠 수 없다
@@ -84,7 +85,7 @@ export function setSuggested(){
 }
 export function setMode(mode){
   update(s => {
-    s.mode = mode; s.reply = false; s.replySent = false; s.afterChar = null; s.items = []; s.bouquetConfirmed = false; s.letterConfirmed = false; s.thumbConfirmed = false; s.thumb = null;
+    s.mode = mode; s.reply = false; s.replyGroup = false; s.replyGroupN = 0; s.replySent = false; s.afterChar = null; s.items = []; s.bouquetConfirmed = false; s.letterConfirmed = false; s.thumbConfirmed = false; s.thumb = null;
     s.wrap = mode === 'single' ? 'kraft' : 'paper';   // 꽃다발은 종이 포장이 기본, 한 송이는 크라프트 미니
     s.deco = defaultDeco();
   });
