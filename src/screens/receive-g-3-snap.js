@@ -4,7 +4,7 @@
 //  · [꾸미기] 배경·용지 색·필터·문구(지금 웹 감사 스냅과 같은 선택지)   · [내보내기] 사진 PNG · 라이브 5초 영상
 //  문서: group-snap-v0/handoff-group-snap-v1.md
 import * as THREE from 'three';
-import { el, toast } from '../ui.js';
+import { el, toast, sparkles } from '../ui.js';
 import { sfx } from '../sound.js';
 import { t } from '../strings.js';
 import { layout, chip, ic } from './_kit.js';
@@ -25,7 +25,9 @@ export default {
   mount(ctx){
     const st = ctx.stage, L = layout(ctx, t('ui.groupSnap.bubble'));
     st.show(new THREE.Group(), { target: [0, 0.95, 0], camera: [0, 1.0, 3.0], sway: false, controls: false });
-    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.6, 0.5); }, { count: 6, size: [0.05, 0.14] });
+    const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.6, 0.1 + Math.random() * 1.9, 0.5); }, { count: 10, size: [0.05, 0.16] });
+    // 사진 위로도 반짝: 가끔 사진 가장자리 근처에서 작은 반짝이가 톡 터진다(사진이 무대 반짝이를 가려서)
+    const popT = setInterval(() => { if (document.hidden) return; const r = photo.getBoundingClientRect(); if (!r.width) return; const ed = Math.random() < 0.5; sparkles(r.left + (ed ? (Math.random() < 0.5 ? 0.04 : 0.96) : Math.random()) * r.width, r.top + (ed ? Math.random() : (Math.random() < 0.5 ? 0.04 : 0.96)) * r.height, 5); }, 1500);
     const offSp = st.onFrame((dt, tm) => sparkle.step(tm, true));
 
     // ---------- 엔진에 넘길 사람·꾸미기 ----------
@@ -62,7 +64,7 @@ export default {
     const ask = (name, extra = {}) => new Promise(res => { const id = ++reqId; waits.set(id, res); cmd(name, { id, ...extra }); });
     const onMsg = e => {
       const m = e.data; if (!m) return;
-      if (m.type === 'gsState'){ const sz = m.w !== S.w || m.h !== S.h; Object.assign(S, m, { ready: true }); if (sz) fit(); if (document.activeElement !== msgIn) draw(); }
+      if (m.type === 'gsState'){ const sz = m.w !== S.w || m.h !== S.h; Object.assign(S, m, { ready: true }); if (sz) fit(); if (!S.burst){ S.burst = true; setTimeout(() => { const r = photo.getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height * 0.4, 28); }, 300); } if (document.activeElement !== msgIn) draw(); }   // 처음 사진이 나타날 때 한 번 반짝
       else if ((m.type === 'gsStill' || m.type === 'gsVideo') && waits.has(m.id)){ waits.get(m.id)(m); waits.delete(m.id); }
     };
     addEventListener('message', onMsg);
@@ -120,6 +122,6 @@ export default {
     const sheet = L.addSheet([opts]);
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
-    return () => { if (bgI) setBg(0); ctx.root.removeEventListener('pointermove', onPtr); ctx.root.removeEventListener('pointerleave', offPtr); removeEventListener('message', onMsg); off(); offSp(); sparkle.dispose(); ro.disconnect(); wrap.remove(); L.dispose(); };
+    return () => { clearInterval(popT); if (bgI) setBg(0); ctx.root.removeEventListener('pointermove', onPtr); ctx.root.removeEventListener('pointerleave', offPtr); removeEventListener('message', onMsg); off(); offSp(); sparkle.dispose(); ro.disconnect(); wrap.remove(); L.dispose(); };
   },
 };

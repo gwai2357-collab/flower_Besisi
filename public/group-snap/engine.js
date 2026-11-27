@@ -377,8 +377,8 @@ function place(L, t, lv){   // L.cam.faces: 얼굴 모으기 → 꽃다발·팔�
         const S_ = lv.s, d = q.x === 0 ? (A.h1 < 0.5 ? -1 : 1) : Math.sign(q.x), ax = Math.min(1, Math.abs(q.x) / (lv.xmax || 1)), recv = p.role === 'recv';
         // 사람마다 다른 '이야기': 왼쪽/오른쪽 사람 보기, 두리번, 이미 정면, 뒤돌아보기 — 중간에 한 번 시선을 바꿈. 박자·크기도 제각각
         const ii = i + POSES.findIndex(o => o.id === lv.pose) * 3.7;   // 포즈마다 사람별 이야기가 달라지게
-        const hA = hash(ii, 11), hB = hash(ii, 23), hC = hash(ii, 37), hD = hash(ii, 41), amp = 0.45 + hC * 0.6;
-        const story = k => { const v = hash(ii, 50 + k); return v < 0.28 ? -0.6 : v < 0.56 ? 0.6 : v < 0.72 ? Math.sin(S_ * (5 + hB * 5) + hA * 6) * 0.5 : v < 0.88 ? 0.05 : (hD < 0.5 ? -1 : 1) * 1.05; };
+        const hA = hash(ii, 11), hB = hash(ii, 23), hC = hash(ii, 37), hD = hash(ii, 41), amp = 0.4 + hC * 0.3;
+        const story = k => { const v = hash(ii, 50 + k); return v < 0.28 ? -0.6 : v < 0.56 ? 0.6 : v < 0.72 ? Math.sin(S_ * (5 + hB * 5) + hA * 6) * 0.5 : v < 0.88 ? 0.05 : (hD < 0.5 ? -1 : 1) * 0.6; };   /* 뒤돌아보기 각도를 줄임(1.05 → 0.6): 크게 돌았다 돌아오면 제자리에서 빙글 도는 것처럼 보였음 */
         // 무리 전체의 경향(가운데 보기·바깥 보기·가운데부터 차례로 돌기)은 두지 않음 → 사람마다 따로 움직임
         const bias = lv.pose === 'give' && recv ? Math.sin(S_ * 6.5) * 0.4 : 0;   // 받은 사람만 모두를 둘러봄
         const sw1 = 0.08 + hA * 0.22, sm1 = sm((S_ - sw1) / 0.08);   // 시선 바꾸는 순간
