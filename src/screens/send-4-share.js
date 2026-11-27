@@ -15,10 +15,11 @@ export default {
   id: 'send-4-share', flow: 'send', title: t('ui.share.title01'),
   mount(ctx){
     const L = layout(ctx, state.collectShare ? t('ui.collectShare.bubble', { 이름: state.collect.to || t('ui.collectLive.someone') }) : state.replyGroup ? t('ui.togetherReply.shareBubble', { n: state.replyGroupN }) : t('send.share.bubble'));
-    const variants = THUMB_TEMPLATES;
+    // 함께 모으기를 마감하고 보낼 때는 썸네일 시안이 두 가지: A안 얼굴 빼꼼(얼굴들이 화면 가득) / B안 꽃다발만(배경색 위에 다발들). 픽셀화 켬/끔은 그대로
+    const variants = state.collectShare ? [{ ...THUMB_TEMPLATES[0], id: 'groupA', name: t('ui.collectShare.thumbA'), group: 'faces' }, { ...THUMB_TEMPLATES[0], id: 'groupB', name: t('ui.collectShare.thumbB'), group: 'bouquets' }] : THUMB_TEMPLATES;
     // 썸네일 시안은 꽃다발의 숫자(꽃들의 시드)로 정해진다: 새 난수를 뽑지 않으므로 같은 꽃다발은 늘 같은 시안으로 나온다. 사용자가 화살표로 바꾸면(auto 해제) 그 선택을 따른다.
     const bqNum = (state.items || []).reduce((a, i) => (Math.imul(a, 31) + (i.seed | 0)) >>> 0, 17);
-    const autoId = THUMB_TEMPLATES[bqNum % THUMB_TEMPLATES.length].id;
+    const autoId = variants[bqNum % variants.length].id;
     if (!state.thumb) state.thumb = { template: autoId, dither: false, auto: true };   // dither = 픽셀화 켬. 기본은 꺼짐
     else if (state.thumb.auto && !state.thumbConfirmed) state.thumb.template = autoId;
     let v = Math.max(0, variants.findIndex(x => x.id === state.thumb.template));

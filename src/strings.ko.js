@@ -304,6 +304,8 @@ export default {
     collectShare: {
       bubble: '모두의 꽃을 {이름}에게 보낼 준비가 됐어요',
       note: '이 링크를 열면 모두의 꽃다발을 한꺼번에 받아요. 이 화면은 모임을 만든 사람에게만 보여요',
+      thumbA: 'A · 얼굴 빼꼼',
+      thumbB: 'B · 꽃다발만',
     },
     // 함께 받기 · 모두에게 답례
     togetherReply: {
