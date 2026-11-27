@@ -1940,14 +1940,17 @@ const STK = [
 ];
 const STK_C = ['#f6c344', '#ef7d97', '#ffffff', '#8fc7e8', '#c79be8', '#f39a6b'];
 const HOST = new URLSearchParams(location.search).has('host');
-function addSticker(cell){
-  if (!ui.sticker || (!HOST && Math.random() < 0.35)) return;   // 본 앱 안에서는 늘 붙인다(가끔 안 붙으면 이상해 보임)
+// 스티커 하나 = { x, y, r(각도), s(모양 번호), c(색 번호) }. sp 를 주면 그 값 그대로(저장해 둔 스티커 되살리기), 없으면 새로 정한다
+function addSticker(cell, sp, still){
+  if (!sp && (!ui.sticker || (!HOST && Math.random() < 0.35))) return;   // 본 앱 안에서는 늘 붙인다(가끔 안 붙으면 이상해 보임)
   const el = document.createElement('div'); el.className = 'sticker';
-  const W = cell.clientWidth, H = cell.clientHeight, side = ri(4);
-  const x = side === 0 ? -12 : side === 1 ? W - 22 : rnd(10, W - 40), y = side < 2 ? rnd(8, H - 36) : side === 2 ? -12 : H - 20;
-  el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--r', (rnd(-25, 25)|0) + 'deg');
-  el.innerHTML = pick(STK)(pick(STK_C)); cell.appendChild(el);
+  if (!sp){ const W = cell.clientWidth, H = cell.clientHeight, side = ri(4);
+    sp = { x: Math.round(side === 0 ? -12 : side === 1 ? W - 22 : rnd(10, W - 40)), y: Math.round(side < 2 ? rnd(8, H - 36) : side === 2 ? -12 : H - 20), r: rnd(-25, 25)|0, s: ri(STK.length), c: ri(STK_C.length) }; }
+  el.style.left = sp.x + 'px'; el.style.top = sp.y + 'px'; el.style.setProperty('--r', sp.r + 'deg'); if (still) el.style.animation = 'none';   // still: 사진으로 뽑을 때는 튀어나오는 연출 없이
+  el.innerHTML = STK[sp.s % STK.length](STK_C[sp.c % STK_C.length]); el.dataset.spec = JSON.stringify(sp); cell.appendChild(el);
 }
+const stickerList = () => [...document.querySelectorAll('.sticker')].map(el => ({ cell: cells.indexOf(el.parentElement), ...JSON.parse(el.dataset.spec || '{}') })).filter(s => s.cell >= 0);
+function applyStickers(list, still){ document.querySelectorAll('.sticker').forEach(x => x.remove()); (list || []).forEach(s => { if (cells[s.cell]) addSticker(cells[s.cell], s, still); }); }
 
 // ---------- 조절판 ----------
 const TYPE_N = { side:'나란히', touch:'맞닿기', depth:'앞뒤', lens:'렌즈', cells:'두 칸', blur:'잔상' };
@@ -2241,7 +2244,7 @@ const hostPost = () => {
     const tiles = pool6.map((c, i) => { const at = picks.indexOf(i); let s0 = 0; for (let k = 0; k < at; k++) s0 += pool6[picks[k]].pose.span ? 2 : 1;
       if (thumbs[i] && !thumbs[i].__url) thumbs[i].__url = thumbs[i].toDataURL('image/jpeg', 0.75);
       return { url: thumbs[i] ? thumbs[i].__url : '', on: at >= 0, badge: at < 0 ? '' : c.pose.span ? `${s0 + 1}·${s0 + 2}` : String(s0 + 1), span: !!c.pose.span, name: c.pose.name }; });
-    parent.postMessage({ type: 'snapState', cells: cells.map(c => [c.offsetLeft + c.parentElement.offsetLeft, c.offsetTop + c.parentElement.offsetTop, c.offsetWidth, c.offsetHeight]), ui: { ...ui }, tiles, need: needSlots(), used: usedSlots(), reshootLeft, w: photo.offsetWidth, h: photo.offsetHeight,
+    parent.postMessage({ type: 'snapState', cells: cells.map(c => [c.offsetLeft + c.parentElement.offsetLeft, c.offsetTop + c.parentElement.offsetTop, c.offsetWidth, c.offsetHeight]), ui: { ...ui }, tiles, need: needSlots(), used: usedSlots(), reshootLeft, stickers: stickerList(), w: photo.offsetWidth, h: photo.offsetHeight,
       opts: { bg: BGS, frame: FRAMES, filter: FILTERS.map(f => f[0]), ftype: FTYPES.map(f => f[0]) } }, '*');
   }, 60);
 };
@@ -2272,7 +2275,7 @@ if (HOST){
       } else REAL = null;
     } catch (e) { console.warn('예시 꽃다발 불러오기 실패', e); REAL = null; realBase = null; }
     specA = fix(A); specB = fix(B); specA.bq = ex.bq || randBouquet();
-    Object.assign(ui, { style: ex.style || 'strip', rel: ex.rel || 'friend', ...(ex.ui || {}) });
+    Object.assign(ui, { style: ex.style || 'strip', rel: ex.rel || 'friend', ...(ex.ui || {}) }); savedStk = ex.ui && Array.isArray(ex.ui.stickers) ? ex.ui.stickers : null; delete ui.stickers;
     if (ui.filter === 2 || ui.filter === 3) ui.filter = 0; ui.msg = '';   // 예시 사진: 세피아·빈티지 필터와 하단 문구는 쓰지 않는다
     document.querySelectorAll('.sticker').forEach(x => x.remove());
     layout(); picks = []; swapSel = -1;
@@ -2367,9 +2370,15 @@ function photoCanvas(scale){
 async function stillPng(){ await preloadStickers(); resize(); capturing = true; const now0 = now, keepT = cuts.map(c => c.t0); cuts.forEach(c => { c.t0 = now - 10; c.gKey = null; }); drawFrame(false); /* 움직임이 다 끝난 최종 모습(찰칵 뒤 마지막 자세)으로 그린다 */ const cv = photoCanvas(2); cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; now = now0; dirty = 3; return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height }; }
 
 /* 포토벽용: 여러 순간의 모습을 작은 JPEG 로 뽑는다(컷마다 시간차를 두어 서로 다른 동작이 담김) */
-async function framesJpeg(times, scale, q){ await preloadStickers(); resize(); capturing = true; allMove = true; _seed = exSeed;   /* 사진 크기가 바뀐 뒤 그림판 크기가 따라오지 못해 위아래가 잘리던 것 방지 */ const now0 = now, keepT = cuts.map(c => c.t0), out = [];
+let savedStk = null;   /* 예시·저장된 사진에 들어 있던 스티커 */
+function ensureStickers(){
+  if (!ui.sticker || document.querySelector('.sticker')) return;
+  if (savedStk) return applyStickers(savedStk, true);
+  const s0 = _seed; _seed = exSeed + 7; cuts.forEach(c => { if (!c.pose.swap && cells[c.slots[0]]) addSticker(cells[c.slots[0]], null, true); }); _seed = s0;
+}
+async function framesJpeg(times, scale, q){ ensureStickers(); await preloadStickers(); resize(); capturing = true; allMove = true; _seed = exSeed;   /* 사진 크기가 바뀐 뒤 그림판 크기가 따라오지 못해 위아래가 잘리던 것 방지 */ const now0 = now, keepT = cuts.map(c => c.t0), out = [];
   for (const tm of times){ now = now0 + tm; cuts.forEach((c, i) => { c.t0 = now - tm - [0, 0.25, 0.1, 0.35][i % 4]; c.gKey = null; }); drawFrame(false); out.push(photoCanvas(scale).toDataURL('image/jpeg', q)); await pz(new Promise(r => setTimeout(r, 0))); }
-  cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; allMove = false; _seed = null; now = now0; dirty = 3; const cv = photoCanvas(scale); return { frames: out, w: cv.width, h: cv.height }; }
+  cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; allMove = false; _seed = null; now = now0; dirty = 3; const cv = photoCanvas(scale); return { frames: out, w: cv.width, h: cv.height, stickers: stickerList() }; }
 
 const recStart = async () => { await preloadStickers(); cuts.forEach(c => { c.quiet = true; c.t0 = now + 0.2 + Math.random()*0.8; }); window.__snapRec = true; };
 const recStop = () => { window.__snapRec = false; };

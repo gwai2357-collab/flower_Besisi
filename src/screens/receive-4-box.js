@@ -92,7 +92,7 @@ export default {
 
     // ---------- 도감: 포장 없이 꽃 한 송이 ----------
     const silhouette = o => { const dark = new THREE.MeshBasicMaterial({ color: 0x2b3030 }); o.traverse(m => { if (m.isMesh) m.material = dark; }); return o; };
-    const flowerObj = f => { const it = newFlowerItem(f.id), g = bouquetObj([it], 'none'); const bb = new THREE.Box3().setFromObject(g); g.position.y -= bb.min.y; const w = new THREE.Group(); w.add(g); const h = Math.max(0.2, bb.max.y - bb.min.y); w.scale.setScalar(Math.min(2.6, 1.45 / h)); return owned.has(f.id) ? w : silhouette(w); };
+    const flowerObj = f => { const it = newFlowerItem(f.id), g = bouquetObj([it], 'none'); const bb = new THREE.Box3().setFromObject(g); g.position.y -= bb.min.y; const w = new THREE.Group(); w.add(g); w.rotation.y = (-78 + Math.random() * 12) * Math.PI / 180; const h = Math.max(0.2, bb.max.y - bb.min.y); w.scale.setScalar(Math.min(2.6, 1.45 / h)); return owned.has(f.id) ? w : silhouette(w); };
 
     // ---------- 포토벽 ----------
     const wall = el('div', { class: 'bx-wall' }), wallIn = el('div', { style: { position: 'relative', height: '100%' } }); wall.append(wallIn); wall.style.display = 'none';
@@ -224,6 +224,7 @@ export default {
           const pr = wait('ex' + ex.__token, 25000); send({ name: 'example', ex }); if (!(await pr)) continue;
           const id = ++rid, fr = wait(id, 15000); send({ name: 'frames', id, times: FRAME_T, scale: 0.55, q: 0.82 }); const r = await fr; if (!r) continue;
           const imgs = (await Promise.all(r.frames.map(loadImg))).filter(Boolean); if (!imgs.length) continue;
+          if (r.stickers) ex.ui = { ...(ex.ui || {}), stickers: r.stickers };   // 스티커도 사진 값으로 저장
           out.push({ imgs, w: imgs[0].width, h: imgs[0].height, flower: ex.flower, ex }); items = out.slice(); making = t('ui.box.wallMaking', { n: out.length, total: WALL_N }); if (alive){ buildWall(); draw(); }
         }
         if (out.length === Math.min(WALL_N, idx.length)) wallCache = out.slice();
