@@ -26,8 +26,9 @@
 </head>
 <body>
 <!-- 첫 물체가 올라오기 전까지의 빈 화면 대신 보이는 가벼운 안내(스타일·글씨는 이 파일 안에 있어 맨 처음에 바로 그려짐). 첫 3D 물체가 나오면 사라진다(stage.show) -->
-<style>#splash{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(40,25,30,.35);font:600 15px/1.3 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:.04em;transition:opacity .5s}#splash.off{opacity:0}#splash i{display:inline-block;width:8px;height:8px;margin:0 3px;background:#fff;opacity:.35;animation:splashdot 1s steps(1) infinite}#splash i:nth-child(2){animation-delay:.25s}#splash i:nth-child(3){animation-delay:.5s}@keyframes splashdot{0%,49%{opacity:.35}50%,100%{opacity:1}}</style>
+<style>#splash{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:#fff;text-shadow:0 2px 0 rgba(40,25,30,.25);font:400 16px/1.3 var(--font);letter-spacing:.02em;transition:opacity .5s}#splash.off{opacity:0}#splash i{display:inline-block;width:8px;height:8px;margin:0 3px;background:#fff;opacity:.35;animation:splashdot 1s steps(1) infinite}#splash i:nth-child(2){animation-delay:.25s}#splash i:nth-child(3){animation-delay:.5s}@keyframes splashdot{0%,49%{opacity:.35}50%,100%{opacity:1}}</style>
 <link rel="preload" as="image" href="/public/splash/bouquet.webp">
+<link rel="preload" as="font" type="font/woff2" href="/src/fonts/DOSSaemmul.woff2" crossorigin><!-- 로딩 안내 글씨도 앱과 같은 픽셀 글꼴(DOSSaemmul)로: 미리 받아 둠 -->
 <style>#splash .spb{width:168px;height:168px;background:url(/public/splash/bouquet.webp) 0 0/4032px 168px no-repeat;image-rendering:pixelated;animation:spb 2.4s steps(24) infinite}@keyframes spb{to{background-position:-4032px 0}}</style>
 <div id="splash"><b class="spb"></b><div>꽃을 준비하고 있어요</div><div><i></i><i></i><i></i></div></div>
 <div id="stage3d"></div>
