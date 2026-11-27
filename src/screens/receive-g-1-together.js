@@ -32,10 +32,10 @@ export default {
     // 자리: 8명까지는 한 줄, 더 많으면 여러 줄(뒷줄은 반 칸 어긋나게, 카메라가 조금 높아져 뒷줄도 보임)
     const rows = Math.ceil(N / 8), perRow = Math.ceil(N / rows), rowOf = k => Math.floor(k / perRow), inRow = r => Math.min(perRow, N - r * perRow);
     const slotX = (k, sp) => { const r = rowOf(k), i = k % perRow; return (i - (inRow(r) - 1) / 2) * sp + (r % 2 ? sp * 0.25 : 0); };
-    const SP = 0.42, X = k => slotX(k, SP), Z = k => 0.15 - rowOf(k) * 0.42;   // 처음 선 자리
-    const SP2 = 0.34, X2 = k => slotX(k, SP2), RZ2 = 0.34;   // 공개 뒤: 화면 쪽으로 다가와 조금 촘촘하게
+    const SP = 0.42, X = k => slotX(k, SP), Z = k => 0.15 - rowOf(k) * 0.58;   // 처음 선 자리
+    const SP2 = 0.34, X2 = k => slotX(k, SP2), RZ2 = 0.56;   // 줄 사이: 뒷줄이 내민 꽃다발이 앞줄 사람을 뚫지 않을 만큼   // 공개 뒤: 화면 쪽으로 다가와 조금 촘촘하게
     let Z2 = 0.7;   // 앞줄이 다가오는 깊이: 공개할 때 앞줄 양 끝 사람이 화면 좌우에 닿는 거리로 정함(reveal)
-    const ROW = { c: [0, 0.66 + (rows - 1) * 0.24, 1.4 + perRow * 0.72], t: [0, 0.3 + (rows - 1) * 0.06, 0.35 - (rows - 1) * 0.2] };
+    const ROW = { c: [0, 0.66 + (rows - 1) * 0.24, 1.4 + perRow * 0.72], t: [0, 0.3 + (rows - 1) * 0.06, 0.35 - (rows - 1) * 0.28] };
     const CS = N > 10 ? 0.42 : 0.45;   // 사람 크기
     const g = new THREE.Group(), people = [];
     st.show(g, { camera: ROW.c, target: ROW.t, sway: false, controls: false });
@@ -96,6 +96,8 @@ export default {
             else { p.c.position.y *= 0.8; p.c.rotation.z *= 0.8; }
           }
         }
+        // 뒷줄 사람을 볼 때는 그 앞줄 사람들을 잠깐 감춘다(카메라를 가려서)
+        p.c.visible = !solo && !(focus >= 0 && rowOf(k) < rowOf(focus));
         if (p.giftObj){ const on = focus === k && !solo; p.giftObj.visible = on; if (on){ p.giftObj.position.set(p.c.position.x + 0.15, 0.02 + Math.sin(tm * 1.8) * 0.012, p.c.position.z + 0.24); p.giftObj.rotation.y += dt * 0.5; } }   // 선물은 그 사람 바로 앞에
       });
       if (phase === 'walk' && people.length === N && arrived === N && !readyShown){ readyShown = true; L.say(t('ui.together.ready', { n: N })); draw(); }
