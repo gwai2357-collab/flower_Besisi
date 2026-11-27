@@ -3,10 +3,10 @@ import { sfx } from '../sound.js';
 import { PS1_DEFAULT } from '../scene3d/stage.js';
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
-import { layout, chip, askConfirm, undoIcon } from './_kit.js';
+import { layout, chip, askConfirm, undoIcon, ic } from './_kit.js';
 import { bouquetObj, BOUQUET_CAM } from '../scene3d/previews.js';
 import { CATALOG, byId, MAX_ITEMS, SINGLE_TOTAL, SINGLE_FLOWERS, openToday, isOpen } from '../data/flowers.js';
-import { state, update, subscribe, addFlower, clearFlowers, shuffleFlowers, setSuggested } from '../state.js';
+import { state, update, subscribe, addFlower, clearFlowers, shuffleFlowers, newFlowerItem } from '../state.js';
 import { visitPalette } from '../data/palettes.js';
 
 // 포장 꾸미기 색 칩(7개씩): 접속할 때마다 서로 충분히 떨어진 색으로 새로 뽑는다(data/palettes.js). 회원은 나중에 자유롭게 고를 수 있게 할 예정.
@@ -15,6 +15,7 @@ export default {
   id: 'send-1-flowers', flow: 'send', title: t('ui.flowers.title01'),
   mount(ctx){
     const single = state.mode === 'single';
+    if (!single && state.wrap === 'kraft') update(s2 => { s2.wrap = 'paper'; });   // 꽃다발엔 미니 크라프트지 포장이 없다(예전에 저장된 값 정리)
     const L = layout(ctx, single ? t('send.flowers.singleBubble') : t('send.flowers.bubble'));
     const today = openToday(), tabs = single ? ['flowerAll', 'foliage', 'wrap'] : ['flower1', 'flower2', 'foliage', 'wrap'];
     let tab = single ? 'flowerAll' : 'flower1', hist = [], first = true;
@@ -30,10 +31,22 @@ export default {
     undo.dataset.gap = '-1';   // 패널 윗선에 붙여서(책갈피처럼)
     L.float(undo);   // 패널 바로 위 왼쪽 (패널과 함께 움직임)
 
+    // 랜덤 조합: 오늘 꽃시장에 나온 꽃 중에서 무작위로 고른다. 꽃다발 = 메인 꽃 1~3종(1~3송이씩) + 서브 꽃 2~3종 + 소재 2~3종, 한 송이 = 꽃 1~2송이 + 소재(합쳐 4개 이하)
+    const randomCombo = () => {
+      const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pickN = (arr, n) => arr.filter(id => byId[id]).sort(() => Math.random() - 0.5).slice(0, n), ids = [];
+      const f1 = today.shown.flower1 || [], f2 = today.shown.flower2 || [], fo = today.shown.foliage || [];
+      if (single){ pickN([...f1, ...f2], R(1, SINGLE_FLOWERS)).forEach(id => ids.push(id)); pickN(fo, R(1, Math.max(1, SINGLE_TOTAL - ids.length))).forEach(id => ids.push(id)); }
+      else {
+        pickN(f1, R(1, 3)).forEach(id => { for (let k = R(1, 3); k--;) ids.push(id); });
+        pickN(f2, R(2, 3)).forEach(id => { for (let k = R(1, 2); k--;) ids.push(id); });
+        pickN(fo, R(2, 3)).forEach(id => { for (let k = R(1, 2); k--;) ids.push(id); });
+      }
+      update(s => { s.items = ids.slice(0, single ? SINGLE_TOTAL : MAX_ITEMS).map(newFlowerItem); });
+    };
     const actions = el('div', { class: 'row wrap' },
       el('button', { class: 'btn', onclick: () => { push(); clearFlowers(); } }, t('send.flowers.clear')),
       el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
-      el('button', { class: 'btn', onclick: () => { push(); setSuggested(); if (single) update(s => { const fl = s.items.filter(i => byId[i.flower].tab !== 'foliage').slice(0, SINGLE_FLOWERS), fo = s.items.filter(i => byId[i.flower].tab === 'foliage').slice(0, SINGLE_TOTAL - fl.length); s.items = [...fl, ...fo]; }); } }, t('send.flowers.suggest')),
+      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); randomCombo(); } }, ...ic('dice', t('send.flowers.random'))),
       el('button', { class: 'btn primary', onclick: () => { sfx.play('tab'); sheetRef && sheetRef.scrollTo({ top: sheetRef.scrollHeight, behavior: 'smooth' }); } }, t('ui.flowers.btn01')));   // 누르면 맨 아래('카드 쓰러 가기')로 자동 스크롤
     const tabBar = el('div', { class: 'tabs' });
     const list = el('div', { class: 'chips flowerchips' });
@@ -81,7 +94,7 @@ export default {
       const kinds = (list3, cur, pick) => el('div', { class: 'row wrap' }, ...list3.map(([k, txt]) => chip(txt, { cls: cur === k ? 'today' : '', onclick: () => pick(k) })));
       const row = (label, node) => el('div', { class: 'wraprow' }, el('b', {}, label), node);
       const d = state.deco, K = [['paper', t('send.flowers.kindPaper')], ['vinyl', t('send.flowers.kindVinyl')], ['cloth', t('send.flowers.kindCloth')]];
-      if (!single) list.append(row(t('send.flowers.wrapLabel'), kinds(['paper', 'kraft', 'bag'].map(w => [w, t('send.flowers.wrap.' + w)]), state.wrap, w => update(s => { s.wrap = w; }))));
+      if (!single) list.append(row(t('send.flowers.wrapLabel'), kinds(['paper', 'bag'].map(w => [w, t('send.flowers.wrap.' + w)]), state.wrap, w => update(s => { s.wrap = w; }))));
       if (!single && state.wrap === 'paper'){
         list.append(row(t('send.flowers.tail'), kinds([[false, t('send.flowers.kindNone')], [true, t('send.flowers.kindHave')]], !!d.tail, v => update(s => { s.deco.tail = v; }))));   // 있음 = 생성기의 '긴 리본'
         list.append(row(t('send.flowers.outer'), el('div', {}, kinds(K, d.outer.kind, k => update(s => { s.deco.outer.kind = k; })), sw(visitPalette('outer'), d.outer.color, c => update(s => { s.deco.outer.color = c; })))));

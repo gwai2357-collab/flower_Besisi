@@ -60,6 +60,7 @@ export default {
       clear: '',   // 모두 삭제
       shuffle: '',   // 위치 섞기
       suggest: '',   // 추천 조합
+      random: '',   // 랜덤 조합
       tabs: {
         flower1: '',   // 꽃1
         flower2: '',   // 꽃2
