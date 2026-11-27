@@ -20,7 +20,7 @@
 ## B. 임시·가짜 동작 (실제 기능으로 바꾸거나 문구 정리)
 - "이번 시안에서는 자리만" 류 토스트: `common.fakeAction`, `feedbackSoon`, `micSoon`, `voiceSoon`, `boxSoon`, 회원 혜택 안내 등 (`src/strings.ko.js`).
 - **보이스메모**: 녹음·재생 UI만 있고 실제 녹음 없음(`send-2-card.js`, `receive-1-look.js`의 ▶ 보이스메모 0:14).
-- **로그인**: `state.member` 가 늘 false. "🔒 로그인하고 캐릭터 저장" 버튼은 자리만(`send-3-character.js`).
+- **로그인**: `+` 구름의 로그인 버튼은 작업 저장 + '준비 중' 안내만(`src/main.js` `loginBtn`, 문구 `ui.app.loginSaved/loginSoon`). `state.member` 가 늘 false. "🔒 로그인하고 캐릭터 저장" 버튼은 자리만(`send-3-character.js`).
 - **함께 모으기** 링크 `#together=난수` 는 서버가 없어 아무 데도 연결되지 않음(`send-0-1-collect.js`).
 - 내보내기 이미지 아래 홍보 문구 **`@___`**: 실제 계정으로 교체 → `src/data/promo.js`.
 - **받기 진행 표시 `step n/4`**: 임의로 만든 임시 구성(`src/main.js` `RSTEP`). 단계 구성 확정 후 조정.

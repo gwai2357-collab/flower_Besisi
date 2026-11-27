@@ -6,7 +6,7 @@ import { t, getLang, setLang } from './strings.js';
 import { mountDev } from './dev.js';
 import { setBubbleAnchor } from './scene3d/cloud.js';
 import { askConfirm } from './screens/_kit.js';
-import { state, update } from './state.js';
+import { state, update, saveDraft, takeDraft, applyDraft } from './state.js';
 import { ensureFlower, loadFlowerExamples } from './scene3d/previews.js';
 import { createCardPop, LINK_URL } from './scene3d/cardpop.js';
 import { screens } from './screens/index.js';
@@ -40,6 +40,7 @@ const ICONS = {
   sfx: '<path d="M1 4h2v4H1zM3 4l3-3v10L3 8zM8 4h1v4H8zM10 2h1v8h-1z"/>',
   bgm: '<path d="M7 1h1v8H7zM8 1h3v2H8zM3 8h4v2H3zM4 7h2v4H4z"/>',
   live: '<g transform="rotate(-18 6 6)"><path fill-rule="evenodd" d="M3 0h6v12H3zM4 1v8h4V1z"/><path d="M5 10h2v1H5z"/></g>',
+  login: '<path d="M4 1h4v1h1v4H8v1H4V6H3V2h1zM2 8h8v1h1v3H1V9h1z"/>',
   info: '<path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/>',
 };
 // 네모 픽셀 글자(5×7 칸) — EN/KR 버튼용
@@ -55,7 +56,15 @@ const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle
 // 언어를 바꾸면(영어판: src/strings.en.js) 페이지를 다시 불러와 처음부터 그 언어로 만든다.
 const langBtn = iconBtn('en', t('ui.app.txt03'), true, () => { sfx.play('tab'); setLang(getLang() === 'ko' ? 'en' : 'ko'); });
 if (getLang() === 'en') langBtn.firstChild.innerHTML = ICONS.kr;
-iconCloud.append(langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
+// 로그인: 꽃을 만들다가도 누를 수 있다(꽃 도감 등 회원 기능). 떠나기 전에 지금까지 만든 작업을 저장해 두고, 돌아오면 이어서 연다(state.saveDraft)
+//  실제 카카오 로그인은 서버 연결 후(docs/handoff-server-v1.md 할 일). 지금은 저장만 하고 안내한다.
+const loginBtn = iconBtn('login', t('settings.login'), true, () => {
+  sfx.play('tab'); gearWrap.classList.remove('open');
+  const working = curScreen && curScreen.startsWith('send-') && curScreen !== 'send-0-intro' && state.items.length > 0;
+  if (working) saveDraft(curScreen);
+  toast(working ? t('ui.app.loginSaved') : t('ui.app.loginSoon'));
+});
+iconCloud.append(loginBtn, langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 // '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 누르면 이번 접속에서는 사라지고, 다음에 접속하면 다시 나온다(저장 안 함).
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, t('ui.app.txt04')), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); } }, '+'));
 gearWrap.classList.add('showhint');
@@ -135,6 +144,9 @@ if (embed || q.has('demo')) seedDemo();
 // 시작 화면: ?s=화면id 로 바로 열기, #r=코드가 있으면 받기, 아니면 보내기 첫 화면
 const hashCode = (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
 let start = q.get('s') || (hashCode && decodeGift(hashCode) ? 'receive-0-arrive' : 'send-0-intro');
+// 로그인하러 다녀왔다면(저장해 둔 작업이 있으면) 만들던 화면으로 이어서 연다
+const draft = start === 'send-0-intro' ? takeDraft() : null;
+if (draft && draft.items && draft.items.length){ await flowerReady; applyDraft(draft); start = draft.screen && registry.has(draft.screen) ? draft.screen : 'send-1-flowers'; setTimeout(() => toast(t('ui.app.draftBack')), 1200); }
 go(start, { code: hashCode });
 if (!embed && start !== 'receive-0-arrive' && start !== 'send-0-intro') stage.ditherIn(2200);   // 웹에 처음 들어올 때 디더링에서 선명해지며 등장 (받기 R0는 자체 연출, 메인은 화면이 들어올 때마다 스스로 함)
 if (embed) setTimeout(() => stage.freeze(), 1800);

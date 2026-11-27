@@ -37,6 +37,27 @@ let lastPaper = null;
 export function toHex(css){ if (/^#[0-9a-f]{6}$/i.test(css)) return css.toLowerCase(); try { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#000'; c.fillStyle = css; return /^#/.test(c.fillStyle) ? c.fillStyle : null; } catch (e) { return null; } }
 function syncCard(){ const p = state.letter.paper || autoPaper(); if (p !== lastPaper || state.deco.cardColor === undefined){ lastPaper = p; state.deco.cardColor = toHex(p) || undefined; } }
 
+// ---- 만들던 작업 임시 저장(로그인하러 다녀오는 동안 잃지 않게) ----
+//  로그인(카카오)은 다른 페이지로 갔다가 돌아오므로, 떠나기 전에 지금까지 만든 꽃·포장·카드·선물·캐릭터를 이 기기에 저장해 두고
+//  돌아와서 첫 화면을 열 때 되살린다(한 번 쓰면 지움). 그림 편지는 크기가 커서 빼고 저장한다.
+const DRAFT_KEY = 'besisi.draft';
+export function saveDraft(screen){
+  const d = { v: 1, at: Date.now(), screen, mode: state.mode, items: state.items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, drawing: null }, gift: state.gift,
+    character: { look: state.character.look, confirmed: state.character.confirmed }, reply: state.reply, bouquetConfirmed: state.bouquetConfirmed, letterConfirmed: state.letterConfirmed };
+  lsSet(DRAFT_KEY, JSON.stringify(d));
+}
+export function takeDraft(){
+  const raw = lsGet(DRAFT_KEY); if (!raw) return null;
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* 무시 */ }
+  try { const d = JSON.parse(raw); return d && d.v === 1 && Date.now() - d.at < 3 * 864e5 ? d : null; } catch (e) { return null; }   // 사흘 지난 건 버림
+}
+export function applyDraft(d){
+  update(s => {
+    Object.assign(s, { mode: d.mode || 'bouquet', items: d.items || [], wrap: d.wrap || 'paper', deco: d.deco || defaultDeco(), reply: !!d.reply, bouquetConfirmed: !!d.bouquetConfirmed, letterConfirmed: !!d.letterConfirmed });
+    Object.assign(s.letter, d.letter || {}); Object.assign(s.gift, d.gift || {}); if (d.character) Object.assign(s.character, d.character);
+  });
+}
+
 export function setNickname(n){ lsSet(NICK_KEY, n); update(s => { s.character.nickname = n; }); }
 
 // ---- 꽃 담기 ----
