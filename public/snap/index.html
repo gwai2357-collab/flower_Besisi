@@ -2352,7 +2352,7 @@ function photoCanvas(scale){
   while ((n = walker.nextNode())){
     const txt = n.nodeValue.trim(); if (!txt || n.parentElement.closest('.cell')) continue;
     const pe = n.parentElement, cs = getComputedStyle(pe), rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect();
-    if ((!r.width && !r.height) || cs.visibility === 'hidden' || r.bottom <= pr.top || r.top >= pr.bottom) continue;   /* 숨겨진 글자(예: 얇은 테두리의 제목)는 그리지 않음 */
+    if ((!r.width && !r.height) || r.bottom <= pr.top || r.top >= pr.bottom) continue;   /* display:none 으로 숨긴 글자(예: 얇은 테두리의 제목)는 그리지 않음. visibility:hidden 은 '찍히고 나서 나타날' 글자(폴라로이드 날짜)라 최종 모습에 넣는다 */
     g.save(); g.globalAlpha = parseFloat(cs.opacity) || 1; g.font = cs.font; g.fillStyle = cs.color; g.textBaseline = 'middle'; g.textAlign = 'left';
     if ('letterSpacing' in g && cs.letterSpacing !== 'normal') g.letterSpacing = cs.letterSpacing;
     g.fillText(cs.textTransform === 'uppercase' ? txt.toUpperCase() : txt, r.left - pr.left, r.top - pr.top + r.height/2); g.restore();
