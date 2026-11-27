@@ -292,6 +292,7 @@ export default {
       dome: '모두 유리돔에 담기',
       soon: '여러 다발을 한 유리돔에 담는 화면은 다음 단계에서 만들어요',
       openCard: '카드 열어보기',
+      unseen: '아직 확인하지 않은 마음이 {n}개 있어요!',
       copyCode: '선물코드 복사',
       codeCopied: '선물코드를 복사했어요',
       onlyBouquet: '꽃다발만 보기',
