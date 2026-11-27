@@ -112,6 +112,24 @@ function ribbonTail(side, ty, tieR, len, mat){
   m.userData.tail = { base: Float32Array.from(pos), n, sx: 0, sz: 0, vx: 0, vz: 0, ph: Math.random() * 6.28 };   // 흔들림: 바람(시간) + 드래그(카메라 회전 속도)에 따라 매 프레임 꼭짓점을 휘게 함
   tails.push(m); return m;
 }
+// 포장 밑부분(layout.bottomWrap): 리본 아래로 줄기를 감싸 둥글게 오므린 종이(사진 속 꽃다발처럼). 묶은 자리에서 주름이 잡히고, 아래로 살짝 불룩했다가 바닥에서 오므라든다
+function bottomWrap(yTop, rTop, rng, mat=PAPER){
+  const segA=12, rings=6, pos=[], idx=[], uv=[], H=0.25, ph=[0,1,2,3,4].map(()=>rng()*6.28);
+  const prof = t => t < 0.35 ? rTop + (rTop*0.7)*Math.sin(t/0.35*Math.PI/2) : t < 0.8 ? rTop*1.7 - (rTop*0.4)*((t-0.35)/0.45) : rTop*1.3*Math.cos((t-0.8)/0.2*Math.PI/2) + 0.006;
+  for (let j=0;j<=rings;j++){
+    const t=j/rings, r0=prof(t), y=yTop - H*t - (t>0.8 ? (t-0.8)*0.06 : 0);
+    for (let s=0;s<=segA;s++){
+      const a=s/segA*Math.PI*2, pleat=1 + 0.13*Math.sin(a*5 + ph[0])*(1 - t*0.6) + 0.05*Math.sin(a*9 + ph[1]);   // 묶은 자리의 주름(아래로 갈수록 펴짐)
+      const r=r0*pleat*(1 + (rng()-.5)*0.08); pos.push(Math.cos(a)*r, y + (rng()-.5)*0.006, Math.sin(a)*r); uv.push(s/segA, 1-t);
+    }
+  }
+  for (let j=0;j<rings;j++) for (let s=0;s<segA;s++){ const a=j*(segA+1)+s, b=a+1, c=a+segA+1, d=c+1; idx.push(a,b,c, b,d,c); }
+  const ci=pos.length/3; pos.push(0, yTop - H - 0.014, 0); uv.push(0.5, 0);   // 바닥 가운데(오므린 끝)
+  const last=rings*(segA+1); for (let s=0;s<segA;s++) idx.push(last+s, last+s+1, ci);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+  const m=new THREE.Mesh(g, mat); m.castShadow=true; return m;
+}
+
 function paperSheet(a0, a1, rBot, rTop, yBot, H0, rng, amp=0.07, mat=PAPER){
   const segA=7, segH=3, pos=[], idx=[], uv=[];
   for (let h=0;h<=segH;h++){
@@ -283,6 +301,7 @@ function buildBouquet(){
     const rbMat = deco && deco.ribbon ? solidMat(deco.ribbon, 0.7) : RIBBON;
     const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.066,0.028,10,1,true), rbMat);
     ribbon.position.y = TIE.y-0.235; ribbon.castShadow = true; group.add(ribbon);
+    if (layout.bottomWrap){ const br = mulberry32(17); addLayer(group, bottomWrap(TIE.y-0.222, 0.062, br, outerM), dOut, LAYER.outer); }   // 리본 아래 포장 밑부분(줄기를 감쌈)
     // 리본 꼬리(layout.ribbonTail: 'short' | 'long'): 앞쪽 매듭에서 두 가닥이 늘어지고 끝은 제비꼬리. 없으면 예전 모습 그대로
     if (layout.ribbonTail === 'short' || layout.ribbonTail === 'long'){
       const len = layout.ribbonTail === 'long' ? 0.2 : 0.11, ty = TIE.y - 0.235;
