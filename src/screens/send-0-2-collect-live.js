@@ -65,7 +65,7 @@ export default {
         c.scale.setScalar(0.0001); c.userData.popT = performance.now();   // 톡 하고 나타남
       }
     }).catch(e => console.warn('함께 모으기 진행 화면: 예시 불러오기 실패', e));
-    const RING = { camera: [0, 0.62 + R * 0.15, 2.15 + R * 1.5], target: [0, 0.36, 0] };   // 원 크기에 맞춰 카메라 거리
+    const RING = { camera: [0, 0.58 + R * 0.12, 1.65 + R * 1.2], target: [0, 0.36, 0] };   // 원 크기에 맞춰 카메라 거리
     st.show(g, { ...RING, sway: false, minDistance: 1.2 });
     const spark = createSparkles(st, out => out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.1, 0.4), { count: 4, size: [0.03, 0.08] });
     const off = st.onFrame((dt, tm) => {
