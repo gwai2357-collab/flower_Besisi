@@ -4,7 +4,8 @@
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, ic, askConfirm } from './_kit.js';
-import { loadFlowerExamples, loadCharacterExamples, charFlowerObj, charObj, THREE as T3 } from '../scene3d/previews.js';
+import { loadFlowerExamples, loadCharacterExamples, charFlowerObj, charObj } from '../scene3d/previews.js';
+import { portrait } from '../scene3d/portrait.js';
 import { newSpec, SIX } from '../scene3d/characters.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { state, update } from '../state.js';
@@ -12,20 +13,6 @@ import { sfx } from '../sound.js';
 
 const pad = n => String(n).padStart(2, '0');
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-// 자리 칸에 넣는 작은 얼굴 아이콘: 캐릭터를 따로 작게(32px) 그려 픽셀 느낌 그대로 키워 보여 준다. 그리는 판은 하나를 같이 씀
-let PR = null;
-function portrait(spec){
-  try {
-    if (!PR){ const r = new T3.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(32, 32, false);
-      const sc = new T3.Scene(); sc.add(new T3.HemisphereLight('#fff6f2', '#d9c6cf', 1.5)); const dl = new T3.DirectionalLight('#ffffff', 1.5); dl.position.set(1, 2, 2.5); sc.add(dl);
-      PR = { r, sc, cam: new T3.PerspectiveCamera(30, 1, 0.05, 20) }; }
-    const o = charObj({ ...spec, pose: 0, hold: 0 }); PR.sc.add(o); o.updateMatrixWorld(true);
-    const box = new T3.Box3().setFromObject(o), hp = o.userData.headPivot, V = new T3.Vector3(); if (hp) hp.getWorldPosition(V); else V.set(0, box.max.y * 0.7, 0);
-    const lo = V.y - 0.16, hi = box.max.y + 0.02, cy = (lo + hi) / 2, d = (hi - lo) / 2 / Math.tan(15 * Math.PI / 180) * 1.05;   // 머리~귀끝이 꽉 차게
-    PR.cam.position.set(0.08, cy + 0.02, d); PR.cam.lookAt(0, cy, 0); PR.r.render(PR.sc, PR.cam);
-    const url = PR.r.domElement.toDataURL('image/png'); PR.sc.remove(o); return url;
-  } catch (e){ return ''; }
-}
 const DOTS = ['#ef7d97', '#f39a6b', '#c79be8', '#8fc7e8', '#f6c344', '#e86f7f', '#9ad18b', '#f1d0d9'];
 
 export default {

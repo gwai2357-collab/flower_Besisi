@@ -16,6 +16,7 @@ import { WARM } from '../data/warm-texts.js';
 import { state, PAPER_COLORS } from '../state.js';
 import { sfx } from '../sound.js';
 import { together } from './together-kit.js';
+import { portrait } from '../scene3d/portrait.js';
 
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
@@ -51,7 +52,7 @@ export default {
         const bq = held[k % held.length], c = charFlowerObj(spec, bq); c.scale.setScalar(CS);
         c.position.set(3.2 + (k % perRow) * 0.55 + rowOf(k) * 0.3, 0, Z(k)); c.rotation.y = -Math.PI / 2; g.add(c);   // 오른쪽 화면 밖에서 줄지어 대기(옆모습)
         const gift = withGift.has(k) && gifts.length ? gifts[k % gifts.length] : null;
-        people.push({ c, ex: bq, name: names[k % names.length] + (k >= names.length ? Math.floor(k / names.length) + 1 : ''), card: warm[k % warm.length], paper: PAPER_COLORS[k % PAPER_COLORS.length], gift, code: gift ? `${code4()}-${code4()}-${code4()}` : '', giftObj: null, thumb: '', start: performance.now() + k * (N > 10 ? 120 : 260), ph: Math.random() * 6 });
+        people.push({ face: portrait(spec), c, ex: bq, name: names[k % names.length] + (k >= names.length ? Math.floor(k / names.length) + 1 : ''), card: warm[k % warm.length], paper: PAPER_COLORS[k % PAPER_COLORS.length], gift, code: gift ? `${code4()}-${code4()}-${code4()}` : '', giftObj: null, thumb: '', start: performance.now() + k * (N > 10 ? 120 : 260), ph: Math.random() * 6 });
       }
     }).catch(e => console.warn('함께 받기: 예시 불러오기 실패', e));
 
@@ -60,6 +61,9 @@ export default {
     const center = out => { const p = focus >= 0 && people[focus]; if (solo) return out.set(0, 0.75, 0.1); if (p) return out.set(p.c.position.x, 0.42, p.c.position.z + 0.1); return out.set(0, 0.45, Z2 * 0.5); };
     const spark = createSparkles(st, out => { center(C0); out.set(C0.x + (Math.random() - 0.5) * (focus >= 0 || solo ? 0.5 : 1.6), C0.y - 0.15 + Math.random() * 0.5, C0.z + 0.2); }, { count: 6, size: [0.025, 0.08] });
     const bf = createButterflies(st, out => center(out), { count: 2, radius: 0.35 });
+    // 선물에도 반짝이: 지금 보는 사람의 선물 둘레에서
+    const giftOf = () => { const p = focus >= 0 && people[focus]; return p && p.giftObj && p.giftObj.visible ? p.giftObj : null; };
+    const gspark = createSparkles(st, out => { const o = giftOf(); if (o) out.set(o.position.x + (Math.random() - 0.5) * 0.16, o.position.y + 0.02 + Math.random() * 0.14, o.position.z + 0.06); }, { count: 3, size: [0.02, 0.05] });
     let burst = 0;
     // 손으로 돌려 보기: 좌우로 끌면 장면이 돈다(놓으면 조금 더 밀려 돎). 꽃다발만 볼 땐 그 다발을 돌린다
     let yaw = 0, vYaw = 0, drag = null, soloZoom = 1, soloPitch = 0.2;   // soloPitch: 꽃다발만 볼 때 위아래 각도(오르빗)
@@ -111,7 +115,7 @@ export default {
         tg.set(lerp(tg.x, goal.t[0], kk), lerp(tg.y, goal.t[1], kk), lerp(tg.z, goal.t[2], kk)); cam.lookAt(tg);
       }
       const lively = phase !== 'walk' && (burst > now || focus >= 0 || solo);
-      spark.step(tm, !!lively); bf.step(tm, phase !== 'walk');
+      spark.step(tm, !!lively); gspark.step(tm, !!giftOf()); bf.step(tm, phase !== 'walk');
     });
     let readyShown = false, flash = '';   // flash: 다음에 그릴 때 안 본 칩을 깜빡일 방식('once' 처음 한 번 / 'warn' 유리돔을 눌렀을 때 여러 번)
 
@@ -170,7 +174,7 @@ export default {
       }
       if (focus < 0){
         body.append(el('p', { class: 'note', style: { textAlign: 'center', margin: '0 0 4px' } }, t('ui.together.pick', { n: N })),
-          el('div', { class: 'tg-row' + (flash ? ' ' + flash : '') }, ...people.map((p, k) => el('button', { class: 'chip ' + (p.cardRead ? 'read' : 'unseen'), onclick: () => setFocus(k) }, p.name, p.gift ? el('span', { style: { marginLeft: '4px', display: 'inline-flex' } }, pixIcon('gift', 12)) : ''))),
+          el('div', { class: 'tg-row' + (flash ? ' ' + flash : '') }, ...people.map((p, k) => el('button', { class: 'chip ' + (p.cardRead ? 'read' : 'unseen'), onclick: () => setFocus(k) }, p.face ? el('img', { class: 'tg-face', src: p.face, alt: '' }) : '', p.name, p.gift ? el('span', { style: { marginLeft: '4px', display: 'inline-flex' } }, pixIcon('gift', 12)) : ''))),
           big('primary' + (people.some(p => !p.cardRead) ? ' locked' : ''), t('ui.together.dome'), () => { const un = people.filter(p => !p.cardRead); if (un.length){ sfx.play('full'); toast(t('ui.together.unseen', { n: un.length })); flash = 'warn'; draw(); flash = ''; return; } together.people = people.map(p => ({ ex: p.ex, name: p.name, card: p.card, gift: p.gift, code: p.code })); together.to = toName; sfx.play('twinkle'); ctx.go('receive-g-2-dome'); }));   // 모두 본 뒤: 한 유리돔에
         return;
       }
@@ -178,7 +182,7 @@ export default {
       body.append(...[
         el('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } },
           el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => setFocus((focus - 1 + N) % N) }, pixIcon('left', 14)),
-          el('b', {}, t('ui.together.bouquetOf', { 이름: p.name, i: focus + 1, n: N })),
+          el('b', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px' } }, p.face ? el('img', { class: 'tg-face', src: p.face, alt: '' }) : '', t('ui.together.bouquetOf', { 이름: p.name, i: focus + 1, n: N })),
           el('button', { class: 'btn', 'aria-label': 'next', onclick: () => setFocus((focus + 1) % N) }, pixIcon('right', 14))),
         // 선물(이 꽃다발에 딸림): 픽셀 그림 + 이름 + 선물코드 복사
         p.gift ? el('div', { class: 'tg-gift' }, el('span', { class: 'tg-gi' }, pixIcon('gift', 36)),
@@ -191,6 +195,7 @@ export default {
     }
     const style = el('style', {}, `.tg-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}
 .tg-row .chip{display:inline-flex;align-items:center}
+.tg-face{width:20px;height:20px;image-rendering:pixelated;margin:0 4px 0 -4px;display:block}
 .tg-row .chip.unseen{background:#fff;color:var(--ink);border-color:var(--ink)}
 .tg-row .chip.read{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tg-row.once .chip.unseen{animation:tgblink .5s steps(1) 1}
@@ -203,6 +208,6 @@ export default {
     document.head.append(style);
     L.addSheet([body], { tapCollapse: e => !(phase !== 'walk' && !solo && st.pick(e, people.map(p => p.c))) });   // 캐릭터를 누른 건 그 사람 보기(하단바는 그대로)   // 화면(3D)을 누르면 하단바가 내려가 전체화면, 다시 누르면 올라옴(다른 화면과 같은 규칙)
     draw();
-    return () => { alive = false; offTapC(); off(); cv0.removeEventListener('pointerdown', pdown); cv0.removeEventListener('wheel', pwheel); removeEventListener('pointermove', pmove); removeEventListener('pointerup', pup); removeEventListener('pointercancel', pup); spark.dispose(); bf.dispose(); style.remove(); L.dispose(); };
+    return () => { alive = false; offTapC(); off(); cv0.removeEventListener('pointerdown', pdown); cv0.removeEventListener('wheel', pwheel); removeEventListener('pointermove', pmove); removeEventListener('pointerup', pup); removeEventListener('pointercancel', pup); spark.dispose(); gspark.dispose(); bf.dispose(); style.remove(); L.dispose(); };
   },
 };
