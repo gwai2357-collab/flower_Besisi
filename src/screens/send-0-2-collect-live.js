@@ -47,8 +47,9 @@ export default {
     for (let k = 0, n = 0; k < max && n < others; k++) if (!joined[k]){ joined[k] = { me: false }; n++; }
     joined.forEach((p, i) => { if (p) Object.assign(p, { img: null, name: p.me ? (state.character.nickname || t('ui.collectLive.me')) : names[i % names.length] }); });
     // 동시 접속: 다른 사람이 자리를 잡고 꾸미는 중이면 그 자리는 잠긴다(누를 수 없음, '꾸미는 중' + 움직이는 …). 서버가 생기면 자리 잡기 = 잠금, 완료·시간 초과 = 풀림
-    const free0 = joined.map((p, k) => (p ? -1 : k)).filter(k => k >= 0), busy = new Set(free0.length >= 2 ? [free0[0]] : []);   // 시험용
-    const joinedN = joined.filter(Boolean).length, left = max - joinedN - busy.size, canClaim = guest && mine == null;
+    const closed = !!state.collect.closed || Date.now() >= end;   // 마감됨(시간 끝 또는 만든 사람이 마감)
+    const free0 = joined.map((p, k) => (p ? -1 : k)).filter(k => k >= 0), busy = new Set(!closed && free0.length >= 2 ? [free0[0]] : []);   // 시험용
+    const joinedN = joined.filter(Boolean).length, left = max - joinedN - busy.size, canClaim = !closed && guest && mine == null;   // 한 기기에 한 자리(이미 놓았으면 더 못 잡음)
 
     // ---------- 3D: 모인 사람들(꽃다발을 든 캐릭터)과 빈 자리(반투명 발판)가 둥글게 돈다 ----------
     const g = new THREE.Group(), R = Math.max(0.42, 0.52 * max / (Math.PI * 2)), upd = [], chars = [];   // 원 둘레 = 자리 수 × 사람 간격(0.52). 인원이 적으면 작은 원
@@ -61,7 +62,7 @@ export default {
       m.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 10), ghostM));
       const plus = new THREE.Group(), dots = [];
       if (isBusy) for (let d = 0; d < 3; d++){ const q = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.04), ghostM); q.position.x = (d - 1) * 0.06; plus.add(q); dots.push(q); }   // 꾸미는 중: 점 세 개가 차례로 통통
-      else plus.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.03), ghostM), new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.11, 0.03), ghostM));
+      else if (!closed) plus.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.03), ghostM), new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.11, 0.03), ghostM));
       plus.position.y = 0.32; m.add(plus);
       m.position.set(Math.sin(a) * R, 0.01, Math.cos(a) * R); g.add(m); ghosts.push({ m, plus, dots, busy: isBusy, ph: Math.random() * 6 });
     }
@@ -98,12 +99,13 @@ export default {
       el('div', { class: 'cl-tile' }, el('span', { class: 'cl-lbl' }, ...ic('clock', t('ui.collectLive.timeLeft'))), timeV, timeS),
       el('div', { class: 'cl-tile' }, el('span', { class: 'cl-lbl' }, ...ic('people', t('ui.collectLive.slotsLeft'))), slotV, slotS));
     const tick = () => {
+      if (closed || Date.now() >= end){ timeV.textContent = t('ui.collectLive.closed'); timeS.textContent = ''; if (!closed){ clearInterval(timer); ctx.go('send-0-2-collect-live'); } return; }   // 시간이 다 되면 마감 화면으로
       const ms = Math.max(0, end - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1000) % 60;
       timeV.textContent = d > 0 ? t('ui.collectLive.dLeft', { n: d }) : `${pad(h)}:${pad(m)}:${pad(s)}`;
       timeS.textContent = d > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : t('ui.collectLive.today');
       const e = new Date(end); timeS.title = t('ui.collectLive.until', { p1: e.getMonth() + 1, p2: e.getDate(), p3: pad(e.getHours()), p4: pad(e.getMinutes()) });
     };
-    tick(); const timer = setInterval(tick, 1000);
+    let timer = 0; tick(); timer = setInterval(tick, 1000);
     // 빈 자리 누르기: 링크로 온 사람은 '이 자리에 꽃 놓기' → 꽃 꾸미기 → 캐릭터 → 돌아오면 그 자리에. 이미 참여한 사람은 초대 링크 복사
     const emptyBtns = [];
     const copyInvite = async () => { await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); sfx.play('twinkle'); toast(t('ui.collectLive.invited')); };
@@ -117,14 +119,17 @@ export default {
       const p = joined[i];
       if (p){ const c = el('div', { class: 'cl-slot on' + (p.me ? ' me' : '') }); p.img = el('img', { alt: '', style: { visibility: 'hidden' } }); c.append(p.img, el('span', {}, p.name)); return c; }
       if (busy.has(i)) return el('div', { class: 'cl-slot busy', role: 'status', 'aria-label': t('ui.collectLive.busy'), onclick: () => tapEmpty(i) }, el('b', { class: 'cl-dots' }, el('i'), el('i'), el('i')), el('span', {}, t('ui.collectLive.busyShort')));
+      if (closed) return el('div', { class: 'cl-slot busy' }, el('span', {}, t('ui.collectLive.empty')));   // 마감 뒤 빈 자리는 그냥 비어 있음
       const b = el('button', { class: 'btn cl-slot open', onclick: () => tapEmpty(i, b) }, el('i', {}, '+'), el('span', {}, canClaim ? t('ui.collectLive.claim') : t('ui.collectLive.invite')));
       emptyBtns[i] = b; return b;
     }));
     const title = el('div', { style: { textAlign: 'center', fontWeight: 600, margin: '0 0 8px' } }, state.collect.to ? t('send.collect.previewTitle', { 이름: state.collect.to }) : t('send.collect.previewTitleEmpty'));
-    const note = el('p', { class: 'note', style: { textAlign: 'center', margin: '8px 0 0' } }, left > 0 ? t('ui.collectLive.note', { n: left }) : t('ui.collectLive.full'));
+    const note = el('p', { class: 'note', style: { textAlign: 'center', margin: '8px 0 0' } }, closed ? t('ui.collectLive.closedNote') : left > 0 ? t('ui.collectLive.note', { n: left }) : t('ui.collectLive.full'));
+    // 마감 전: 초대 링크 복사. 마감 뒤: 받는 사람에게 보낼 링크(한꺼번에 열어 보는 '함께 받기')로 바뀐다
     const copyBtn = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '10px' }, onclick: async () => {
-      await copyText(`${location.origin}${location.pathname}#together=${Math.random().toString(36).slice(2, 8)}`); sfx.play('twinkle'); toast(t('common.copied')); } }, ...ic('copy', t('ui.collectLive.copy')));
-    const closeBtn = el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, t('ui.collectLive.closeNow'));
+      await copyText(`${location.origin}${location.pathname}#${closed ? 'togetherGift' : 'together'}=${Math.random().toString(36).slice(2, 8)}`); sfx.play('twinkle'); toast(t('common.copied')); } }, ...ic('copy', closed ? t('ui.collectLive.copyGift') : t('ui.collectLive.copy')));
+    // 지금 마감하고 보내기: 만든 사람만(링크로 들어온 사람에게는 없음)
+    const closeBtn = el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px', display: guest || closed ? 'none' : '' }, onclick: () => askConfirm(ctx, closeBtn, () => { update(s => { s.collect.closed = true; }); sfx.play('twinkle'); ctx.go('send-0-2-collect-live'); }, { text: t('ui.collectLive.askClose') }) }, t('ui.collectLive.closeNow'));
     const style = el('style', {}, `.cl-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cl-tile{border:2px solid var(--ink);border-radius:var(--r-s);background:#fff;padding:8px 6px 6px;text-align:center;box-shadow:0 2px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
 .cl-lbl{display:inline-flex;align-items:center;gap:4px;font-size:calc(var(--t-xs) * var(--fs));color:var(--muted)}
