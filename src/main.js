@@ -143,7 +143,7 @@ if (embed || q.has('demo')) seedDemo();
 
 // 시작 화면: ?s=화면id 로 바로 열기, #r=코드가 있으면 받기, 아니면 보내기 첫 화면
 const hashCode = (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
-let start = q.get('s') || (hashCode && decodeGift(hashCode) ? 'receive-0-arrive' : 'send-0-intro');
+let start = q.get('s') || (hashCode && decodeGift(hashCode) ? 'receive-0-arrive' : /[#&]togetherGift=/.test(location.hash) ? 'receive-g-1-together' : 'send-0-intro');   // togetherGift: 함께 모으기 마감 뒤 받는 사람용 링크(함께 받기)
 // 로그인하러 다녀왔다면(저장해 둔 작업이 있으면) 만들던 화면으로 이어서 연다
 const draft = start === 'send-0-intro' ? takeDraft() : null;
 if (draft && draft.items && draft.items.length){ await flowerReady; applyDraft(draft); start = draft.screen && registry.has(draft.screen) ? draft.screen : 'send-1-flowers'; setTimeout(() => toast(t('ui.app.draftBack')), 1200); }
