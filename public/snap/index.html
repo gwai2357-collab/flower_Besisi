@@ -2069,6 +2069,7 @@ const SETTLE = SHOT + 0.7;               // 이 시간이 지나면 컷의 움�
 /* 예시 사진은 같은 예시면 늘 같은 모습이어야 해서(작은 사진→큰 사진 교체 때 좌우가 바뀌는 글리치) 만드는 동안 난수를 시드로 고정한다 */
 const _rand0 = Math.random; let _seed = null, exSeed = 1;
 Math.random = () => (_seed === null ? _rand0() : (_seed = (_seed * 16807) % 2147483647) / 2147483647);
+const pz = async p => { const s0 = _seed; _seed = null; const v = await p; _seed = s0; return v; };   /* 기다리는 동안 다른 코드가 시드 난수를 먹지 않게 */
 const hashStr = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483629; return h + 1; };
 let allMove = false;   /* 포토벽 사진·영상을 뽑는 동안은 네 번째 칸도 움직인다(평소엔 가볍게 하려고 마지막 자세로 고정) */
 const EXQ = new URLSearchParams(location.search).has('ex');
@@ -2262,12 +2263,12 @@ if (HOST){
   // 예시 사진 하나를 올려서 라이브 포토처럼 움직이게 한다(찍는 연출 없이 바로)
   async function loadExample(ex){
     exSeed = hashStr(JSON.stringify([ex.name, ex.style, ex.poses, ex.a, ex.b])); _seed = exSeed;
-    const [A, B] = await Promise.all([getChar(ex.a.char), getChar(ex.b.char)]);
+    const [A, B] = await pz(Promise.all([getChar(ex.a.char), getChar(ex.b.char)]));
     const fix = sp => ({ ...JSON.parse(JSON.stringify(sp)), acc: sp.acc || {}, accC: sp.accC || {}, pose: 1 });
     // 사진 속에서 들고 있는 꽃다발: 꽃 생성기의 실제 예시 꽃다발(ex.flower 번호)
     try {
       if (ex.flower != null){
-        const { pv, list } = await warmFex(); REAL = { pv, ex: list[ex.flower % list.length] }; realBase = null;
+        const { pv, list } = await pz(warmFex()); REAL = { pv, ex: list[ex.flower % list.length] }; realBase = null;
       } else REAL = null;
     } catch (e) { console.warn('예시 꽃다발 불러오기 실패', e); REAL = null; realBase = null; }
     specA = fix(A); specB = fix(B); specA.bq = ex.bq || randBouquet();
@@ -2280,11 +2281,11 @@ if (HOST){
     cuts.filter(c => !pool6.includes(c)).forEach(disposeCut); cuts = []; cells.forEach(el => el.classList.remove('empty'));
     let slot = 0;
     for (const p of poses){
-      await new Promise(r => setTimeout(r, 40));   // 틈을 두어 화면 그리기가 밀리지 않게
+      await pz(new Promise(r => setTimeout(r, 40)));   // 틈을 두어 화면 그리기가 밀리지 않게
       if (my !== loadSeq) return;   // 그 사이 다른 예시가 들어옴
-      const A = makeChar(specA, true); await new Promise(r => setTimeout(r, 50));
+      const A = makeChar(specA, true); await pz(new Promise(r => setTimeout(r, 50)));
       if (my !== loadSeq){ return; }
-      const B = makeChar(specB, false); await new Promise(r => setTimeout(r, 50));
+      const B = makeChar(specB, false); await pz(new Promise(r => setTimeout(r, 50)));
       if (my !== loadSeq) return;
       const slots = p.span ? [slot, slot + 1] : [slot]; slot += slots.length; cuts.push({ ...newCut(p, { A, B }), slots, t0: now + 99 });
     }
@@ -2348,6 +2349,7 @@ function photoCanvas(scale){
   while ((n = walker.nextNode())){
     const txt = n.nodeValue.trim(); if (!txt || n.parentElement.closest('.cell')) continue;
     const pe = n.parentElement, cs = getComputedStyle(pe), rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect();
+    if ((!r.width && !r.height) || cs.visibility === 'hidden' || r.bottom <= pr.top || r.top >= pr.bottom) continue;   /* 숨겨진 글자(예: 얇은 테두리의 제목)는 그리지 않음 */
     g.save(); g.globalAlpha = parseFloat(cs.opacity) || 1; g.font = cs.font; g.fillStyle = cs.color; g.textBaseline = 'middle'; g.textAlign = 'left';
     if ('letterSpacing' in g && cs.letterSpacing !== 'normal') g.letterSpacing = cs.letterSpacing;
     g.fillText(cs.textTransform === 'uppercase' ? txt.toUpperCase() : txt, r.left - pr.left, r.top - pr.top + r.height/2); g.restore();
@@ -2366,7 +2368,7 @@ async function stillPng(){ await preloadStickers(); resize(); capturing = true; 
 
 /* 포토벽용: 여러 순간의 모습을 작은 JPEG 로 뽑는다(컷마다 시간차를 두어 서로 다른 동작이 담김) */
 async function framesJpeg(times, scale, q){ await preloadStickers(); resize(); capturing = true; allMove = true; _seed = exSeed;   /* 사진 크기가 바뀐 뒤 그림판 크기가 따라오지 못해 위아래가 잘리던 것 방지 */ const now0 = now, keepT = cuts.map(c => c.t0), out = [];
-  for (const tm of times){ now = now0 + tm; cuts.forEach((c, i) => { c.t0 = now - tm - [0, 0.25, 0.1, 0.35][i % 4]; c.gKey = null; }); drawFrame(false); out.push(photoCanvas(scale).toDataURL('image/jpeg', q)); await new Promise(r => setTimeout(r, 0)); }
+  for (const tm of times){ now = now0 + tm; cuts.forEach((c, i) => { c.t0 = now - tm - [0, 0.25, 0.1, 0.35][i % 4]; c.gKey = null; }); drawFrame(false); out.push(photoCanvas(scale).toDataURL('image/jpeg', q)); await pz(new Promise(r => setTimeout(r, 0))); }
   cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; allMove = false; _seed = null; now = now0; dirty = 3; const cv = photoCanvas(scale); return { frames: out, w: cv.width, h: cv.height }; }
 
 const recStart = async () => { await preloadStickers(); cuts.forEach(c => { c.quiet = true; c.t0 = now + 0.2 + Math.random()*0.8; }); window.__snapRec = true; };

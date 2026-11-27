@@ -76,14 +76,14 @@ export default {
     const redo = el('button', { class: 'btn', style: { position: 'absolute', zIndex: 5, transform: 'translateX(-50%)', whiteSpace: 'nowrap', display: 'none' }, onclick: () => { update(s2 => { s2.afterChar = 'receive-4-box'; }); ctx.go('send-3-character'); } }, t('ui.box.charRedo'));
     ctx.root.append(redo);
     const V = new THREE.Vector3();
-    let meOff = 0, dragB = null;   // 끌어서 돌린 각도(캐릭터는 따로 누적)
-    const cv0 = st.canvas, bdown = e => { if (tab === 'bouquet') dragB = { x: e.clientX }; }, bmove = e => { if (!dragB) return; const dx = e.clientX - dragB.x; dragB.x = e.clientX; bqSpin += dx * 0.012; meOff += dx * 0.012; }, bup = () => { dragB = null; };
+    let meOff = 0, dragB = null, vB = 0;   // 끌어서 돌린 각도(캐릭터는 따로 누적)
+    const cv0 = st.canvas, bdown = e => { if (tab === 'bouquet'){ dragB = { x: e.clientX }; vB = 0; } }, bmove = e => { if (!dragB) return; const dx = e.clientX - dragB.x, t2 = performance.now(), dts = Math.max(0.008, (t2 - (dragB.t || t2 - 16)) / 1000); dragB.x = e.clientX; dragB.t = t2; vB = vB * 0.5 + (dx * 0.014 / dts) * 0.5; bqSpin += dx * 0.014; meOff += dx * 0.014; }, bup = () => { dragB = null; };
     cv0.addEventListener('pointerdown', bdown); addEventListener('pointermove', bmove); addEventListener('pointerup', bup); addEventListener('pointercancel', bup);
     offs.push(() => { cv0.removeEventListener('pointerdown', bdown); removeEventListener('pointermove', bmove); removeEventListener('pointerup', bup); removeEventListener('pointercancel', bup); });
     offs.push(st.onFrame((dt, tm) => {
       if (tab !== 'bouquet'){ spark.step(tm, false); bf.step(tm, false); redo.style.display = 'none'; return; }
       const k = snapNow ? 1 : Math.min(1, dt * 8); snapNow = false; shelfX += ((-bi * SP) - shelfX) * k; fk += ((focus ? 1 : 0) - fk) * Math.min(1, dt * 6); if (Math.abs(fk - (focus ? 1 : 0)) < 0.003) fk = focus ? 1 : 0;
-      bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 1.0 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35 + meOff; bqSpin += dt * 0.35; bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
+      bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 1.0 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35 + meOff; bqSpin += dt * 0.35; if (!dragB && Math.abs(vB) > 0.01){ bqSpin += vB * dt; meOff += vB * dt; vB *= Math.exp(-dt * 3.5); } bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
       bqs.forEach((b, j) => { const want = j === bi ? 1.08 + 0.95 * fk : 0.75; b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); b.rotation.y = j === bi ? bqVis : 0; });   // 고른 다발은 천천히 돈다
       spark.setScale(1 + 1.1 * fk); bf.setScale(1 + 1.1 * fk); spark.step(tm, true); bf.step(tm, true);
       if (fk < 0.5){ me.getWorldPosition(V); V.project(st.camera); const r = ctx.root.getBoundingClientRect(), cr = st.canvas.getBoundingClientRect(); redo.style.display = ''; redo.style.left = Math.max(70, Math.round(cr.left - r.left + (V.x + 1) / 2 * cr.width)) + "px"; redo.style.top = Math.round(cr.top - r.top + (1 - V.y) / 2 * cr.height + 6) + 'px'; redo.style.opacity = String(1 - fk * 2); }
@@ -98,7 +98,9 @@ export default {
     const wall = el('div', { class: 'bx-wall' }), wallIn = el('div', { style: { position: 'relative', height: '100%' } }); wall.append(wallIn); wall.style.display = 'none';
     ctx.root.append(wall);
     let dragMoved = false;
-    let items = wallCache ? wallCache.slice() : [], making = '', fT = 0, lay = null;
+    let items = wallCache ? wallCache.slice() : [];
+    items.forEach(it => { it._t0 = null; });   // 재생 시각은 이 화면의 시계 기준이라 새로 연 화면에서는 다시 정함
+    let making = '', fT = 0, lay = null;
     // 가벼운 벽: 모든 사진은 먼저 완성본 흑백 정지 사진으로 깔고, 몇 장씩만 차례로 컬러로 움직이게 한다(폰에서 느려서)
     const grayOf = it => { if (it.gray) return it.gray; const im = it.imgs[it.imgs.length - 1], c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4){ const y = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11; a[i] = a[i + 1] = a[i + 2] = y; } g.putImageData(d, 0, 0); return (it.gray = c); };
@@ -112,10 +114,10 @@ export default {
         if (has){ const g = grayOf(items[i]), cv = el('canvas', { width: g.width, height: g.height }); cv.getContext('2d').drawImage(g, 0, 0); tile.append(cv); tile._cv = cv; tile._k = -1; tile._i = i; }
         return tile;
       }));
-      wallIn.childNodes.forEach(t2 => { if (t2._cv && items[t2._i] && items[t2._i].live){ live.push(t2); t2.classList.add('live'); t2._k = -2; t2._t0 = fT; } });   // 다시 그려도(탭을 다녀와도) 이미 컬러가 된 사진은 그대로
+      wallIn.childNodes.forEach(t2 => { if (t2._cv && items[t2._i] && items[t2._i].live){ live.push(t2); t2.classList.add('live'); t2._k = -2; } });   // 다시 그려도(탭을 다녀와도) 이미 컬러가 된 사진은 그대로
     };
     // 사진 크게 보기: 위쪽 화면 전체(로고·버튼 빼고)를 벽 사진을 픽셀화해 어둡게 깔고, 그 위에서 사진이 앞면부터 빙글 돈다. 화질은 내보내기와 같은 큰 사진을 따로 만들어 바꿔 끼운다
-    let cAy = 0, cAx = 0, zoomK = 1, panX = 0, panY = 0;
+    let cAy = 0, cAx = 0, vAy = 0, zoomK = 1, panX = 0, panY = 0;
     const tri = k => { const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '0 0 5 9'); sv.setAttribute('width', '20'); sv.setAttribute('height', '36'); sv.setAttribute('shape-rendering', 'crispEdges');
       for (let c = 0; c < 5; c++){ const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', k < 0 ? c : 4 - c); r.setAttribute('y', 4 - c); r.setAttribute('width', 1); r.setAttribute('height', 2 * c + 1); r.setAttribute('fill', '#fff'); sv.append(r); } return sv; };   // 하얀 픽셀 삼각형
     let logoEl = null, dimEl = null, topPrev = '', arrEls = [];
@@ -137,16 +139,17 @@ export default {
       hqC.set(i, p); p.then(r => { if (r) hqDone.set(i, r); else hqC.delete(i); }); return p;
     };
     const closeView = () => { cancelAnimationFrame(raf); raf = 0; if (viewEl) viewEl.remove(); if (logoEl) logoEl.remove(); if (dimEl) dimEl.remove(); arrEls.forEach(a => a.remove()); arrEls = []; const tb = document.querySelector('.topbar'); if (tb && dimEl) tb.style.zIndex = topPrev; viewEl = viewCv = logoEl = dimEl = null; };
-    const resetView = () => { cAy = cAx = 0; zoomK = 1; panX = panY = 0; };
+    const resetView = () => { cAy = cAx = vAy = 0; zoomK = 1; panX = panY = 0; };
     const openView = i => { vi = i; spin = 0; resetView(); draw(); };
     const goView = k => { vi = (vi + k + items.length) % items.length; spin = 0; resetView(); draw(); };   // 넘기면 사진이 앞면에서 다시 시작
     const nearest = () => { const c = wall.scrollLeft + wall.clientWidth / 2; let b = 0, bd = 1e9; items.forEach((_, i) => { const p = lay.tiles[i], dd = Math.abs(p.x + p.w / 2 - c); if (dd < bd){ bd = dd; b = i; } }); return b; };
     const toggleSheet = () => { const g = ctx.root.querySelector('.sheet .grab'); if (g) g.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
     const buildView = () => {
       closeView(); if (vi == null || !items[vi]) return;
-      const it = items[vi], idx = vi, r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, availH = Math.max(160, r.height - sh), padTop = Math.round(r.height * 0.09);
+      const it = items[vi], idx = vi, geo = () => { const r = ctx.root.getBoundingClientRect(), sh = ctx.root.querySelector('.sheet')?.offsetHeight || 0, availH = Math.max(160, r.height - sh), padTop = Math.round(r.height * 0.09); let ph = (availH - padTop) * 0.84, pw = ph * it.w / it.h; if (pw > r.width * 0.78){ pw = r.width * 0.78; ph = pw * it.h / it.w; } return { r, availH, padTop, pw, ph }; };
+      const { r, availH, padTop } = geo();
       viewImgs = hqDone.has(idx) ? hqDone.get(idx).imgs : it.imgs;
-      let ph = (availH - padTop) * 0.84, pw = ph * it.w / it.h; if (pw > r.width * 0.78){ pw = r.width * 0.78; ph = pw * it.h / it.w; }
+      const { pw, ph } = geo();
       const cv = el('canvas', { width: viewImgs[0].width, height: viewImgs[0].height }); cv.getContext('2d').drawImage(viewImgs[viewImgs.length - 1], 0, 0); viewCv = cv; viewK = viewImgs.length - 1;
       const sp = el('div', { class: 'bx-spin', style: { width: pw + 'px', height: ph + 'px' } }, el('div', { class: 'bx-face' }, cv), el('div', { class: 'bx-back' }));
       viewEl = el('div', { class: 'bx-view', style: { position: 'fixed', left: r.left + 'px', width: r.width + 'px', top: '0', height: (r.top + availH) + 'px', paddingTop: (r.top + padTop) + 'px' } }, sp);   // 맨 위(로고·버튼 줄)까지 덮는다
@@ -158,7 +161,7 @@ export default {
       viewEl.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
         if (ptrs.size === 2){ const [p1, p2] = [...ptrs.values()]; zoomK = zoom0 * Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) / Math.max(1, pinch0); clampZ(); return; }
         if (!dn) return; const dx = e.clientX - dn.x, dy = e.clientY - dn.y; dn.x = e.clientX; dn.y = e.clientY; dn.mv = Math.max(dn.mv, Math.hypot(e.clientX - dn.x0, e.clientY - dn.y0));
-        if (!dn.on) return; if (zoomK > 1.02){ panX += dx; panY += dy; return; } cAy += dx * 0.012; cAx = Math.max(-0.5, Math.min(0.5, cAx - dy * 0.006)); });
+        if (!dn.on) return; if (zoomK > 1.02){ panX += dx; panY += dy; return; } const now2 = performance.now(), dts = Math.max(0.008, (now2 - (dn.lt || now2 - 16)) / 1000); dn.lt = now2; vAy = vAy * 0.5 + (dx * 0.014 / dts) * 0.5; cAy += dx * 0.014; cAx = Math.max(-0.5, Math.min(0.5, cAx - dy * 0.006)); });
       const up = e => { ptrs.delete(e.pointerId); if (dn && e.type === 'pointerup' && dn.mv < 10 && performance.now() - dn.t < 300){ if (dn.on) toggleSheet(); else { vi = null; draw(); } } /* 사진을 짧게 누르면 전체화면 토글, 주변(배경)을 누르면 큰 사진 닫기 */ dn = null; };
       viewEl.addEventListener('pointerup', up); viewEl.addEventListener('pointercancel', up);
       viewEl.addEventListener('wheel', e => { e.preventDefault(); zoomK *= e.deltaY < 0 ? 1.1 : 1 / 1.1; clampZ(); }, { passive: false });
@@ -173,28 +176,34 @@ export default {
       const midY = r.top + padTop + (availH - padTop) / 2;
       arrEls = [[-1, 'left', { left: Math.max(2, r.left + 2) + 'px' }], [1, 'right', { left: Math.min(innerWidth - 50, r.left + r.width - 50) + 'px' }]].map(([k, ic2, pos]) => { const b = el('button', { 'aria-label': k < 0 ? 'prev' : 'next', style: { position: 'fixed', top: Math.round(midY - 24) + 'px', width: '48px', height: '48px', zIndex: '5', pointerEvents: 'auto', background: 'none', border: 0, padding: 0, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,.6))', ...pos }, onclick: e => { e.stopPropagation(); goView(k); } }, tri(k)); host.append(b); return b; });
       last = performance.now(); const loop = now => { if (!viewEl) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        if (!viewEl._drag()){ const tgt = Math.PI * 2 * Math.round(cAy / (Math.PI * 2)); cAy += (tgt - cAy) * Math.min(1, dt * 6); cAx += (0 - cAx) * Math.min(1, dt * 6); }
+        if (!viewEl._drag()){ cAy += vAy * dt; vAy *= Math.exp(-dt * 4); const tgt = Math.PI * 2 * Math.round(cAy / (Math.PI * 2)); if (Math.abs(vAy) < 1.2) cAy += (tgt - cAy) * Math.min(1, dt * 5); cAx += (0 - cAx) * Math.min(1, dt * 6); }
         sp.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomK}) rotateY(${cAy + Math.sin(now / 1000 * 0.8) * 0.03}rad) rotateX(${cAx + Math.sin(now / 1000 * 0.6 + 1) * 0.02}rad)`; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
-      if (!hqDone.has(idx)) hqGet(idx).then(res => { if (res && vi === idx && alive && viewEl && viewImgs !== res.imgs){ buildView(); } });
+      viewEl._place = () => {   // 하단바가 내려가거나 올라올 때: 다시 만들지 않고 자리·크기만 맞춘다(재생이 끊기지 않게)
+        const g2 = geo(), mid = g2.r.top + g2.padTop + (g2.availH - g2.padTop) / 2;
+        Object.assign(viewEl.style, { height: (g2.r.top + g2.availH) + 'px', paddingTop: (g2.r.top + g2.padTop) + 'px' }); Object.assign(sp.style, { width: g2.pw + 'px', height: g2.ph + 'px' });
+        if (dimEl) dimEl.style.height = (g2.r.top + g2.availH) + 'px'; arrEls.forEach(a => { a.style.top = Math.round(mid - 24) + 'px'; }); };
+      if (!hqDone.has(idx)) hqGet(idx).then(res => { if (res && vi === idx && alive && viewEl && viewCv && viewImgs !== res.imgs){ viewImgs = res.imgs; viewCv.width = res.imgs[0].width; viewCv.height = res.imgs[0].height; viewK = -1; } });
     };
-        const setLive = (tile, on) => { tile.classList.toggle('live', on); if (items[tile._i]) items[tile._i].live = on; if (on){ tile._k = -2; tile._t0 = fT; } else { tile._k = -1; tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); } };
+        const setLive = (tile, on) => { tile.classList.toggle('live', on); if (items[tile._i]) items[tile._i].live = on; if (on){ tile._k = -2; const it = items[tile._i]; if (it && it._t0 == null){ it._t0 = fT; it._hold = 3 + Math.random() * 12; } } else { tile._k = -1; tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); } };
     let frozen = false;
     const freezeWall = on => { if (on === frozen) return; frozen = on; wallIn.classList.toggle('frozen', on);
       live.forEach(tile => { if (on) tile._cv.getContext('2d').drawImage(grayOf(items[tile._i]), 0, 0); else tile._k = -2; }); };   // 한 장을 크게 보는 동안 나머지는 흑백 정지, 닫으면 다시 움직임
     const fiTimer = setInterval(() => { if (!alive || document.hidden) return; fT++; viewTick(); if (tab !== 'wall' || vi != null) return;   // 크게 보는 동안엔 벽을 멈춘다(freezeWall)
       const box = wall.getBoundingClientRect(), vis = tile => { const r = tile.getBoundingClientRect(); return r.right > box.left && r.left < box.right; };
-      if (fT % 9 === 1){ const t2 = [...wallIn.childNodes].find(x => x._cv && !items[x._i].live); if (t2){ live.push(t2); setLive(t2, true); t2._hold = 3 + Math.random() * 12; } }   // 앞 순서 사진부터 1초쯤마다 한 장씩 컬러+움직임을 덧붙임(한 번 컬러가 되면 계속 컬러)
-      live.forEach(tile => { const it = items[tile._i]; if (!it) return; const n = it.imgs.length, ph = fT - tile._t0;
-        if (ph > n / 0.9 + (tile._hold ?? 6)){ tile._t0 = fT; tile._hold = 3 + Math.random() * 12; return; }   // 한 번 재생하고 랜덤한 시간 멈춰 있다가 다시 재생(벽 전체가 끊임없이 움직이는 것처럼)
+      if (fT % 9 === 1){ const t2 = [...wallIn.childNodes].find(x => x._cv && !items[x._i].live); if (t2){ live.push(t2); setLive(t2, true); } }   // 앞 순서 사진부터 1초쯤마다 한 장씩 컬러+움직임을 덧붙임(한 번 컬러가 되면 계속 컬러)
+      live.forEach(tile => { const it = items[tile._i]; if (!it) return; if (it._t0 == null){ it._t0 = fT - Math.random() * 10; it._hold = 3 + Math.random() * 12; } const n = it.imgs.length, ph = fT - it._t0;
+        if (ph > n / 0.9 + (it._hold ?? 6)){ it._t0 = fT; it._hold = 3 + Math.random() * 12; return; }   // 한 번 재생하고 랜덤한 시간 멈춰 있다가 다시 재생(벽 전체가 끊임없이 움직이는 것처럼)
         const k = Math.min(n - 1, Math.max(0, Math.floor(ph * 0.9))); if (k === tile._k) return; tile._k = k; tile._cv.getContext('2d').drawImage(it.imgs[k], 0, 0); }); }, 110);
     const viewTick = () => { if (!viewCv || vi == null) return; const it = { imgs: viewImgs }, n = it.imgs.length, m = 2 * n - 2 || 1, k0 = Math.floor(fT * 0.9) % m, k = k0 < n ? k0 : m - k0; if (k !== viewK){ viewK = k; viewCv.getContext('2d').drawImage(it.imgs[k], 0, 0); } };
     wall.addEventListener('click', e => { if (!dragMoved && (e.target === wall || e.target === wallIn)) toggleSheet(); });   // 빈 곳을 누르면 하단바가 내려가 벽이 전체 화면으로
     const scrollWall = dir => wall.scrollBy({ left: dir * wall.clientWidth * 0.6, behavior: 'smooth' });
 
     let dr = null;   // 마우스로 끌어서 옆으로 넘기기(터치는 브라우저가 알아서 스크롤)
-    wall.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; dr = { x: e.clientX, l: wall.scrollLeft }; dragMoved = false; });
-    wall.addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr.x; if (Math.abs(dx) > 6){ dragMoved = true; wall.style.scrollBehavior = 'auto'; } if (dragMoved) wall.scrollLeft = dr.l - dx; });
-    const endDrag = () => { if (dr){ dr = null; setTimeout(() => { dragMoved = false; }, 0); } };
+    let wv = 0, wRaf = 0;
+    const glide = () => { cancelAnimationFrame(wRaf); let last2 = performance.now(); const f = now => { const d = Math.min(0.05, (now - last2) / 1000); last2 = now; wall.scrollLeft -= wv * d; wv *= Math.exp(-d * 4); if (Math.abs(wv) > 20) wRaf = requestAnimationFrame(f); }; wRaf = requestAnimationFrame(f); };   // 놓으면 조금 밀려 가다 멈춤
+    wall.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; cancelAnimationFrame(wRaf); dr = { x: e.clientX, l: wall.scrollLeft, px: e.clientX, t: performance.now() }; wv = 0; dragMoved = false; });
+    wall.addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr.x; if (Math.abs(dx) > 6){ dragMoved = true; wall.style.scrollBehavior = 'auto'; } if (!dragMoved) return; const t2 = performance.now(), dts = Math.max(0.008, (t2 - dr.t) / 1000); wv = wv * 0.5 + ((e.clientX - dr.px) * 1.25 / dts) * 0.5; dr.px = e.clientX; dr.t = t2; wall.scrollLeft = dr.l - dx * 1.25; });   // 손보다 살짝 더 빨리(가속)
+    const endDrag = () => { if (dr){ dr = null; if (dragMoved && Math.abs(wv) > 60) glide(); setTimeout(() => { dragMoved = false; }, 0); } };
     wall.addEventListener('pointerup', endDrag); wall.addEventListener('pointercancel', endDrag); wall.addEventListener('pointerleave', endDrag);
 
     // 벽 사진 만들기: 보이지 않는 사진 엔진 하나에 예시 사진을 차례로 올려 여러 순간을 뽑는다
@@ -294,7 +303,7 @@ export default {
       }
     }
     const sheet = L.addSheet([tabs, body], {});
-    const ro = new ResizeObserver(() => { if (tab === 'wall'){ fitWall(); if (lay && Math.abs(lay.H - wall.clientHeight) > 8) buildWall(); if (vi != null) buildView(); } }); ro.observe(sheet);
+    const ro = new ResizeObserver(() => { if (tab === 'wall'){ fitWall(); if (lay && Math.abs(lay.H - wall.clientHeight) > 8) buildWall(); if (vi != null && viewEl && viewEl._place) viewEl._place(); } }); ro.observe(sheet);
     draw();
     return () => { alive = false; clearInterval(fiTimer); closeView(); redo.remove(); removeEventListener('message', hqMsg); if (hqFrame) hqFrame.remove(); tab = 'bouquet'; applyBg(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
   },

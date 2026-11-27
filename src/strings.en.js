@@ -478,7 +478,7 @@ export default {
       charRedo: '',   // 캐릭터 다시 설정
       focusOn: '',   // 꽃다발만 크게 보기
       focusOff: '',   // 캐릭터와 함께 보기
-      seeFlower: '',   // 꽃 보러 가기
+      seeFlower: '',   // 함께 받은 꽃 보러 가기
       lockedPic: '',   // 아직 모으지 못한 꽃이에요
     },
     receiveKit: {
