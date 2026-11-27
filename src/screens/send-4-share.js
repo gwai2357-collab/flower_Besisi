@@ -110,7 +110,7 @@ export default {
       state.collectShare ? el('p', { class: 'note', style: { margin: '8px 0 0' } }, t('ui.collectShare.note')) : null,
       // 답례로 보낸 경우: 감사 스냅 찍기 / 보관함 가기
       state.reply ? el('div', { class: 'row', style: { marginTop: '8px' } },
-        (snapBtn = el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => (state.replyGroup ? toast(t('ui.togetherReply.snapSoon')) : ctx.go('receive-3-1-snap')) }, state.replyGroup ? t('ui.togetherReply.snap') : t('receive.thanks.snap'))),
+        (snapBtn = el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => ctx.go(state.replyGroup ? 'receive-g-3-snap' : 'receive-3-1-snap') }, state.replyGroup ? t('ui.togetherReply.snap') : t('receive.thanks.snap'))),
         el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))) : null,
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => { if (state.collectShare){ history.replaceState(null, '', location.pathname + location.search + '#togetherGift=' + (state.collect.giftId || 'x')); return ctx.go('receive-g-1-together'); } ctx.go('receive-0-arrive', { code: encodeGift() }); } }, ...ic('play', t('ui.share.btn05'))),

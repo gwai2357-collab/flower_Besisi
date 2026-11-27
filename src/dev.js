@@ -54,6 +54,7 @@ function mountRemote(panel){
     { id: 'receive-g-2-dome', label: t('dev.tgDome'), hash: '' },
     { id: 'receive-g-1-together', label: t('dev.tgReceive') + ' · 25', hash: '#togetherGift=dev&n=25' },
     { id: 'receive-g-2-dome', label: t('dev.tgDome') + ' · 25', hash: '#n=25' },
+    { id: 'receive-g-3-snap', label: t('dev.tgSnap') },
   ];
   const TG_IDS = new Set(TOGETHER.map(x => x.id));
   const jumpTg = x => {

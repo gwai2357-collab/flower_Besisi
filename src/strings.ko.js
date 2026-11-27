@@ -61,7 +61,7 @@ export default {
     box: { tabs: { bouquet: '꽃다발', book: '도감', wall: '포토월' }, again: '다시 받아 보기', detail: '다발 자세히 보기', book: '{total}종 중 {n}종 모았어요!', meaning: '이 꽃의 꽃말은 {뜻}예요', wallEmpty: '아직 찍은 스냅이 없어요', date: '받은 날' },
     soon: '이 화면은 다음 단계에서 만들어요',
   },
-  dev: { together: '함께', tgMake: '함께 모으기 만들기', tgOwner: '진행 중 · 만든 사람', tgGuest: '진행 중 · 링크로 온 참여자', tgClosed: '진행 중 · 마감 뒤', tgReceive: '함께 받기', tgDome: '함께 받기 · 유리돔', fs: '글자 크기 배율', remote: '화면 이동 리모콘', send: '보내기', receive: '받기', panel: '조절 패널', title: '개발 패널', bg: '배경색', res: 'PS1 화면 해상도', snapBouquet: '꽃다발 흔들림', snapParcel: '소포 흔들림', snapGift: '선물 흔들림', jump: '화면 건너뛰기' },
+  dev: { together: '함께', tgMake: '함께 모으기 만들기', tgOwner: '진행 중 · 만든 사람', tgGuest: '진행 중 · 링크로 온 참여자', tgClosed: '진행 중 · 마감 뒤', tgReceive: '함께 받기', tgDome: '함께 받기 · 유리돔', tgSnap: '단체 감사 스냅', fs: '글자 크기 배율', remote: '화면 이동 리모콘', send: '보내기', receive: '받기', panel: '조절 패널', title: '개발 패널', bg: '배경색', res: 'PS1 화면 해상도', snapBouquet: '꽃다발 흔들림', snapParcel: '소포 흔들림', snapGift: '선물 흔들림', jump: '화면 건너뛰기' },
   // ───────── 말풍선에 나오는 팁·한마디 목록(배열은 줄을 더하거나 빼도 된다). {꽃}·{n} 같은 칸은 화면이 끼워 넣는 값 ─────────
   tips: {
     first: 'TIP: 다음 꽃다발들을 만들어 볼 수 있어요! 터치해서 돌려보세요',
@@ -313,7 +313,22 @@ export default {
       shareBubble: '{n}명 모두에게 보낼 답례가 준비됐어요',
       note: '이 링크 하나로 {n}명 모두에게 같은 꽃과 카드가 가요. 한 기기에서 한 번만 받을 수 있어요',
       snap: '단체 감사 스냅 찍기',
-      snapSoon: '단체 감사 스냅은 만드는 중이에요',
+    },
+    // 단체 감사 스냅(모두에게 답례)
+    groupSnap: {
+      title01: '단체 감사 스냅',
+      bubble: '함께해 준 모두에게 보낼 사진을 찍어요',
+      me: '나',
+      defaultText: 'thank you',
+      pickFour: '네 칸에 넣을 사진을 골라요 ({p0}/{p1})',
+      pickGroup: '단체 사진 포즈를 하나 골라요',
+      live: '라이브 다시 보기',
+      filters: '컬러,흑백,세피아,뽀샤시',
+      exportNote: '사진 한 장과, 그 장면으로 이어지는 5초 영상을 저장할 수 있어요',
+      savePng: '사진 저장',
+      saveVideo: '5초 영상 저장',
+      savedPng: '사진을 저장했어요',
+      fileName: '꽃망울_단체감사스냅',
     },
     // 함께 받기 · 유리돔
     togetherDome: {

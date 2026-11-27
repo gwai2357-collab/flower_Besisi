@@ -240,6 +240,7 @@ export default {
     tgClosed: '',   // 진행 중 · 마감 뒤
     tgReceive: '',   // 함께 받기
     tgDome: '',   // 함께 받기 · 유리돔
+    tgSnap: '',   // 단체 감사 스냅
     fs: '',   // 글자 크기 배율
     remote: '',   // 화면 이동 리모콘
     send: '',   // 보내기
@@ -564,7 +565,21 @@ export default {
       shareBubble: '',   // {n}명 모두에게 보낼 답례가 준비됐어요
       note: '',   // 이 링크 하나로 {n}명 모두에게 같은 꽃과 카드가 가요. 한 기기에서 한 번만 받을 수 있어요
       snap: '',   // 단체 감사 스냅 찍기
-      snapSoon: '',   // 단체 감사 스냅은 만드는 중이에요
+    },
+    groupSnap: {
+      title01: '',   // 단체 감사 스냅
+      bubble: '',   // 함께해 준 모두에게 보낼 사진을 찍어요
+      me: '',   // 나
+      defaultText: '',   // thank you
+      pickFour: '',   // 네 칸에 넣을 사진을 골라요 ({p0}/{p1})
+      pickGroup: '',   // 단체 사진 포즈를 하나 골라요
+      live: '',   // 라이브 다시 보기
+      filters: '',   // 컬러,흑백,세피아,뽀샤시
+      exportNote: '',   // 사진 한 장과, 그 장면으로 이어지는 5초 영상을 저장할 수 있어요
+      savePng: '',   // 사진 저장
+      saveVideo: '',   // 5초 영상 저장
+      savedPng: '',   // 사진을 저장했어요
+      fileName: '',   // 꽃망울_단체감사스냅
     },
     togetherDome: {
       title01: '',   // 함께 받기 · 유리돔

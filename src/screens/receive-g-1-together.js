@@ -52,7 +52,7 @@ export default {
         const bq = held[k % held.length], c = charFlowerObj(spec, bq); c.scale.setScalar(CS);
         c.position.set(3.2 + (k % perRow) * 0.55 + rowOf(k) * 0.3, 0, Z(k)); c.rotation.y = -Math.PI / 2; g.add(c);   // 오른쪽 화면 밖에서 줄지어 대기(옆모습)
         const gift = withGift.has(k) && gifts.length ? gifts[k % gifts.length] : null;
-        people.push({ face: portrait(spec), c, ex: bq, name: names[k % names.length] + (k >= names.length ? Math.floor(k / names.length) + 1 : ''), card: warm[k % warm.length], paper: PAPER_COLORS[k % PAPER_COLORS.length], gift, code: gift ? `${code4()}-${code4()}-${code4()}` : '', giftObj: null, thumb: '', start: performance.now() + k * (N > 10 ? 120 : 260), ph: Math.random() * 6 });
+        people.push({ spec, face: portrait(spec), c, ex: bq, name: names[k % names.length] + (k >= names.length ? Math.floor(k / names.length) + 1 : ''), card: warm[k % warm.length], paper: PAPER_COLORS[k % PAPER_COLORS.length], gift, code: gift ? `${code4()}-${code4()}-${code4()}` : '', giftObj: null, thumb: '', start: performance.now() + k * (N > 10 ? 120 : 260), ph: Math.random() * 6 });
       }
     }).catch(e => console.warn('함께 받기: 예시 불러오기 실패', e));
 
@@ -175,7 +175,7 @@ export default {
       if (focus < 0){
         body.append(el('p', { class: 'note', style: { textAlign: 'center', margin: '0 0 4px' } }, t('ui.together.pick', { n: N })),
           el('div', { class: 'tg-row' + (flash ? ' ' + flash : '') }, ...people.map((p, k) => el('button', { class: 'chip ' + (p.cardRead ? 'read' : 'unseen'), onclick: () => setFocus(k) }, p.face ? el('img', { class: 'tg-face', src: p.face, alt: '' }) : '', p.name, p.gift ? el('span', { style: { marginLeft: '4px', display: 'inline-flex' } }, pixIcon('gift', 12)) : ''))),
-          big('primary' + (people.some(p => !p.cardRead) ? ' locked' : ''), t('ui.together.dome'), () => { const un = people.filter(p => !p.cardRead); if (un.length){ sfx.play('full'); toast(t('ui.together.unseen', { n: un.length })); flash = 'warn'; draw(); flash = ''; return; } together.people = people.map(p => ({ ex: p.ex, name: p.name, card: p.card, gift: p.gift, code: p.code })); together.to = toName; sfx.play('twinkle'); ctx.go('receive-g-2-dome'); }));   // 모두 본 뒤: 한 유리돔에
+          big('primary' + (people.some(p => !p.cardRead) ? ' locked' : ''), t('ui.together.dome'), () => { const un = people.filter(p => !p.cardRead); if (un.length){ sfx.play('full'); toast(t('ui.together.unseen', { n: un.length })); flash = 'warn'; draw(); flash = ''; return; } together.people = people.map(p => ({ ex: p.ex, name: p.name, card: p.card, gift: p.gift, code: p.code, spec: p.spec })); together.to = toName; sfx.play('twinkle'); ctx.go('receive-g-2-dome'); }));   // 모두 본 뒤: 한 유리돔에
         return;
       }
       const p = people[focus];
