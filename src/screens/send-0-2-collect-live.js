@@ -113,10 +113,11 @@ export default {
     const title = el('div', { style: { textAlign: 'center', fontWeight: 600, margin: '0 0 8px' } }, state.collect.to ? t('send.collect.previewTitle', { 이름: state.collect.to }) : t('send.collect.previewTitleEmpty'));
     const note = el('p', { class: 'note', style: { textAlign: 'center', margin: '8px 0 0' } }, closed ? t('ui.collectLive.closedNote') : left > 0 ? t('ui.collectLive.note', { n: left }) : t('ui.collectLive.full'));
     // 마감 전: 초대 링크 복사. 마감 뒤: 받는 사람에게 보낼 링크(한꺼번에 열어 보는 '함께 받기')로 바뀐다
-    const copyBtn = el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '10px' }, onclick: async () => {
+    const goShare = () => { update(s => { s.collectShare = true; if (!s.collect.giftId) s.collect.giftId = Math.random().toString(36).slice(2, 8); }); ctx.go('send-4-share'); };
+    const copyBtn = closed ? el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '10px', display: guest ? 'none' : '' }, onclick: goShare }, ...ic('share', t('ui.collectLive.sendGift'))) : el('button', { class: 'btn big primary', style: { width: '100%', marginTop: '10px' }, onclick: async () => {
       await copyText(`${location.origin}${location.pathname}#${closed ? 'togetherGift' : 'together'}=${Math.random().toString(36).slice(2, 8)}`); sfx.play('twinkle'); toast(t('common.copied')); } }, ...ic('copy', closed ? t('ui.collectLive.copyGift') : t('ui.collectLive.copy')));
     // 지금 마감하고 보내기: 만든 사람만(링크로 들어온 사람에게는 없음)
-    const closeBtn = el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px', display: guest || closed ? 'none' : '' }, onclick: () => askConfirm(ctx, closeBtn, () => { update(s => { s.collect.closed = true; }); sfx.play('twinkle'); ctx.go('send-0-2-collect-live'); }, { text: t('ui.collectLive.askClose') }) }, t('ui.collectLive.closeNow'));
+    const closeBtn = el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px', display: guest || closed ? 'none' : '' }, onclick: () => askConfirm(ctx, closeBtn, () => { update(s => { s.collect.closed = true; }); sfx.play('twinkle'); goShare(); }, { text: t('ui.collectLive.askClose') }) /* 마감하면 바로 썸네일·QR 보내기 화면으로 */ }, t('ui.collectLive.closeNow'));
     const style = el('style', {}, `.cl-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cl-tile{border:2px solid var(--ink);border-radius:var(--r-s);background:#fff;padding:8px 6px 6px;text-align:center;box-shadow:0 2px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
 .cl-lbl{display:inline-flex;align-items:center;gap:4px;font-size:calc(var(--t-xs) * var(--fs));color:var(--muted)}

@@ -14,7 +14,7 @@ import { state, encodeGift } from '../state.js';
 export default {
   id: 'send-4-share', flow: 'send', title: t('ui.share.title01'),
   mount(ctx){
-    const L = layout(ctx, state.replyGroup ? t('ui.togetherReply.shareBubble', { n: state.replyGroupN }) : t('send.share.bubble'));
+    const L = layout(ctx, state.collectShare ? t('ui.collectShare.bubble', { 이름: state.collect.to || t('ui.collectLive.someone') }) : state.replyGroup ? t('ui.togetherReply.shareBubble', { n: state.replyGroupN }) : t('send.share.bubble'));
     const variants = THUMB_TEMPLATES;
     // 썸네일 시안은 꽃다발의 숫자(꽃들의 시드)로 정해진다: 새 난수를 뽑지 않으므로 같은 꽃다발은 늘 같은 시안으로 나온다. 사용자가 화살표로 바꾸면(auto 해제) 그 선택을 따른다.
     const bqNum = (state.items || []).reduce((a, i) => (Math.imul(a, 31) + (i.seed | 0)) >>> 0, 17);
@@ -59,7 +59,7 @@ export default {
     setTimeout(() => sparkles(innerWidth / 2, innerHeight * 0.3), 250); setTimeout(() => sparkles(innerWidth / 2, innerHeight * 0.3, 20), 900);
     // 30초마다 TIP
     let tipOrder = []; const tipTimer = setInterval(() => { if (!tipOrder.length) tipOrder = [...SHARE_TIPS].sort(() => Math.random() - 0.5); L.bubbleEl.__autoMs = 7000; L.say(tipOrder.pop()); }, 30000);
-    const link = () => `${location.origin}${location.pathname}#r=${encodeGift()}`;
+    const link = () => state.collectShare ? `${location.origin}${location.pathname}#togetherGift=${state.collect.giftId || 'x'}` : `${location.origin}${location.pathname}#r=${encodeGift()}`;   // 함께 모으기 마감: 함께 받기 링크
     let snapBtn = null;   // 답례로 보낸 경우의 '감사 스냅 찍기' 버튼(아래 시트에서 만듦)
     const copy = async () => { ensureThumb(); await copyText(link()); sfx.play('copy'); toast(t('common.copied'));
       if (snapBtn){ snapBtn.classList.remove('nudge'); void snapBtn.offsetWidth; snapBtn.classList.add('nudge'); } };   // 다음 할 일(스냅 찍기)을 깜빡여 알려 줌
@@ -100,12 +100,13 @@ export default {
         el('button', { class: 'btn', onclick: () => openQr() }, ...ic('qr', t('send.share.qr')))),
       el('p', { class: 'note', style: { textAlign: 'right' } }, t('send.share.qrSub')),
       state.replyGroup ? el('p', { class: 'note', style: { margin: '8px 0 0' } }, t('ui.togetherReply.note', { n: state.replyGroupN })) : null,
+      state.collectShare ? el('p', { class: 'note', style: { margin: '8px 0 0' } }, t('ui.collectShare.note')) : null,
       // 답례로 보낸 경우: 감사 스냅 찍기 / 보관함 가기
       state.reply ? el('div', { class: 'row', style: { marginTop: '8px' } },
         (snapBtn = el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => (state.replyGroup ? toast(t('ui.togetherReply.snapSoon')) : ctx.go('receive-3-1-snap')) }, state.replyGroup ? t('ui.togetherReply.snap') : t('receive.thanks.snap'))),
         el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))) : null,
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
-        el('button', { class: 'btn ghost', onclick: () => ctx.go('receive-0-arrive', { code: encodeGift() }) }, ...ic('play', t('ui.share.btn05'))),
+        el('button', { class: 'btn ghost', onclick: () => { if (state.collectShare){ history.replaceState(null, '', location.pathname + location.search + '#togetherGift=' + (state.collect.giftId || 'x')); return ctx.go('receive-g-1-together'); } ctx.go('receive-0-arrive', { code: encodeGift() }); } }, ...ic('play', t('ui.share.btn05'))),
         el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))], { scrollCompact: false, tapCollapse: false, tapExpand: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔. 화면을 눌러도 하단바가 내려가(전체화면) 않음
     sheet.style.height = 'auto'; sheet.style.maxHeight = '64vh';   // 내용만큼 올려서 스크롤하지 않아도 맨 밑까지 보이게
     return () => { clearInterval(tipTimer); closeFull(); closeQr(); thumb.dispose(); L.dispose(); };
