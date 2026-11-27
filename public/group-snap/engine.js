@@ -59,6 +59,19 @@ const HEART_GEO = (() => { const s = new THREE.Shape(); s.moveTo(0, -0.5);
   s.bezierCurveTo(0.1, 0.6, 0.5, 0.55, 0.55, 0.25); s.bezierCurveTo(0.6, -0.05, 0.2, -0.3, 0, -0.5);
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.25, bevelEnabled: false, curveSegments: 4 }); g.translate(0, 0, -0.125); return g; })();
 const HEART_MAT = new THREE.MeshStandardMaterial({ color: '#e8476a', flatShading: true, roughness: 0.6 });
+// 팔 길이 제한: 손이 어깨에서 maxL 보다 멀면 어깨 쪽으로 당기고(꽃다발도 같이), 팔 조각을 다시 맞춤.
+// 단체 사진에서 내밀기 자세(팔이 1.5배로 늘어남)에 몸까지 옆으로 돌면 팔이 옆사람 얼굴을 가로질러 길게 뻗어 보였음
+function clampArms(u, maxL){
+  const A = u.arm; let mx = 0, my = 0, mz = 0, n = 0;
+  A.hands.forEach((m, i) => { _d.copy(m.position).sub(A.sh[i]); const l = _d.length(); if (l > maxL){ const k = maxL / l - 1; mx += _d.x * k; my += _d.y * k; mz += _d.z * k; n++; m.position.copy(A.sh[i]).addScaledVector(_d, maxL / l); } });
+  if (!n) return;
+  for (const p of A.parts){
+    _a.copy(A.sh[p.i]).lerp(A.hands[p.i].position, p.t0); _b.copy(A.sh[p.i]).lerp(A.hands[p.i].position, p.t1);
+    p.m.position.copy(_a).add(_b).multiplyScalar(0.5); _d.copy(_b).sub(_a); const len = _d.length();
+    p.m.quaternion.setFromUnitVectors(_up, _d.normalize()); p.m.scale.set(1, len / p.len0, 1);
+  }
+  u.F.position.x += mx / n; u.F.position.y += my / n; u.F.position.z += mz / n;
+}
 // 두 손 자세를 덧씌움(꽃받침 등): h 두 손 위치, f 꽃다발 위치, fr 꽃다발 기울기
 function applyBoth(u, h, f, fr, amt){
   const A = u.arm, hands = A.hands.map((m, i) => m.position.clone().lerp(new V3(...h[i]), amt));
@@ -425,6 +438,7 @@ function place(L, t, lv){   // L.cam.faces: 얼굴 모으기 → 꽃다발·팔�
       // 몸도 카메라 쪽으로: 화면 가장자리 사람은 가운데(카메라) 쪽으로 살짝 돌림
       o.rotation.y += -Math.atan2(q.x, 7) * 0.8 * (1 - k_);
     }
+    if (geom.group) clampArms(u, 0.44);
     if (A && A.headY) u.headPivot.rotation.y += A.headY;
     if (A && A.amp > 0){ u.headPivot.rotation.z += A.sw * 0.22 * A.amp; u.headPivot.rotation.y += A.sw * 0.15 * A.amp; u.headPivot.position.x += A.sw * 0.02 * A.amp; }   // 고개 갸웃   // 기본 자세 → 끝 자세(넘쳤다 돌아오는 값이라 착 들어감)
   });

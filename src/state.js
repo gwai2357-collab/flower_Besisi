@@ -43,9 +43,10 @@ function syncCard(){ const p = state.letter.paper || autoPaper(); if (p !== last
 // ---- 만들던 작업 임시 저장(로그인하러 다녀오는 동안 잃지 않게) ----
 //  로그인(카카오)은 다른 페이지로 갔다가 돌아오므로, 떠나기 전에 지금까지 만든 꽃·포장·카드·선물·캐릭터를 이 기기에 저장해 두고
 //  돌아와서 첫 화면을 열 때 되살린다(한 번 쓰면 지움). 그림 편지는 크기가 커서 빼고 저장한다.
+//  편지지 'to'(받는 사람 이름)는 이 기기에 남기지 않는다(함께 모으기 자리에 꽃을 놓는 중일 때만: 모으기에서 정한 이름이라)
 const DRAFT_KEY = 'besisi.draft';
 export function saveDraft(screen){
-  const d = { v: 1, at: Date.now(), screen, mode: state.mode, items: state.items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, drawing: null }, gift: state.gift,
+  const d = { v: 1, at: Date.now(), screen, mode: state.mode, items: state.items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, drawing: null, to: state.joinCollect ? state.letter.to : '' }, gift: state.gift,
     character: { look: state.character.look, confirmed: state.character.confirmed }, reply: state.reply, bouquetConfirmed: state.bouquetConfirmed, letterConfirmed: state.letterConfirmed };
   lsSet(DRAFT_KEY, JSON.stringify(d));
 }
