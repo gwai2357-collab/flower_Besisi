@@ -4,7 +4,7 @@ import { sfx } from '../sound.js';
 import { el, copyText, toast, sparkles } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, pixIcon, ic } from './_kit.js';
-import { DEFAULT_LOOK } from '../scene3d/previews.js';
+import { DEFAULT_LOOK, loadCharacterExamples, loadFlowerExamples } from '../scene3d/previews.js';
 import { drawQr } from '../qrstyle.js';
 import { createThumb } from '../scene3d/thumb.js';
 import { THUMB_TEMPLATES } from '../data/thumb-templates.js';
@@ -29,6 +29,12 @@ export default {
     const frame = el('div', { class: 'frame', style: { aspectRatio: '1200 / 630', overflow: 'hidden', boxShadow: 'none', border: 0, borderRadius: 0 } });
     const thumb = createThumb(); frame.append(thumb.canvas);
     thumb.setData({ spec: state.character.look || DEFAULT_LOOK(), items: state.items, wrap: state.wrap, deco: state.deco });
+    // 함께 모으기를 마감하고 보낼 때: 썸네일은 여러 캐릭터가 꽃다발을 들고 모인 모습(참여자는 서버 전까지 시험용 예시). 다 불러오면 다시 그림
+    if (state.collectShare) Promise.all([loadCharacterExamples().catch(() => []), loadFlowerExamples()]).then(([cs, fs]) => {
+      const n = Math.max(3, Math.min(6, (state.collect.max || 5))), sh = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]), c2 = sh(cs), f2 = sh(fs);
+      const group = Array.from({ length: n }, (_, i) => ({ spec: i === 0 && state.character.look ? state.character.look : (c2[i % Math.max(1, c2.length)] || {}).spec || DEFAULT_LOOK(), ex: f2[i % f2.length] }));
+      thumb.setData({ group }); draw();
+    }).catch(e => console.warn('함께 모으기 썸네일: 예시 불러오기 실패', e));
     ctx.stage.show(null, { controls: false });   // 무대는 비워 두고 썸네일은 이미지로
     const draw = () => { try { thumb.render(variants[v], state.thumb.dither); } catch (e){ console.error(e); toast(t('ui.share.toast01') + (e && e.message || e)); } };
     const show = n => {
