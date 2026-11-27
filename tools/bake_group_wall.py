@@ -9,7 +9,8 @@
 만드는 것(public/group-snap/wall/):
   index.json — { v, dur(라이브 초), stills, items:[{ id, kind:'four'|'group', w, h, n, sheet, still:[x,y], cells:[[x,y,w,h]...] }] }
   stills.jpg — 모든 사진의 완성 장면을 가로로 이어 붙인 한 장(보관함 포토월이 먼저 흑백 벽을 깔 때)
-  gNN.jpg    — 그 사진의 장면 n장을 가로로 이어 붙인 한 장
+  gNN.jpg    — 그 사진의 장면 n장을 가로로 이어 붙인 한 장(보관함 벽용, 작게)
+  gNN_hq.webp — 같은 장면을 크게(답례 메인에서 도는 사진, 보관함 크게 보기·영상 저장)
 캐릭터·꽃·포즈를 바꾸면(엔진 수정) 다시 돌릴 것.
 """
 import json, os, sys, time
@@ -18,7 +19,8 @@ from bake_wall import CDP, BASE, save_url
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'public', 'group-snap', 'wall')
-N_FR, SCALE, Q = 12, 0.5, 0.74
+N_FR, SCALE, Q = 16, 0.4, 0.74   # 16장면: 단체는 움직임이 커서 12장면이면 뚝뚝 끊겨 보였음
+HQ_SCALE, HQ_Q = 1.0, 0.8   # 크게 볼 때(답례 메인에서 도는 사진·보관함 크게 보기): 엔진 사진 크기 그대로(줄이면 픽셀 글씨가 깨짐) → gNN_hq.webp(가로 16000px 이하)
 
 # 4인 네 컷: 엔진의 예시 구성(PRESETS) 번호 + 프레임 종류
 FOURS = [(0, 'plain'), (1, 'pola'), (2, 'plain'), (4, 'film')]
@@ -26,19 +28,20 @@ FOURS = [(0, 'plain'), (1, 'pola'), (2, 'plain'), (4, 'film')]
 GROUPS = [(10, 'give', '#bfd8ef', 'plain', '꽃 정말 고마워'), (13, 'vall', '#f2c6cf', 'pola', '고마워요, 다들!'),
           (18, 'faces', '#cfe5c8', 'plain', '다 같이 찰칵'), (22, 'free', '#f5e3b5', 'plain', '최고의 생일'), (25, 'vall', '#bcd3ec', 'plain', '모두 고마워요!')]   # 10명 아래는 사람이 작고 위가 비어 보여서 뺌
 
-GRAB = r"""(async (nfr, scale, q) => {
+GRAB = r"""(async (nfr, scale, q, hs, hq) => {
   const W = ms => new Promise(r => setTimeout(r, ms)), cv0 = document.getElementById('photo');
   __liveFrame(1); await W(400);   // 스티커 그림이 처음 한 번 불러와지도록
   const g = __snap.geom, w = Math.round(g.W * scale), h = Math.round(g.H * scale);
   const sh = document.createElement('canvas'); sh.width = w * nfr; sh.height = h; const x = sh.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-  for (let i = 0; i < nfr; i++){ __liveFrame(i / (nfr - 1)); x.drawImage(cv0, 0, 0, g.W, g.H, i * w, 0, w, h); }
-  return { w, h, n: nfr, group: g.group, sheet: sh.toDataURL('image/jpeg', q), cells: g.cells.map(c => [c.x, c.y, c.w, c.h].map(v => Math.round(v * scale))) };
+  const W2 = Math.round(g.W * hs), H2 = Math.round(g.H * hs), sh2 = document.createElement('canvas'); sh2.width = W2 * nfr; sh2.height = H2; const x2 = sh2.getContext('2d'); x2.imageSmoothingEnabled = false;
+  for (let i = 0; i < nfr; i++){ __liveFrame(i / (nfr - 1)); x.drawImage(cv0, 0, 0, g.W, g.H, i * w, 0, w, h); x2.drawImage(cv0, 0, 0, g.W, g.H, i * W2, 0, W2, H2); }
+  return { w, h, n: nfr, group: g.group, sheet: sh.toDataURL('image/jpeg', q), hq: { w: W2, h: H2, sheet: sh2.toDataURL('image/webp', hq) }, cells: g.cells.map(c => [c.x, c.y, c.w, c.h].map(v => Math.round(v * scale))) };
 })"""
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
-        if f.endswith('.jpg'): os.remove(os.path.join(OUT, f))
+        if f.endswith(('.jpg', '.webp')): os.remove(os.path.join(OUT, f))
     c = CDP(1100, 1000)
     try:
         c.call('Page.enable'); c.call('Page.navigate', url=BASE + '/public/group-snap/index.html')
@@ -48,9 +51,9 @@ def main():
         time.sleep(2)
         items = []
         def grab(kind):
-            r = c.eval(f'{GRAB}({N_FR}, {SCALE}, {Q})'); iid = 'g%02d' % (len(items) + 1)
-            save_url(r['sheet'], os.path.join(OUT, iid + '.jpg'))
-            items.append({'id': iid, 'kind': kind, 'w': r['w'], 'h': r['h'], 'n': r['n'], 'sheet': iid + '.jpg', 'cells': r['cells']})
+            r = c.eval(f'{GRAB}({N_FR}, {SCALE}, {Q}, {HQ_SCALE}, {HQ_Q})'); iid = 'g%02d' % (len(items) + 1)
+            save_url(r['sheet'], os.path.join(OUT, iid + '.jpg')); save_url(r['hq']['sheet'], os.path.join(OUT, iid + '_hq.webp'))
+            items.append({'id': iid, 'kind': kind, 'w': r['w'], 'h': r['h'], 'n': r['n'], 'sheet': iid + '.jpg', 'hq': {'w': r['hq']['w'], 'h': r['hq']['h'], 'sheet': iid + '_hq.webp'}, 'cells': r['cells']})
             print(f'  {iid} {kind}: {r["w"]}x{r["h"]} x{r["n"]}')
         for pi, ft in FOURS:
             c.eval(f'(async()=>{{ __loadSnap(__presetJson({pi})); Object.assign(__gs.look, {{ ftype: {json.dumps(ft)}, mark: false, names: false, sticker: true }}); __snap.add(0); __snap.setFrozen(true); await new Promise(r => setTimeout(r, 2500)); }})()')

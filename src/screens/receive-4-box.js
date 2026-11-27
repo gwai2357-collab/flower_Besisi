@@ -231,7 +231,7 @@ export default {
       const fo = grp.filter(g => g.e.kind === 'four'), gr = grp.filter(g => g.e.kind !== 'four'), mix = []; while (fo.length || gr.length){ if (fo.length) mix.push(fo.shift()); if (gr.length) mix.push(gr.shift()); }   // 네 컷·단체 한 장 번갈아
       const at = mix.map((_, j) => Math.round((j + 1) * one.length / (mix.length + 1)));   // 벽 전체에 고르게
       one.forEach((o, i) => { list.push(o); mix.forEach((g, j) => { if (at[j] === i + 1) list.push(g); }); }); if (!one.length) list.push(...mix);
-      items = list.map(({ e, st, dir }) => ({ imgs: [cut(st, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower ?? null, ex: e.ex || null, ready: false, hq: e.hq || (dir === D2 ? { w: e.w, h: e.h, sheet: e.sheet } : null), n: e.n, dir }));   // 단체 사진은 큰 사진 묶음을 따로 굽지 않아 같은 묶음으로 크게 본다
+      items = list.map(({ e, st, dir }) => ({ imgs: [cut(st, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower ?? null, ex: e.ex || null, ready: false, hq: e.hq || null, n: e.n, dir }));
       wallCache = items.slice(); refreshWall();
       list.forEach(({ e, dir }, i) => loadImg(dir + e.sheet).then(sh => {   // 브라우저가 요청한 순서(앞쪽)부터 받아 온다
         if (!sh) return; items[i].imgs = Array.from({ length: e.n }, (_, k) => cut(sh, k * e.w, 0, e.w, e.h)); items[i].ready = true; }));

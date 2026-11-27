@@ -72,7 +72,7 @@ export default {
     // 단체 감사 스냅(4인 네 컷·단체 한 장)도 섞어 돈다: 미리 구워 둔 장면 묶음(public/group-snap/wall, tools/bake_group_wall.py)을 캔버스로 재생
     const GW = '/public/group-snap/wall/', gImgs = new Map(); let eng = null, gList = null, gOn = false, gCv = null, gCur = null, gT0 = 0, nextGroup = false;
     fetch(GW + 'index.json').then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.items && d.items.length) gList = d; }).catch(() => {});
-    const gSheet = e => { if (!gImgs.has(e.id)) gImgs.set(e.id, new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = GW + e.sheet; })); return gImgs.get(e.id); };
+    const gSheet = e => { if (!gImgs.has(e.id)) gImgs.set(e.id, new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = GW + (e.hq ? e.hq.sheet : e.sheet); })); return gImgs.get(e.id); };   // 크게 도는 사진이라 큰 장면 묶음(_hq)으로
     const gPick = () => gList.items[Math.floor(Math.random() * gList.items.length)];
     let gNext = null;   // 다음에 보여 줄 단체 사진(꽃다발이 보이는 동안 미리 받아 둠)
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 0.6, 0.35 + Math.random() * 0.9, 0.3); }, { count: 6, size: [0.03, 0.09] });
@@ -117,14 +117,14 @@ export default {
       const e = gNext || gPick(); gNext = null; const sh = await gSheet(e); if (!alive) return;
       if (!sh){ showNext(); return; }
       ensureSnap(); if (!gCv){ gCv = el('canvas'); snapBox.insertBefore(gCv, snapFrame); }
-      gCv.width = e.w; gCv.height = e.h; gCur = { e, sh, k: -1 }; gT0 = performance.now(); gOn = true;
+      const fw = e.hq ? e.hq.w : e.w, fh = e.hq ? e.hq.h : e.h; gCv.width = fw; gCv.height = fh; gCur = { e, sh, k: -1, fw, fh };   // 캔버스는 큰 장면 크기, 화면 자리(snapW·H)는 작은 크기 기준 gT0 = performance.now(); gOn = true;
       snapW = e.w; snapH = e.h; snapStyle = e.kind === 'group' ? 'group' : 'strip'; cellRects = e.cells || []; refit();
-      gCv.getContext('2d').drawImage(sh, 0, 0, e.w, e.h, 0, 0, e.w, e.h);
+      gCv.getContext('2d').drawImage(sh, 0, 0, fw, fh, 0, 0, fw, fh);
       photoOn = true; photoShown = true; spin = (-78 + Math.random() * 12) * Math.PI / 180; timer = setTimeout(showNext, 5500);
     };
     const gStep = () => {   // 매 프레임: 라이브 시간에 맞춰 장면을 넘김(끝 장면에서 멈춤)
-      if (!gOn || !gCur) return; const { e, sh } = gCur, dur = (gList.dur && gList.dur[e.kind]) || 2.8, k = Math.min(e.n - 1, Math.floor((performance.now() - gT0) / 1000 / dur * (e.n - 1)));
-      if (k !== gCur.k){ gCur.k = k; gCv.getContext('2d').drawImage(sh, k * e.w, 0, e.w, e.h, 0, 0, e.w, e.h); }
+      if (!gOn || !gCur) return; const { e, sh, fw, fh } = gCur, dur = (gList.dur && gList.dur[e.kind]) || 2.8, k = Math.min(e.n - 1, Math.floor((performance.now() - gT0) / 1000 / dur * (e.n - 1)));
+      if (k !== gCur.k){ gCur.k = k; gCv.getContext('2d').drawImage(sh, k * fw, 0, fw, fh, 0, 0, fw, fh); }
     };
     const showPhoto = () => {
       if (gOn){ gOn = false; gCur = null; if (eng){ snapW = eng.w; snapH = eng.h; snapStyle = eng.style; cellRects = eng.cells; } }   // 단체 사진 다음의 1:1 사진: 엔진이 마지막으로 알려 준 크기로
