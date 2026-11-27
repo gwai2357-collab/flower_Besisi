@@ -19,7 +19,7 @@ export const DEMO_B = demo(['daisy', 'daisy', 'marigold', 'lisianthus', 'asclepi
 export const DEMO_C = demo(['rose', 'rose', 'lisianthus', 'delphSpray', 'delphSpray', 'eucalyptus', 'eucalyptus', 'bori', 'bori']);
 
 // 선물 데이터(items·wrap·deco) → 꽃 생성기의 꽃다발. deco: 포장 꾸미기 { inner, outer, ribbon, bagColor }(없으면 예전 모습)
-const layoutFor = (wrap, deco) => { const layout = { wrap: wrap || 'paper', bottomWrap: true };   /* bottomWrap: 종이 포장의 리본 아래 밑부분(시안: 웹 다발에만 먼저, 확정 후 예시에도) */ if (deco){ layout.deco = { inner: deco.inner || null, outer: deco.outer, ribbon: deco.ribbon }; if (deco.bagColor) layout.bagColor = deco.bagColor; if (deco.tail) layout.ribbonTail = 'long'; if (deco.cardColor) layout.cardColor = deco.cardColor; } return layout; };
+const layoutFor = (wrap, deco) => { const layout = { wrap: wrap || 'paper' }; if (deco){ layout.deco = { inner: deco.inner || null, outer: deco.outer, ribbon: deco.ribbon }; if (deco.bagColor) layout.bagColor = deco.bagColor; if (deco.tail) layout.ribbonTail = 'long'; if (deco.cardColor) layout.cardColor = deco.cardColor; } return layout; };
 const exampleFor = (items, wrap, deco) => ({ items: items.map(i => ({ species: i.flower, hue: i.hue, lightness: i.lightness, seed: i.seed })), layout: layoutFor(wrap, deco) });
 export function giftBouquet(items, wrap = 'paper', deco = null){
   const g = flowerObj(exampleFor(items, wrap, deco)), b = g.userData.bouquet.userData;
