@@ -14,6 +14,7 @@ import { state, update, PAPER_COLORS, paperColor, DEFAULT_LETTER } from '../stat
 export default {
   id: 'send-2-card', flow: 'send', title: t('ui.card.title01'),
   mount(ctx){
+    if (state.joinCollect && state.collect.to && !state.letter.to) update(s2 => { s2.letter.to = s2.collect.to; });   // 함께 모으기 자리에 꽃을 놓는 중: 받는 사람 이름을 미리 채움
     const st = ctx.stage, THREE = st.THREE, lt = state.letter;
     const L = layout(ctx, t('send.card.bubble'));
 
