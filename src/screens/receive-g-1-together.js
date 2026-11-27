@@ -42,7 +42,8 @@ export default {
     const N = Math.max(2, Math.min(8, state.collect.max && state.collect.confirmed ? state.collect.max - 1 : 5));
     const names = t('ui.collectLive.demoNames').split(','), toName = state.collect.to || t('ui.together.you');
     const SP = 0.42, X = k => (k - (N - 1) / 2) * SP;   // 처음 한 줄로 선 자리
-    const SP2 = 0.34, X2 = k => (k - (N - 1) / 2) * SP2, Z2 = 0.7;   // 공개 뒤: 화면 쪽으로 다가와 조금 촘촘하게
+    const SP2 = 0.34, X2 = k => (k - (N - 1) / 2) * SP2;   // 공개 뒤: 화면 쪽으로 다가와 조금 촘촘하게
+    let Z2 = 0.7;   // 다가오는 깊이: 공개할 때 양 끝 사람이 화면 좌우에 닿는 거리로 정함(reveal)
     const ROW = { c: [0, 0.66, 1.4 + N * 0.72], t: [0, 0.3, 0.35] };
     const g = new THREE.Group(), people = [];
     st.show(g, { camera: ROW.c, target: ROW.t, sway: false, controls: false });
@@ -69,12 +70,15 @@ export default {
     const bf = createButterflies(st, out => center(out), { count: 2, radius: 0.35 });
     let burst = 0;
     // 손으로 돌려 보기: 좌우로 끌면 장면이 돈다(놓으면 조금 더 밀려 돎). 꽃다발만 볼 땐 그 다발을 돌린다
-    let yaw = 0, vYaw = 0, drag = null;
-    const cv0 = st.canvas, pdown = e => { if (cardOn) return; drag = { x: e.clientX, t: performance.now() }; vYaw = 0; },
-      pmove = e => { if (!drag) return; const dx = e.clientX - drag.x, t2 = performance.now(), dts = Math.max(0.008, (t2 - drag.t) / 1000); drag.x = e.clientX; drag.t = t2;
+    let yaw = 0, vYaw = 0, drag = null, soloZoom = 1;
+    const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
+    const zoomBy = k => { soloZoom = Math.max(1, Math.min(2.6, soloZoom * k)); };   // 꽃다발만 볼 때의 확대(1~2.6배)
+    const cv0 = st.canvas, pdown = e => { if (cardOn) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2 && solo){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = soloZoom; drag = null; return; } drag = { x: e.clientX, t: performance.now() }; vYaw = 0; },
+      pmove = e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2 && solo){ const [a, b] = [...ptrs.values()]; soloZoom = zoom0; zoomBy(Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, pinch0)); return; } if (!drag) return; const dx = e.clientX - drag.x, t2 = performance.now(), dts = Math.max(0.008, (t2 - drag.t) / 1000); drag.x = e.clientX; drag.t = t2;
         const a = dx * 0.01; if (solo) solo.rotation.y += a; else yaw = Math.max(-1.2, Math.min(1.2, yaw - a)); vYaw = vYaw * 0.5 + (a / dts) * 0.5; },
-      pup = () => { drag = null; };
-    cv0.addEventListener('pointerdown', pdown); addEventListener('pointermove', pmove); addEventListener('pointerup', pup); addEventListener('pointercancel', pup);
+      pup = e => { ptrs.delete(e.pointerId); drag = null; },
+      pwheel = e => { if (!solo) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1); };
+    cv0.addEventListener('pointerdown', pdown); cv0.addEventListener('wheel', pwheel, { passive: false }); addEventListener('pointermove', pmove); addEventListener('pointerup', pup); addEventListener('pointercancel', pup);
     const cam = st.camera, tg = st.controls.target, lerp = (a, b, k) => a + (b - a) * k;
     const off = st.onFrame((dt, tm) => {
       const now = performance.now();
@@ -99,14 +103,14 @@ export default {
             else { p.c.position.y *= 0.8; p.c.rotation.z *= 0.8; }
           }
         }
-        if (p.giftObj){ const on = focus === k && !solo; p.giftObj.visible = on; if (on){ p.giftObj.position.set(p.c.position.x, 0.02 + Math.sin(tm * 1.8) * 0.012, p.c.position.z + 0.24); p.giftObj.rotation.y += dt * 0.5; } }   // 선물은 그 사람 바로 앞에
+        if (p.giftObj){ const on = focus === k && !solo; p.giftObj.visible = on; if (on){ p.giftObj.position.set(p.c.position.x + 0.15, 0.02 + Math.sin(tm * 1.8) * 0.012, p.c.position.z + 0.24); p.giftObj.rotation.y += dt * 0.5; } }   // 선물은 그 사람 바로 앞에
       });
       if (phase === 'walk' && people.length === N && arrived === N && !readyShown){ readyShown = true; L.say(t('ui.together.ready', { n: N })); draw(); }
       if (!drag && Math.abs(vYaw) > 0.01){ if (solo) solo.rotation.y += vYaw * dt; else yaw = Math.max(-1.2, Math.min(1.2, yaw - vYaw * dt)); vYaw *= Math.exp(-dt * 3.5); }
       if (solo){ solo.rotation.y += dt * 0.35; if (solo.userData.update) solo.userData.update(dt, now / 1000, 0); }
       // 카메라: 전체(한 줄) ↔ 한 사람 가까이 ↔ 꽃다발만
       if (!cardOn){
-        const fp = focus >= 0 && people[focus], goal = solo ? { c: [0.15, 0.85, 2.1], t: [0, 0.62, 0] } : fp ? { c: [fp.c.position.x + 0.08, 0.48, fp.c.position.z + 1.95], t: [fp.c.position.x + 0.08, 0.3, fp.c.position.z] } : ROW, kk = Math.min(1, dt * 3.5);
+        const fp = focus >= 0 && people[focus], goal = solo ? { c: [0.12, 0.62 + 0.38 / soloZoom, 0.55 + 1.6 / soloZoom], t: [0, 0.7, 0] } : fp ? { c: [fp.c.position.x + 0.06, 0.42, fp.c.position.z + 1.3], t: [fp.c.position.x + 0.06, 0.27, fp.c.position.z] } : ROW, kk = Math.min(1, dt * 3.5);
         const ox = goal.c[0] - goal.t[0], oz = goal.c[2] - goal.t[2], yw = solo ? 0 : yaw, gx = goal.t[0] + ox * Math.cos(yw) + oz * Math.sin(yw), gz = goal.t[2] - ox * Math.sin(yw) + oz * Math.cos(yw);   // 끌어서 돌린 만큼 카메라를 둘레로
         cam.position.set(lerp(cam.position.x, gx, kk), lerp(cam.position.y, goal.c[1], kk), lerp(cam.position.z, gz, kk));
         tg.set(lerp(tg.x, goal.t[0], kk), lerp(tg.y, goal.t[1], kk), lerp(tg.z, goal.t[2], kk)); cam.lookAt(tg);
@@ -120,7 +124,7 @@ export default {
     const toggleSolo = () => {
       const p = people[focus]; if (!p) return;
       if (solo){ g.remove(solo); solo = null; people.forEach(q => { q.c.visible = true; }); draw(); return; }
-      solo = flowerObj(p.ex); solo.scale.setScalar(0.95); solo.position.set(0, 0, 0); solo.rotation.y = (-78 + Math.random() * 12) * Math.PI / 180; g.add(solo);
+      solo = flowerObj(p.ex); solo.scale.setScalar(1.25); soloZoom = 1; solo.position.set(0, 0, 0); solo.rotation.y = (-78 + Math.random() * 12) * Math.PI / 180; g.add(solo);
       people.forEach(q => { q.c.visible = false; }); sfx.play('twinkle'); draw();
     };
 
@@ -150,7 +154,9 @@ export default {
     // ---------- 하단바 ----------
     const body = el('div');
     const big = (cls, kids, fn, extra = {}) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px', ...extra }, onclick: fn }, ...[].concat(kids));
-    const reveal = () => { if (phase !== 'walk') return; phase = 'view'; revealT = performance.now(); burst = revealT + 3200; sfx.play('twinkle'); L.say(t('ui.together.revealed', { n: N })); draw(); };
+    const reveal = () => { if (phase !== 'walk') return;
+      { const halfW = (N - 1) / 2 * SP2 + 0.13, tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect; Z2 = Math.min(ROW.c[2] - 0.9, ROW.c[2] - halfW / tanH); }   // 양 끝 사람 바깥쪽이 화면 끝에 닿게
+      phase = 'view'; revealT = performance.now(); burst = revealT + 3200; sfx.play('twinkle'); L.say(t('ui.together.revealed', { n: N })); draw(); };
     const setFocus = f => {
       if (solo) toggleSolo();
       focus = f; const p = people[f];
@@ -171,19 +177,19 @@ export default {
         return;
       }
       const p = people[focus];
-      body.append(
+      body.append(...[
         el('div', { class: 'row', style: { justifyContent: 'space-between', alignItems: 'center' } },
           el('button', { class: 'btn', 'aria-label': 'prev', onclick: () => setFocus((focus - 1 + N) % N) }, pixIcon('left', 14)),
           el('b', {}, t('ui.together.bouquetOf', { 이름: p.name, i: focus + 1, n: N })),
           el('button', { class: 'btn', 'aria-label': 'next', onclick: () => setFocus((focus + 1) % N) }, pixIcon('right', 14))),
         // 선물(이 꽃다발에 딸림): 픽셀 그림 + 이름 + 선물코드 복사
-        p.gift ? el('div', { class: 'tg-gift' }, p.thumb ? el('img', { src: p.thumb, alt: '' }) : null,
+        p.gift ? el('div', { class: 'tg-gift' }, ...[p.thumb ? el('img', { src: p.thumb, alt: '' }) : null].filter(Boolean),
           el('div', { style: { flex: 1 } }, el('b', {}, (GIFT_EXAMPLES[p.gift] && GIFT_EXAMPLES[p.gift].name) || t('ui.together.gift')), el('small', {}, p.code)),
           el('button', { class: 'btn', onclick: async () => { await copyText(p.code); sfx.play('twinkle'); toast(t('ui.together.codeCopied')); } }, ...ic('copy', t('ui.together.copyCode')))) : null,
         big('primary', t('ui.together.openCard'), openCard),
         el('div', { class: 'row', style: { gap: '8px', marginTop: '8px' } },
           el('button', { class: 'btn big', style: { flex: 1 }, onclick: toggleSolo }, solo ? t('ui.together.withPeople') : t('ui.together.onlyBouquet')),
-          el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => setFocus(-1) }, t('ui.together.all'))));
+          el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => setFocus(-1) }, t('ui.together.all')))].filter(Boolean));
     }
     const style = el('style', {}, `.tg-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 2px}
 .tg-gift{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 8px;border:2px solid var(--ink);border-radius:var(--r-s);background:#fff;box-shadow:0 2px 0 var(--ink)}
@@ -192,6 +198,6 @@ export default {
     document.head.append(style);
     L.addSheet([body]);   // 화면(3D)을 누르면 하단바가 내려가 전체화면, 다시 누르면 올라옴(다른 화면과 같은 규칙)
     draw();
-    return () => { alive = false; off(); cv0.removeEventListener('pointerdown', pdown); removeEventListener('pointermove', pmove); removeEventListener('pointerup', pup); removeEventListener('pointercancel', pup); spark.dispose(); bf.dispose(); style.remove(); L.dispose(); };
+    return () => { alive = false; off(); cv0.removeEventListener('pointerdown', pdown); cv0.removeEventListener('wheel', pwheel); removeEventListener('pointermove', pmove); removeEventListener('pointerup', pup); removeEventListener('pointercancel', pup); spark.dispose(); bf.dispose(); style.remove(); L.dispose(); };
   },
 };
