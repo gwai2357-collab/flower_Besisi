@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>꽃망울 · 캐릭터 생성기</title>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="importmap">{ "imports": { "three": "/src/vendor/three/three.module.js", "three/addons/": "/src/vendor/three/addons/" } }</script>
 <script>
 (function(){ var box; function show(m){ if(!box){ box=document.createElement('pre'); box.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;padding:8px;background:#b3203f;color:#fff;font:12px/1.4 monospace;white-space:pre-wrap;max-height:55vh;overflow:auto'; document.documentElement.appendChild(box); } box.textContent += m + String.fromCharCode(10); }
   addEventListener('error', function(e){ show('오류: ' + (e.message||'') + ' @' + String(e.filename||'').split('/').pop() + ':' + (e.lineno||'')); });

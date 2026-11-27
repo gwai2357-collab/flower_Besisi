@@ -139,7 +139,7 @@ export default {
     };
     // 로그인하고 캐릭터 저장(자리만: 아직 로그인이 없다). 보내기·받기 어느 쪽에서 와도 같은 화면에 나온다
     opts.classList.toggle('nopose', !!state.afterChar);   // 스냅을 찍으러 온 경우(꽃을 들고 있지 않음): 자세 고르는 칸을 없앤다
-    const loginSave = el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => toast(t('common.fakeAction')) }, ...ic('lock', t('ui.character.btn01')));
+    const loginSave = el('button', { class: 'btn', style: { width: '100%', marginTop: '8px', display: state.afterChar === 'receive-4-box' ? 'none' : '' },   /* 보관함에서 캐릭터를 바꿀 때는(이미 회원) 로그인 버튼이 필요 없음 */ onclick: () => toast(t('common.fakeAction')) }, ...ic('lock', t('ui.character.btn01')));
     const sheetEl = L.addSheet([
       el('div', { class: 'row' }, el('b', { style: { whiteSpace: 'nowrap' } }, t('send.character.nickname')), nickWrap), row, kinds, opts, sendBtn, nextBtn, loginSave], { tapCollapse: e => !!ctx.stage.pick(e, [ctx.stage.content]), tapExpand: true });   // 캐릭터를 누르면 패널이 내려가고, 내려가 있을 땐 아무 데나 누르면 다시 올라옴
     show(charObj(state.character.look, hold()), false); mount(); syncBtns(); syncNick();
