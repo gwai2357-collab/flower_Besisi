@@ -298,7 +298,7 @@ function buildBouquet(){
     const rbMat = deco && deco.ribbon ? solidMat(deco.ribbon, 0.7) : RIBBON;
     const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.066,0.028,10,1,true), rbMat);
     ribbon.position.y = TIE.y-0.235; ribbon.castShadow = true; group.add(ribbon);
-    if (layout.bottomWrap){ const br = mulberry32(17); addLayer(group, bottomWrap(TIE.y-0.222, 0.062, br, outerM), dOut, LAYER.outer); }   // 리본 아래 짧은 주름 종이
+    if (layout.bottomWrap !== false){ const br = mulberry32(17); addLayer(group, bottomWrap(TIE.y-0.222, 0.062, br, outerM), dOut, LAYER.outer); }   // 리본 아래 짧은 주름 종이
     // 리본 꼬리(layout.ribbonTail: 'short' | 'long'): 앞쪽 매듭에서 두 가닥이 늘어지고 끝은 제비꼬리. 없으면 예전 모습 그대로
     if (layout.ribbonTail === 'short' || layout.ribbonTail === 'long'){
       const len = layout.ribbonTail === 'long' ? 0.2 : 0.11, ty = TIE.y - 0.235;
