@@ -288,7 +288,7 @@ const PALETTE = {
   cat:    { fur:['#9a9a9f','#e39a4f','#2f2c31','#f3efe8','#8c7d6b'] },
   fox:    { fur:['#e0803a','#c9622a','#e8c9a0','#9a9aa2','#3a302c'] },
   rabbit: { fur:['#f5f1ea','#cbb59a','#8c8079','#6a4f3c'] },
-  human:  { skin:['#f6d7bf','#e8b893','#c98d63','#8a5a3c'], hair:['#2a2220','#6b4430','#d7b46a','#b5503c'] },
+  human:  { skin:['#f6d7bf','#e8b893','#c98d63','#8a5a3c'], hair:['#2a2220','#6b4430','#d7b46a','#b5503c','#e4e4e8'] },
   dino:   { fur:['#7cc06a','#6fa8dc','#b28ad6','#f0a35c'], spike:['#f2c14b','#f6e27a','#f497a8','#8fd8c8'] },
   robot:  { fur:['#b9c3cb','#8fb3d9','#e9c46a','#e58f80'] },
   elephant:{ fur:['#a7aeb5','#c9b8d9','#9fc2d6','#e8b4c0'] },
@@ -308,7 +308,7 @@ const PALETTE = {
   eye: ['#1f1a1c','#6b4430','#3e6fb0','#3f8a5a','#35b8d6'],
   acc: ['#2f2a28','#f4efe6','#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#c9a06e','#a7aeb5'],   // 악세서리 색
   pat: ['#f4efe6','#2f2a28','#6b4430','#b8692c','#8a8a90','#d9b48a'],   // 무늬 색
-  cloth: ['#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#f4efe6'],
+  cloth: ['#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#f4efe6','#26262b'],
 };
 const ACC = [['hp','헤드폰'],['ep','이어폰'],['hat','니트 모자'],['cap','캡모자'],['g1','동그란 안경'],['g2','무테 사각 안경'],['sg','선글라스'],['rd','루돌프 코·뿔']];
 const ACC_DEFAULT = { hp:3, ep:1, hat:2, cap:3, g1:0, g2:3, sg:0, rd:6 };
@@ -2377,7 +2377,7 @@ function ensureStickers(){
   const s0 = _seed; _seed = exSeed + 7; cuts.forEach(c => { if (!c.pose.swap && cells[c.slots[0]]) addSticker(cells[c.slots[0]], null, true); }); _seed = s0;
 }
 async function framesJpeg(times, scale, q){ ensureStickers(); await preloadStickers(); resize(); capturing = true; allMove = true; _seed = exSeed;   /* 사진 크기가 바뀐 뒤 그림판 크기가 따라오지 못해 위아래가 잘리던 것 방지 */ const now0 = now, keepT = cuts.map(c => c.t0), out = [];
-  for (const tm of times){ now = now0 + tm; cuts.forEach((c, i) => { c.t0 = now - tm - [0, 0.25, 0.1, 0.35][i % 4]; c.gKey = null; }); drawFrame(false); out.push(photoCanvas(scale).toDataURL('image/jpeg', q)); await pz(new Promise(r => setTimeout(r, 0))); }
+  for (const tm of times){ now = now0 + tm; cuts.forEach((c, i) => { c.t0 = now - tm - [0, -0.25, -0.1, -0.35][i % 4];   /* 뒤 칸일수록 조금 늦게 시작: 마지막 칸까지 재생 구간 안에서 포즈를 취하게 */ c.gKey = null; }); drawFrame(false); out.push(photoCanvas(scale).toDataURL('image/jpeg', q)); await pz(new Promise(r => setTimeout(r, 0))); }
   cuts.forEach((c, i) => { c.t0 = keepT[i]; c.gKey = null; }); capturing = false; allMove = false; _seed = null; now = now0; dirty = 3; const cv = photoCanvas(scale); return { frames: out, w: cv.width, h: cv.height, stickers: stickerList() }; }
 
 const recStart = async () => { await preloadStickers(); cuts.forEach(c => { c.quiet = true; c.t0 = now + 0.2 + Math.random()*0.8; }); window.__snapRec = true; };

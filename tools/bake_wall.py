@@ -18,8 +18,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'public', 'snap', 'wall')
 CHROME = r'C:\Program Files\Google\Chrome\Application\chrome.exe'
 BASE = 'http://127.0.0.1:8000'
-FRAME_T = [round(0.5 + i * 0.18, 3) for i in range(13)]   # receive-4-box.js 의 FRAME_T 와 같게
+FRAME_T = [round(0.5 + i * 0.225, 3) for i in range(13)]   # receive-4-box.js 의 FRAME_T 와 같게
 SCALE, Q = 0.55, 0.82
+HQ_SCALE, HQ_Q = 1.25, 0.72   # 한 장을 크게 볼 때 쓰는 큰 장면 묶음(sNN_hq.jpg)
 
 class CDP:
     def __init__(self, W=340, H=760):
@@ -63,7 +64,7 @@ class CDP:
         return res.get('result', {}).get('value')
     def close(self): self.proc.kill()
 
-ONE = r"""(async (name, times, scale, q) => {
+ONE = r"""(async (name, times, scale, q, hqScale, hqQ) => {
   const W = m => new Promise(r => { const f = e => { if (e.data && e.data.type === m){ removeEventListener('message', f); r(e.data); } }; addEventListener('message', f); });
   const ex = await fetch('/public/snap/examples/' + name).then(r => r.json()); ex.__token = 1;
   const p = W('snapExReady'); postMessage({ type: 'snapCmd', name: 'example', ex }, '*'); await p;
@@ -72,8 +73,12 @@ ONE = r"""(async (name, times, scale, q) => {
   const w = imgs[0].width, h = imgs[0].height, cv = document.createElement('canvas'); cv.width = w * imgs.length; cv.height = h; const g = cv.getContext('2d');
   imgs.forEach((im, i) => g.drawImage(im, i * w, 0));
   (window.__stills = window.__stills || []).push(imgs[imgs.length - 1]);
+  // 큰 사진: 같은 예시를 그대로 둔 채(같은 난수) 크게 한 번 더 뽑는다 → 작게 볼 때와 좌우·스티커가 똑같음
+  const f2 = W('snapFrames'); postMessage({ type: 'snapCmd', name: 'frames', id: 2, times, scale: hqScale, q: 0.92 }, '*'); const r2 = await f2;
+  const big = await Promise.all(r2.frames.map(u => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = u; })));
+  const bw = big[0].width, bh = big[0].height, cv2 = document.createElement('canvas'); cv2.width = bw * big.length; cv2.height = bh; big.forEach((im, i) => cv2.getContext('2d').drawImage(im, i * bw, 0));
   if (r.stickers) ex.ui = { ...(ex.ui || {}), stickers: r.stickers }; delete ex.__token;
-  return { w, h, n: imgs.length, sheet: cv.toDataURL('image/jpeg', q), flower: ex.flower ?? null, ex };
+  return { w, h, n: imgs.length, sheet: cv.toDataURL('image/jpeg', q), hq: { w: bw, h: bh, sheet: cv2.toDataURL('image/jpeg', hqQ) }, flower: ex.flower ?? null, ex };
 })"""
 STILLS = r"""(async (q) => {
   const L = window.__stills, W = L.reduce((a, im) => a + im.width, 0), H = Math.max(...L.map(im => im.height));
@@ -95,9 +100,9 @@ def main():
         c.call('Page.enable'); c.call('Page.navigate', url=BASE + '/snap/index.html?host=1&ex=1'); time.sleep(5)
         items = []
         for nm in names:
-            t0 = time.time(); r = c.eval(f'{ONE}({json.dumps(nm)}, {json.dumps(FRAME_T)}, {SCALE}, {Q})')
-            iid = os.path.splitext(nm)[0]; save_url(r['sheet'], os.path.join(OUT, iid + '.jpg'))
-            items.append({'id': iid, 'w': r['w'], 'h': r['h'], 'n': r['n'], 'sheet': iid + '.jpg', 'flower': r['flower'], 'ex': r['ex']})
+            t0 = time.time(); r = c.eval(f'{ONE}({json.dumps(nm)}, {json.dumps(FRAME_T)}, {SCALE}, {Q}, {HQ_SCALE}, {HQ_Q})')
+            iid = os.path.splitext(nm)[0]; save_url(r['sheet'], os.path.join(OUT, iid + '.jpg')); save_url(r['hq']['sheet'], os.path.join(OUT, iid + '_hq.jpg'))
+            items.append({'id': iid, 'w': r['w'], 'h': r['h'], 'n': r['n'], 'sheet': iid + '.jpg', 'hq': {'w': r['hq']['w'], 'h': r['hq']['h'], 'sheet': iid + '_hq.jpg'}, 'flower': r['flower'], 'ex': r['ex']})
             print(f'  {iid}: {r["w"]}x{r["h"]} x{r["n"]}  ({time.time() - t0:.1f}s)')
         st = c.eval(f'{STILLS}({Q})'); save_url(st['url'], os.path.join(OUT, 'stills.jpg'))
         for it, at in zip(items, st['at']): it['still'] = at

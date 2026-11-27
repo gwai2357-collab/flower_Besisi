@@ -531,7 +531,14 @@ export default {
       title01: '',   // 캐릭터
       txt01: '',   // 익명의 
       btn01: '',   // 로그인하고 캐릭터 저장
-      txt02: '',   // 스냅 찍으러 가기
+      goSnap: '',   // 스냅 찍으러 가기
+      confirmGoSnap: '',   // 확정하고 스냅 찍으러 가기
+      goBox: '',   // 보관함으로 돌아가기
+      confirmGoBox: '',   // 확정하고 보관함으로 돌아가기
+      goReply: '',   // 답례 꽃 보내러 가기
+      confirmGoReply: '',   // 확정하고 답례 꽃 보내러 가기
+      goSend: '',   // 꽃 보내러 가기
+      confirmGoSend: '',   // 확정하고 꽃 보내러 가기
     },
     share: {
       title01: '',   // 보내기

@@ -112,11 +112,14 @@ export default {
       toCategoryTop();   // 다음 카테고리의 맨 위(탭 막대)로
     } }, t('send.character.cont'));
     // 확정하지 않고 소품까지 와서 누르면 먼저 '확정하시겠습니까?'를 묻고, 예면 확정하고 넘어간다(이미 확정했으면 바로 넘어감)
-    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => (state.character.confirmed ? goSend() : askConfirm(sendBtn, goSend)) }, state.afterChar ? t('ui.character.btn01') : t('send.character.go'));
+    // 마지막 버튼 이름은 이 다음에 갈 곳에 맞춘다(스냅 찍으러 / 보관함으로 / 답례 꽃 / 꽃 보내러). 아직 확정 전이면 '확정하고 …'
+    const lastLabel = conf => { const w = state.afterChar === 'receive-3-1-snap' ? 'Snap' : state.afterChar === 'receive-4-box' ? 'Box' : state.reply ? 'Reply' : 'Send'; return t('ui.character.' + (conf ? 'go' : 'confirmGo') + w); };
+    const sendBtn = el('button', { class: 'btn big primary', style: bigStyle, onclick: () => (state.character.confirmed ? goSend() : askConfirm(sendBtn, goSend)) }, lastLabel(state.character.confirmed));
     const syncBtns = () => {
+      sendBtn.textContent = lastLabel(state.character.confirmed);
       const last = getCharacterTab() === TAB_NAMES[TAB_NAMES.length - 1];
       sendBtn.style.display = last ? '' : 'none'; nextBtn.style.display = last ? 'none' : '';
-      nextBtn.textContent = state.character.confirmed ? (state.afterChar ? t('ui.character.txt02') : t('send.character.go')) : t('send.character.cont');
+      nextBtn.textContent = state.character.confirmed ? lastLabel(true) : t('send.character.cont');
     };
     const confirmBtn = el('button', { class: 'btn primary', onclick: () => askConfirm(confirmBtn, doConfirm) }, t('send.character.confirm'));
     // '기본' 버튼은 없앰: 랜덤 / 확정 / 저장. 확정하면 아래 큰 버튼이 '꽃 보내러 가기'로 바뀐다

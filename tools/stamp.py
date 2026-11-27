@@ -8,4 +8,4 @@ open(os.path.join(ROOT, 'src', 'version.js'), 'w', encoding='utf-8', newline='\n
 print(now)
 # 번들·모듈 미리받기 목록도 최신으로(JSON 을 고쳤는데 번들이 옛것이면 화면이 옛 파일을 쓰므로)
 import subprocess, sys
-for script in ('bundle_util.py', 'gen_preload.py'): subprocess.run([sys.executable, os.path.join(ROOT, 'tools', script)], check=False)
+for script in ('sync_snap_palette.py', 'bundle_util.py', 'gen_preload.py'): subprocess.run([sys.executable, os.path.join(ROOT, 'tools', script)], check=False)

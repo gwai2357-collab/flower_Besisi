@@ -292,9 +292,16 @@ export default {
     character: {
       title01: '캐릭터',
       txt01: '익명의 ',
-      btn01: '스냅 찍으러 가기',
-      txt02: '스냅 찍으러 가기',
       btn01: '로그인하고 캐릭터 저장',
+      // 마지막 버튼(이 다음에 갈 곳에 따라). confirmGo… 는 아직 확정하지 않았을 때
+      goSnap: '스냅 찍으러 가기',
+      confirmGoSnap: '확정하고 스냅 찍으러 가기',
+      goBox: '보관함으로 돌아가기',
+      confirmGoBox: '확정하고 보관함으로 돌아가기',
+      goReply: '답례 꽃 보내러 가기',
+      confirmGoReply: '확정하고 답례 꽃 보내러 가기',
+      goSend: '꽃 보내러 가기',
+      confirmGoSend: '확정하고 꽃 보내러 가기',
     },
     // 공유(보내기 완료)
     share: {

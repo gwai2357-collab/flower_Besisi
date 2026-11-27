@@ -15,7 +15,7 @@ import { newFlowerItem, state, setMode, update } from '../state.js';
 import { getData, rx } from './receive-kit.js';
 
 const WALL_N = 16;                 // 벽에 붙이는 사진 수
-const FRAME_T = Array.from({ length: 13 }, (_, i) => 0.5 + i * 0.18);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
+const FRAME_T = Array.from({ length: 13 }, (_, i) => 0.5 + i * 0.225);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
 let wallCache = null;              // 한 번 만든 벽 사진(화면을 다시 열어도 바로 보이게): [{ imgs:[Image], w, h }]
 let wallBusy = null, wallBg = 0;
 const WBG = ['#bce1da', '#ffffff', '#1d1c20', '#f1d0d9', '#bcd3ec', '#f6ecc0'];   // 스냅 내보내기 화면과 같은 배경색 6가지
@@ -129,7 +129,10 @@ export default {
     const hqGet = i => {
       if (hqC.has(i)) return hqC.get(i);
       const p = hqChain = hqChain.then(async () => {
-        if (!alive || !items[i] || !items[i].ex) return null;
+        if (!alive || !items[i]) return null;
+        const hb = items[i].hq;   // 미리 구워 둔 큰 장면 묶음이 있으면 그것(빠르고 작게 볼 때와 똑같음)
+        if (hb){ const sh = await loadImg('/public/snap/wall/' + hb.sheet); if (sh){ const n = items[i].n || Math.round(sh.width / hb.w); return { imgs: Array.from({ length: n }, (_, k) => cut(sh, k * hb.w, 0, hb.w, hb.h)), w: hb.w, h: hb.h }; } }
+        if (!items[i].ex) return null;
         if (!hqFrame){ hqFrame = el('iframe', { src: '/snap/index.html?host=1&ex=1', title: 'snap', style: { position: 'fixed', left: '-2000px', top: '0', width: '340px', height: '760px', border: 0 } }); hqFrame.setAttribute('scrolling', 'no'); document.body.append(hqFrame); addEventListener('message', hqMsg); }
         for (let k = 0; k < 40 && !hqReady; k++) await new Promise(r => setTimeout(r, 250));
         const ex = { ...items[i].ex, __token: 7000 + i }, w1 = hqWait('ex' + ex.__token, 25000); hqSend({ name: 'example', ex }); if (!(await w1)) return null;
@@ -216,7 +219,7 @@ export default {
       const idx = await fetch('/public/snap/wall/index.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
       if (!idx || !idx.items || !idx.items.length) return false;
       const list = idx.items.slice(0, WALL_N), stills = await loadImg('/public/snap/wall/' + idx.stills); if (!stills || !alive) return false;
-      items = list.map(e => ({ imgs: [cut(stills, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower, ex: e.ex, ready: false }));
+      items = list.map(e => ({ imgs: [cut(stills, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower, ex: e.ex, ready: false, hq: e.hq || null, n: e.n }));
       wallCache = items.slice(); refreshWall();
       list.forEach((e, i) => loadImg('/public/snap/wall/' + e.sheet).then(sh => {   // 브라우저가 요청한 순서(앞쪽)부터 받아 온다
         if (!sh) return; items[i].imgs = Array.from({ length: e.n }, (_, k) => cut(sh, k * e.w, 0, e.w, e.h)); items[i].ready = true; }));
