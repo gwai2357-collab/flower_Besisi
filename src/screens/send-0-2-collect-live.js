@@ -4,7 +4,7 @@
 import { el, copyText, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, ic } from './_kit.js';
-import { loadFlowerExamples, loadCharacterExamples, flowerObj, charFlowerObj } from '../scene3d/previews.js';
+import { loadFlowerExamples, loadCharacterExamples, charFlowerObj, charObj, THREE as T3 } from '../scene3d/previews.js';
 import { newSpec, SIX } from '../scene3d/characters.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { state, update } from '../state.js';
@@ -12,8 +12,20 @@ import { sfx } from '../sound.js';
 
 const pad = n => String(n).padStart(2, '0');
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-// 칸 안의 작은 픽셀 꽃(채워진 자리)
-const FLOWER_SVG = c => `<svg viewBox="0 0 10 10" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="${c}" d="M4 1h2v2H4zM1 4h2v2H1zM7 4h2v2H7zM4 7h2v-1H4z"/><path fill="${c}" d="M3 3h4v4H3z"/><path fill="#f6c344" d="M4 4h2v2H4z"/><path fill="#6f9b5a" d="M4 7h2v3H4z"/></svg>`;
+// 자리 칸에 넣는 작은 얼굴 아이콘: 캐릭터를 따로 작게(32px) 그려 픽셀 느낌 그대로 키워 보여 준다. 그리는 판은 하나를 같이 씀
+let PR = null;
+function portrait(spec){
+  try {
+    if (!PR){ const r = new T3.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(32, 32, false);
+      const sc = new T3.Scene(); sc.add(new T3.HemisphereLight('#fff6f2', '#d9c6cf', 1.5)); const dl = new T3.DirectionalLight('#ffffff', 1.5); dl.position.set(1, 2, 2.5); sc.add(dl);
+      PR = { r, sc, cam: new T3.PerspectiveCamera(30, 1, 0.05, 20) }; }
+    const o = charObj({ ...spec, pose: 0, hold: 0 }); PR.sc.add(o); o.updateMatrixWorld(true);
+    const box = new T3.Box3().setFromObject(o), hp = o.userData.headPivot, V = new T3.Vector3(); if (hp) hp.getWorldPosition(V); else V.set(0, box.max.y * 0.7, 0);
+    const lo = V.y - 0.16, hi = box.max.y + 0.02, cy = (lo + hi) / 2, d = (hi - lo) / 2 / Math.tan(15 * Math.PI / 180) * 1.05;   // 머리~귀끝이 꽉 차게
+    PR.cam.position.set(0.08, cy + 0.02, d); PR.cam.lookAt(0, cy, 0); PR.r.render(PR.sc, PR.cam);
+    const url = PR.r.domElement.toDataURL('image/png'); PR.sc.remove(o); return url;
+  } catch (e){ return ''; }
+}
 const DOTS = ['#ef7d97', '#f39a6b', '#c79be8', '#8fc7e8', '#f6c344', '#e86f7f', '#9ad18b', '#f1d0d9'];
 
 export default {
@@ -27,7 +39,7 @@ export default {
     // 시험용 참여자: 나 + 몇 명(빈 자리가 꼭 남도록). 이름은 문구 파일에서
     const names = t('ui.collectLive.demoNames').split(',');
     const joinedN = Math.max(1, Math.min(max - 1, Math.round(max * 0.55)));
-    const joined = Array.from({ length: joinedN }, (_, i) => ({ name: i === 0 ? (state.character.nickname || t('ui.collectLive.me')) : names[(i - 1) % names.length], dot: DOTS[i % DOTS.length], me: i === 0 }));
+    const joined = Array.from({ length: joinedN }, (_, i) => ({ img: null, name: i === 0 ? (state.character.nickname || t('ui.collectLive.me')) : names[(i - 1) % names.length], dot: DOTS[i % DOTS.length], me: i === 0 }));
     const left = max - joinedN;
 
     // ---------- 3D: 모인 사람들(꽃다발을 든 캐릭터)과 빈 자리(반투명 발판)가 둥글게 돈다 ----------
@@ -48,11 +60,12 @@ export default {
         await nextFrame(); if (!alive) return;
         const ex = cast[k % Math.max(1, cast.length)], spec = k === 0 && state.character.look ? { ...state.character.look, hold: 1, pose: 1 } : ex ? newSpec(ex.spec.k, { ...JSON.parse(JSON.stringify(ex.spec)), hold: 1, pose: k % 4 }) : newSpec(SIX[k % SIX.length], { hold: 1, pose: k % 4 });
         const c = charFlowerObj(spec, held[k % held.length]), a = ang(k);
+        const url = portrait(spec), im = joined[k] && joined[k].img; if (url && im){ im.src = url; im.style.visibility = ''; }
         c.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); c.rotation.y = a; c.scale.setScalar(0.5); g.add(c); chars.push(c); upd.push(c.userData.bouquetUpdate);
         c.scale.setScalar(0.0001); c.userData.popT = performance.now();   // 톡 하고 나타남
       }
     }).catch(e => console.warn('함께 모으기 진행 화면: 예시 불러오기 실패', e));
-    const RING = { camera: [0, 0.95 + R * 0.45, 2.5 + R * 1.5], target: [0, 0.25, 0] };   // 원 크기에 맞춰 카메라 거리
+    const RING = { camera: [0, 0.62 + R * 0.15, 2.15 + R * 1.5], target: [0, 0.36, 0] };   // 원 크기에 맞춰 카메라 거리
     st.show(g, { ...RING, sway: false, minDistance: 1.2 });
     const spark = createSparkles(st, out => out.set((Math.random() - 0.5) * 2.2, 0.2 + Math.random() * 1.1, 0.4), { count: 4, size: [0.03, 0.08] });
     const off = st.onFrame((dt, tm) => {
@@ -80,7 +93,7 @@ export default {
     // 자리 칸: 채워진 칸은 픽셀 꽃 + 이름, 빈 칸은 점선 + '+'
     const grid = el('div', { class: 'cl-grid' }, ...Array.from({ length: max }, (_, i) => {
       const p = joined[i];
-      if (p){ const c = el('div', { class: 'cl-slot on' + (p.me ? ' me' : '') }); c.innerHTML = FLOWER_SVG(p.dot); c.append(el('span', {}, p.name)); return c; }
+      if (p){ const c = el('div', { class: 'cl-slot on' + (p.me ? ' me' : '') }); p.img = el('img', { alt: '', style: { visibility: 'hidden' } }); c.append(p.img, el('span', {}, p.name)); return c; }
       return el('div', { class: 'cl-slot' }, el('i', {}, '+'), el('span', {}, t('ui.collectLive.empty')));
     }));
     const title = el('div', { style: { textAlign: 'center', fontWeight: 600, margin: '0 0 8px' } }, state.collect.to ? t('send.collect.previewTitle', { 이름: state.collect.to }) : t('send.collect.previewTitleEmpty'));
@@ -94,8 +107,9 @@ export default {
 .cl-big{font-size:calc(26px * var(--fs));line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .cl-sub{font-size:calc(var(--t-xs) * var(--fs));color:var(--muted);font-variant-numeric:tabular-nums}
 .cl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-.cl-slot{aspect-ratio:1/1;border:2px dashed rgba(0,0,0,.28);border-radius:var(--r-s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--muted);overflow:hidden}
-.cl-slot i{font-style:normal;font-size:18px;line-height:1;opacity:.55}
+.cl-slot{aspect-ratio:5/4;border:2px dashed rgba(0,0,0,.28);border-radius:var(--r-s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--muted);overflow:hidden}
+.cl-slot i{font-style:normal;font-size:16px;line-height:1;opacity:.55}
+.cl-slot img{width:30px;height:30px;image-rendering:pixelated;display:block}
 .cl-slot span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 .cl-slot.on{border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
 .cl-slot.me{background:#fff6d6}`);
