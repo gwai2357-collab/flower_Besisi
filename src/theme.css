@@ -109,7 +109,7 @@ textarea.field { line-height: 1.6; resize: none; }
 .swatches button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--chip-line); padding: 0; }
 .swatches button.on { box-shadow: 0 0 0 2px var(--ink); }
 
-/* 개발 패널(?dev=1) */
+/* 개발 패널(스튜디오에서 개발 모드를 켜면) */
 #devpanel { position: fixed; left: 8px; top: 56px; z-index: 50; width: 220px; background: rgba(255,255,255,.95); border-radius: 12px; padding: 10px; font-size: calc(var(--t-s) * var(--fs)); box-shadow: 0 6px 24px rgba(0,0,0,.2); max-height: 80vh; overflow: auto; }
 #devpanel label { display: flex; justify-content: space-between; margin: 8px 0 3px; }
 #devpanel input[type=range], #devpanel select { width: 100%; }

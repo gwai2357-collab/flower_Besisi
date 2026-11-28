@@ -127,12 +127,12 @@ export function mountGroupSnap(ctx, view = false){
     function drawView(){
       const kids = [];
       if (!S.ready){ kids.push(el('p', { class: 'note' }, t('ui.snap.note01'))); opts.replaceChildren(...kids); return; }
+      kids.push(ku.el);   // 포토월에 붙이기(맨 위 진한 버튼, 회원은 자동)
       kids.push(el('p', { class: 'note', style: { margin: '0 0 8px', textAlign: 'center' } }, t('ui.groupSnapView.note')));
       kids.push(el('div', { class: 'swrow', style: { marginBottom: '10px', justifyContent: 'center' } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': t('ui.snap.aria01') + t(n), onclick: () => { setBg(i); draw(); } }))));
-      kids.push(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '8px' }, disabled: !!busy, onclick: saveVideo }, busy === 'video' ? t('ui.snap.btn03') : t('ui.groupSnap.saveVideo')));
+      kids.push(el('button', { class: 'btn big', style: { width: '100%', marginBottom: '8px' }, disabled: !!busy, onclick: saveVideo }, busy === 'video' ? t('ui.snap.btn03') : t('ui.groupSnap.saveVideo')));
       kids.push(el('div', { class: 'row', style: { display: 'flex', width: '100%', gap: '8px' } }, el('button', { class: 'btn big', style: { flex: 1, minWidth: 0 }, disabled: !!busy, onclick: savePng }, busy === 'png' ? t('ui.snap.btn03') : t('ui.groupSnap.savePng')),
         el('button', { class: 'btn big', style: { flex: 1, minWidth: 0 }, disabled: !!busy, onclick: saveFull }, busy === 'full' ? t('ui.snap.btn03') : t('ui.groupSnapView.saveFull'))));
-      kids.push(ku.el);   // 포토월에 붙이기(회원은 자동)
       opts.replaceChildren(...kids);
     }
     const ku = view ? keepUi(ctx, async () => { const r = await ask('still'); return r && r.url ? stillToItem(r.url, 'group', keepId) : null; }, keepId) : null;

@@ -34,9 +34,9 @@ export async function stillToItem(url, kind, id){
 export function keepUi(ctx, getItem, id){
   const box = el('div', {});
   const draw = () => {
-    if (isKept(id)) box.replaceChildren(el('p', { class: 'note', style: { margin: '8px 0 0', textAlign: 'center' } }, t('ui.snapKeep.kept')),
-      el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => ctx.go('receive-4-box', { tab: 'wall' }) }, t('ui.snapKeep.see')));
-    else box.replaceChildren(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: async () => {
+    if (isKept(id)) box.replaceChildren(el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => ctx.go('receive-4-box', { tab: 'wall' }) }, t('ui.snapKeep.see')),
+      el('p', { class: 'note', style: { margin: '4px 0 8px', textAlign: 'center' } }, t('ui.snapKeep.kept')));
+    else box.replaceChildren(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '8px' }, onclick: async () => {
       const it = await getItem(); if (!it) return toast(t('ui.snap.toast05'));
       if (state.member){ keep(it); toast(t('ui.snapKeep.keptToast')); draw(); }
       else { addPending(it); toast(t('ui.snapKeep.loginFirst')); }

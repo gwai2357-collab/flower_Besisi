@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>꽃망울 스튜디오</title>
+<!-- 숨겨진 개발용 페이지: 개발 모드 켜기·끄기, 모든 화면 바로 열기, 도구·굽기 명령 모음. 주소를 아는 사람만 들어온다(배포 뒤에는 서버에서 접근 제한).
+     개발 모드는 이 브라우저에 기억된다(localStorage besisi.dev, src/devgate.js). -->
+<script type="importmap">{ "imports": { "three": "/src/vendor/three/three.module.js", "three/addons/": "/src/vendor/three/addons/" } }</script>
+<link rel="stylesheet" href="/src/theme.css">
+<style>
+  body{background:var(--bg);color:var(--ink);margin:0;overflow:auto;height:auto;min-height:100%}
+  main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:22px;font-weight:400;margin:4px 0 2px;color:#fff;text-shadow:0 2px 0 rgba(40,25,30,.25)}
+  .lead{color:#fff;opacity:.9;margin:0 0 16px;text-shadow:0 1px 0 rgba(40,25,30,.2)}
+  section{background:#fffaf6;border-radius:var(--r-s);box-shadow:0 3px 0 rgba(0,0,0,.12);padding:14px 14px 12px;margin:0 0 14px}
+  h2{font-size:16px;font-weight:400;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  h3{font-size:13px;font-weight:400;color:var(--muted);margin:12px 0 6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+  .grid a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:2px solid #2c2326;border-radius:6px;padding:7px 9px;font-size:13px;box-shadow:0 2px 0 #2c2326;line-height:1.3}
+  .grid a:active{transform:translateY(2px);box-shadow:none}
+  .grid a small{display:block;color:var(--muted);font-size:11px;margin-top:2px;word-break:break-all}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;background:#e7e0dc;color:#5a4d52}
+  .pill.on{background:#2c2326;color:#fff}
+  .note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+  .cmds{display:flex;flex-direction:column;gap:6px}
+  .cmd{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e3d8d4;border-radius:6px;padding:6px 8px}
+  .cmd code{flex:0 0 auto;font:12px/1.3 ui-monospace,Consolas,monospace;background:#f3ece8;padding:3px 6px;border-radius:4px}
+  .cmd span{flex:1;font-size:12px;color:var(--muted)}
+  .cmd button{flex:0 0 auto;font:inherit;font-size:12px;border:1px solid #2c2326;background:#fff;border-radius:4px;padding:2px 8px;cursor:pointer}
+  .off .grid a{opacity:.45;pointer-events:none}
+  a.btn{text-decoration:none;color:inherit}
+  ul.docs{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+  ul.docs code{font-size:12px}
+</style>
+</head>
+<body>
+<main id="app">
+  <h1>꽃망울 스튜디오</h1>
+  <p class="lead">개발용 진입 · 화면 바로 열기 · 도구 모음</p>
+
+  <section>
+    <h2>개발 모드 <span id="mode" class="pill">…</span></h2>
+    <div class="row">
+      <button class="btn primary" id="on">켜기</button>
+      <button class="btn" id="off">끄기</button>
+      <a class="btn" href="/" id="home">앱 열기</a>
+    </div>
+    <p class="note">켜면 이 브라우저에서 앱 왼쪽 위에 개발 리모콘이 나오고, 아래 링크의 시험용 주소 값(?s= 등)이 동작해요. 일반 사용자에게는 없는 것과 같아요.<br>
+      내 컴퓨터(localhost·127.0.0.1)에서는 굽기 도구가 쓰도록 주소 값이 늘 동작해요. 이 페이지 주소는 '알면 들어올 수 있는' 정도라, 배포 뒤에는 서버에서 접근을 막아야 해요.</p>
+  </section>
+
+  <div id="lists"><section><p class="note">화면 목록을 불러오는 중…</p></section></div>
+
+  <section>
+    <h2>도구 페이지</h2>
+    <div class="grid" id="tools"></div>
+  </section>
+
+  <section>
+    <h2>굽기 · 정리 명령 <span class="pill">내 컴퓨터에서, 서버 켠 뒤</span></h2>
+    <div class="cmds" id="cmds"></div>
+    <p class="note">먼저 <code>python tools/serve.py 8000</code> 으로 서버를 켜고 besisi 폴더에서 실행해요. 커밋 전에는 늘 <code>python tools/stamp.py</code>.</p>
+  </section>
+
+  <section>
+    <h2>문서</h2>
+    <ul class="docs">
+      <li><code>docs/handoff-server-v1.md</code> — 서버 연결 할 일(링크 저장·로그인·함께 모으기·답례 스냅·포토월·미리보기)</li>
+      <li><code>docs/together-decisions.md</code> — 함께 모으기·함께 받기 결정 사항</li>
+      <li><code>docs/cleanup-before-launch.md</code> — 배포 전 정리할 개발용 흔적</li>
+      <li><code>docs/ui-consistency-audit-2026-11-26.md</code> — UI 일관성 점검</li>
+      <li><code>docs/english-edition.md</code> — 영어판</li>
+      <li><code>docs/bouquet-backlog.md</code> — 백로그(출시 이후 업데이트)</li>
+    </ul>
+  </section>
+</main>
+<script type="module">
+const KEY = 'besisi.dev';
+const get = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
+const set = v => { try { v ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch (e) {} paint(); };
+const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const app = document.getElementById('app');
+function paint(){ const on = get(); const m = document.getElementById('mode'); m.textContent = on ? '켜짐' : (local ? '꺼짐 · 내 컴퓨터라 주소 값은 동작' : '꺼짐'); m.classList.toggle('on', on); app.classList.toggle('off', !on && !local); }
+document.getElementById('on').onclick = () => set(true);
+document.getElementById('off').onclick = () => set(false);
+paint();
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const link = (href, name, sub) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</a>`;
+const sec = (title, items) => `<section><h2>${esc(title)}</h2><div class="grid">${items.join('')}</div></section>`;
+
+// 도구 페이지
+document.getElementById('tools').innerHTML = [
+  link('/characters.html', '캐릭터 생성기', '예시 캐릭터 만들기 → character-examples/'),
+  link('/storyboard.html', '스토리보드', '전체 화면 흐름 한눈에'),
+  link('/snap/index.html', '1:1 감사 스냅 엔진', '실험실·포즈 시험'),
+  link('/public/group-snap/index.html', '단체 감사 스냅 엔진', '구성 저장·불러오기, 25명'),
+  link('/?fps=1', '프레임 표시', '앱 왼쪽 위에 fps'),
+  link('/?demo=1', '예시 데이터로 열기', '중간 화면이 비지 않게'),
+].join('');
+
+// 굽기·정리 명령
+const CMDS = [
+  ['python tools/stamp.py', '업데이트 시각 갱신(커밋 전에 늘)'],
+  ['python tools/strings_scaffold.py', '문구(strings.ko.js) 바꾼 뒤 영어판 틀 맞추기'],
+  ['python tools/bake_wall.py', '보관함 포토월 예시(1:1 스냅) 굽기'],
+  ['python tools/bake_group_wall.py', '단체 스냅 예시(답례 메인·포토월) 굽기'],
+  ['python tools/bake_splash.py', '로딩 화면 회전 꽃다발 굽기'],
+  ['python tools/bake_og.py', '링크 미리보기 이미지(public/og.png) 굽기'],
+  ['python tools/sync_characters.py', '캐릭터 예시 올리기'],
+  ['python tools/sync_flower.py', '꽃 생성기 데이터 올리기'],
+  ['python tools/sync_gifts.py', '선물 예시 올리기'],
+  ['python tools/sync_snap.py', '스냅 예시 올리기'],
+];
+const cm = document.getElementById('cmds');
+cm.innerHTML = CMDS.map(([c, d], i) => `<div class="cmd"><code>${esc(c)}</code><span>${esc(d)}</span><button data-i="${i}">복사</button></div>`).join('');
+cm.onclick = async e => { const b = e.target.closest('button'); if (!b) return; try { await navigator.clipboard.writeText(CMDS[+b.dataset.i][0]); b.textContent = '복사됨'; setTimeout(() => { b.textContent = '복사'; }, 1200); } catch (err) {} };
+
+// 화면 목록(앱의 화면 등록부에서 자동으로)
+try {
+  const [{ screens }, { togetherList }, { STATE_KINDS }, { t }] = await Promise.all([import('/src/screens/index.js'), import('/src/dev.js'), import('/src/screens/state-notice.js'), import('/src/strings.js')]);
+  const TG = togetherList(), tgIds = new Set(TG.map(x => x.id));
+  const by = f => screens.filter(s => s.flow === f && !tgIds.has(s.id)).map(s => link('/?s=' + s.id, s.title, s.id));
+  document.getElementById('lists').innerHTML =
+    sec('보내기', by('send')) + sec('받기', by('receive')) +
+    sec('함께 (모으기 · 받기 · 단체 스냅)', TG.map((x, i) => link('/?tg=' + i, x.label, x.id))) +
+    sec('상태 화면', STATE_KINDS.map((k, i) => link('/?s=state-notice&kind=' + k, t('ui.state.kinds').split(',')[i], k)));
+} catch (e) { document.getElementById('lists').innerHTML = `<section><p class="note">화면 목록을 불러오지 못했어요: ${esc(e.message || e)}</p></section>`; }
+</script>
+</body>
+</html>

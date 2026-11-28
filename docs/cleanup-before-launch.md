@@ -6,7 +6,7 @@
 ## A. 개발용 도구·표시 (배포 버전에서는 꺼지거나 빠져야 함)
 | 무엇 | 어디 | 비고 |
 |---|---|---|
-| 개발 리모컨·조절 패널 (`?dev=1`, 이 브라우저에 기억 `localStorage besisi.dev`) | `src/dev.js`, `src/main.js`(mountDev 호출·`devOn`), `src/parts.css`(`#devremote` `#devmenu` `#devpanel`) | 배포에서는 호출 자체를 막거나 `import.meta.env.DEV` 로 감싸기. 주소에 `?dev=1` 만 붙이면 누구나 켤 수 있음 |
+| 개발 리모컨·조절 패널 + 숨겨진 스튜디오 페이지 `/studio-k7m2/` (개발 모드는 스튜디오에서 켬, 이 브라우저에 기억 `localStorage besisi.dev`. `?dev=1` 로 켜는 방법은 없앰) | `src/devgate.js`(개발 모드·시험용 주소 값의 문), `studio-k7m2/index.html`, `src/dev.js`, `src/parts.css`(`#devremote` `#devmenu` `#devpanel`) | 스튜디오 경로는 '알면 들어올 수 있는' 정도 → 배포 서버에서 이 경로에 접근 제한(로그인·IP). 시험용 주소 값(?s= ?fps ?demo ?embed ?ex ?peek ?kind ?tab ?tg)은 이미 개발 모드·내 컴퓨터에서만 동작 |
 | 프레임 표시 `?fps=1` | `src/main.js` 끝쪽 | 제거 또는 dev 전용 |
 | 업데이트 시각 표시(화면 위 가운데) | `src/version.js`, `tools/stamp.py`, `src/main.js`의 '업데이트 시각' 블록 | 커밋 전 `python tools/stamp.py` 규칙도 같이 폐지 |
 | 시험용 전역 | `window.__besisi`(main.js), `window.__t1st`(stage.js), `window.__snap`(public/snap/index.html), `window.__ready`, `window.__showErr` | `__ready`·`__showErr` 는 오류 상자가 쓰므로 먼저 대체 후 정리 |

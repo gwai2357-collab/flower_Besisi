@@ -30,7 +30,7 @@
 /* 공유 썸네일 액자 (S4) */
 .frame { margin: 0 auto; position: relative; border: 3px solid var(--ink); border-radius: 6px; aspect-ratio: 3 / 2; pointer-events: none; }
 
-/* 개발용 이동 리모콘 (?dev=1) */
+/* 개발용 이동 리모콘 (스튜디오에서 개발 모드를 켜면) */
 #devremote { position: fixed; left: 6px; top: calc(env(safe-area-inset-top) + 96px); z-index: 60; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 16px; background: rgba(43,29,34,.55); }
 #devremote button { border: 0; background: none; color: #fff; height: 26px; min-width: 26px; padding: 0 6px; font-size: calc(var(--t-s) * var(--fs)); line-height: 1; border-radius: 13px; }
 #devremote button:disabled { opacity: .3; }

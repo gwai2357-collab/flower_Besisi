@@ -121,10 +121,10 @@ export function mountOneSnap(ctx, view = false){
     const draw = () => {
       if (!S.ui){ opts.replaceChildren(el('p', { class: 'note' }, t('ui.snap.note01'))); return; }
       if (view){   // 받는 쪽: 고르기·꾸미기 없이 내보내기와 포토월만
-        opts.replaceChildren(el('p', { class: 'note', style: { margin: '0 0 8px', textAlign: 'center' } }, t('ui.groupSnapView.note')),
+        opts.replaceChildren(ku.el, el('p', { class: 'note', style: { margin: '0 0 8px', textAlign: 'center' } }, t('ui.groupSnapView.note')),   // 포토월에 붙이기가 맨 위(진한 버튼)
           el('div', { class: 'swrow', style: { marginBottom: '10px', justifyContent: 'center' } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': t('ui.snap.aria01') + n, onclick: () => { setBg(i); draw(); } }))),
-          el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? t('ui.snap.btn03') : t('ui.snap.btn04')),
-          el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: savePhotoOnly }, busy === 'photo' ? t('ui.snap.btn03') : t('ui.snap.btn05')), ku.el);
+          el('button', { class: 'btn big', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? t('ui.snap.btn03') : t('ui.snap.btn04')),
+          el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: savePhotoOnly }, busy === 'photo' ? t('ui.snap.btn03') : t('ui.snap.btn05')));
         return;
       }
       const tabs = el('div', { class: 'seg tabs' }, ...[['pick', t('ui.snap.txt08')], ['deco', t('ui.snap.txt09')], ['export', t('ui.snap.txt10')]].map(([k, n]) =>

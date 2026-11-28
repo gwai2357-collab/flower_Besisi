@@ -3,7 +3,8 @@ import { createStage } from './scene3d/stage.js';
 import { init, go, back, register, registry } from './router.js';
 import { el, toast } from './ui.js';
 import { t, getLang, setLang } from './strings.js';
-import { mountDev } from './dev.js';
+import { mountDev, togetherList, jumpTogether } from './dev.js';
+import { devQ, DEV_PANEL, CAN_DEV } from './devgate.js';
 import { setBubbleAnchor } from './scene3d/cloud.js';
 import { askConfirm } from './screens/_kit.js';
 import { state, update, saveDraft, takeDraft, applyDraft } from './state.js';
@@ -16,7 +17,7 @@ import { BUILD_TIME } from './version.js';
 import { setBgm, setBgmLevel, prepareBgm } from './bgm.js';
 import { sfx, installButtonSounds } from './sound.js';
 
-const q = new URLSearchParams(location.search);
+const q = devQ;   // 시험용 주소 값은 개발 모드에서만(src/devgate.js). 일반 사용자에게는 빈 값
 const embed = q.has('embed');                      // 스토리보드 안에서 작게 띄운 모습
 if (embed) document.body.classList.add('storyboard-embed');
 
@@ -119,11 +120,9 @@ init({ root, stage }, (def, canBack) => { curScreen = def.id; stepEl.textContent
 for (const s of screens) register(s);
 setBubbleAnchor(() => stage.contentScreenBox());   // 접힌 말풍선(···)이 3D 물체 옆에 떠 있게
 window.__ready = true;
-window.__besisi = { stage, go, registry };       // 시험·스크린샷용
+if (CAN_DEV) window.__besisi = { stage, go, registry };       // 시험·스크린샷용(개발 모드·내 컴퓨터에서만)
 
-try { if (q.has('dev')) localStorage.setItem('besisi.dev', q.get('dev') === '0' ? '' : '1'); } catch {}
-let devOn = q.has('dev') && q.get('dev') !== '0'; if (!q.has('dev')) { try { devOn = !!localStorage.getItem('besisi.dev'); } catch {} }
-if (devOn) mountDev(stage);
+if (DEV_PANEL) mountDev(stage);   // 개발 리모콘: 스튜디오 페이지에서 켬
 // ?fps=1: 화면 왼쪽 위에 초당 프레임 수와 1초 동안 가장 길었던 프레임 시간을 띄운다(폰에서 어느 화면·동작이 무거운지 볼 때). 정상이면 보이지 않는다.
 if (q.has('fps')){
   const o = el('div', { style: { position: 'fixed', left: '4px', top: '24px', zIndex: 99, font: '10px monospace', color: '#8f8', background: 'rgba(0,0,0,.65)', padding: '2px 5px', pointerEvents: 'none' } }); document.body.append(o);
@@ -147,6 +146,7 @@ let start = q.get('s') || (hashCode && decodeGift(hashCode) ? 'receive-0-arrive'
 // 로그인하러 다녀왔다면(저장해 둔 작업이 있으면) 만들던 화면으로 이어서 연다
 const draft = start === 'send-0-intro' ? takeDraft() : null;
 if (draft && draft.items && draft.items.length){ await flowerReady; applyDraft(draft); start = draft.screen && registry.has(draft.screen) ? draft.screen : 'send-1-flowers'; setTimeout(() => toast(t('ui.app.draftBack')), 1200); }
-go(start, { code: hashCode });
+go(start, { code: hashCode, ...(q.get('kind') ? { kind: q.get('kind') } : {}), ...(q.get('tab') ? { tab: q.get('tab') } : {}) });   // kind·tab: 스튜디오에서 상태 화면·보관함 탭을 바로 열 때
+if (q.has('tg')){ const x = togetherList()[+q.get('tg')]; if (x) jumpTogether(x); }   // ?tg=번호: 스튜디오에서 '함께' 시험 상태로 바로
 if (!embed && start !== 'receive-0-arrive' && start !== 'send-0-intro') stage.ditherIn(2200);   // 웹에 처음 들어올 때 디더링에서 선명해지며 등장 (받기 R0는 자체 연출, 메인은 화면이 들어올 때마다 스스로 함)
 if (embed) setTimeout(() => stage.freeze(), 1800);

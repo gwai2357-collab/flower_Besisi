@@ -10,6 +10,7 @@ import { setMode, resetCollect } from '../state.js';
 import { TIPS, FIRST_TIP } from '../data/tips.js';
 import { bubble } from '../scene3d/cloud.js';
 import { warmCollect } from './send-0-1-collect.js';
+import { devQ } from '../devgate.js';
 
 export default {
   id: 'send-0-intro', flow: 'send', title: t('ui.intro.title01'),
@@ -83,7 +84,7 @@ export default {
       keys = exs.map(ex => String(ex.name || '').split(/[\s-]/)[0]);   // 같은 종류 판별용: 이름의 첫 낱말(해바라기, 코스모스, …)
       order = makeOrder(null);
       document.documentElement.dataset.introOrder = order.join(',');   // 확인용: 이번에 짠 재생 순서
-      const only = new URLSearchParams(location.search).get('ex');   // ?ex=3 → 개발 확인용: 그 예시 하나만 고정해서 보여 줌
+      const only = devQ.get('ex');   // ?ex=3 → 개발 확인용: 그 예시 하나만 고정해서 보여 줌
       if (only != null){ order = exs.map((_, k) => k); showAt(+only || 0); return; }   // (?ex=번호: 고정 보기)
       showAt(0); timer = setTimeout(next, 4000);
     }).catch(e => { console.error(e); window.__showErr && window.__showErr('꽃다발 불러오기 실패: ' + (e && e.message || e)); });
@@ -132,7 +133,7 @@ export default {
     };
     // 캐릭터 예시가 화면 옆에서 불쑥 나왔다 들어감(꽃다발 없이): 14초마다 50% 확률(송이다발이 나오는 동안엔 ×1.8), 나올 때 30%는 두 명이 같이
     let peeker = null;
-    const pk = new URLSearchParams(location.search).get('peek');   // ?peek=1: 확인용(자주 나옴), ?peek=top: 위에서 거꾸로 나오는 것만
+    const pk = devQ.get('peek');   // ?peek=1: 확인용(자주 나옴), ?peek=top: 위에서 거꾸로 나오는 것만
     const goCollect = () => { resetCollect(); ctx.go('send-0-1-collect'); };   // 나온 캐릭터를 톡 누르면 함께 모으기(모집) 페이지로
     const peekOpts = pk == null ? { onTap: goCollect, period: 14000, chance: 0.5, max: 1, pairChance: 0, boost: () => ((cur && cur.userData.count) || 99) <= 6 ? 1.8 : 1 } :   // 송이다발(꽃 6송이 이하)이 나오는 동안만 등장 확률 ×1.8 (50% → 90%)
        { onTap: goCollect, period: 1200, chance: 1, ...(pk === 'top' ? { topChance: 1 } : {}) };
