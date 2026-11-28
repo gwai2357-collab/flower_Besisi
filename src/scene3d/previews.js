@@ -19,7 +19,10 @@ export const DEMO_B = demo(['daisy', 'daisy', 'marigold', 'lisianthus', 'asclepi
 export const DEMO_C = demo(['rose', 'rose', 'lisianthus', 'delphSpray', 'delphSpray', 'eucalyptus', 'eucalyptus', 'bori', 'bori']);
 
 // 선물 데이터(items·wrap·deco) → 꽃 생성기의 꽃다발. deco: 포장 꾸미기 { inner, outer, ribbon, bagColor }(없으면 예전 모습)
-const layoutFor = (wrap, deco) => { const layout = { wrap: wrap || 'paper' }; if (deco){ layout.deco = { inner: deco.inner || null, outer: deco.outer, ribbon: deco.ribbon }; if (deco.bagColor) layout.bagColor = deco.bagColor; if (deco.tail) layout.ribbonTail = 'long'; if (deco.cardColor) layout.cardColor = deco.cardColor; } return layout; };
+// 앱에서 만든 꽃다발의 배치: 꽃다발 생성기(bouquet.html)의 지금 값(꽃끼리 겹치지 않기 켬, 변주·크기 랜덤 25% 등).
+//  예전 링크(lv 없음)로 받은 꽃다발은 deco.legacyLayout 으로 예전 배치 그대로(받는 쪽 모양이 갑자기 바뀌지 않게)
+const NEW_LAYOUT = { avoid: true, mainDepth: 0.6, sideGreens: true, bow: 0.35, frontRow: 0.7, variation: 0.25, sizeVar: 0.25 };
+const layoutFor = (wrap, deco) => { const layout = { ...(deco && deco.legacyLayout ? {} : NEW_LAYOUT), wrap: wrap || 'paper' }; if (deco){ layout.deco = { inner: deco.inner || null, outer: deco.outer, ribbon: deco.ribbon }; if (deco.bagColor) layout.bagColor = deco.bagColor; if (deco.tail) layout.ribbonTail = 'long'; if (deco.cardColor) layout.cardColor = deco.cardColor; } return layout; };
 const exampleFor = (items, wrap, deco) => ({ items: items.map(i => ({ species: i.flower, hue: i.hue, lightness: i.lightness, seed: i.seed })), layout: layoutFor(wrap, deco) });
 export function giftBouquet(items, wrap = 'paper', deco = null){
   const g = flowerObj(exampleFor(items, wrap, deco)), b = g.userData.bouquet.userData;

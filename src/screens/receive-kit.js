@@ -37,4 +37,4 @@ export function makeDome(frost = 0, R = 0.5, H = 0.62){   // R·H: 돔 반지름
 
 // 편지지(내지) 색과 꽃다발 속 카드 색을 같게: 편지에 색이 있으면 그것, 없으면 다발에 담긴 카드 색, 그것도 없으면 기본색
 export const cardPaper = d => d.letter?.paper || d.deco?.cardColor || 'hsl(340 70% 93%)';
-export const decoFor = d => ({ ...(d.deco || {}), cardColor: toHex(cardPaper(d)) || d.deco?.cardColor });
+export const decoFor = d => ({ ...(d.deco || {}), cardColor: toHex(cardPaper(d)) || d.deco?.cardColor, ...(d.lv >= 2 ? {} : { legacyLayout: true }) });   // 예전 링크는 예전 배치 그대로
