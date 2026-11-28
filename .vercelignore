@@ -1,19 +1,20 @@
-# Vercel 에 올리지 않는 것(개발용·원본·문서). 앱이 쓰는 건 index.html, characters.html, storyboard.html, studio-k7m2/, src/, public/, api/
-docs
-tools
-ref
-node_modules
-dist
-character-examples
-flower-examples
-flower-examples-backup-*
-gift-examples
-snap-examples
-group-snap-examples
-group-snap-v0
-start-server.bat
-storyboard.html
-characters.html
-supabase
-*.py
-snap
+# Vercel 에 올리지 않는 것(개발용·원본·문서). 앱이 쓰는 건 index.html, studio-k7m2/, src/, public/, api/
+# 앞에 / 를 붙여 맨 위 폴더만 뺀다(그냥 'snap' 이라고 쓰면 public/snap 까지 빠져 스냅 엔진이 404 였음)
+/docs
+/tools
+/ref
+/node_modules
+/dist
+/character-examples
+/flower-examples
+/flower-examples-backup-*
+/gift-examples
+/snap-examples
+/group-snap-examples
+/group-snap-v0
+/supabase
+/snap
+/start-server.bat
+/storyboard.html
+/characters.html
+/*.py
