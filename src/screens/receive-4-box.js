@@ -74,6 +74,18 @@ export default {
     const group = together.people.map(p => { const b = exampleObj(p.ex); b.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(b); b.userData.k = refH / Math.max(0.2, bb.max.y - bb.min.y); b.userData.meta = { name: p.name, gift: !!p.gift }; return b; });
     const bqs = [...own, ...group]; bqs.forEach((b, k) => { b.position.set(k * 1.5, 0, 0); b.scale.setScalar(0.7 * (b.userData.k || 1)); });
     const CX0 = 0.32;
+    // 함께 받은 다발 같이 보기: 다발별로 보관하되, 버튼을 누르면 함께 받은 다발들을 한자리에 줄지어 모아 본다(앞줄부터 뒤로, 가운데 정렬)
+    let allG = false, allCam = null; const allGG = new THREE.Group();
+    const showAll = on => {
+      allG = on; st.controls.maxDistance = on ? 40 : 5;   // 다발이 많으면 카메라를 멀리 둬야 해서, 모아 보는 동안만 거리 제한을 풂
+      if (on){ const n = group.length, cols = n <= 3 ? n : Math.min(4, Math.ceil(Math.sqrt(n * 0.9))), rows = Math.ceil(n / cols), GX = 0.42, GZ = 0.5;   // 세로 화면이라 한 줄은 좁게, 줄을 여러 개로
+        group.forEach((b, j) => { const r = Math.floor(j / cols), c = j % cols, inRow = Math.min(cols, n - r * cols); b.position.set((c - (inRow - 1) / 2) * GX + (r % 2 ? GX * 0.25 : -GX * 0.05), 0, -r * GZ); b.scale.setScalar(0.55 * (b.userData.k || 1)); b.rotation.y = (-40 + Math.random() * 80) * Math.PI / 180; allGG.add(b); });
+        // 카메라 거리: 화면 비율(세로 화면은 가로로 보이는 폭이 좁음)로 모두 들어오게
+        const cam = st.camera, vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect), W = cols * GX + 1.1, H = 1.0 + rows * 0.42;
+        const dist = Math.max(W / 2 / Math.tan(hf / 2), H / 2 / Math.tan(vf / 2)) * 0.85, zc = -(rows - 1) * GZ / 2;
+        const ty = 0.38 - dist * 0.1; allCam = { target: [0, ty, zc], camera: [0, ty + dist * 0.62, zc + dist * 0.85] };   /* 위에서 내려다봐서 뒷줄도 앞줄 위로 보이게. 아래 하단바에 가리지 않게 무리를 화면 위쪽으로 */   // 위에서 내려다봐서 뒷줄도 앞줄 위로 보이게
+      } else bqs.forEach((b, k) => { b.position.set(k * 1.5, 0, 0); b.rotation.y = 0; bqG.add(b); });
+    };
     const shelfG = new THREE.Group(), bqG = new THREE.Group(); bqG.position.x = CX0; bqs.forEach(b => bqG.add(b)); shelfG.add(me, bqG);
     let bi = 0, shelfX = 0, focus = false, fk = 0, snapNow = false, bqSpin = 0, bqVis = 0;   // 고른 다발이 도는 각도(메인 화면과 같은 속도 0.35rad/s). 넘기면 일정 각도 돌아간 채로 나타남
     const entry = () => { bqSpin = bqVis = (-78 + Math.random() * 12) * Math.PI / 180; }; const SP = 1.5, CX = 0.32;   // focus: 꽃다발만 가운데로 와서 크게(캐릭터는 사라짐)
@@ -88,6 +100,7 @@ export default {
     offs.push(() => { cv0.removeEventListener('pointerdown', bdown); removeEventListener('pointermove', bmove); removeEventListener('pointerup', bup); removeEventListener('pointercancel', bup); });
     offs.push(st.onFrame((dt, tm) => {
       if (tab !== 'bouquet'){ spark.step(tm, false); bf.step(tm, false); redo.style.display = 'none'; return; }
+      if (allG){ group.forEach(b => { b.rotation.y += dt * 0.35; if (b.userData.update) b.userData.update(dt, tm, 0); }); spark.step(tm, false); bf.step(tm, false); redo.style.display = 'none'; return; }   // 같이 보기: 다발마다 천천히 돈다
       const k = snapNow ? 1 : Math.min(1, dt * 8); snapNow = false; shelfX += ((-bi * SP) - shelfX) * k; fk += ((focus ? 1 : 0) - fk) * Math.min(1, dt * 6); if (Math.abs(fk - (focus ? 1 : 0)) < 0.003) fk = focus ? 1 : 0;
       bqG.position.x = CX * (1 - fk) + shelfX; bqG.position.y = -0.1 - 1.0 * fk; me.scale.setScalar(0.66 * (1 - fk)); me.rotation.y = tm * 0.35 + meOff; bqSpin += dt * 0.35; if (!dragB && Math.abs(vB) > 0.01){ bqSpin += vB * dt; meOff += vB * dt; vB *= Math.exp(-dt * 3.5); } bqVis += (bqSpin - bqVis) * Math.min(1, dt * 5); me.visible = fk < 0.99;
       bqs.forEach((b, j) => { const want = (j === bi ? 1.08 + 0.95 * fk : 0.75) * (b.userData.k || 1); b.scale.setScalar(b.scale.x + (want - b.scale.x) * k); if (b.userData.update) b.userData.update(dt, tm, 0); b.rotation.y = j === bi ? bqVis : 0; });   // 고른 다발은 천천히 돈다
@@ -321,17 +334,22 @@ export default {
       el('button', { class: 'btn', disabled: !!disL, 'aria-label': 'prev', onclick: onL }, pixIcon('left', 14)), mid, el('button', { class: 'btn', disabled: !!disR, 'aria-label': 'next', onclick: onR }, pixIcon('right', 14)));
 
     function draw(){
-      tabs.replaceChildren(...['bouquet', 'book', 'wall'].map(k => el('button', { class: k === tab ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; vi = null; draw(); L.resetCompact(); } }, t('receive.box.tabs.' + k))));
+      tabs.replaceChildren(...['bouquet', 'book', 'wall'].map(k => el('button', { class: k === tab ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; vi = null; if (allG) showAll(false); draw(); L.resetCompact(); } }, t('receive.box.tabs.' + k))));
       applyBg(); if (L.bubbleEl && L.bubbleEl.setMini) L.bubbleEl.setMini(tab !== 'book');   // 도감 말풍선은 다른 탭으로 가면 작아졌다가, 돌아오면 커짐
       if (tab !== 'wall'){ closeView(); vi = null; } freezeWall(tab === 'wall' && vi != null); body.replaceChildren(); wall.style.display = tab === 'wall' ? '' : 'none';
       const big = (cls, txt, fn, dis) => el('button', { class: 'btn big ' + cls, style: { width: '100%', marginTop: '8px' }, disabled: !!dis, onclick: fn }, txt);
-      if (tab === 'bouquet'){
+      if (tab === 'bouquet' && allG){
+        st.show(allGG, { ...allCam, sway: false, minDistance: 1, controls: false });
+        body.append(el('div', { style: { textAlign: 'center', margin: '2px 0 2px' } }, el('b', {}, t('ui.box.allTitle', { n: group.length })), el('p', { class: 'note', style: { margin: '4px 0 0' } }, t('ui.box.allNote'))));
+        body.append(big('primary', t('ui.box.allBack'), () => { showAll(false); draw(); }));
+      } else if (tab === 'bouquet'){
         st.show(shelfG, { target: [0, 0.46, 0], camera: [0, 0.6, 2.4], sway: false, minDistance: 1, controls: false });
         body.append(arrows(el('div', { style: { textAlign: 'center' } }, el('b', {}, bqs[bi].userData.meta.name ? t('ui.box.groupOf', { 이름: bqs[bi].userData.meta.name }) : t('ui.box.bouquetOf', { n: bi + 1 })), el('p', { class: 'note', style: { margin: '4px 0 0' } }, t('ui.box.detailLine', { 받은날: t('receive.box.date'), 날짜: new Date().toLocaleDateString(getLang() === 'ko' ? 'ko-KR' : 'en-US'), 선물: (bqs[bi].userData.meta.name ? bqs[bi].userData.meta.gift : d.gift) ? t('ui.box.txt01') : t('ui.box.txt02') }))),
           () => { bi = Math.max(0, bi - 1); snapNow = true; entry(); draw(); }, () => { bi = Math.min(bqs.length - 1, bi + 1); snapNow = true; entry(); draw(); }, bi === 0, bi === bqs.length - 1));
         body.append(el('button', { class: 'btn', style: { width: '100%', marginTop: '8px' }, onclick: () => { focus = !focus; bqVis -= 1.6; draw(); } }, pixIcon(focus ? 'left' : 'right', 14), ' ', focus ? t('ui.box.focusOff') : t('ui.box.focusOn')));
         body.append(big('primary', t('receive.box.again'), () => { if (bqs[bi].userData.meta.name) return ctx.go('receive-g-1-together');   // 함께 받은 다발은 함께 받기 화면부터 다시
           rx.cardRead = false; rx.giftOpened = false; ctx.go('receive-1-look'); }));
+        if (group.length > 1) body.append(big('', t('ui.box.allTogether'), () => { focus = false; showAll(true); draw(); }));   // 함께 받은 다발이 있으면: 모아 보기
         if (!state.replySent) body.append(big('', t('ui.box.sendThanks'), () => { setMode('single'); update(s2 => { s2.reply = true; }); ctx.go('send-1-flowers'); }));
       } else if (tab === 'book'){
         const f = list[ci], own = owned.has(f.id), go = k => { ci = (ci + k + list.length) % list.length; draw(); };
@@ -364,6 +382,6 @@ export default {
     const ro = new ResizeObserver(() => { if (tab === 'wall'){ fitWall(); if (lay && Math.abs(lay.H - wall.clientHeight) > 8) buildWall(); if (vi != null && viewEl && viewEl._place) viewEl._place(); } }); ro.observe(sheet);
     draw();
     const preT = setTimeout(makeWall, 400);
-    return () => { clearTimeout(preT); alive = false; clearInterval(fiTimer); closeView(); redo.remove(); removeEventListener('message', hqMsg); if (hqFrame) hqFrame.remove(); tab = 'bouquet'; applyBg(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
+    return () => { st.controls.maxDistance = 5; clearTimeout(preT); alive = false; clearInterval(fiTimer); closeView(); redo.remove(); removeEventListener('message', hqMsg); if (hqFrame) hqFrame.remove(); tab = 'bouquet'; applyBg(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
   },
 };
