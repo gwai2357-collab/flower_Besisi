@@ -5,6 +5,7 @@
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { state, update } from '../state.js';
+import { openPerks } from './perks.js';
 
 const KEY = 'besisi.keptSnaps', PENDING = 'besisi.pendingSnaps', MAX = 16;
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
@@ -39,7 +40,7 @@ export function keepUi(ctx, getItem, id){
     else box.replaceChildren(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '8px' }, onclick: async () => {
       const it = await getItem(); if (!it) return toast(t('ui.snap.toast05'));
       if (state.member){ keep(it); toast(t('ui.snapKeep.keptToast')); draw(); }
-      else { addPending(it); toast(t('ui.snapKeep.loginFirst')); }
+      else { addPending(it); openPerks({ start: 'wall', note: t('ui.snapKeep.loginFirst') }); }   // 비회원: 회원 혜택 팝업(포토월부터)
     } }, t('ui.snapKeep.add')));
   };
   // 회원은 열자마자 자동으로 붙인다(사진이 준비되면 auto() 를 부름)

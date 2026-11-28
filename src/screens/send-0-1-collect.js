@@ -10,6 +10,7 @@ import { state, update } from '../state.js';
 import { bubble } from '../scene3d/cloud.js';
 import { sfx } from '../sound.js';
 import { CAN_DEV, devQ } from '../devgate.js';
+import { openPerks } from './perks.js';
 
 // 캐릭터 머리를 따라다니는 짧고 따뜻한 한마디(메인 화면의 꽃 이름표와 같은 작은 말풍선)
 const pad = n => String(n).padStart(2, '0');
@@ -141,7 +142,7 @@ export default {
     const stepMax = d => { if (d > 0 && (state.collect.max || 5) >= 20) sfx.play('full'); update(s => { s.collect.max = Math.max(2, Math.min(20, (s.collect.max || 5) + d)); }); paint(); };   // 본인 포함 2~20명
     // i 버튼: 사각 버튼 없이 와인색(안내 글과 같은 색) 픽셀 i. 누르면 아래쪽에 짙은 알약 팝업(다른 화면의 안내 팝업과 같은 스타일)이 잠시 뜬다.
     const closeInfo = () => {};
-    const infoBtn = el('button', { 'aria-label': t('ui.collect.aria01'), style: { width: '30px', height: '30px', padding: 0, border: 0, background: 'none', color: 'var(--muted)', display: 'grid', placeItems: 'center' }, onclick: () => { sfx.play('snapTick'); toast(t('ui.collect.toast01'), 3200); } });
+    const infoBtn = el('button', { 'aria-label': t('ui.collect.aria01'), style: { width: '30px', height: '30px', padding: 0, border: 0, background: 'none', color: 'var(--muted)', display: 'grid', placeItems: 'center' }, onclick: () => { sfx.play('snapTick'); openPerks({ start: 'shelf', note: t('ui.collect.toast01') }); } });   // 회원가입 시 40인 → 회원 혜택 팝업
     infoBtn.innerHTML = '<svg viewBox="0 0 12 12" width="22" height="22" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M4 0h4l4 4v4l-4 4H4L0 8V4zM4 1 1 4v4l3 3h4l3-3V4L8 1z"/><path d="M5 2h2v2H5zM4 5h3v4h1v1H4V9h1V6H4z"/></svg>';
     const to = el('input', { autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'data-lpignore': 'true', 'data-form-type': 'other', name: 'x-' + Math.random().toString(36).slice(2), class: 'field', placeholder: t('send.collect.toPh'), value: state.collect.to, oninput: e => { update(s => { s.collect.to = e.target.value; }); paint(); } });
     // 확정하고 링크 복사를 누르면: 정해진 정보(받는 사람·마감·인원)만 보이고 나머지는 바꿀 수 없다

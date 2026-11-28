@@ -34,12 +34,14 @@ const CSS = `
 .pk-dots{display:flex;gap:6px}
 .pk-dots i{width:8px;height:8px;background:#d9ccd0}
 .pk-dots i.on{background:#2c2326}
+.pk-note{flex:0 0 auto;text-align:center;font-size:calc(var(--t-s) * var(--fs));color:#7a4a1c;background:#fff1d6;border-radius:var(--r-s);padding:6px 8px;margin:0 0 10px;line-height:1.4}
 `;
 
 let metaP = null;
 const loadMeta = () => (metaP = metaP || fetch('/public/perks/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));
 
-export async function openPerks({ onStart } = {}){
+// start: 처음 보일 장('shelf'|'book'|'wall'|'char') — 상황에 맞는 장부터(예: 캐릭터 저장 → 'char'). note: 위쪽 상황 안내 한 줄(선택)
+export async function openPerks({ onStart, start = 'shelf', note = '' } = {}){
   const meta = await loadMeta();
   const style = el('style', {}, CSS); document.head.append(style);
   let i = 0, auto = true, timer = 0, tick = 0, f = 0;
@@ -68,12 +70,12 @@ export async function openPerks({ onStart } = {}){
   view.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 30) go(i + (dx < 0 ? 1 : -1), true); });
   const close = () => { clearInterval(timer); clearInterval(tick); dim.remove(); style.remove(); removeEventListener('keydown', onKey); };
   const onKey = e => { if (e.key === 'Escape') close(); };
-  const card = el('div', { class: 'pk-card', onclick: e => e.stopPropagation() }, view, el('div', { class: 'pk-txt' }, title, desc), nav,
+  const card = el('div', { class: 'pk-card', onclick: e => e.stopPropagation() }, note ? el('div', { class: 'pk-note' }, note) : null, view, el('div', { class: 'pk-txt' }, title, desc), nav,
     el('button', { class: 'btn big primary', style: { width: '100%', flex: '0 0 auto' }, onclick: () => { close(); if (onStart) onStart(); else toast(t('ui.app.loginSoon')); } }, t('ui.perks.start')),
     el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px', flex: '0 0 auto' }, onclick: close }, t('ui.perks.later')));
   const dim = el('div', { class: 'pk-dim', onclick: close }, card);
   document.body.append(dim); addEventListener('keydown', onKey); sfx.play('reveal');
-  go(0); requestAnimationFrame(paint);
+  go(Math.max(0, PAGES.indexOf(start))); requestAnimationFrame(paint);
   tick = setInterval(() => { f++; paint(); }, 1000 / FPS);
   timer = setInterval(() => { if (auto) go(i + 1); }, 4500);   // 손대기 전까지 저절로 넘어감
   return close;

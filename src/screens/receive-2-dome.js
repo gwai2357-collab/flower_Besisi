@@ -41,7 +41,7 @@ export default {
     const offKeep = () => { keepT.forEach(clearTimeout); removeEventListener('resize', placeKeep); };
     const mid = dome.userData.height / 2 + 0.06; st.show(g, { target: [0, mid + 0.05, 0], camera: [0.2, mid + 0.3, 2.6], sway: false, minDistance: 0.8 });   // 돔이 작아진 만큼 가까이
     L.addSheet([
-      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, keep.phase === 'bouquet' ? t('ui.keep.startBouquet') : t('receive.dome.start')),
+      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => openPerks({ start: 'shelf', note: keep.phase === 'bouquet' ? t('ui.keep.bouquetSub') : '' }) }, keep.phase === 'bouquet' ? t('ui.keep.startBouquet') : t('receive.dome.start')),
       el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => openPerks() }, ...infoIc(t('receive.dome.info')))),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-3-thanks') }, t('receive.thanks.bubble')),

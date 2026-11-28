@@ -17,6 +17,7 @@ import { LOGO_SVG } from './logo.js';
 import { BUILD_TIME } from './version.js';
 import { setBgm, setBgmLevel, prepareBgm } from './bgm.js';
 import { sfx, installButtonSounds } from './sound.js';
+import { openPerks } from './screens/perks.js';
 
 const q = devQ;   // 시험용 주소 값은 개발 모드에서만(src/devgate.js). 일반 사용자에게는 빈 값
 const embed = q.has('embed');                      // 스토리보드 안에서 작게 띄운 모습
@@ -64,7 +65,7 @@ const loginBtn = iconBtn('login', t('settings.login'), true, () => {
   sfx.play('tab'); gearWrap.classList.remove('open');
   const working = curScreen && curScreen.startsWith('send-') && curScreen !== 'send-0-intro' && state.items.length > 0;
   if (working) saveDraft(curScreen);
-  toast(working ? t('ui.app.loginSaved') : t('ui.app.loginSoon'));
+  openPerks({ start: curScreen === 'send-3-character' ? 'char' : curScreen === 'receive-4-box' ? 'wall' : 'shelf', note: working ? t('ui.app.loginSaved') : '' });   // 회원 혜택 팝업(지금 화면에 맞는 장부터)
 });
 iconCloud.append(loginBtn, langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 // '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 누르면 이번 접속에서는 사라지고, 다음에 접속하면 다시 나온다(저장 안 함).

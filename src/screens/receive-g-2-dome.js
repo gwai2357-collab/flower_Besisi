@@ -68,7 +68,7 @@ export default {
     if (together.people.length) build(together.people);
     else loadFlowerExamples().then(exs => build(Array.from({ length: Math.max(2, Math.min(30, hn || 5)) }, (_, i) => shuffle(exs)[i % exs.length]).map((ex, i) => ({ ex, name: t('ui.collectLive.demoNames').split(',')[i] })))).catch(e => console.warn('함께 받기 유리돔: 예시 불러오기 실패', e));
     L.addSheet([
-      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, keep.phase === 'bouquet' ? t('ui.keep.startBouquet') : t('receive.dome.start')),
+      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => openPerks({ start: 'shelf', note: keep.phase === 'bouquet' ? t('ui.keep.bouquetSub') : '' }) }, keep.phase === 'bouquet' ? t('ui.keep.startBouquet') : t('receive.dome.start')),
       el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => openPerks() }, ...infoIc(t('receive.dome.info')))),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => { const n = together.people.length || N0; setMode('single'); update(s => { s.reply = true; s.replyGroup = true; s.replyGroupN = n; s.letter.to = t('ui.togetherReply.toAll'); }); ctx.go('send-1-flowers'); } }, t('ui.togetherDome.thanks')),   // 모두에게 한 번에: 한 송이 → 카드 → 캐릭터 → 링크(단체 스냅은 만드는 중)

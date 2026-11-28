@@ -16,6 +16,7 @@ import { newFlowerItem, state, setMode, update } from '../state.js';
 import { getData, rx } from './receive-kit.js';
 import { loadGroupBig, paint, fitPx } from './group-wall.js';
 import { keptSnaps, unkeep } from './snap-keep.js';
+import { openPerks } from './perks.js';   // 회원 혜택 팝업
 
 const WALL_N = 16;                 // 벽에 붙이는 사진 수
 const FRAME_T = Array.from({ length: 13 }, (_, i) => 0.5 + i * 0.225);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
@@ -42,7 +43,9 @@ export default {
   id: 'receive-4-box', flow: 'receive', title: t('ui.box.title01'),
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, L = layout(ctx, '');
-    let tab = ['bouquet', 'book', 'wall'].includes(ctx.params?.tab) ? ctx.params.tab : 'bouquet', alive = true;   // 받은 스냅 화면의 '포토월 보러 가기'는 포토월 탭으로
+    let tab = ['bouquet', 'book', 'wall'].includes(ctx.params?.tab) ? ctx.params.tab : 'bouquet', alive = true;
+    // 비회원이 보관함에 처음 들어오면 회원 혜택 팝업을 한 번(이 기기에 기억)
+    let perkT = 0; try { if (!state.member && !localStorage.getItem('besisi.perksBox')){ localStorage.setItem('besisi.perksBox', '1'); perkT = setTimeout(() => { if (alive) openPerks({ start: tab === 'wall' ? 'wall' : tab === 'book' ? 'book' : 'shelf' }); }, 1400); } } catch (e) { /* 무시 */ }   // 받은 스냅 화면의 '포토월 보러 가기'는 포토월 탭으로
     const owned = new Set(d.items.map(i => i.flower));   // 받은 다발에 들어 있던 꽃 = 모은 꽃
     const list = CATALOG.filter(f => f.tab !== 'foliage' && !/부품|한 송이/.test(f.name) && !(f.design && (f.design.part || (f.design.ui && f.design.ui.part)))).slice(0, 24);
     let ci = Math.max(0, list.findIndex(f => owned.has(f.id)));
@@ -392,6 +395,6 @@ export default {
     const ro = new ResizeObserver(() => { if (tab === 'wall'){ fitWall(); if (lay && Math.abs(lay.H - wall.clientHeight) > 8) buildWall(); if (vi != null && viewEl && viewEl._place) viewEl._place(); } }); ro.observe(sheet);
     draw();
     const preT = setTimeout(makeWall, 400);
-    return () => { st.controls.maxDistance = 5; clearTimeout(preT); alive = false; clearInterval(fiTimer); closeView(); redo.remove(); removeEventListener('message', hqMsg); if (hqFrame) hqFrame.remove(); tab = 'bouquet'; applyBg(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
+    return () => { clearTimeout(perkT); st.controls.maxDistance = 5; clearTimeout(preT); alive = false; clearInterval(fiTimer); closeView(); redo.remove(); removeEventListener('message', hqMsg); if (hqFrame) hqFrame.remove(); tab = 'bouquet'; applyBg(); ro.disconnect(); offs.forEach(f => f && f()); spark.dispose(); bf.dispose(); wall.remove(); style.remove(); L.dispose(); };
   },
 };
