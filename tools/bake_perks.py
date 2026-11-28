@@ -5,7 +5,7 @@
 
 앱의 3D 무대(PS1 느낌 그대로)에 장면을 직접 꾸며 NF 장면을 찍고 가로로 이어 붙인다. 팝업은 초당 약 4장으로 돌린다(낮은 프레임 GIF 느낌).
   shelf  꽃다발 모음: 꽃다발 대열이 저마다 돌며 천천히 왼쪽으로(3종을 되풀이하고 한 바퀴에 3칸 이동 → 이음매 없이 반복)
-  book   꽃 도감: 송이다발은 제자리에서 돌고, 꽃·소재가 복제되어 아래 종 버튼 자리로 들어감(버튼은 팝업이 그림 위에 올려 장면에 맞춰 켬, index.json book.chips)
+  book   꽃 도감(16장면): 포장지는 제자리에서 돌고 꽃·소재만 빠져나와 아래 버튼으로(버튼 켜짐) → 버튼에서 나와 다시 포장지로(버튼 색 유지)(버튼은 팝업이 그림 위에 올려 장면에 맞춰 켬, index.json book.chips)
   char   캐릭터 저장: 고양이 캐릭터가 한 바퀴 + 십자 반짝이
   wall   포토월(3D 아님): 포토월 예시 사진을 크게 한 줄로 이어 붙인 긴 그림 → 팝업이 천천히 오른쪽으로 흘려 보냄
 """
@@ -31,6 +31,7 @@ NF = 12                  # 장면 수(초당 4장 → 3초에 한 바퀴)
 OUT = os.path.join(ROOT, 'public', 'perks')
 
 SCENES = r"""(async (NF, which, PS1_H) => {
+  let NF_ = NF;
   if (which === 'char') PS1_H = 330;   // 캐릭터는 앱과 같은 픽셀 느낌
   const st = window.__besisi.stage, THREE = st.THREE, pv = await import('/src/scene3d/previews.js'), S = await import('/src/state.js'), FL = await import('/src/data/flowers.js'), SP_ = await import('/src/scene3d/sparkle.js');
   st.setPS1({ height: PS1_H }); window.__chips = null;   // 장면마다 버튼 목록 비움   // 화질: 굽는 동안만 3D 해상도를 올림
@@ -50,18 +51,31 @@ SCENES = r"""(async (NF, which, PS1_H) => {
     cam = { target: [0, 0.6, 0], camera: [0, 0.7, 2.0] };   // 그림 가운데로
     step = f => { rows.forEach(row => { row.position.x = -3 * SP * f / NF; row.children.forEach(h => { h.rotation.y = f / NF * Math.PI * 2 + h.userData.kind * 1.3; }); }); };
   } else if (which === 'book'){
-    // 송이다발 → 꽃·소재가 하나씩 떨어져 나와 아래 종 버튼 자리로 들어감(버튼 불은 팝업이 켬)
-    const items = pv.DEMO_SINGLE, whole = new THREE.Group(), w0 = pv.bouquetObj(items, 'kraft'); whole.add(w0);
-    const wb = new THREE.Box3().setFromObject(w0), wh = Math.max(0.2, wb.max.y - wb.min.y); w0.scale.setScalar(0.95 / wh); whole.position.set(0, 0.12, 0);
-    const pieces = items.map(it => { const o = pv.bouquetObj([it], 'none'), hold = new THREE.Group(), b = new THREE.Box3().setFromObject(o), h = Math.max(0.2, b.max.y - b.min.y); o.scale.setScalar(0.9 / h); hold.add(o); return hold; });
-    g.add(whole, ...pieces); cam = { target: [0, 0.6, 0], camera: [0, 0.66, 2.05] };
+    // 16장면: 완성 송이다발 → 포장지는 제자리에서 돌고 꽃·소재만 빠져나와 아래 버튼으로(버튼 켜짐) → 포장지 혼자 → 버튼에서 꽃이 나와 다시 포장지로(버튼 색 유지) → 완성
+    NF = NF_ = 16;
+    const items = pv.DEMO_SINGLE, full = pv.bouquetObj(items, 'kraft'), wrap = pv.bouquetObj([], 'kraft');
+    const fb = new THREE.Box3().setFromObject(full), fh = Math.max(0.2, fb.max.y - fb.min.y), K = 0.95 / fh;
+    const fullH = new THREE.Group(), wrapH = new THREE.Group(); full.scale.setScalar(K); wrap.scale.setScalar(K); fullH.add(full); wrapH.add(wrap);
+    fullH.position.set(0, 0.12, 0); wrapH.position.set(0, 0.12, 0);
+    const pieces = items.map(it => { const o = pv.bouquetObj([it], 'none'), hold = new THREE.Group(), b = new THREE.Box3().setFromObject(o), h = Math.max(0.2, b.max.y - b.min.y); o.scale.setScalar(0.62 / h); hold.add(o); return hold; });
+    g.add(fullH, wrapH, ...pieces); cam = { target: [0, 0.6, 0], camera: [0, 0.66, 2.05] };
     const n = pieces.length, ease = x => x * x * (3 - 2 * x), tx = k => (k - (n - 1) / 2) * 0.3;
+    const TOP = [0, 0.5], SLOT = k => [tx(k), -0.12], OUT0 = 2, IN0 = 9, DUR = 3, GAP = 0.8;
+    const lit = items.map((_, k) => Math.ceil(OUT0 + k * GAP + DUR));   // 버튼이 켜지는 장면(꽃이 도착할 때)
+    window.__chipOn = lit;
+    const lerp = (a, b, e) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
     step = f => {
-      whole.rotation.y = f / NF * Math.PI * 2;   // 꽃다발은 제자리에서 계속 돌고, 꽃·소재가 복제되어 각 칸으로 들어가는 느낌
-      pieces.forEach((h, k) => { const p = Math.max(0, Math.min(1, (f - 3 - k * 0.6) / 3.2)), e = ease(p);   // 차례로 떨어져 나와 아래로
-        h.visible = f >= 3 && f <= 9 && p < 1; h.position.set(tx(k) * e, 0.12 - 0.3 * e + Math.sin(p * Math.PI) * 0.18, 0.25); h.scale.setScalar(1 - 0.62 * e);   /* 꽃다발 자리에서 복제되어 아래 버튼 칸으로 */ h.rotation.set(0, f * 0.4, (k - 1) * 0.35 * (1 - e)); });
+      const whole = f < OUT0 || f >= NF - 1;
+      fullH.visible = whole; wrapH.visible = !whole; fullH.rotation.y = wrapH.rotation.y = f / NF * Math.PI * 2;   // 포장지는 늘 제자리에서 돎
+      pieces.forEach((h, k) => {
+        const po = (f - OUT0 - k * GAP) / DUR, pi = (f - IN0 - k * GAP) / DUR;
+        let pos = null, sc = 1;
+        if (po >= 0 && po < 1){ const e = ease(po); pos = lerp(TOP, SLOT(k), e); pos[1] += Math.sin(po * Math.PI) * 0.16; sc = 1 - 0.62 * e; }   // 빠져나와 버튼으로
+        else if (pi >= 0 && pi < 1){ const e = ease(pi); pos = lerp(SLOT(k), TOP, e); pos[1] += Math.sin(pi * Math.PI) * 0.16; sc = 0.38 + 0.62 * e; }   // 버튼에서 나와 포장지로
+        h.visible = !!pos; if (pos){ h.position.set(pos[0], pos[1] - 0.18, 0.25); h.scale.setScalar(sc); h.rotation.set(0, f * 0.5, (k - 1) * 0.25); }
+      });
     };
-    window.__chips = items.map(it => ({ name: (FL.byId[it.flower] && FL.byId[it.flower].name) || it.flower, color: '#' + new THREE.Color().setHSL((it.hue || 0) / 360, 0.7, (it.lightness || 50) / 100).getHexString() }));   // 버튼 이름 + 색 원
+    window.__chips = items.map((it, k) => ({ name: (FL.byId[it.flower] && FL.byId[it.flower].name) || it.flower, color: '#' + new THREE.Color().setHSL((it.hue || 0) / 360, 0.7, (it.lightness || 50) / 100).getHexString(), on: lit[k] }));
   } else {   // char: 고양이(기본 캐릭터)가 한 바퀴
     const c = pv.charObj(pv.DEFAULT_LOOK(), { items: pv.DEMO_SINGLE, wrap: 'kraft' }), hold = new THREE.Group(); hold.add(c); g.add(hold);
     cam = { target: [0, 0.55, 0], camera: [0, 0.72, 1.65] };
@@ -76,7 +90,7 @@ SCENES = r"""(async (NF, which, PS1_H) => {
   const marks = [];   // 장면마다 꽃다발 밑의 화면 위치(날짜 쓰기용) [x, y, kind]
   for (let f = 0; f < NF; f++){ step(f); await raf(); await raf(); await raf(); x.drawImage(cv, f * cv.width, 0);
     if (which === 'shelf'){ const V = new THREE.Vector3(), L = []; g.updateMatrixWorld(true); g.traverse(o => { if (o.userData.kind != null){ V.set(0, -0.04, 0); o.localToWorld(V); V.project(st.camera); L.push([(V.x + 1) / 2 * cv.width, (1 - V.y) / 2 * cv.height, o.userData.kind]); } }); marks.push(L); } }
-  return { url: sheet.toDataURL('image/png'), w: cv.width, h: cv.height, chips: window.__chips || null, marks };
+  return { url: sheet.toDataURL('image/png'), w: cv.width, h: cv.height, chips: window.__chips || null, marks, frames: NF };
 })"""
 
 def wall_strip():
@@ -128,8 +142,8 @@ def main():
                         tx = fi * r['w'] + mx; txt = rand_date(100 + kind); tw = dr.textlength(txt, font=ft)
                         if tw / 2 + 4 <= mx <= r['w'] - tw / 2 - 4: dr.text((tx - tw / 2, my + 6), txt, font=ft, fill=(90, 110, 106))
             p = os.path.join(OUT, name + '.webp'); im.save(p, quality=80)
-            meta[name] = {'frames': NF, 'w': r['w'], 'h': r['h']}
-            if r.get('chips'): meta[name]['chips'] = [{'name': c['name'], 'color': c['color'], 'on': 6 + k} for k, c in enumerate(r['chips'])] + [{'name': '?', 'color': None, 'on': None}] * 2   # 켜지는 장면 번호, 뒤 두 개는 아직 잠긴 종
+            meta[name] = {'frames': r.get('frames') or NF, 'w': r['w'], 'h': r['h']}
+            if r.get('chips'): meta[name]['chips'] = [{'name': c['name'], 'color': c['color'], 'on': c.get('on', 6 + k)} for k, c in enumerate(r['chips'])] + [{'name': '?', 'color': None, 'on': None}] * 2   # 켜지는 장면 번호, 뒤 두 개는 아직 잠긴 종
             print(f'  {name}: {r["w"]}x{r["h"]} x{NF} ({os.path.getsize(p) / 1024:.0f}KB)')
     finally: c.close()
     meta['wall'] = {'pan': True, 'w': wall_strip(), 'h': 1000}
