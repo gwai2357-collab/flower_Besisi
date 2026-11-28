@@ -11,6 +11,7 @@ import { WARM } from '../data/warm-texts.js';
 import { state, setMode, update } from '../state.js';
 import { getData } from './receive-kit.js';
 import { loadGroupBig, paint, fitPx } from './group-wall.js';
+import { startReply } from './reply-guard.js';
 
 export default {
   id: 'receive-3-thanks', flow: 'receive', title: t('ui.thanks.title01'),
@@ -217,7 +218,7 @@ export default {
     const sheet = L.addSheet([
       // 답례 링크: 보낸 사람이 찍은 감사 스냅부터(1:1 → 답례 스냅 받기, 단체 → 단체 감사 스냅 받기). 지금은 같은 기기의 값, 서버가 생기면 링크로 받아 옴
       isReply ? el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '6px' }, onclick: () => ctx.go(rd.reply === 'group' ? 'receive-g-4-snap' : 'receive-3-2-snapview') }, t('receive.thanks.replySnap')) : null,
-      el('button', { class: 'btn big' + (isReply ? '' : ' primary'), style: { width: '100%' }, onclick: () => { setMode('single'); update(s => { s.reply = true; }); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')),
+      el('button', { class: 'btn big' + (isReply ? '' : ' primary'), style: { width: '100%' }, onclick: () => startReply(ctx, rd) }, t('receive.thanks.single')),   // 답례로 받은 것이면 막고 안내(reply-guard.js)
       isReply ? null : el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => { if (state.character.confirmed) return ctx.go('receive-3-1-snap'); update(s => { s.afterChar = 'receive-3-1-snap'; }); ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))].filter(Boolean), { grab: false });
     Object.assign(sheet.style, { height: 'auto', paddingTop: '10px', paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' });   // 여백을 줄여 패널을 낮추고 꽃을 더 보이게

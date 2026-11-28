@@ -15,6 +15,7 @@ import { DEFAULT_LOOK, bouquetObj, makeGiftAny } from '../scene3d/previews.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, decoFor } from './receive-kit.js';
 import { sentSnap, keepUi, stillToItem } from './snap-keep.js';
+import { startReply } from './reply-guard.js';
 
 const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -146,7 +147,7 @@ export function mountOneSnap(ctx, view = false){
         kids.push(el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? t('ui.snap.btn03') : t('ui.snap.btn04')));
         kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: savePhotoOnly }, busy === 'photo' ? t('ui.snap.btn03') : t('ui.snap.btn05')));
         // 답례 링크를 아직 안 보냈다면, 스냅을 마친 뒤 이어서 한 송이 답례를 보낼 수 있다(이미 링크를 복사해 온 경우엔 나오지 않음)
-        if (!state.replySent) kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => { setMode('single'); update(s2 => { s2.reply = true; }); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')));
+        if (!state.replySent) kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => startReply(ctx, d) }, t('receive.thanks.single')));
       } else {
         const sec = (label, node) => { kids.push(el('div', { class: 'lbl', style: { margin: '10px 0 4px' } }, label)); kids.push(node); };
         const setK = (k, v) => cmd('set', { k, v });

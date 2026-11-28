@@ -353,6 +353,13 @@ export default {
       removed: '포토월에서 뗐어요',
       member: '회원으로 보기',
     },
+    // 답례의 답례(reply-guard.js)
+    replyGuard: {
+      title: '답례에는 다시 답례할 수 없어요',
+      body: '받은 마음을 보관함에 간직해 두세요',
+      keep: '보관함에 보관하기',
+      note: '로그인하면 받은 답례를 보관함에 간직할 수 있어요',
+    },
     // 남은 보관 시간(keep-clock.js): 받은 날부터 7일까지 전부, 10일까지 꽃다발만, 그 뒤 복구 불가
     keep: {
       full: '보관 {left} 남음',

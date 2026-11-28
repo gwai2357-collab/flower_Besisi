@@ -611,6 +611,12 @@ export default {
       removed: '',   // 포토월에서 뗐어요
       member: '',   // 회원으로 보기
     },
+    replyGuard: {
+      title: '',   // 답례에는 다시 답례할 수 없어요
+      body: '',   // 받은 마음을 보관함에 간직해 두세요
+      keep: '',   // 보관함에 보관하기
+      note: '',   // 로그인하면 받은 답례를 보관함에 간직할 수 있어요
+    },
     keep: {
       full: '',   // 보관 {left} 남음
       bouquet: '',   // 꽃다발만 보관 · {left} 남음
