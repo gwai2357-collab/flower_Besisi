@@ -984,4 +984,4 @@ if (HOST) addEventListener('message', async e => {
   }
 });
 
-window.__gs = { look, get picks(){ return picks; }, stkImgs };   // 확인용
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__gs = { look, get picks(){ return picks; }, stkImgs };   // 확인·굽기 도구용(내 컴퓨터에서만)   // 확인용

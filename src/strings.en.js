@@ -403,6 +403,7 @@ export default {
       loginSaved: '',   // 지금까지 만든 꽃을 저장해 두었어요. 로그인은 준비 중이에요
       loginSoon: '',   // 카카오 로그인은 준비 중이에요
       draftBack: '',   // 만들던 꽃을 이어서 열었어요
+      newVersion: '',   // 새 버전이 있어요 · 눌러서 새로고침
       txt05: '',   // 옛 버전 {p0} → 최신 {p1} · 눌러서 새로고침
     },
     credits: {

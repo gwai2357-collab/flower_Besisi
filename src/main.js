@@ -77,7 +77,7 @@ const RSTEP = { 'receive-0-arrive': 1, 'receive-1-look': 2, 'receive-2-dome': 3,
 const logoSpot = el('span', { class: 'logo', role: 'img', 'aria-label': t('app.name') });   // 로고는 3D 무대가 이 자리에 그린다(배경과 물체 사이)
 topbar.append(el('div', { class: 'left' }, logoSpot, backBtn, stepEl), gearWrap);
 // 업데이트 시각(확인용): 모든 화면 위 가운데에 옅은 회색으로. 지우려면 이 줄과 import 를 없애면 된다. tools/stamp.py 가 시각을 갱신.
-const stampEl = el('div', { class: 'buildstamp' }, BUILD_TIME); document.body.append(stampEl);
+const stampEl = el('div', { class: 'buildstamp' + (CAN_DEV ? '' : ' quiet') }, CAN_DEV ? BUILD_TIME : ''); document.body.append(stampEl);   // 일반 사용자에게는 숨김(예전 버전일 때만 아래 안내)
 // 예전 버전 경고: 서버의 version.js 를 캐시 없이 다시 받아 지금 화면의 시각과 비교한다. 다르면(화면이 캐시된 옛 버전) 빨갛게 '새로고침 필요'를 띄우고, 누르면 새로고침.
 // 화면을 열 때와 다른 앱에 갔다 돌아올 때 확인. (Vite 로 묶어 배포하면 version.js 파일이 따로 없어서 조용히 넘어감)
 const checkStale = async () => {
@@ -86,7 +86,7 @@ const checkStale = async () => {
     const latest = ((await r.text()).match(/BUILD_TIME = '([^']+)'/) || [])[1]; if (!latest) return;
     const stale = latest !== BUILD_TIME;
     stampEl.classList.toggle('stale', stale);
-    stampEl.textContent = stale ? t('ui.app.txt05', { p0: BUILD_TIME.slice(11), p1: latest.slice(11) }) : BUILD_TIME;
+    stampEl.textContent = stale ? (CAN_DEV ? t('ui.app.txt05', { p0: BUILD_TIME.slice(11), p1: latest.slice(11) }) : t('ui.app.newVersion')) : (CAN_DEV ? BUILD_TIME : '');
   } catch (e){ /* 오프라인 등 */ }
 };
 stampEl.addEventListener('click', () => { if (stampEl.classList.contains('stale')) location.reload(); });

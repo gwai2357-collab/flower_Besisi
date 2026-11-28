@@ -3,6 +3,7 @@
 // - 화면이 따로 소리를 내지 않은 버튼 누름은 자동으로 기본 소리(tap/tab/chipOn/chipOff/undo)를 냄
 // - 설정 구름의 🔊 가 setEnabled 로 켜고 끈다
 import { createSfx } from './sfx.js';
+import { devQ } from './devgate.js';
 const raw = createSfx({ volume: 1.5 });
 let lastAt = 0, count = 0;   // count: 지금까지 낸 소리 수(클릭 한 번 동안 화면이 소리를 냈는지 알아내는 데 씀)
 export const sfx = {
@@ -59,7 +60,7 @@ function silentWav(){
 }
 
 // ?sfxdebug=1: 화면 왼쪽 아래에 효과음 기록(이름·오디오 상태·소리를 낸 뒤 화면이 멈춘 시간)을 띄운다 — 휴대폰·카톡 브라우저에서 원인 찾기용
-const DBG = new URLSearchParams(location.search).has('sfxdebug');
+const DBG = devQ.has('sfxdebug');   // 효과음 확인(개발 모드에서만)
 let dbgEl = null; const dbgLines = [];
 function dbg(line){
   if (!DBG) return;

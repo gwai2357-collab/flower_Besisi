@@ -17,6 +17,7 @@ import { state, PAPER_COLORS } from '../state.js';
 import { sfx } from '../sound.js';
 import { together } from './together-kit.js';
 import { portrait } from '../scene3d/portrait.js';
+import { CAN_DEV, devQ } from '../devgate.js';
 
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
@@ -120,7 +121,7 @@ export default {
     let readyShown = false, flash = '';   // flash: 다음에 그릴 때 안 본 칩을 깜빡일 방식('once' 처음 한 번 / 'warn' 유리돔을 눌렀을 때 여러 번)
 
     // ---------- 꽃다발만 보기 ----------
-    if (new URLSearchParams(location.search).has('dev')) window.__tg = { get solo(){ return solo; }, get yaw(){ return yaw; } };   // 개발 확인용
+    if (CAN_DEV && devQ.has('tgprobe')) window.__tg = { get solo(){ return solo; }, get yaw(){ return yaw; } };   // 개발 확인용
     const offTapC = st.onTap(e => { if (phase === 'walk' || solo || cardOn) return; const hit = st.pick(e, people.map(p => p.c)); if (!hit) return; const k = people.findIndex(p => { let o = hit.object; while (o){ if (o === p.c) return true; o = o.parent; } return false; }); if (k >= 0 && k !== focus){ sfx.play('tab'); setFocus(k); } });   // 캐릭터를 누르면 그 사람 화면으로
     const toggleSolo = () => {
       const p = people[focus]; if (!p) return;

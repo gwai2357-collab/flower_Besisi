@@ -18,15 +18,20 @@
 <!-- Vite 없이 정적 서버로 열어 볼 때도 three를 찾도록(Vite 개발·빌드에서는 node_modules의 three가 쓰임) -->
 <script type="importmap">{ "imports": { "three": "/src/vendor/three/three.module.js", "three/addons/": "/src/vendor/three/addons/" } }</script>
 <link rel="modulepreload" href="/src/vendor/three/three.module.js"> <!-- 3D 엔진은 앱 안에 함께 둔다(외부 CDN 이 느리거나 막혀도 뜨게) -->
-<!-- 오류가 나면 화면 위에 붉은 상자로 알려 줌(휴대폰에서 배경만 보일 때 원인을 바로 보기 위해). 정상이면 보이지 않음 -->
+<!-- 오류 알림. 개발 모드(스튜디오에서 켬)·내 컴퓨터: 화면 위 붉은 상자로 자세히(휴대폰에서 원인을 바로 보기 위해).
+     일반 사용자: 자세한 오류는 보이지 않고, 화면이 끝내 만들어지지 않을 때만 '다시 시도' 안내. 정상이면 아무것도 보이지 않음 -->
 <script>
 (function(){
-  var box;
-  function show(m){ if(!box){ box=document.createElement('pre'); box.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;padding:8px;background:#b3203f;color:#fff;font:12px/1.4 monospace;white-space:pre-wrap;max-height:55vh;overflow:auto'; document.documentElement.appendChild(box); } box.textContent += m + String.fromCharCode(10); }
+  var dev = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); try { dev = dev || !!localStorage.getItem('besisi.dev'); } catch (e) {}
+  var box, sorry;
+  function oops(){ if (sorry || window.__ready) return; sorry = document.createElement('div'); sorry.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#bce1da;color:#fff;font:16px/1.4 DOSSaemmul,sans-serif;text-align:center;padding:24px;text-shadow:0 2px 0 rgba(40,25,30,.25)';
+    sorry.innerHTML = '<div>화면을 불러오지 못했어요</div><div style="font-size:13px;opacity:.85">인터넷 연결을 확인하고 다시 시도해 주세요</div><button style="font:inherit;padding:10px 22px;border:2px solid #2c2326;border-radius:6px;background:#2c2326;color:#fff;box-shadow:0 3px 0 #000">다시 시도</button>';
+    sorry.querySelector('button').onclick = function(){ location.reload(); }; document.documentElement.appendChild(sorry); }
+  function show(m){ if (!dev){ console.warn(m); return; } if(!box){ box=document.createElement('pre'); box.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;padding:8px;background:#b3203f;color:#fff;font:12px/1.4 monospace;white-space:pre-wrap;max-height:55vh;overflow:auto'; document.documentElement.appendChild(box); } box.textContent += m + String.fromCharCode(10); }
   window.__showErr = show;
   addEventListener('error', function(e){ show('오류: ' + (e.message||'') + ' @' + String(e.filename||'').split('/').pop() + ':' + (e.lineno||'')); });
   addEventListener('unhandledrejection', function(e){ show('약속 오류: ' + (e.reason && (e.reason.message||e.reason))); });
-  setTimeout(function(){ if(!window.__ready) show('10초가 지나도 화면이 만들어지지 않았어요 (UA: ' + navigator.userAgent + ')'); }, 10000);
+  setTimeout(function(){ if(!window.__ready){ if (dev) show('10초가 지나도 화면이 만들어지지 않았어요 (UA: ' + navigator.userAgent + ')'); else oops(); } }, 12000);
 })();
 </script>
 <link rel="stylesheet" href="/src/theme.css">

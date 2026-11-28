@@ -9,6 +9,7 @@ import { newSpec, SIX, NAMES, PALETTE, HAIR_STYLES, POSE_LABELS, accLabel } from
 import { state, update } from '../state.js';
 import { bubble } from '../scene3d/cloud.js';
 import { sfx } from '../sound.js';
+import { CAN_DEV, devQ } from '../devgate.js';
 
 // 캐릭터 머리를 따라다니는 짧고 따뜻한 한마디(메인 화면의 꽃 이름표와 같은 작은 말풍선)
 const pad = n => String(n).padStart(2, '0');
@@ -66,7 +67,7 @@ export default {
     const COUNT = 4, N = COUNT * 2;
     let alive = true;
     const g = new THREE.Group(), slots = [], upd = [];   // upd: 꽃다발마다 매 프레임 불러 줄 함수(리본 꼬리·가방 자르기)
-    if (new URLSearchParams(location.search).has('dev')) { window.__slots = slots; window.__st = st; }   // 개발 확인용
+    if (CAN_DEV && devQ.has('probe')) { window.__slots = slots; window.__st = st; }   // 확인용(개발 모드에서만)   // 개발 확인용
     // 꽃 생성기의 꽃다발 예시(public/flower/examples)를 가리지 않고 자유롭게 섞어서 채운다: 바닥의 꽃다발도, 캐릭터가 든 다발도 (예시를 불러온 뒤에 올림). 든 다발은 어떤 예시든 비슷한 크기로 맞춤.
     // 한꺼번에 만들면 진입할 때 화면이 잠시 멈추므로, 꽃다발 하나씩 프레임을 나눠 만든다(만드는 동안 화면은 계속 움직임).
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));

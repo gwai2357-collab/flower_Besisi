@@ -12,6 +12,8 @@ snap-examples
 group-snap-examples
 group-snap-v0
 start-server.bat
+storyboard.html
+characters.html
 supabase
 *.py
 snap
