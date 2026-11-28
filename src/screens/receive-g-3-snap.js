@@ -12,6 +12,8 @@ import { DEFAULT_LOOK } from '../scene3d/previews.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { state } from '../state.js';
 import { together } from './together-kit.js';
+import { keepUi, stillToItem } from './snap-keep.js';
+const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
 // 지금 웹 감사 스냅과 같은 색(public/snap/index.html 의 BGS·FRAMES)
 const BGS = [['#bcd3ec'], ['#d8d8de'], ['#f1d0d9'], ['#cfe6d9']];
@@ -33,6 +35,7 @@ export function mountGroupSnap(ctx, view = false){
     // ---------- 엔진에 넘길 사람·꾸미기 ----------
     const recv = { role: 'recv', nick: state.character.nickname || t('ui.groupSnap.me'), spec: state.character.look || DEFAULT_LOOK() };
     const parts = together.people.filter(p => p.spec).map(p => ({ role: 'part', nick: p.name, spec: p.spec, bq: p.ex }));
+    const keepId = 'g-' + hashStr(JSON.stringify([sv && sv.sel, sv && sv.look, together.people.map(p => p.name)]));   // 같은 사진이면 같은 id(포토월에 두 번 붙지 않게)
     const look = sv && sv.look ? { ...sv.look, mark: false } : { bg: BGS[0][0], frame: FRAMES[1][0], filter: 0, ftype: 'plain', sticker: true, text: '' };   // 문구는 비워 둠(위에 thank you 제목이 있음)
     try { sessionStorage.setItem('besisi.groupSnap', JSON.stringify({ people: parts.length ? [recv, ...parts] : [], count: parts.length ? 0 : Math.max(2, Math.min(40, (state.replyGroupN || 3))), look, view: sv ? sv.sel : null })); } catch (e) { /* 시험용 기본값 */ }
 
@@ -64,7 +67,7 @@ export function mountGroupSnap(ctx, view = false){
     const ask = (name, extra = {}) => new Promise(res => { const id = ++reqId; waits.set(id, res); cmd(name, { id, ...extra }); });
     const onMsg = e => {
       const m = e.data; if (!m) return;
-      if (m.type === 'gsState'){ const sz = m.w !== S.w || m.h !== S.h; Object.assign(S, m, { ready: true }); if (!view && m.sel) together.snap = { sel: m.sel, look: m.look, group: m.group };   /* 보내는 쪽: 고른 컷·꾸미기를 기억(받는 쪽 화면·나중에 링크로) */ if (sz) fit(); if (!S.burst){ S.burst = true; setTimeout(() => { const r = photo.getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height * 0.4, 28); }, 300); } if (document.activeElement !== msgIn) draw(); }   // 처음 사진이 나타날 때 한 번 반짝
+      if (m.type === 'gsState'){ const sz = m.w !== S.w || m.h !== S.h; Object.assign(S, m, { ready: true }); if (!view && m.sel) together.snap = { sel: m.sel, look: m.look, group: m.group };   /* 보내는 쪽: 고른 컷·꾸미기를 기억(받는 쪽 화면·나중에 링크로) */ if (sz) fit(); if (!S.burst){ if (view && ku) setTimeout(() => ku.auto(), 3500);   /* 회원: 라이브가 끝난 뒤 자동으로 포토월에 */ S.burst = true; setTimeout(() => { const r = photo.getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height * 0.4, 28); }, 300); } if (document.activeElement !== msgIn) draw(); }   // 처음 사진이 나타날 때 한 번 반짝
       else if ((m.type === 'gsStill' || m.type === 'gsVideo') && waits.has(m.id)){ waits.get(m.id)(m); waits.delete(m.id); }
     };
     addEventListener('message', onMsg);
@@ -129,9 +132,10 @@ export function mountGroupSnap(ctx, view = false){
       kids.push(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '8px' }, disabled: !!busy, onclick: saveVideo }, busy === 'video' ? t('ui.snap.btn03') : t('ui.groupSnap.saveVideo')));
       kids.push(el('div', { class: 'row', style: { display: 'flex', width: '100%', gap: '8px' } }, el('button', { class: 'btn big', style: { flex: 1, minWidth: 0 }, disabled: !!busy, onclick: savePng }, busy === 'png' ? t('ui.snap.btn03') : t('ui.groupSnap.savePng')),
         el('button', { class: 'btn big', style: { flex: 1, minWidth: 0 }, disabled: !!busy, onclick: saveFull }, busy === 'full' ? t('ui.snap.btn03') : t('ui.groupSnapView.saveFull'))));
-      kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box')));
+      kids.push(ku.el);   // 포토월에 붙이기(회원은 자동)
       opts.replaceChildren(...kids);
     }
+    const ku = view ? keepUi(ctx, async () => { const r = await ask('still'); return r && r.url ? stillToItem(r.url, 'group', keepId) : null; }, keepId) : null;
     const sheet = L.addSheet([opts]);
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();

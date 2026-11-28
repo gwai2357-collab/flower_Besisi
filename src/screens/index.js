@@ -18,4 +18,5 @@ import rg2 from './receive-g-2-dome.js';
 import rg3 from './receive-g-3-snap.js';
 import rg4 from './receive-g-4-snap.js';
 import stateNotice from './state-notice.js';
-export const screens = [intro, collect, collectLive, flowers, card, gift, character, share, r0, r1, r2, r3, r31, r4, rg1, rg2, rg3, rg4, stateNotice];
+import r32 from './receive-3-2-snapview.js';
+export const screens = [intro, collect, collectLive, flowers, card, gift, character, share, r0, r1, r2, r3, r31, r32, r4, rg1, rg2, rg3, rg4, stateNotice];

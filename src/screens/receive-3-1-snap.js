@@ -14,6 +14,7 @@ import { state, setMode, update } from '../state.js';
 import { DEFAULT_LOOK, bouquetObj, makeGiftAny } from '../scene3d/previews.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, decoFor } from './receive-kit.js';
+import { sentSnap, keepUi, stillToItem } from './snap-keep.js';
 
 const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -28,10 +29,10 @@ export function snapBouquet(d){
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 
-export default {
-  id: 'receive-3-1-snap', flow: 'receive', title: t('ui.snap.title01'),
-  mount(ctx){
-    const d = getData(ctx), st = ctx.stage, L = layout(ctx, t('ui.snap.txt01'));
+// view = true: 답례 스냅을 받은 사람이 보는 화면(receive-3-2-snapview). 보낸 사람이 고른 컷·꾸미기 그대로 다시 찍어 보여 주고, 저장·포토월만
+export function mountOneSnap(ctx, view = false){
+    const sv = view ? sentSnap.one : null;   // 보낸 쪽이 마지막으로 만든 스냅(서버가 생기면 링크로 받아 옴). 없으면 무작위로
+    const d = getData(ctx), st = ctx.stage, L = layout(ctx, view ? t('ui.oneSnapView.bubble', { 이름: state.character.nickname || t('ui.groupSnapView.someone') }) : t('ui.snap.txt01'));
     // ---------- 배경 ----------
     // 배경 꽃다발·선물은 없앴다: 사진이 주인공이고 위에는 반짝이만 떠 있다
     const g = new THREE.Group();
@@ -64,8 +65,9 @@ export default {
     });
 
     // ---------- 가운데: 사진 (iframe) ----------
-    try { sessionStorage.setItem('besisi.snapReal', JSON.stringify({ items: d.items, wrap: d.wrap, deco: decoFor(d) })); } catch (e) { /* 저장 못 하면 대체 그림 */ }
-    const init = { a: d.from.look, b: state.character.look || DEFAULT_LOOK(), bq: snapBouquet(d), rel: d.letter?.relation === 'love' ? 'love' : 'friend', msg: '' };
+    const real = sv ? sv.real : { items: d.items, wrap: d.wrap, deco: decoFor(d) };
+    try { sessionStorage.setItem('besisi.snapReal', JSON.stringify(real)); } catch (e) { /* 저장 못 하면 대체 그림 */ }
+    const init = sv ? sv.init : { a: d.from.look, b: state.character.look || DEFAULT_LOOK(), bq: snapBouquet(d), rel: d.letter?.relation === 'love' ? 'love' : 'friend', msg: '' };
     const frame = el('iframe', { src: `/snap/index.html?host=1&d=${b64(init)}`, title: 'snap', style: { width: '340px', height: '760px', border: 0, background: 'transparent', pointerEvents: 'none', display: 'block' } });
     frame.setAttribute('allowtransparency', 'true'); frame.setAttribute('scrolling', 'no');
     const back = el('div', { class: 'snap-back' });
@@ -118,6 +120,13 @@ export default {
     msgIn.addEventListener('input', () => cmd('msg', { v: msgIn.value }));
     const draw = () => {
       if (!S.ui){ opts.replaceChildren(el('p', { class: 'note' }, t('ui.snap.note01'))); return; }
+      if (view){   // 받는 쪽: 고르기·꾸미기 없이 내보내기와 포토월만
+        opts.replaceChildren(el('p', { class: 'note', style: { margin: '0 0 8px', textAlign: 'center' } }, t('ui.groupSnapView.note')),
+          el('div', { class: 'swrow', style: { marginBottom: '10px', justifyContent: 'center' } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': t('ui.snap.aria01') + n, onclick: () => { setBg(i); draw(); } }))),
+          el('button', { class: 'btn big primary', style: { width: '100%' }, disabled: !!busy, onclick: saveFull }, busy === 'all' ? t('ui.snap.btn03') : t('ui.snap.btn04')),
+          el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, disabled: !!busy, onclick: savePhotoOnly }, busy === 'photo' ? t('ui.snap.btn03') : t('ui.snap.btn05')), ku.el);
+        return;
+      }
       const tabs = el('div', { class: 'seg tabs' }, ...[['pick', t('ui.snap.txt08')], ['deco', t('ui.snap.txt09')], ['export', t('ui.snap.txt10')]].map(([k, n]) =>
         el('button', { class: tab === k ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; enterTab(k); draw(); L.resetCompact(); } }, n)));
       const kids = [tabs];
@@ -155,6 +164,15 @@ export default {
       const m = e.data; if (!m || m.type !== 'snapState') return;
       const sizeChanged = m.w !== S.w || m.h !== S.h;
       Object.assign(S, { w: m.w || S.w, h: m.h || S.h, ui: m.ui, tiles: m.tiles, need: m.need, used: m.used, reshootLeft: m.reshootLeft, opts: m.opts });
+      if (!view && m.poses && m.poses.length) sentSnap.one = { init, real, poses: m.poses, ui: { ...m.ui } };   // 보내는 쪽: 고른 컷·꾸미기를 기억(받는 쪽 화면·나중에 링크로)
+      if (view && sv && !S.applied && frame.contentWindow && frame.contentWindow.__snap){   // 받는 쪽: 보낸 사람이 고른 포즈·꾸미기를 한 번 적용
+        S.applied = true; const u = sv.ui || {};
+        if (u.style) cmd('set', { k: 'style', v: u.style });
+        try { if (sv.poses.length) frame.contentWindow.__snap.setPoses(sv.poses); } catch (e) { /* 그대로 */ }
+        for (const k of ['bg', 'filter', 'ftype', 'frame', 'sticker']) if (k in u) cmd('set', { k, v: u[k] });
+        cmd('msg', { v: u.msg || '' }); setTimeout(() => cmd('replay'), 300);
+      }
+      if (view && !S.autoKept){ S.autoKept = true; setTimeout(() => ku.auto(), 4500); }   // 회원: 라이브가 끝난 뒤 자동으로 포토월에
       if (document.activeElement !== msgIn){ msgIn.value = m.ui.msg || ''; }
       if (sizeChanged) fit();
       // 입력 중이면 하단바를 다시 그리지 않음(키보드·커서 유지)
@@ -231,11 +249,17 @@ export default {
     };
     addEventListener('message', onMsg2);
 
+    const keepId = '1-' + Math.abs([...JSON.stringify(sv ? [sv.poses, sv.ui && sv.ui.msg, sv.init && sv.init.rel] : 'demo')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)).toString(36);
+    const ku = view ? keepUi(ctx, async () => { const r = await ask('still'); return r && r.url ? stillToItem(r.url, 'one', keepId) : null; }, keepId) : null;
     const hint = el('div', { class: 'snap-hint' }, t('ui.snap.txt30'));
     L.float(hint); hint.dataset.gap = 4;
     const sheet = L.addSheet([opts]);   // 스크롤하면 하단바가 늘어남·화면(꽃다발)을 누르면 내려가 전체화면 등 규칙은 다른 꾸미기 화면과 같다
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
     return () => { if (bgI) setBg(0); removeEventListener('message', onMsg); removeEventListener('message', onMsg2); off(); offBq(); sparkle.dispose(); ro.disconnect(); wrap.remove(); try { sessionStorage.removeItem('besisi.snapReal'); } catch (e) { /* 무시 */ } L.dispose(); };
-  },
+}
+
+export default {
+  id: 'receive-3-1-snap', flow: 'receive', title: t('ui.snap.title01'),
+  mount: ctx => mountOneSnap(ctx, false),
 };

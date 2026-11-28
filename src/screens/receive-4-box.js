@@ -15,6 +15,7 @@ import { CATALOG, byId } from '../data/flowers.js';
 import { newFlowerItem, state, setMode, update } from '../state.js';
 import { getData, rx } from './receive-kit.js';
 import { loadGroupBig, paint, fitPx } from './group-wall.js';
+import { keptSnaps, unkeep } from './snap-keep.js';
 
 const WALL_N = 16;                 // 벽에 붙이는 사진 수
 const FRAME_T = Array.from({ length: 13 }, (_, i) => 0.5 + i * 0.225);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
@@ -41,7 +42,7 @@ export default {
   id: 'receive-4-box', flow: 'receive', title: t('ui.box.title01'),
   mount(ctx){
     const d = getData(ctx), st = ctx.stage, L = layout(ctx, '');
-    let tab = 'bouquet', alive = true;
+    let tab = ['bouquet', 'book', 'wall'].includes(ctx.params?.tab) ? ctx.params.tab : 'bouquet', alive = true;   // 받은 스냅 화면의 '포토월 보러 가기'는 포토월 탭으로
     const owned = new Set(d.items.map(i => i.flower));   // 받은 다발에 들어 있던 꽃 = 모은 꽃
     const list = CATALOG.filter(f => f.tab !== 'foliage' && !/부품|한 송이/.test(f.name) && !(f.design && (f.design.part || (f.design.ui && f.design.ui.part)))).slice(0, 24);
     let ci = Math.max(0, list.findIndex(f => owned.has(f.id)));
@@ -118,6 +119,13 @@ export default {
     ctx.root.append(wall);
     let dragMoved = false;
     let items = wallCache ? wallCache.slice() : [];
+    // 내가 받아서 붙인 스냅(snap-keep.js, 지금은 이 기기에 정지 사진으로)을 벽 맨 앞에. 예시 사진 캐시(wallCache)에는 넣지 않는다
+    const mergeKept = async () => {
+      const l = keptSnaps(), ims = await Promise.all(l.map(k => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = k.img; })));
+      const mine = l.map((k, i) => ims[i] && (() => { const c = document.createElement('canvas'); c.width = k.w; c.height = k.h; c.getContext('2d').drawImage(ims[i], 0, 0); return { imgs: [c], w: k.w, h: k.h, flower: null, ex: null, ready: true, hq: null, n: 1, kept: k.id }; })()).filter(Boolean);
+      items = mine.concat(items.filter(x => !x.kept));
+    };
+    if (items.length) mergeKept().then(() => { if (alive) refreshWall(); });
     items.forEach(it => { it._t0 = null; });   // 재생 시각은 이 화면의 시계 기준이라 새로 연 화면에서는 다시 정함
     let making = '', fT = 0, lay = null;
     // 가벼운 벽: 모든 사진은 먼저 완성본 흑백 정지 사진으로 깔고, 몇 장씩만 차례로 컬러로 움직이게 한다(폰에서 느려서)
@@ -248,7 +256,7 @@ export default {
       const at = mix.map((_, j) => Math.round((j + 1) * one.length / (mix.length + 1)));   // 벽 전체에 고르게
       one.forEach((o, i) => { list.push(o); mix.forEach((g, j) => { if (at[j] === i + 1) list.push(g); }); }); if (!one.length) list.push(...mix);
       items = list.map(({ e, st, dir }) => ({ imgs: [cut(st, e.still[0], e.still[1], e.w, e.h)], w: e.w, h: e.h, flower: e.flower ?? null, ex: e.ex || null, ready: false, hq: e.hq || null, big: e.big || null, n: e.n, dir }));
-      wallCache = items.slice(); refreshWall();
+      wallCache = items.slice(); await mergeKept(); refreshWall();
       list.forEach(({ e, dir }, i) => loadImg(dir + e.sheet).then(sh => {   // 브라우저가 요청한 순서(앞쪽)부터 받아 온다
         if (!sh) return; items[i].imgs = Array.from({ length: e.n }, (_, k) => cut(sh, k * e.w, 0, e.w, e.h)); items[i].ready = true; }));
       return true;
@@ -365,7 +373,9 @@ export default {
         if (vi != null && items[vi]){
           body.append(el('p', { class: 'note', style: { margin: '0 0 4px', textAlign: 'center' } }, `${vi + 1} / ${items.length}`),
             big('primary', recording ? t('ui.box.savingVideo') : t('ui.box.saveOne'), () => exportOne(vi), recording),
-            ...(items[vi].flower != null ? [big('', t('ui.box.seeFlower'), () => { vi = null; tab = 'bouquet'; draw(); })] : []), big('', t('common.close'), () => { vi = null; draw(); }));
+            ...(items[vi].flower != null ? [big('', t('ui.box.seeFlower'), () => { vi = null; tab = 'bouquet'; draw(); })] : []),
+            ...(items[vi].kept ? [big('', t('ui.snapKeep.remove'), () => { unkeep(items[vi].kept); items.splice(vi, 1); vi = null; toast(t('ui.snapKeep.removed')); buildWall(); draw(); })] : []),   // 내가 붙인 스냅만 뗄 수 있음
+            big('', t('common.close'), () => { vi = null; draw(); }));
           buildView();
         } else {
           closeView();

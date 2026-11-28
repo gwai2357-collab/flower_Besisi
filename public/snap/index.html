@@ -2244,7 +2244,7 @@ const hostPost = () => {
     const tiles = pool6.map((c, i) => { const at = picks.indexOf(i); let s0 = 0; for (let k = 0; k < at; k++) s0 += pool6[picks[k]].pose.span ? 2 : 1;
       if (thumbs[i] && !thumbs[i].__url) thumbs[i].__url = thumbs[i].toDataURL('image/jpeg', 0.75);
       return { url: thumbs[i] ? thumbs[i].__url : '', on: at >= 0, badge: at < 0 ? '' : c.pose.span ? `${s0 + 1}·${s0 + 2}` : String(s0 + 1), span: !!c.pose.span, name: c.pose.name }; });
-    parent.postMessage({ type: 'snapState', cells: cells.map(c => [c.offsetLeft + c.parentElement.offsetLeft, c.offsetTop + c.parentElement.offsetTop, c.offsetWidth, c.offsetHeight]), ui: { ...ui }, tiles, need: needSlots(), used: usedSlots(), reshootLeft, stickers: stickerList(), w: photo.offsetWidth, h: photo.offsetHeight,
+    parent.postMessage({ type: 'snapState', cells: cells.map(c => [c.offsetLeft + c.parentElement.offsetLeft, c.offsetTop + c.parentElement.offsetTop, c.offsetWidth, c.offsetHeight]), ui: { ...ui }, tiles, need: needSlots(), used: usedSlots(), reshootLeft, stickers: stickerList(), w: photo.offsetWidth, h: photo.offsetHeight, poses: picks.map(i => pool6[i] && pool6[i].pose && pool6[i].pose.id).filter(Boolean),
       opts: { bg: BGS, frame: FRAMES, filter: FILTERS.map(f => f[0]), ftype: FTYPES.map(f => f[0]) } }, '*');
   }, 60);
 };

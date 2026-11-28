@@ -5,6 +5,7 @@ import { registry, go, current } from './router.js';
 import { state, seedDemo, update } from './state.js';
 import { together } from './screens/together-kit.js';
 import { STATE_KINDS } from './screens/state-notice.js';
+import { setMember } from './screens/snap-keep.js';
 
 export function mountDev(stage){
   const panel = el('div', { id: 'devpanel' }, el('h3', {}, t('dev.title')));
@@ -77,6 +78,7 @@ function mountRemote(panel){
         : flow === 'together' ? TOGETHER.map(x => el('button', { class: x.id === cur ? 'on' : '', onclick: () => jumpTg(x) }, x.label))
         : list().filter(d => d.flow === flow && !TG_IDS.has(d.id)).map(d => el('button', { class: d.id === cur ? 'on' : '', onclick: () => jump(d.id) }, d.title))) : [])];
     menu.replaceChildren(...group('send', t('dev.send')), ...group('receive', t('dev.receive')), ...group('together', t('dev.together')), ...group('state', t('dev.states')),
+      el('button', { class: state.member ? 'on' : '', onclick: () => { setMember(!state.member); draw(); } }, (state.member ? '● ' : '○ ') + t('ui.snapKeep.member')),   // 회원으로 보기(로그인 전 시험용)
       el('button', { class: 'gear', onclick: () => { panel.hidden = !panel.hidden; menu.hidden = true; } }, '⚙ ' + t('dev.panel')));
   };
   label.onclick = () => { menu.hidden = !menu.hidden; if (!menu.hidden) draw(); };

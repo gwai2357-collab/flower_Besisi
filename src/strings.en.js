@@ -592,6 +592,21 @@ export default {
       savedPng: '',   // 사진을 저장했어요
       fileName: '',   // 꽃망울_단체감사스냅
     },
+    oneSnapView: {
+      title01: '',   // 답례 스냅 받기
+      bubble: '',   // {이름}님이 고마운 마음을<br>사진으로 보냈어요
+    },
+    snapKeep: {
+      add: '',   // 포토월에 붙이기
+      kept: '',   // 포토월에 붙여 두었어요
+      keptToast: '',   // 포토월에 붙였어요
+      see: '',   // 포토월 보러 가기
+      loginFirst: '',   // 로그인하면 포토월에 붙여 둘게요 (로그인은 준비 중이에요)
+      flushed: '',   // 기다리던 스냅 {n}장을 포토월에 붙였어요
+      remove: '',   // 포토월에서 떼기
+      removed: '',   // 포토월에서 뗐어요
+      member: '',   // 회원으로 보기
+    },
     state: {
       title01: '',   // 상태 화면
       loadingTitle: '',   // 꽃을 준비하고 있어요
