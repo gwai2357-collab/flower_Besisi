@@ -22,8 +22,10 @@ export function receivedAt(d){
 export function keepInfo(t0){
   const age = Date.now() - t0, phase = age < FULL_DAYS * DAY ? 'full' : age < LAST_DAYS * DAY ? 'bouquet' : 'gone';
   const leftMs = Math.max(0, (phase === 'full' ? FULL_DAYS : LAST_DAYS) * DAY - age);
-  return { phase, leftMs, daysLeft: Math.ceil(leftMs / DAY) };
+  return { phase, leftMs, daysLeft: Math.ceil(leftMs / DAY), day: Math.min(LAST_DAYS - 1, Math.floor(age / DAY)) };   // day: 받은 뒤 지난 날(0~9)
 }
+// 유리돔 김 서림: 하루 단위로 짙어지고 마지막 날(10일째)은 진하게
+export const frostForDay = day => [0, 0.06, 0.12, 0.2, 0.28, 0.36, 0.46, 0.58, 0.74, 1][Math.max(0, Math.min(LAST_DAYS - 1, day))];
 export function fmtLeft(ms){
   const d = Math.floor(ms / DAY), h = Math.floor(ms % DAY / 36e5), m = Math.floor(ms % 36e5 / 6e4);
   return d ? t('ui.keep.dh', { d, h }) : h ? t('ui.keep.hm', { h, m }) : t('ui.keep.m', { m: Math.max(1, m) });

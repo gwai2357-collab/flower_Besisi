@@ -13,9 +13,8 @@ import { together } from './together-kit.js';
 import { sfx } from '../sound.js';
 import { state, setMode, update } from '../state.js';
 import { openPerks } from './perks.js';   // 회원 혜택 팝업
-import { receivedAt, keepInfo, keepBadge } from './keep-clock.js';   // 남은 보관 시간
+import { receivedAt, keepInfo, keepBadge, frostForDay } from './keep-clock.js';   // 남은 보관 시간
 
-const frostFor = left => left >= 7 ? 0 : [1, 0.85, 0.7, 0.5, 0.32, 0.18, 0.08][Math.max(0, Math.min(6, left))] ?? 0.08;
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 
 export default {
@@ -27,7 +26,11 @@ export default {
     let alive = true, offs = [], spark = null, bfly = null, domeRef = null;
     const N0 = together.people.length || Math.max(2, Math.min(30, +((location.hash.match(/[#&]n=(\d+)/) || [])[1] || 5))), L = layout(ctx, keep.phase === 'bouquet' ? t('ui.keep.bubble', { n: left }) : left <= 1 ? t('receive.dome.last') : t('ui.togetherDome.bubble', { n: N0, d: left }));
     const g = new THREE.Group(); st.show(g, { target: [0, 0.45, 0], camera: [0.2, 0.75, 2.6], sway: false, minDistance: 0.8 });
-    const topV = new THREE.Vector3(); offs.push(st.onFrame(() => { const dm = domeRef; if (!dm) return; topV.set(0, dm.userData.base + dm.userData.height + 0.04, 0); dm.localToWorld(topV); topV.project(st.camera); const r = ctx.root.getBoundingClientRect(), c = st.canvas.getBoundingClientRect(); kb.place(c.left - r.left + (topV.x + 1) / 2 * c.width, c.top - r.top + (1 - topV.y) / 2 * c.height - 8); }));   // 남은 보관 시간: 돔 꼭대기 위
+    // 남은 보관 시간: 돔 꼭대기 위. 매 프레임 따라가지 않고(끌어 돌릴 때 덜컥거림) 돔이 다 올라온 뒤 한 번, 화면 크기가 바뀌면 다시
+    const topV = new THREE.Vector3(), placeKeep = () => { const dm = domeRef; if (!dm) return; topV.set(0, dm.userData.base + dm.userData.height + 0.04, 0); dm.updateMatrixWorld(true); dm.localToWorld(topV); topV.project(st.camera); const r = ctx.root.getBoundingClientRect(), c = st.canvas.getBoundingClientRect(); kb.place(c.left - r.left + (topV.x + 1) / 2 * c.width, c.top - r.top + (1 - topV.y) / 2 * c.height - 8); };
+    const keepT = [setTimeout(placeKeep, 300), setTimeout(placeKeep, 1600)]; addEventListener('resize', placeKeep);
+    const offKeep = () => { keepT.forEach(clearTimeout); removeEventListener('resize', placeKeep); };
+    offs.push(offKeep);
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
     const build = async people => {
       if (!alive) return;
@@ -49,7 +52,7 @@ export default {
       cluster.updateMatrixWorld(true);
       const cb = new THREE.Box3().setFromObject(cluster), halfW = Math.max(cb.max.x - cb.min.x, cb.max.z - cb.min.z) / 2, cH = cb.max.y - cb.min.y;
       const R = Math.max(0.34, halfW + 0.06), H = Math.max(0.14, cH - R * 1.2 + 0.06);
-      const dome = makeDome(frostFor(left), R, H); cluster.position.y = dome.userData.base - cb.min.y; dome.add(cluster); g.add(dome); domeRef = dome;
+      const dome = makeDome(frostForDay(keep.day), R, H); cluster.position.y = dome.userData.base - cb.min.y; dome.add(cluster); g.add(dome); domeRef = dome; setTimeout(placeKeep, 1600);
       const t0 = performance.now(); dome.position.y = -0.4;
       const dv = new THREE.Vector3();
       spark = createSparkles(st, out => { const an = (Math.random() - 0.5) * 2.0, hh = Math.random(); dv.set(Math.sin(an) * R * 0.97, dome.userData.base + 0.05 + hh * (dome.userData.height - 0.1), Math.cos(an) * R * 0.97); dome.localToWorld(dv); out.copy(dv); }, { count: 6, size: [0.03, 0.09] });
