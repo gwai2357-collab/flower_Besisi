@@ -61,7 +61,7 @@ export default {
     box: { tabs: { bouquet: '꽃다발', book: '도감', wall: '포토월' }, again: '다시 받아 보기', detail: '다발 자세히 보기', book: '{total}종 중 {n}종 모았어요!', meaning: '이 꽃의 꽃말은 {뜻}예요', wallEmpty: '아직 찍은 스냅이 없어요', date: '받은 날' },
     soon: '이 화면은 다음 단계에서 만들어요',
   },
-  dev: { together: '함께', tgMake: '함께 모으기 만들기', tgOwner: '진행 중 · 만든 사람', tgGuest: '진행 중 · 링크로 온 참여자', tgClosed: '진행 중 · 마감 뒤', tgReceive: '함께 받기', tgDome: '함께 받기 · 유리돔', tgSnap: '단체 감사 스냅', tgSnapView: '단체 감사 스냅 받기', fs: '글자 크기 배율', remote: '화면 이동 리모콘', send: '보내기', receive: '받기', panel: '조절 패널', title: '개발 패널', bg: '배경색', res: 'PS1 화면 해상도', snapBouquet: '꽃다발 흔들림', snapParcel: '소포 흔들림', snapGift: '선물 흔들림', jump: '화면 건너뛰기' },
+  dev: { together: '함께', tgMake: '함께 모으기 만들기', tgOwner: '진행 중 · 만든 사람', tgGuest: '진행 중 · 링크로 온 참여자', tgClosed: '진행 중 · 마감 뒤', tgReceive: '함께 받기', tgDome: '함께 받기 · 유리돔', tgSnap: '단체 감사 스냅', tgSnapView: '단체 감사 스냅 받기', states: '상태 화면', fs: '글자 크기 배율', remote: '화면 이동 리모콘', send: '보내기', receive: '받기', panel: '조절 패널', title: '개발 패널', bg: '배경색', res: 'PS1 화면 해상도', snapBouquet: '꽃다발 흔들림', snapParcel: '소포 흔들림', snapGift: '선물 흔들림', jump: '화면 건너뛰기' },
   // ───────── 말풍선에 나오는 팁·한마디 목록(배열은 줄을 더하거나 빼도 된다). {꽃}·{n} 같은 칸은 화면이 끼워 넣는 값 ─────────
   tips: {
     first: 'TIP: 다음 꽃다발들을 만들어 볼 수 있어요! 터치해서 돌려보세요',
@@ -335,6 +335,18 @@ export default {
       saveVideo: '5초 영상 저장',
       savedPng: '사진을 저장했어요',
       fileName: '꽃망울_단체감사스냅',
+    },
+    // 상태 화면(state-notice): 불러오는 중·인터넷 끊김·링크 만료·이미 받은 기기·모으기 마감·자리 다 참
+    state: {
+      title01: '상태 화면',
+      loadingTitle: '꽃을 준비하고 있어요',
+      offlineTitle: '연결이 잠깐 끊겼어요', offlineSub: '인터넷 연결을 확인하고 다시 시도해 주세요',
+      expiredTitle: '이 꽃은 보관 기간이 지났어요', expiredSub: '받은 지 오래된 링크예요',
+      alreadyTitle: '이 기기에서 이미 받았어요', alreadySub: '받은 꽃은 보관함에 있어요',
+      closedTitle: '모집이 마감됐어요', closedSub: '다음에 함께해요',
+      fullTitle: '자리가 모두 찼어요', fullSub: '빈자리가 생기면 다시 들어올 수 있어요',
+      stamp: '마감', retry: '다시 시도', sendMine: '나도 꽃 보내기', home: '처음으로',
+      kinds: '불러오는 중,인터넷 끊김,링크 만료,이미 받은 기기,모으기 마감,자리 다 참',
     },
     // 링크 미리보기 문구(공유할 때 썸네일과 함께 보냄, 서버가 생기면 링크마다 og 제목·설명으로)
     preview: {

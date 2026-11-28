@@ -245,6 +245,7 @@ export default {
     tgDome: '',   // 함께 받기 · 유리돔
     tgSnap: '',   // 단체 감사 스냅
     tgSnapView: '',   // 단체 감사 스냅 받기
+    states: '',   // 상태 화면
     fs: '',   // 글자 크기 배율
     remote: '',   // 화면 이동 리모콘
     send: '',   // 보내기
@@ -590,6 +591,25 @@ export default {
       saveVideo: '',   // 5초 영상 저장
       savedPng: '',   // 사진을 저장했어요
       fileName: '',   // 꽃망울_단체감사스냅
+    },
+    state: {
+      title01: '',   // 상태 화면
+      loadingTitle: '',   // 꽃을 준비하고 있어요
+      offlineTitle: '',   // 연결이 잠깐 끊겼어요
+      offlineSub: '',   // 인터넷 연결을 확인하고 다시 시도해 주세요
+      expiredTitle: '',   // 이 꽃은 보관 기간이 지났어요
+      expiredSub: '',   // 받은 지 오래된 링크예요
+      alreadyTitle: '',   // 이 기기에서 이미 받았어요
+      alreadySub: '',   // 받은 꽃은 보관함에 있어요
+      closedTitle: '',   // 모집이 마감됐어요
+      closedSub: '',   // 다음에 함께해요
+      fullTitle: '',   // 자리가 모두 찼어요
+      fullSub: '',   // 빈자리가 생기면 다시 들어올 수 있어요
+      stamp: '',   // 마감
+      retry: '',   // 다시 시도
+      sendMine: '',   // 나도 꽃 보내기
+      home: '',   // 처음으로
+      kinds: '',   // 불러오는 중,인터넷 끊김,링크 만료,이미 받은 기기,모으기 마감,자리 다 참
     },
     preview: {
       giftTitle: '',   // 꽃이 도착했어요

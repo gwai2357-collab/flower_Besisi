@@ -4,6 +4,7 @@ import { t } from './strings.js';
 import { registry, go, current } from './router.js';
 import { state, seedDemo, update } from './state.js';
 import { together } from './screens/together-kit.js';
+import { STATE_KINDS } from './screens/state-notice.js';
 
 export function mountDev(stage){
   const panel = el('div', { id: 'devpanel' }, el('h3', {}, t('dev.title')));
@@ -43,7 +44,7 @@ function mountRemote(panel){
   prev.onclick = () => step(-1); next.onclick = () => step(1);
   const refresh = () => { const d = registry.get(current()?.id); label.textContent = d ? `⌗ ${d.title}` : '⌗'; prev.disabled = !sibling(-1); next.disabled = !sibling(1); };
   // 보내기/받기는 스위치처럼 눌러서 펼치고 접는다(접어 두면 그 흐름의 화면 목록이 숨고, 이 브라우저가 기억한다)
-  const OPEN_KEY = 'besisi.devOpen'; let open = { send: true, receive: true, together: true };
+  const OPEN_KEY = 'besisi.devOpen'; let open = { send: true, receive: true, together: true, state: false };
   // 함께 모으기·함께 받기: 같은 화면을 '만든 사람 / 링크로 온 참여자 / 마감 뒤 / 받는 사람' 상태로 바로 열어 볼 수 있게(주소의 # 와 마감 여부를 바꿔서 연다)
   const TOGETHER = [
     { id: 'send-0-1-collect', label: t('dev.tgMake') },
@@ -72,9 +73,10 @@ function mountRemote(panel){
   const draw = () => {
     const cur = current()?.id, group = (flow, title) => [
       el('button', { class: 'grp' + (open[flow] ? ' on' : ''), 'aria-pressed': String(!!open[flow]), onclick: () => { open[flow] = !open[flow]; try { localStorage.setItem(OPEN_KEY, JSON.stringify(open)); } catch (e) { /* 무시 */ } draw(); } }, (open[flow] ? '▾ ' : '▸ ') + title),
-      ...(open[flow] ? (flow === 'together' ? TOGETHER.map(x => el('button', { class: x.id === cur ? 'on' : '', onclick: () => jumpTg(x) }, x.label))
+      ...(open[flow] ? (flow === 'state' ? STATE_KINDS.map((k, i) => el('button', { class: cur === 'state-notice' && current()?.params?.kind === k ? 'on' : '', onclick: () => { menu.hidden = true; go('state-notice', { kind: k }); } }, t('ui.state.kinds').split(',')[i]))   // 상태 화면: 상황별로
+        : flow === 'together' ? TOGETHER.map(x => el('button', { class: x.id === cur ? 'on' : '', onclick: () => jumpTg(x) }, x.label))
         : list().filter(d => d.flow === flow && !TG_IDS.has(d.id)).map(d => el('button', { class: d.id === cur ? 'on' : '', onclick: () => jump(d.id) }, d.title))) : [])];
-    menu.replaceChildren(...group('send', t('dev.send')), ...group('receive', t('dev.receive')), ...group('together', t('dev.together')),
+    menu.replaceChildren(...group('send', t('dev.send')), ...group('receive', t('dev.receive')), ...group('together', t('dev.together')), ...group('state', t('dev.states')),
       el('button', { class: 'gear', onclick: () => { panel.hidden = !panel.hidden; menu.hidden = true; } }, '⚙ ' + t('dev.panel')));
   };
   label.onclick = () => { menu.hidden = !menu.hidden; if (!menu.hidden) draw(); };
