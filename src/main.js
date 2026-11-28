@@ -5,6 +5,7 @@ import { el, toast } from './ui.js';
 import { t, getLang, setLang } from './strings.js';
 import { mountDev, togetherList, jumpTogether } from './dev.js';
 import { devQ, DEV_PANEL, CAN_DEV } from './devgate.js';
+import { loadGift } from './server/api.js';
 import { setBubbleAnchor } from './scene3d/cloud.js';
 import { askConfirm } from './screens/_kit.js';
 import { state, update, saveDraft, takeDraft, applyDraft } from './state.js';
@@ -133,7 +134,11 @@ if (q.has('fps')){
 
 // 첫 화면에 꽃다발이 나오기까지의 빈 화면을 줄이려고: 예시 꽃다발은 종·재질과 나란히 미리 불러 두고(순서대로 기다리지 않음),
 // 메인 화면은 꽃 목록(ensureFlower)을 기다리지 않고 바로 연다(메인이 쓰는 건 예시 꽃다발·캐릭터 예시뿐). 나머지 화면은 예전처럼 기다린다.
-const hashCode0 = (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
+// 짧은 링크 /g/<id>: 서버에서 선물 내용(예전 #r= 값과 같은 형식)을 받아 온다. 없거나 만료면 '링크 만료', 인터넷이 끊기면 '연결 끊김' 상태 화면
+const shortId = (location.pathname.match(/^\/g\/([A-Za-z0-9]{6,32})\/?$/) || [])[1];
+let shortCode = null, shortState = null;
+if (shortId){ try { const g = await loadGift(shortId); if (g && decodeGift(g.code)) shortCode = g.code; else shortState = 'expired'; } catch (e) { shortState = 'offline'; } }
+const hashCode0 = shortCode || (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
 const startId0 = q.get('s') || (hashCode0 && decodeGift(hashCode0) ? 'receive-0-arrive' : 'send-0-intro');
 loadFlowerExamples().catch(() => {});
 const flowerReady = ensureFlower().catch(e => { window.__showErr && window.__showErr('꽃 불러오기 실패: ' + (e && e.message || e)); });
@@ -141,12 +146,13 @@ if (startId0 !== 'send-0-intro') await flowerReady;
 if (embed || q.has('demo')) seedDemo();
 
 // 시작 화면: ?s=화면id 로 바로 열기, #r=코드가 있으면 받기, 아니면 보내기 첫 화면
-const hashCode = (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
+const hashCode = shortCode || (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
 let start = q.get('s') || (hashCode && decodeGift(hashCode) ? 'receive-0-arrive' : /[#&]togetherGift=/.test(location.hash) ? 'receive-g-1-together' : 'send-0-intro');   // togetherGift: 함께 모으기 마감 뒤 받는 사람용 링크(함께 받기)
 // 로그인하러 다녀왔다면(저장해 둔 작업이 있으면) 만들던 화면으로 이어서 연다
+if (shortState) start = 'state-notice';   // 짧은 링크를 못 열었을 때
 const draft = start === 'send-0-intro' ? takeDraft() : null;
 if (draft && draft.items && draft.items.length){ await flowerReady; applyDraft(draft); start = draft.screen && registry.has(draft.screen) ? draft.screen : 'send-1-flowers'; setTimeout(() => toast(t('ui.app.draftBack')), 1200); }
-go(start, { code: hashCode, ...(q.get('kind') ? { kind: q.get('kind') } : {}), ...(q.get('tab') ? { tab: q.get('tab') } : {}) });   // kind·tab: 스튜디오에서 상태 화면·보관함 탭을 바로 열 때
+go(start, { code: hashCode, ...(shortState ? { kind: shortState } : {}), ...(q.get('kind') ? { kind: q.get('kind') } : {}), ...(q.get('tab') ? { tab: q.get('tab') } : {}) });   // kind·tab: 스튜디오에서 상태 화면·보관함 탭을 바로 열 때
 if (q.has('tg')){ const x = togetherList()[+q.get('tg')]; if (x) jumpTogether(x); }   // ?tg=번호: 스튜디오에서 '함께' 시험 상태로 바로
 if (!embed && start !== 'receive-0-arrive' && start !== 'send-0-intro') stage.ditherIn(2200);   // 웹에 처음 들어올 때 디더링에서 선명해지며 등장 (받기 R0는 자체 연출, 메인은 화면이 들어올 때마다 스스로 함)
 if (embed) setTimeout(() => stage.freeze(), 1800);

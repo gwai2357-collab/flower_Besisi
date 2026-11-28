@@ -1,0 +1,16 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "functions": { "api/g.js": { "includeFiles": "index.html" } },
+  "rewrites": [
+    { "source": "/g/:id", "destination": "/api/g?id=:id" },
+    { "source": "/snap/:path*", "destination": "/public/snap/:path*" }
+  ],
+  "headers": [
+    { "source": "/(.*)\.(html|js|css|json)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/studio-k7m2/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ]
+}

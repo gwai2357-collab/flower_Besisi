@@ -10,6 +10,7 @@ import { createThumb } from '../scene3d/thumb.js';
 import { THUMB_TEMPLATES } from '../data/thumb-templates.js';
 import { SHARE_TIPS } from '../data/share-tips.js';
 import { state, encodeGift } from '../state.js';
+import { serverOn, saveGift } from '../server/api.js';
 
 export default {
   id: 'send-4-share', flow: 'send', title: t('ui.share.title01'),
@@ -37,7 +38,8 @@ export default {
       thumb.setData({ group }); draw();
     }).catch(e => console.warn('함께 모으기 썸네일: 예시 불러오기 실패', e));
     ctx.stage.show(null, { controls: false });   // 무대는 비워 두고 썸네일은 이미지로
-    const draw = () => { try { thumb.render(variants[v], state.thumb.dither); } catch (e){ console.error(e); toast(t('ui.share.toast01') + (e && e.message || e)); } };
+    let prepTimer = 0, prepFn = null;   // 짧은 링크 미리 만들기(아래 prepare): 썸네일이 바뀌면 잠시 뒤 다시
+    const draw = () => { try { thumb.render(variants[v], state.thumb.dither); } catch (e){ console.error(e); toast(t('ui.share.toast01') + (e && e.message || e)); } clearTimeout(prepTimer); prepTimer = setTimeout(() => prepFn && prepFn(), 1500); };
     const show = n => {
       v = (n + variants.length) % variants.length; const o = variants[v]; state.thumb.template = o.id;
       draw(); label.textContent = `${t('send.share.thumb')} · ${o.name} (${v + 1}/${variants.length})`;
@@ -66,15 +68,32 @@ export default {
     setTimeout(() => sparkles(innerWidth / 2, innerHeight * 0.3), 250); setTimeout(() => sparkles(innerWidth / 2, innerHeight * 0.3, 20), 900);
     // 30초마다 TIP
     let tipOrder = []; const tipTimer = setInterval(() => { if (!tipOrder.length) tipOrder = [...SHARE_TIPS].sort(() => Math.random() - 0.5); L.bubbleEl.__autoMs = 7000; L.say(tipOrder.pop()); }, 30000);
-    const link = () => state.collectShare ? `${location.origin}${location.pathname}#togetherGift=${state.collect.giftId || 'x'}` : `${location.origin}${location.pathname}#r=${encodeGift()}`;   // 함께 모으기 마감: 함께 받기 링크
+    const longLink = () => state.collectShare ? `${location.origin}/#togetherGift=${state.collect.giftId || 'x'}` : `${location.origin}/#r=${encodeGift()}`;   // 함께 모으기 마감: 함께 받기 링크. 서버가 없을 때의 긴 링크
+    // 짧은 링크(/g/<id>): 서버(Supabase)에 선물과 썸네일을 저장하고 받은 id 로. 화면이 열리면 미리 만들어 두어 복사·공유를 바로(아이폰은 기다리면 복사가 막힘).
+    //  선물 내용(code)이 바뀌면(썸네일 시안·픽셀화) 새로 만든다. 서버가 없거나 실패하면 긴 링크로 대신
+    let short = null, pending = null, pendCode = '', linkIn = null;
+    const kindOf = () => state.collectShare ? 'collect' : state.replyGroup ? 'group' : state.reply ? 'reply' : 'gift';
+    const prepare = () => {
+      if (!serverOn || state.collectShare) return null;
+      const code = encodeGift(); if (short && short.code === code) return Promise.resolve(short.url); if (pending && pendCode === code) return pending;
+      pendCode = code;
+      const p = pending = new Promise(res => { try { thumb.canvas.toBlob(res, 'image/png'); } catch (e){ res(null); } }).then(b => saveGift(code, kindOf(), b))
+        .then(id => { short = { code, url: `${location.origin}/g/${id}` }; if (linkIn) linkIn.value = '…' + short.url.slice(-26); return short.url; })
+        .catch(e => { console.warn('짧은 링크 만들기 실패 → 긴 링크', e); return null; })
+        .finally(() => { if (pending === p) pending = null; });
+      return p;
+    };
+    prepFn = prepare;
+    const link = () => (short && short.code === encodeGift() ? short.url : longLink());
+    const linkReady = async () => { const p = prepare(); if (p) await Promise.race([p, new Promise(r => setTimeout(r, 4000))]); return link(); };   // 만들고 있으면 잠깐(최대 4초) 기다림
     let snapBtn = null;   // 답례로 보낸 경우의 '감사 스냅 찍기' 버튼(아래 시트에서 만듦)
-    const copy = async () => { ensureThumb(); await copyText(link()); sfx.play('copy'); toast(t('common.copied'));
+    const copy = async () => { ensureThumb(); await copyText(await linkReady()); sfx.play('copy'); toast(t('common.copied'));
       if (snapBtn){ snapBtn.classList.remove('nudge'); void snapBtn.offsetWidth; snapBtn.classList.add('nudge'); } };   // 다음 할 일(스냅 찍기)을 깜빡여 알려 줌
     // 링크 종류별 미리보기 문구(서버가 생기면 링크마다 og 제목·설명으로 쓰고, 썸네일은 올려서 og:image 로)
     const pv = () => { const k = state.collectShare ? 'collect' : state.replyGroup ? 'group' : state.reply ? 'reply' : 'gift'; return { title: t('ui.preview.' + k + 'Title'), desc: t('ui.preview.' + k + 'Desc') }; };
     const thumbFile = () => new Promise(res => { try { thumb.canvas.toBlob(b => res(b ? new File([b], 'kkotmangul.png', { type: 'image/png' }) : null), 'image/png'); } catch (e){ res(null); } });
     // 공유: 지원하면 썸네일 그림을 같이 보냄(카톡에는 그림 + 문구·링크로 올라감). 안 되면 링크만, 그것도 안 되면 복사
-    const share = async () => { ensureThumb(); if (!navigator.share) return copy(); const p = pv(), url = link(), text = `${p.title} · ${p.desc}`;
+    const share = async () => { ensureThumb(); if (!navigator.share) return copy(); const p = pv(), url = await linkReady(), text = `${p.title} · ${p.desc}`;
       try { const f = await thumbFile(); if (f && navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f], title: p.title, text: `${text}\n${url}` }); return; } } catch (e){ if (e && e.name === 'AbortError') return; }
       try { await navigator.share({ title: p.title, text, url }); } catch (e) {} };
     // ---- QR: 기본(장식 없이 QR 만) / 와이파이(가운데 로고) 중에서 고르고, 이미지 저장·전체화면
@@ -87,13 +106,13 @@ export default {
       fullPop = el('div', { style: { position: 'fixed', inset: 0, zIndex: 95, background: '#fff', display: 'grid', placeItems: 'center' }, onclick: closeFull }, big);
       document.body.append(fullPop); try { const pr = fullPop.requestFullscreen && fullPop.requestFullscreen(); pr && pr.catch && pr.catch(() => {}); } catch (e){ /* iOS 등은 이 흰 화면만으로 충분 */ }
     };
-    const openQr = () => {
-      ensureThumb();
+    const openQr = async () => {
+      ensureThumb(); const url = await linkReady();
       let kind = 'wifi', cv = null;
       const holder = el('div', {});
       const save = el('a', { class: 'btn', download: 'kkotmangul-qr.png', onclick: e => e.stopPropagation() }, t('ui.share.btn01'));
       const build = () => {
-        try { cv = drawQr(link(), { style: kind }); } catch (e){ toast(e.message); closeQr(); return; }
+        try { cv = drawQr(url, { style: kind }); } catch (e){ toast(e.message); closeQr(); return; }
         cv.style.cssText = 'display:block;margin:0 auto;width:min(78vw,320px);height:auto;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)';
         holder.replaceChildren(cv); save.href = cv.toDataURL('image/png');
       };
@@ -106,7 +125,7 @@ export default {
     };
     const sheet = L.addSheet([el('p', { class: 'note', style: { textAlign: 'center', marginTop: 0 } }, t('send.share.thumbNote')),
       el('div', { class: 'row', style: { marginTop: '8px' } },
-        el('input', { class: 'field', readonly: true, value: '…' + link().slice(-26), style: { flex: 1 } }),
+        (linkIn = el('input', { class: 'field', readonly: true, value: '…' + link().slice(-26), style: { flex: 1 } })),
         el('button', { class: 'btn primary', style: { minWidth: '44px' }, 'aria-label': t('send.share.copyLink'), onclick: copy }, pixIcon('copy', 16)),
         el('button', { class: 'iconbtn', 'aria-label': t('send.share.share'), onclick: share }, pixIcon('share', 16))),
       el('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '10px' } },

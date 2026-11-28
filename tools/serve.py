@@ -7,6 +7,9 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # besisi
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 class H(http.server.SimpleHTTPRequestHandler):
     extensions_map = { **http.server.SimpleHTTPRequestHandler.extensions_map, '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' }
+    def translate_path(self, path):   # 짧은 링크 /g/<id> 는 index.html 로(배포에서는 Vercel 의 api/g.js 가 같은 일 + 미리보기 태그)
+        if path.split('?')[0].startswith('/g/'): path = '/index.html'
+        return super().translate_path(path)
     def end_headers(self):
         self.send_header('Cache-Control', 'no-cache')   # 캐시는 해도 쓰기 전에 매번 서버에 바뀌었는지 물어봄(안 바뀌었으면 304 로 빠름)
         super().end_headers()
