@@ -12,6 +12,7 @@ import { makeDome, rx } from './receive-kit.js';
 import { together } from './together-kit.js';
 import { sfx } from '../sound.js';
 import { state, setMode, update } from '../state.js';
+import { openPerks } from './perks.js';   // 회원 혜택 팝업
 
 const frostFor = left => left >= 7 ? 0 : [1, 0.85, 0.7, 0.5, 0.32, 0.18, 0.08][Math.max(0, Math.min(6, left))] ?? 0.08;
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
@@ -62,7 +63,7 @@ export default {
     L.addSheet([
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, t('receive.dome.start')),
       el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },
-        el('button', { class: 'btn ghost', onclick: () => toast(t('receive.dome.perks')) }, ...infoIc(t('receive.dome.info')))),
+        el('button', { class: 'btn ghost', onclick: () => openPerks() }, ...infoIc(t('receive.dome.info')))),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => { const n = together.people.length || N0; setMode('single'); update(s => { s.reply = true; s.replyGroup = true; s.replyGroupN = n; s.letter.to = t('ui.togetherReply.toAll'); }); ctx.go('send-1-flowers'); } }, t('ui.togetherDome.thanks')),   // 모두에게 한 번에: 한 송이 → 카드 → 캐릭터 → 링크(단체 스냅은 만드는 중)
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('ui.togetherDome.box'))], { grab: false });
     return () => { alive = false; offs.forEach(f => f()); if (spark) spark.dispose(); if (bfly) bfly.dispose(); L.dispose(); };

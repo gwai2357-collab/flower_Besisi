@@ -611,6 +611,17 @@ export default {
       removed: '',   // 포토월에서 뗐어요
       member: '',   // 회원으로 보기
     },
+    perks: {
+      title: '',   // 회원이 되면 이런 걸 할 수 있어요
+      shelfT: '',   // 꽃다발 모음
+      shelfD: '',   // 받은 꽃다발이 시들지 않고 모여요
+      bookT: '',   // 꽃 도감
+      bookD: '',   // 받은 꽃으로 도감을 하나씩 채워요
+      wallT: '',   // 포토월
+      wallD: '',   // 주고받은 감사 스냅이 벽에 쌓여요
+      start: '',   // 카카오로 시작하기
+      later: '',   // 나중에
+    },
     state: {
       title01: '',   // 상태 화면
       loadingTitle: '',   // 꽃을 준비하고 있어요

@@ -8,6 +8,7 @@ import { bouquetObj } from '../scene3d/previews.js';
 import { createSparkles } from '../scene3d/sparkle.js';
 import { createButterflies } from '../scene3d/butterflies.js';
 import { getData, makeDome, rx, decoFor, cardPaper } from './receive-kit.js';
+import { openPerks } from './perks.js';   // 회원 혜택 팝업
 
 const frostFor = left => left >= 7 ? 0 : [1, 0.85, 0.7, 0.5, 0.32, 0.18, 0.08][Math.max(0, Math.min(6, left))] ?? 0.08;
 
@@ -36,7 +37,7 @@ export default {
     L.addSheet([
       el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, t('receive.dome.start')),
       el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },
-        el('button', { class: 'btn ghost', onclick: () => toast(t('receive.dome.perks')) }, ...infoIc(t('receive.dome.info')))),
+        el('button', { class: 'btn ghost', onclick: () => openPerks() }, ...infoIc(t('receive.dome.info')))),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-3-thanks') }, t('receive.thanks.bubble')),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });   // 다음으로 가는 길은 큰 버튼(링크 모양은 안내·옆길용)
     return () => { off(); offSp(); spark.dispose(); bfly.dispose(); L.dispose(); };
