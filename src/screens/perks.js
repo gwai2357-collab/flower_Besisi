@@ -46,7 +46,7 @@ export async function openPerks({ onStart } = {}){
   const imgs = PAGES.map(k => { const m = meta[k] || {};
     return m.pan ? el('div', { class: 'pk-pan', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) })
       : el('div', { class: 'pk-img', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) },
-        m.chips ? el('div', { class: 'pk-chips' }, ...m.chips.map(c => el('i', { style: c.color ? { '--c': c.color } : {} }, el('u'), c.name))) : null); });   // 꽃 도감: 꽃·소재가 들어오는 장면에 맞춰 종 버튼이 켜짐
+        m.chips ? el('div', { class: 'pk-chips' }, ...m.chips.map(c => { const ch = el('i', {}, el('u'), c.name); if (c.color) ch.style.setProperty('--c', c.color); return ch; })) : null); });   // 꽃 도감: 꽃·소재가 들어오는 장면에 맞춰 종 버튼이 켜짐
   const track = el('div', { class: 'pk-track' }, ...imgs.map(im => el('div', { class: 'pk-page' }, im)));
   const view = el('div', { class: 'pk-view' }, el('div', { class: 'pk-head' }, t('ui.perks.title')), track);
   const title = el('b'), desc = el('span');

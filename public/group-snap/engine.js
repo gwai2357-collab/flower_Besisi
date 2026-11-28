@@ -585,7 +585,7 @@ function drawFoot(){
   const line = `${recv.nick}에게 꽃을 보낸 ${parts.length}명 · ` + parts.map((p, i) => (i + 1 === me && look.mark ? `[${p.nick}]` : p.nick)).join(' ');
   ctx.textBaseline = 'alphabetic';
   if (geom.ft === 'pola'){   // 폴라로이드: 아래 넓은 여백에 손글씨 문구·날짜, 이름 줄은 작게
-    const HAND = '"Nanum Pen Script", "Apple SD Gothic Neo", cursive', big = geom.group ? 44 : 34;
+    const HAND = FONT, big = geom.group ? 44 : 34;   // 폴라로이드 글씨도 DOSSaemmul(손글씨 글꼴이 앱에 없어 기기 글씨체로 나왔음, 1:1 스냅과 같게)
     if (!geom.group){ ctx.fillStyle = look.frame; ctx.fillRect(0, 0, W, geom.head); }
     ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = `${big}px ${HAND}`; ctx.fillText(look.text || ' ', pad, y0 + big + 18);
     ctx.font = `${geom.group ? 18 : 15}px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + big + 52, W - pad * 2, geom.group ? 24 : 20, geom.group ? 3 : 2);
@@ -618,7 +618,7 @@ function drawFoot(){
     else { ctx.font = `16px ${FONT}`; ctx.fillStyle = sub; wrapText(line, pad, y0 + 34, W - pad * 2, 21, 2); }
   }
   const d = new Date(), ds = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-  ctx.font = geom.ft === 'pola' ? `22px "Nanum Pen Script", cursive` : `16px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = sub; ctx.fillText(ds, W - pad, geom.H - 16);
+  ctx.font = geom.ft === 'pola' ? `20px ${FONT}` : `16px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = sub; ctx.fillText(ds, W - pad, geom.H - 16);
 }
 function wrapText(s, x, y, maxW, lh, maxLines){
   let line = '', n = 0;
