@@ -12,6 +12,8 @@ import { state, setMode, update } from '../state.js';
 import { getData } from './receive-kit.js';
 import { loadGroupBig, paint, fitPx } from './group-wall.js';
 import { startReply } from './reply-guard.js';
+import { sentSnap } from './snap-keep.js';
+import { together } from './together-kit.js';
 
 export default {
   id: 'receive-3-thanks', flow: 'receive', title: t('ui.thanks.title01'),
@@ -217,7 +219,7 @@ export default {
 
     const sheet = L.addSheet([
       // 답례 링크: 보낸 사람이 찍은 감사 스냅부터(1:1 → 답례 스냅 받기, 단체 → 단체 감사 스냅 받기). 지금은 같은 기기의 값, 서버가 생기면 링크로 받아 옴
-      isReply ? el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '6px' }, onclick: () => ctx.go(rd.reply === 'group' ? 'receive-g-4-snap' : 'receive-3-2-snapview') }, t('receive.thanks.replySnap')) : null,
+      isReply ? el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '6px' }, onclick: () => { if (rd.snap) sentSnap.one = rd.snap; if (rd.gsnap) together.snap = rd.gsnap; ctx.go(rd.reply === 'group' ? 'receive-g-4-snap' : 'receive-3-2-snapview'); } }, t('receive.thanks.replySnap')) : null,   // 링크에 담긴 스냅으로(없으면 같은 기기 값)
       el('button', { class: 'btn big' + (isReply ? '' : ' primary'), style: { width: '100%' }, onclick: () => startReply(ctx, rd) }, t('receive.thanks.single')),   // 답례로 받은 것이면 막고 안내(reply-guard.js)
       isReply ? null : el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => { if (state.character.confirmed) return ctx.go('receive-3-1-snap'); update(s => { s.afterChar = 'receive-3-1-snap'; }); ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))].filter(Boolean), { grab: false });

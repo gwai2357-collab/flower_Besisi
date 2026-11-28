@@ -10,6 +10,7 @@ const TEXT = {   // src/strings.ko.js ui.preview 와 같게
   reply: ['답례 꽃이 도착했어요', '보낸 마음에 답이 왔어요'],
   collect: ['함께 모은 꽃이 도착했어요', '여럿이 모은 꽃다발을 받아 보세요'],
   group: ['고마운 마음이 도착했어요', '함께해 준 모두에게 보내는 답례예요'],
+  snap: ['고마운 마음이 사진으로 도착했어요', '감사 스냅을 열어 보세요'],
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let html = null;
@@ -25,7 +26,9 @@ export default async function handler(req, res){
       if (r.ok){ const rows = await r.json(); g = rows && rows[0] || null; }
     } catch (e) { /* 기본 미리보기로 */ }
   }
-  const [title, desc] = TEXT[g && g.kind] || (g ? TEXT.gift : ['꽃망울', '꽃을 꾸며 링크로 전해요']);
+  let kind = g && g.kind;
+  try { if (g && JSON.parse(Buffer.from(g.payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')).snapOnly) kind = 'snap'; } catch (e) { /* 그대로 */ }   // 스냅만 보내는 답례
+  const [title, desc] = TEXT[kind] || (g ? TEXT.gift : ['꽃망울', '꽃을 꾸며 링크로 전해요']);
   const img = (g && g.thumb) || `${origin}/public/og.png`;
   const out = html
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`)

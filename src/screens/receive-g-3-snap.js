@@ -13,6 +13,7 @@ import { createSparkles } from '../scene3d/sparkle.js';
 import { state } from '../state.js';
 import { together } from './together-kit.js';
 import { keepUi, stillToItem } from './snap-keep.js';
+import { update } from '../state.js';
 const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
 // 지금 웹 감사 스냅과 같은 색(public/snap/index.html 의 BGS·FRAMES)
@@ -34,10 +35,11 @@ export function mountGroupSnap(ctx, view = false){
 
     // ---------- 엔진에 넘길 사람·꾸미기 ----------
     const recv = { role: 'recv', nick: state.character.nickname || t('ui.groupSnap.me'), spec: state.character.look || DEFAULT_LOOK() };
-    const parts = together.people.filter(p => p.spec).map(p => ({ role: 'part', nick: p.name, spec: p.spec, bq: p.ex }));
+    const parts = (sv && sv.people) ? [] : together.people.filter(p => p.spec).map(p => ({ role: 'part', nick: p.name, spec: p.spec, bq: p.ex }));
+    const peopleOut = [recv, ...parts].map(p => ({ role: p.role, nick: p.nick, spec: p.spec }));   // 답례 링크에 담을 사람들(꽃다발 데이터는 빼서 가볍게)
     const keepId = 'g-' + hashStr(JSON.stringify([sv && sv.sel, sv && sv.look, together.people.map(p => p.name)]));   // 같은 사진이면 같은 id(포토월에 두 번 붙지 않게)
     const look = sv && sv.look ? { ...sv.look, mark: false } : { bg: BGS[0][0], frame: FRAMES[1][0], filter: 0, ftype: 'plain', sticker: true, text: '' };   // 문구는 비워 둠(위에 thank you 제목이 있음)
-    try { sessionStorage.setItem('besisi.groupSnap', JSON.stringify({ people: parts.length ? [recv, ...parts] : [], count: parts.length ? 0 : Math.max(2, Math.min(40, (state.replyGroupN || 3))), look, view: sv ? sv.sel : null })); } catch (e) { /* 시험용 기본값 */ }
+    try { sessionStorage.setItem('besisi.groupSnap', JSON.stringify({ people: sv && sv.people ? sv.people : parts.length ? [recv, ...parts] : [], count: parts.length ? 0 : Math.max(2, Math.min(40, (state.replyGroupN || 3))), look, view: sv ? sv.sel : null })); } catch (e) { /* 시험용 기본값 */ }
 
     const frame = el('iframe', { src: '/public/group-snap/index.html?host=1', title: 'group snap', style: { border: 0, background: 'transparent', pointerEvents: 'none', display: 'block' } });
     frame.setAttribute('scrolling', 'no');
@@ -115,6 +117,7 @@ export function mountGroupSnap(ctx, view = false){
         sec(t('ui.snap.txt23'), el('div', { class: 'chips' }, ...[[true, t('ui.snap.txt24')], [false, t('ui.snap.txt25')]].map(([v, n]) => chip(n, { cls: (cur.sticker !== false) === v ? 'sel' : '', onclick: () => cmd('look', { k: 'sticker', v }) }))));   // 스티커: 붙이기 / 없이(지금 웹과 같음)
         sec(t('ui.snap.txt21'), el('div', { class: 'chips' }, ...t('ui.groupSnap.ftypes').split(',').map((n, i) => chip(n, { cls: (cur.ftype || 'plain') === FTYPES[i] ? 'sel' : '', onclick: () => cmd('look', { k: 'ftype', v: FTYPES[i] }) }))));
       } else {
+        if (state.snapForReply) kids.push(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '10px' }, onclick: () => { if (!together.snap) return; update(s2 => { s2.replySnap = { ...together.snap, people: peopleOut }; s2.snapForReply = false; }); toast(t('ui.replySnap.added')); ctx.go('send-4-share'); } }, t('ui.replySnap.add')));   // 답례 링크에 담기
         kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, t('ui.groupSnap.exportNote')));
         kids.push(el('div', { class: 'swrow', style: { marginBottom: '10px' } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': t('ui.snap.aria01') + t(n), onclick: () => { setBg(i); draw(); } }))));
         kids.push(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '8px' }, disabled: !!busy, onclick: saveFull }, busy === 'full' ? t('ui.snap.btn03') : t('ui.groupSnap.saveFull')));

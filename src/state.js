@@ -26,7 +26,7 @@ export const state = {
   afterChar: null, // 캐릭터 꾸미기를 마치고 갈 화면(받기에서 스냅 찍으러 왔을 때 'receive-3-1-snap'). 없으면 보내기 화면
   replySent: false, // 답례 링크를 이미 복사·공유한 경우(스냅 내보내기에서 '답례 꽃 보내기' 버튼을 숨긴다)
   collectShare: false,   // 함께 모으기를 마감하고 받는 사람에게 보내는 중(보내기 화면이 썸네일·QR 과 함께 '함께 받기' 링크를 만든다, 만든 사람만)
-  replyGroup: false, replyGroupN: 0, replyTo: null,   // replyTo: 답례하는 원래 선물(답례 링크의 re)
+  replyGroup: false, replyGroupN: 0, replyTo: null, replySnap: null, snapForReply: false,   // replyTo: 답례하는 원래 선물(답례 링크의 re) / replySnap: 답례 링크에 함께 담을 감사 스냅 / snapForReply: 그 스냅을 찍으러 간 중
     // 함께 받기에서 '모두에게 답례하기': 같은 꽃·같은 카드를 링크 하나로 모두에게(한 기기 한 번은 서버)
   reply: false,    // 받기 '한 송이 답례하기'로 시작한 답례 흐름인지(가입 전에는 카드 없이 바로 캐릭터 꾸미기)
   collect: { to: '', days: 7, max: 5, confirmed: false, at: 0, claim: null, mine: null, closed: false },   // closed: 만든 사람이 마감함. at: 확정(링크를 만든) 시각 → 진행 화면의 남은 시간. claim: 링크로 온 사람이 잡은 자리, mine: 꽃을 놓은 자리
@@ -88,7 +88,7 @@ export function setSuggested(){
 }
 export function setMode(mode){
   update(s => {
-    s.mode = mode; s.collectShare = false; s.reply = false; s.replyGroup = false; s.replyGroupN = 0; s.replyTo = null; s.replySent = false; s.afterChar = null; s.items = []; s.bouquetConfirmed = false; s.letterConfirmed = false; s.thumbConfirmed = false; s.thumb = null;
+    s.mode = mode; s.collectShare = false; s.reply = false; s.replyGroup = false; s.replyGroupN = 0; s.replyTo = null; s.replySnap = null; s.snapForReply = false; s.replySent = false; s.afterChar = null; s.items = []; s.bouquetConfirmed = false; s.letterConfirmed = false; s.thumbConfirmed = false; s.thumb = null;
     s.wrap = mode === 'single' ? 'kraft' : 'paper';   // 꽃다발은 종이 포장이 기본, 한 송이는 크라프트 미니
     s.deco = defaultDeco();
   });
@@ -110,13 +110,15 @@ export function encodeGift(s = state){
     gift: s.gift.has ? { kind: s.gift.kind, mystery: s.gift.mystery, code: s.gift.code, ask: s.gift.ask } : null,
     from: { nick: s.character.nickname, look: s.character.look } };
   data.lv = 2;   // 배치 판: 2 = 꽃끼리 겹치지 않기 등 지금 꽃다발 생성기 값(없으면 받는 쪽이 예전 배치로)
-  if (s.reply){ data.reply = s.replyGroup ? 'group' : 'one'; if (s.replyTo) data.re = s.replyTo; }   // re: 어떤 선물에 대한 답례인지(짧은 링크 id 등)   // 답례 링크: 받는 쪽 도착 문구와 '감사 스냅 보기'(스냅은 링크를 만든 뒤에 찍으므로 서버에서 받아 옴)
+  if (s.reply){ data.reply = s.replyGroup ? 'group' : 'one'; if (s.replyTo) data.re = s.replyTo; if (s.replySnap) data[s.replyGroup ? 'gsnap' : 'snap'] = s.replySnap; }   // 꽃 답례 + 감사 스냅을 링크 하나로(1:1 snap / 단체 gsnap)   // re: 어떤 선물에 대한 답례인지(짧은 링크 id 등)   // 답례 링크: 받는 쪽 도착 문구와 '감사 스냅 보기'(스냅은 링크를 만든 뒤에 찍으므로 서버에서 받아 옴)
   return btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+// 아무 값이나 링크용 글자로(encodeGift 와 같은 방식). 스냅만 보내는 답례 등
+export const encodeData = data => btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export function decodeGift(str){
   try {
     const b = str.replace(/-/g, '+').replace(/_/g, '/'), d = JSON.parse(decodeURIComponent(escape(atob(b + '='.repeat((4 - b.length % 4) % 4)))));
-    d.items = d.items.map(([flower, hue, lightness, seed]) => ({ flower, hue, lightness, seed }));   // 옛 이름(roseRed 등)은 꽃 생성기가 별칭으로 알아본다
+    d.items = (d.items || []).map(([flower, hue, lightness, seed]) => ({ flower, hue, lightness, seed }));   // 스냅만 보내는 답례는 꽃이 없음   // 옛 이름(roseRed 등)은 꽃 생성기가 별칭으로 알아본다
     return d;
   } catch (e) { return null; }
 }

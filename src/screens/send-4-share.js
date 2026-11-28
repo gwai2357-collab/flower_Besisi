@@ -11,6 +11,7 @@ import { THUMB_TEMPLATES } from '../data/thumb-templates.js';
 import { SHARE_TIPS } from '../data/share-tips.js';
 import { state, encodeGift } from '../state.js';
 import { serverOn, saveGift } from '../server/api.js';
+import { update } from '../state.js';
 
 export default {
   id: 'send-4-share', flow: 'send', title: t('ui.share.title01'),
@@ -123,7 +124,12 @@ export default {
           el('div', { style: { display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '12px' } }, save, full)));
       build(); document.body.append(qrPop); sfx.play('reveal');
     };
-    const sheet = L.addSheet([el('p', { class: 'note', style: { textAlign: 'center', marginTop: 0 } }, t('send.share.thumbNote')),
+    // 답례: 링크를 보내기 전에 감사 스냅을 찍어 같은 링크에 담을 수 있음(꽃만 보내도 됨). 다녀오면 링크가 스냅을 담아 새로 만들어짐
+    const goSnap = () => { update(s => { s.snapForReply = true; }); ctx.go(state.replyGroup ? 'receive-g-3-snap' : 'receive-3-1-snap'); };
+    const replyBlock = !state.reply ? null : state.replySnap
+      ? el('div', { class: 'row', style: { margin: '0 0 10px', justifyContent: 'space-between' } }, el('p', { class: 'note', style: { margin: 0 } }, t('ui.replySnap.attached')), el('button', { class: 'btn', onclick: goSnap }, t('ui.replySnap.retake')))
+      : el('div', { style: { margin: '0 0 10px' } }, el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: goSnap }, t(state.replyGroup ? 'ui.replySnap.takeGroup' : 'ui.replySnap.take')), el('p', { class: 'note', style: { margin: '4px 0 0', textAlign: 'center' } }, t('ui.replySnap.flowerOnly')));
+    const sheet = L.addSheet([replyBlock, el('p', { class: 'note', style: { textAlign: 'center', marginTop: 0 } }, t('send.share.thumbNote')),
       el('div', { class: 'row', style: { marginTop: '8px' } },
         (linkIn = el('input', { class: 'field', readonly: true, value: '…' + link().slice(-26), style: { flex: 1 } })),
         el('button', { class: 'btn primary', style: { minWidth: '44px' }, 'aria-label': t('send.share.copyLink'), onclick: copy }, pixIcon('copy', 16)),
@@ -135,11 +141,10 @@ export default {
       state.collectShare ? el('p', { class: 'note', style: { margin: '8px 0 0' } }, t('ui.collectShare.note')) : null,
       // 답례로 보낸 경우: 감사 스냅 찍기 / 보관함 가기
       state.reply ? el('div', { class: 'row', style: { marginTop: '8px' } },
-        (snapBtn = el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => ctx.go(state.replyGroup ? 'receive-g-3-snap' : 'receive-3-1-snap') }, state.replyGroup ? t('ui.togetherReply.snap') : t('receive.thanks.snap'))),
         el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))) : null,
       el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px', flexWrap: 'wrap', rowGap: '2px' } },   // 좁은 화면에서는 두 줄로
         el('button', { class: 'btn ghost', onclick: () => { if (state.collectShare){ history.replaceState(null, '', location.pathname + location.search + '#togetherGift=' + (state.collect.giftId || 'x')); return ctx.go('receive-g-1-together'); } ctx.go('receive-0-arrive', { code: encodeGift() }); } }, ...ic('play', t('ui.share.btn05'))),
-        el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))], { scrollCompact: false, tapCollapse: false, tapExpand: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔. 화면을 눌러도 하단바가 내려가(전체화면) 않음
+        el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))].filter(Boolean), { scrollCompact: false, tapCollapse: false, tapExpand: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔. 화면을 눌러도 하단바가 내려가(전체화면) 않음
     sheet.style.height = 'auto'; sheet.style.maxHeight = '64vh';   // 내용만큼 올려서 스크롤하지 않아도 맨 밑까지 보이게
     return () => { clearInterval(tipTimer); closeFull(); closeQr(); thumb.dispose(); L.dispose(); };
   },

@@ -611,6 +611,16 @@ export default {
       removed: '',   // 포토월에서 뗐어요
       member: '',   // 회원으로 보기
     },
+    replySnap: {
+      take: '',   // 감사 스냅 찍고 함께 보내기
+      takeGroup: '',   // 단체 감사 스냅 찍고 함께 보내기
+      flowerOnly: '',   // 꽃만 보내려면 아래 링크를 바로 복사해요
+      attached: '',   // 감사 스냅이 함께 담겼어요
+      retake: '',   // 다시 찍기
+      add: '',   // 이 사진을 답례에 담기
+      added: '',   // 답례에 감사 스냅을 담았어요
+      linkOnly: '',   // 스냅 링크 복사 (꽃 없이 스냅만 답례)
+    },
     replyGuard: {
       title: '',   // 답례에는 다시 답례할 수 없어요
       body: '',   // 받은 마음을 보관함에 간직해 두세요

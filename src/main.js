@@ -18,6 +18,7 @@ import { BUILD_TIME } from './version.js';
 import { setBgm, setBgmLevel, prepareBgm } from './bgm.js';
 import { sfx, installButtonSounds } from './sound.js';
 import { openPerks } from './screens/perks.js';
+import { sentSnap } from './screens/snap-keep.js';
 
 const q = devQ;   // 시험용 주소 값은 개발 모드에서만(src/devgate.js). 일반 사용자에게는 빈 값
 const embed = q.has('embed');                      // 스토리보드 안에서 작게 띄운 모습
@@ -151,6 +152,7 @@ const hashCode = shortCode || (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
 let start = q.get('s') || (hashCode && decodeGift(hashCode) ? 'receive-0-arrive' : /[#&]togetherGift=/.test(location.hash) ? 'receive-g-1-together' : 'send-0-intro');   // togetherGift: 함께 모으기 마감 뒤 받는 사람용 링크(함께 받기)
 // 로그인하러 다녀왔다면(저장해 둔 작업이 있으면) 만들던 화면으로 이어서 연다
 if (shortState) start = 'state-notice';   // 짧은 링크를 못 열었을 때
+{ const d0 = hashCode && decodeGift(hashCode); if (d0 && d0.snapOnly){ start = 'receive-3-2-snapview'; sentSnap.one = d0.snap; } }   // 스냅만 보내는 답례: 꽃 화면 없이 바로 스냅
 const draft = start === 'send-0-intro' ? takeDraft() : null;
 if (draft && draft.items && draft.items.length){ await flowerReady; applyDraft(draft); start = draft.screen && registry.has(draft.screen) ? draft.screen : 'send-1-flowers'; setTimeout(() => toast(t('ui.app.draftBack')), 1200); }
 go(start, { code: hashCode, ...(shortState ? { kind: shortState } : {}), ...(q.get('kind') ? { kind: q.get('kind') } : {}), ...(q.get('tab') ? { tab: q.get('tab') } : {}) });   // kind·tab: 스튜디오에서 상태 화면·보관함 탭을 바로 열 때

@@ -16,6 +16,10 @@ import { createSparkles } from '../scene3d/sparkle.js';
 import { getData, decoFor } from './receive-kit.js';
 import { sentSnap, keepUi, stillToItem } from './snap-keep.js';
 import { startReply } from './reply-guard.js';
+import { encodeData } from '../state.js';
+import { serverOn, saveGift } from '../server/api.js';
+import { copyText } from '../ui.js';
+import { giftRef } from './reply-guard.js';
 
 const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -33,7 +37,7 @@ const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 // view = true: 답례 스냅을 받은 사람이 보는 화면(receive-3-2-snapview). 보낸 사람이 고른 컷·꾸미기 그대로 다시 찍어 보여 주고, 저장·포토월만
 export function mountOneSnap(ctx, view = false){
     const sv = view ? sentSnap.one : null;   // 보낸 쪽이 마지막으로 만든 스냅(서버가 생기면 링크로 받아 옴). 없으면 무작위로
-    const d = getData(ctx), st = ctx.stage, L = layout(ctx, view ? t('ui.oneSnapView.bubble', { 이름: state.character.nickname || t('ui.groupSnapView.someone') }) : t('ui.snap.txt01'));
+    const d = getData(ctx), st = ctx.stage, L = layout(ctx, view ? t('ui.oneSnapView.bubble', { 이름: (d.from && d.from.nick) || t('receive.someone') }) : t('ui.snap.txt01'));   // 받는 쪽: 보낸 사람 이름
     // ---------- 배경 ----------
     // 배경 꽃다발·선물은 없앴다: 사진이 주인공이고 위에는 반짝이만 떠 있다
     const g = new THREE.Group();
@@ -140,6 +144,9 @@ export function mountOneSnap(ctx, view = false){
           el('button', { class: 'btn', style: { flex: 1 }, onclick: () => cmd('replay') }, ...ic('play', t('ui.snap.btn01'))),
           el('button', { class: 'btn', style: { flex: 1 }, disabled: S.reshootLeft <= 0, onclick: () => cmd('reshoot') }, t('ui.snap.btn02', { p0: S.reshootLeft }))));
       } else if (tab === 'export'){
+        // 답례에 담으러 왔으면: 이 사진을 답례 링크에 담고 보내기 화면으로 / 그냥 받은 사람이면: 스냅만 보내는 답례 링크 복사
+        if (state.snapForReply) kids.push(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '10px' }, onclick: () => { if (!sentSnap.one) return; update(s2 => { s2.replySnap = sentSnap.one; s2.snapForReply = false; }); toast(t('ui.replySnap.added')); ctx.go('send-4-share'); } }, t('ui.replySnap.add')));
+        else if (!state.reply) kids.push(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '10px' }, disabled: !!busy, onclick: snapOnlyLink }, busy === 'link' ? t('ui.snap.btn03') : t('ui.replySnap.linkOnly')));
         kids.push(el('p', { class: 'note', style: { margin: '0 0 8px' } }, t('ui.snap.note02', { p0: PROMO_HANDLE })));
         kids.push(el('div', { class: 'row', style: { marginBottom: '10px', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
           chip(t('ui.snap.txt14'), { cls: withBq ? 'sel' : '', onclick: () => { withBq = !withBq; draw(); } }),
@@ -242,6 +249,17 @@ export function mountOneSnap(ctx, view = false){
         toast(t('ui.snap.toast02'));
         await recordVideo(img.width, img.height, (g2, W, H, ph) => { g2.drawImage(ph, 0, 0, W, H); }, t('ui.snap.txt29')); toast(t('ui.snap.toast03'));
       } catch (e) { console.error(e); toast(t('ui.snap.toast05')); }
+      busy = ''; draw();
+    };
+    // 스냅만 보내는 답례: 이 사진(포즈·꾸미기)을 담은 링크. 서버가 있으면 짧은 링크 + 미리보기는 이 사진
+    const snapOnlyLink = async () => {
+      if (busy || !sentSnap.one) return; busy = 'link'; draw();
+      try {
+        const code = encodeData({ v: 2, lv: 2, snapOnly: true, reply: 'one', re: giftRef(d), from: { nick: state.character.nickname, look: state.character.look }, snap: sentSnap.one });
+        let url = `${location.origin}/#r=${code}`;
+        if (serverOn){ try { const r = await ask('still'), blob = await (await fetch(r.url)).blob(), id = await saveGift(code, 'reply', blob); url = `${location.origin}/g/${id}`; } catch (e) { /* 긴 링크로 */ } }
+        await copyText(url); toast(t('common.copied'));
+      } catch (e) { toast(t('ui.snap.toast05')); }
       busy = ''; draw();
     };
     const onMsg2 = e => {
