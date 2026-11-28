@@ -5,7 +5,8 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 export const serverOn = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
-const H = () => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` });
+// 새 형식 공개 키(sb_publishable_…)는 apikey 헤더로만(Authorization 에 넣으면 JWT 가 아니라 거절됨). 예전 anon 키(eyJ…)는 둘 다
+const H = () => (SUPABASE_ANON_KEY.startsWith('sb_') ? { apikey: SUPABASE_ANON_KEY } : { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` });
 const withTimeout = (p, ms = 9000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 
 // 추측하기 어려운 짧은 id(영문·숫자 12자 ≈ 71비트)

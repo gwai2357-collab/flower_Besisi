@@ -21,7 +21,7 @@ export default async function handler(req, res){
   let g = null;
   if (id && SUPABASE_URL && SUPABASE_ANON_KEY){
     try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_gift`, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ gid: id }) });
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_gift`, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, ...(SUPABASE_ANON_KEY.startsWith('sb_') ? {} : { Authorization: `Bearer ${SUPABASE_ANON_KEY}` }), 'Content-Type': 'application/json' }, body: JSON.stringify({ gid: id }) });
       if (r.ok){ const rows = await r.json(); g = rows && rows[0] || null; }
     } catch (e) { /* 기본 미리보기로 */ }
   }
