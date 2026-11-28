@@ -150,7 +150,7 @@ export default {
       el('div', { class: 'row' },
         el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => start('single') }, t('send.intro.single'), el('small', { style: { display: 'block', fontWeight: 400, opacity: .7 } }, t('send.intro.singleSub'))),
         el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => start('bouquet') }, t('send.intro.bouquet'), el('small', { style: { display: 'block', fontWeight: 400, opacity: .75 } }, t('send.intro.bouquetSub')))),
-      el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
+      el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px', flexWrap: 'wrap', rowGap: '6px' } },   // 좁은 화면(폴드)에서는 두 줄로
         el('button', { class: 'btn ghost together', onclick: () => { resetCollect(); ctx.go('send-0-1-collect'); } }, t('send.intro.together')),
         el('button', { class: 'btn', style: { padding: '4px 10px' }, onclick: async () => { await copyText(location.href); toast(t('common.copied')); } }, ...ic('share', t('send.intro.share')))));
     ctx.root.append(bottom);

@@ -51,7 +51,7 @@ export default {
       to: '',   // 받는 사람
       toPh: '',   // 이름
       until: '',   // 마감일 (최대 7일)
-      maxPeople: '',   // 본인 포함 인원 (최대 20인)
+      maxPeople: '',   // 인원 (최대 20명)
       previewTitle: '',   // {이름}의 생일 꽃망울
       previewTitleEmpty: '',   // 받는 사람의 꽃망울
       confirm: '',   // 확정하고 링크 복사
@@ -62,6 +62,9 @@ export default {
       shuffle: '',   // 위치 섞기
       suggest: '',   // 추천 조합
       random: '',   // 랜덤 조합
+      clearS: '',   // 비우기
+      shuffleS: '',   // 섞기
+      randomS: '',   // 랜덤
       tabs: {
         flower1: '',   // 꽃1
         flower2: '',   // 꽃2
@@ -613,7 +616,7 @@ export default {
       txt18: '',   // 자세 
       txt19: '',   // 없음
       title01: '',   // 함께 모으기
-      txt20: '',   // 캐릭터를 눌러 자세히 보기
+      txt20: '',   // 눌러서 자세히 보기
       txt21: '',   // 명
       txt22: '',   // 일
       txt23: '',   // {p0} · {p1}월 {p2}일 {p3}시{p4}분 마감

@@ -112,7 +112,7 @@ export default {
       state.reply ? el('div', { class: 'row', style: { marginTop: '8px' } },
         (snapBtn = el('button', { class: 'btn big primary', style: { flex: 1 }, onclick: () => ctx.go(state.replyGroup ? 'receive-g-3-snap' : 'receive-3-1-snap') }, state.replyGroup ? t('ui.togetherReply.snap') : t('receive.thanks.snap'))),
         el('button', { class: 'btn big', style: { flex: 1 }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))) : null,
-      el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px' } },
+      el('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '8px', flexWrap: 'wrap', rowGap: '2px' } },   // 좁은 화면에서는 두 줄로
         el('button', { class: 'btn ghost', onclick: () => { if (state.collectShare){ history.replaceState(null, '', location.pathname + location.search + '#togetherGift=' + (state.collect.giftId || 'x')); return ctx.go('receive-g-1-together'); } ctx.go('receive-0-arrive', { code: encodeGift() }); } }, ...ic('play', t('ui.share.btn05'))),
         el('button', { class: 'btn ghost', onclick: () => toast(t('common.feedbackSoon')) }, t('common.feedback')))], { scrollCompact: false, tapCollapse: false, tapExpand: false });   // 스크롤로 하단바가 커지면 썸네일이 움직이므로 끔. 화면을 눌러도 하단바가 내려가(전체화면) 않음
     sheet.style.height = 'auto'; sheet.style.maxHeight = '64vh';   // 내용만큼 올려서 스크롤하지 않아도 맨 밑까지 보이게

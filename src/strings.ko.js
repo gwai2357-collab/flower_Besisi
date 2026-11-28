@@ -17,12 +17,12 @@ export default {
     },
     collect: {
       bubble: '여럿이 각자 꽃을 만들어 한 명에게 한꺼번에 전해요',
-      left: '{n}일 남음', deadline: '{월}월 {일}일 마감', to: '받는 사람', toPh: '이름', until: '마감일 (최대 7일)', maxPeople: '본인 포함 인원 (최대 20인)',
+      left: '{n}일 남음', deadline: '{월}월 {일}일 마감', to: '받는 사람', toPh: '이름', until: '마감일 (최대 7일)', maxPeople: '인원 (최대 20명)',
       previewTitle: '{이름}의 생일 꽃망울', previewTitleEmpty: '받는 사람의 꽃망울', confirm: '확정하고 링크 복사',
     },
     flowers: {
       bubble: '꽃을 고르고 어울리는 소재를 골라 보세요',
-      clear: '모두 삭제', shuffle: '위치 섞기', suggest: '추천 조합', random: '랜덤 조합',
+      clear: '모두 삭제', shuffle: '위치 섞기', suggest: '추천 조합', random: '랜덤 조합', clearS: '비우기', shuffleS: '섞기', randomS: '랜덤',   // ~S: 좁은 화면(폭 380px 미만)용 짧은 이름
       tabs: { flower1: '꽃1', flower2: '꽃2', flowerAll: '꽃', foliage: '소재', wrap: '포장' },
       today: '오늘의 꽃', lockedNote: '회원가입 후 꽃 도감을 채우면 사용할 수 있어요', soonHint: '곧 열려요', lockedHint: '받으면 열려요', pendingHint: '꽃 생성기에서 만드는 중이에요',
       meaning: '{꽃}의 꽃말은 {뜻}예요', count: '{n}/{max}', full: '꽃은 최대 {max}송이까지예요 (소재 포함)', fullFlowers: '꽃은 최대 {max}송이까지예요',
@@ -365,7 +365,7 @@ export default {
       txt18: '자세 ',
       txt19: '없음',
       title01: '함께 모으기',
-      txt20: '캐릭터를 눌러 자세히 보기',
+      txt20: '눌러서 자세히 보기',
       txt21: '명',
       txt22: '일',
       txt23: '{p0} · {p1}월 {p2}일 {p3}시{p4}분 마감',

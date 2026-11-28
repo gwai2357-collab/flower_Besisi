@@ -43,11 +43,13 @@ export default {
       }
       update(s => { s.items = ids.slice(0, single ? SINGLE_TOTAL : MAX_ITEMS).map(newFlowerItem); });
     };
-    const actions = el('div', { class: 'row wrap' },
-      el('button', { class: 'btn', onclick: () => { push(); clearFlowers(); } }, t('send.flowers.clear')),
-      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, t('send.flowers.shuffle')),
-      el('button', { class: 'btn', onclick: () => { sfx.play('shuffle'); push(); randomCombo(); } }, ...ic('dice', t('send.flowers.random'))),
-      el('button', { class: 'btn primary', onclick: () => { sfx.play('tab'); sheetRef && sheetRef.scrollTo({ top: sheetRef.scrollHeight, behavior: 'smooth' }); } }, t('ui.flowers.btn01')));   // 누르면 맨 아래('카드 쓰러 가기')로 자동 스크롤
+    const AB = { flex: '1 1 auto', minWidth: 0, padding: '6px 6px', whiteSpace: 'nowrap', justifyContent: 'center' };   // 좁은 화면(폴드 344px)에서도 네 버튼이 한 줄에: 여백을 줄이고 함께 줄어듦
+    const narrow = innerWidth < 380, nm = k => t('send.flowers.' + k + (narrow ? 'S' : ''));   // 좁은 화면(폴드 등)은 짧은 이름
+    const actions = el('div', { class: 'row', style: { flexWrap: 'nowrap', gap: '5px' } },
+      el('button', { class: 'btn', style: AB, onclick: () => { push(); clearFlowers(); } }, nm('clear')),
+      el('button', { class: 'btn', style: AB, onclick: () => { sfx.play('shuffle'); push(); shuffleFlowers(); } }, nm('shuffle')),
+      el('button', { class: 'btn', style: AB, onclick: () => { sfx.play('shuffle'); push(); randomCombo(); } }, ...ic('dice', nm('random'))),
+      el('button', { class: 'btn primary', style: { ...AB, flex: '0 0 auto', padding: '6px 10px' }, onclick: () => { sfx.play('tab'); sheetRef && sheetRef.scrollTo({ top: sheetRef.scrollHeight, behavior: 'smooth' }); } }, t('ui.flowers.btn01')));   // 누르면 맨 아래('카드 쓰러 가기')로 자동 스크롤
     const tabBar = el('div', { class: 'tabs' });
     const list = el('div', { class: 'chips flowerchips' });
     // 송이 수(nn/30)는 되돌리기 버튼 옆(패널 위)에 붙인다
