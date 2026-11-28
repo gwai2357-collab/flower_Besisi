@@ -21,9 +21,10 @@ const CSS = `
 .pk-page{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pk-img{position:relative;flex:0 0 auto;background-repeat:no-repeat;image-rendering:auto}
 .pk-chips{position:absolute;left:6%;right:6%;bottom:7%;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
-.pk-chips i{font-style:normal;font-size:calc(var(--t-xs) * var(--fs));padding:3px 8px;border-radius:var(--r-pill);background:#e6dde0;color:#a99aa0;border:2px solid #cfc3c7}
-.pk-chips i.on{background:#fff;color:var(--ink);border-color:#2c2326;box-shadow:0 2px 0 #2c2326;animation:pkchip .3s steps(3) both}
-@keyframes pkchip{from{transform:scale(1.35)}to{transform:scale(1)}}
+.pk-chips i{font-style:normal;font-size:calc(var(--t-xs) * var(--fs));padding:3px 8px 3px 5px;border-radius:var(--r-pill);background:#e6dde0;color:#a99aa0;border:2px solid #cfc3c7;display:inline-flex;align-items:center;gap:4px}
+.pk-chips i u{width:9px;height:9px;border-radius:50%;background:#cfc3c7;flex:0 0 auto}
+.pk-chips i.on{background:#fff;color:var(--ink);border-color:#2c2326;box-shadow:0 2px 0 #2c2326}
+.pk-chips i.on u{background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}   /* 켜지면 꽃 색 원(실제 꽃 고르기 화면처럼) */
 .pk-pan{width:100%;height:100%;background-repeat:repeat-x;background-position:0 50%;image-rendering:auto}
 .pk-txt{text-align:center;padding:12px 6px 0;flex:0 0 auto}
 .pk-txt b{display:block;font-weight:400;font-size:calc(var(--t-l) * var(--fs));margin-bottom:4px}
@@ -45,7 +46,7 @@ export async function openPerks({ onStart } = {}){
   const imgs = PAGES.map(k => { const m = meta[k] || {};
     return m.pan ? el('div', { class: 'pk-pan', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) })
       : el('div', { class: 'pk-img', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) },
-        m.chips ? el('div', { class: 'pk-chips' }, ...m.chips.map(c => el('i', {}, c.name))) : null); });   // 꽃 도감: 꽃·소재가 들어오는 장면에 맞춰 종 버튼이 켜짐
+        m.chips ? el('div', { class: 'pk-chips' }, ...m.chips.map(c => el('i', { style: c.color ? { '--c': c.color } : {} }, el('u'), c.name))) : null); });   // 꽃 도감: 꽃·소재가 들어오는 장면에 맞춰 종 버튼이 켜짐
   const track = el('div', { class: 'pk-track' }, ...imgs.map(im => el('div', { class: 'pk-page' }, im)));
   const view = el('div', { class: 'pk-view' }, el('div', { class: 'pk-head' }, t('ui.perks.title')), track);
   const title = el('b'), desc = el('span');
