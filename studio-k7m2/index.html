@@ -10,7 +10,9 @@
 <script type="importmap">{ "imports": { "three": "/src/vendor/three/three.module.js", "three/addons/": "/src/vendor/three/addons/" } }</script>
 <link rel="stylesheet" href="/src/theme.css">
 <style>
-  body{background:var(--bg);color:var(--ink);margin:0;overflow:auto;height:auto;min-height:100%}
+  /* 앱 공용 스타일(theme.css)은 화면이 흔들리지 않게 페이지 스크롤을 막아 두므로, 이 페이지에서는 확실히 풀어 줌(휴대폰) */
+  html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important;overscroll-behavior:auto !important;position:static !important;touch-action:auto !important}
+  body{background:var(--bg);color:var(--ink);margin:0;-webkit-overflow-scrolling:touch}
   main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
   h1{font-size:22px;font-weight:400;margin:4px 0 2px;color:#fff;text-shadow:0 2px 0 rgba(40,25,30,.25)}
   .lead{color:#fff;opacity:.9;margin:0 0 16px;text-shadow:0 1px 0 rgba(40,25,30,.2)}
@@ -37,7 +39,7 @@
 </style>
 </head>
 <body>
-<main id="app">
+<main id="studio">
   <h1>꽃망울 스튜디오</h1>
   <p class="lead">개발용 진입 · 화면 바로 열기 · 도구 모음</p>
 
@@ -52,6 +54,7 @@
       내 컴퓨터(localhost·127.0.0.1)에서는 굽기 도구가 쓰도록 주소 값이 늘 동작해요. 이 페이지 주소는 '알면 들어올 수 있는' 정도라, 배포 뒤에는 서버에서 접근을 막아야 해요.</p>
   </section>
 
+  <div id="domes"></div>
   <div id="lists"><section><p class="note">화면 목록을 불러오는 중…</p></section></div>
 
   <section>
@@ -83,7 +86,7 @@ const KEY = 'besisi.dev';
 const get = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
 const set = v => { try { v ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch (e) {} paint(); };
 const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const app = document.getElementById('app');
+const app = document.getElementById('studio');   // (#app 이라고 하면 앱 공용 스타일이 화면에 고정해 스크롤이 막힘)
 function paint(){ const on = get(); const m = document.getElementById('mode'); m.textContent = on ? '켜짐' : (local ? '꺼짐 · 내 컴퓨터라 주소 값은 동작' : '꺼짐'); m.classList.toggle('on', on); app.classList.toggle('off', !on && !local); }
 document.getElementById('on').onclick = () => set(true);
 document.getElementById('off').onclick = () => set(false);
@@ -128,10 +131,10 @@ try {
   document.getElementById('lists').innerHTML =
     sec('보내기', by('send')) + sec('받기', by('receive')) +
     sec('함께 (모으기 · 받기 · 단체 스냅)', TG.map((x, i) => link('/?tg=' + i, x.label, x.id))) +
-    sec('상태 화면', STATE_KINDS.map((k, i) => link('/?s=state-notice&kind=' + k, t('ui.state.kinds').split(',')[i], k))) +
-    // 유리돔 김 서림·남은 보관 시간을 날짜별로(받은 뒤 지난 날 ?age=). 7일까지 전부, 10일까지 꽃다발만, 10일 뒤 만료
+    sec('상태 화면', STATE_KINDS.map((k, i) => link('/?s=state-notice&kind=' + k, t('ui.state.kinds').split(',')[i], k)));
+  document.getElementById('domes').innerHTML = // 유리돔 김 서림·남은 보관 시간을 날짜별로(받은 뒤 지난 날 ?age=). 7일까지 전부, 10일까지 꽃다발만, 10일 뒤 만료
     sec('유리돔 김 서림 (일자별)', [...Array(11).keys()].map(d => link('/?s=receive-2-dome&age=' + (d === 10 ? 10 : d + 0.5), d === 10 ? '10일 뒤 · 만료' : `${d + 1}일째`, d < 7 ? '전부 보관' : d < 10 ? '꽃다발만 보관' : '복구 불가'))
-      .concat([...Array(10).keys()].map(d => link('/?s=receive-g-2-dome&age=' + (d + 0.5), `함께 받기 돔 · ${d + 1}일째`, 'receive-g-2-dome'))));
+      .concat([...Array(10).keys()].map(d => link('/?s=receive-g-2-dome&age=' + (d + 0.5), `함께 받기 돔 · ${d + 1}일째`, 'receive-g-2-dome'))));   // 자주 쓰는 것이라 맨 위에
 } catch (e) { document.getElementById('lists').innerHTML = `<section><p class="note">화면 목록을 불러오지 못했어요: ${esc(e.message || e)}</p></section>`; }
 </script>
 </body>
