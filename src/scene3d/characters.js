@@ -1187,7 +1187,7 @@ export function animateChar(k, u, t){
     const S = applyPose(u, p);
     u.headPivot.rotation.z = u.peek.rz + S.hd[2] + Math.sin(p*0.9)*0.06; u.headPivot.position.x = u.peek.dx; u.headPivot.position.y = u.neckY + u.peek.dy;
     u.headPivot.rotation.x = S.hd[0] + Math.sin(p*0.6)*0.04; u.headPivot.rotation.y = S.hd[1];
-    u.poseG.rotation.x = S.lx; u.poseG.rotation.z = (u.peek.lean || 0) + S.lz;
+    const bk = u.bowK ?? 1; u.poseG.rotation.x = S.lx * bk; u.headPivot.rotation.x += S.lx * (1 - bk) * 0.8; u.poseG.rotation.z = (u.peek.lean || 0) + S.lz;   // bowK: 몸 앞뒤 기울기 배율(발을 축으로 넘어가 보이면 줄이고, 줄인 만큼 고개로)
     u.torso.scale.set(1 + Math.sin(p*1.6)*0.012, 1 + Math.sin(p*1.6)*0.02, 1);
     const blink = (p % 3.4) < 0.12 ? 0.12 : 1; u.eyes.forEach(e => e.scale.y = e.userData.sc * blink);
     if (k === 'dog') u.ears.forEach((e, i) => e.rotation.z = (i ? 1 : -1)*(0.42 + Math.sin(p*2.1)*0.06));

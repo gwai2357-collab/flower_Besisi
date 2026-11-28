@@ -12,6 +12,7 @@ export default {
     const d = getData(ctx), st = ctx.stage;
     const L = layout(ctx, t('receive.arrive', { 이름: senderName(d) }));
     const ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, deco: decoFor(d), single: d.mode === 'single' });
+    ch.userData.bowK = 0.5;   // 내밀며 꾸벅: 몸 기울기는 절반만(나머지는 고개로)
     st.show(ch, { target: [0, 0.74, 0], camera: [0, 0.78, 2.0], sway: false, minDistance: 1.0 });   // 캐릭터·꽃을 더 크게, 화면 가운데보다 조금 아래로
     st.ditherIn(); sfx.play('reveal');
     // 받으라고 꽃다발 둘레에서 십자 반짝이가 톡톡 뜬다

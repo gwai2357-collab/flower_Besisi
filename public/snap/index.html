@@ -1662,7 +1662,7 @@ function poseChar(c, S, baseX, p, inward){
   u.arm.parts.forEach(pt => pt.m.visible = S.ha < 0.5);   // 상대 뒤로 감싸는 팔은 숨기고 손만
   if (u.F.visible){ u.F.position.set(...S.f); u.F.rotation.set(...S.fr); if (u.F0 == null) u.F0 = u.F.scale.x; u.F.scale.setScalar(u.F0*(S.fs ?? 1)); }
   u.headPivot.rotation.set(S.hd[0] + Math.sin(p*0.6)*0.025, S.hd[1], S.hd[2] + Math.sin(p*0.9)*0.035);
-  u.poseG.rotation.x = S.lx; u.poseG.rotation.z = S.lz;
+  u.poseG.rotation.x = 0; u.headPivot.rotation.x += S.lx * 0.8; u.poseG.rotation.z = S.lz;   // 꾸벅: 발을 축으로 몸 전체가 앞으로 넘어가 보여서 몸은 세우고 고개만 숙임(단체 스냅과 같게)
   u.torso.scale.set(1 + Math.sin(p*1.6)*0.012, 1 + Math.sin(p*1.6)*0.02, 1);
   const blink = (p % 3.4) < 0.12 ? 0.12 : 1;
   u.eyes.forEach((e, i) => e.scale.y = e.userData.sc * Math.max(0.1, blink*(1 - 0.9*S.ec)*(i === 1 ? 1 - 0.9*S.wk : 1)));
