@@ -241,6 +241,7 @@ export default {
     tgReceive: '',   // 함께 받기
     tgDome: '',   // 함께 받기 · 유리돔
     tgSnap: '',   // 단체 감사 스냅
+    tgSnapView: '',   // 단체 감사 스냅 받기
     fs: '',   // 글자 크기 배율
     remote: '',   // 화면 이동 리모콘
     send: '',   // 보내기
@@ -582,6 +583,13 @@ export default {
       saveVideo: '',   // 5초 영상 저장
       savedPng: '',   // 사진을 저장했어요
       fileName: '',   // 꽃망울_단체감사스냅
+    },
+    groupSnapView: {
+      title01: '',   // 단체 감사 스냅 받기
+      bubble: '',   // {이름}님이 함께해 준 모두에게<br>감사 사진을 보냈어요
+      someone: '',   // 받은 사람
+      note: '',   // 사진을 누르면 다시 움직여요
+      saveFull: '',   // 배경 포함 저장
     },
     togetherDome: {
       title01: '',   // 함께 받기 · 유리돔

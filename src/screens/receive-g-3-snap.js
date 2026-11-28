@@ -20,10 +20,10 @@ const FTYPES = ['plain', 'film', 'pola', 'thin'];   // 기본 · 필름 · 폴�
 // 내보내기 배경(1:1 감사 스냅 내보내기와 같은 6색): 화면 배경이 바뀌고, '배경 포함' 사진에 쓰인다
 const BG6 = [['ui.snap.txt02', '#bce1da'], ['ui.snap.txt03', '#ffffff'], ['ui.snap.txt04', '#1d1c20'], ['ui.snap.txt05', '#f1d0d9'], ['ui.snap.txt06', '#bcd3ec'], ['ui.snap.txt07', '#f6ecc0']];
 
-export default {
-  id: 'receive-g-3-snap', flow: 'receive', title: t('ui.groupSnap.title01'),
-  mount(ctx){
-    const st = ctx.stage, L = layout(ctx, t('ui.groupSnap.bubble'));
+// view = true: 받는 쪽(참여자)이 링크로 받은 단체 감사 스냅을 보는 화면(receive-g-4-snap). 보낸 사람이 고른 컷·꾸미기 그대로, 고르기·꾸미기 없이 저장만
+export function mountGroupSnap(ctx, view = false){
+    const sv = view ? together.snap : null;   // 보낸 쪽이 마지막으로 정한 컷·꾸미기(서버가 생기면 링크로 받아 옴)
+    const st = ctx.stage, L = layout(ctx, view ? t('ui.groupSnapView.bubble', { 이름: state.character.nickname || t('ui.groupSnapView.someone') }) : t('ui.groupSnap.bubble'));
     st.show(new THREE.Group(), { target: [0, 0.95, 0], camera: [0, 1.0, 3.0], sway: false, controls: false });
     const sparkle = createSparkles(st, out => { out.set((Math.random() - 0.5) * 2.6, 0.1 + Math.random() * 1.9, 0.5); }, { count: 10, size: [0.05, 0.16] });
     // 사진 위로도 반짝: 가끔 사진 가장자리 근처에서 작은 반짝이가 톡 터진다(사진이 무대 반짝이를 가려서)
@@ -33,8 +33,8 @@ export default {
     // ---------- 엔진에 넘길 사람·꾸미기 ----------
     const recv = { role: 'recv', nick: state.character.nickname || t('ui.groupSnap.me'), spec: state.character.look || DEFAULT_LOOK() };
     const parts = together.people.filter(p => p.spec).map(p => ({ role: 'part', nick: p.name, spec: p.spec, bq: p.ex }));
-    const look = { bg: BGS[0][0], frame: FRAMES[1][0], filter: 0, ftype: 'plain', sticker: true, text: '' };   // 문구는 비워 둠(위에 thank you 제목이 있음)
-    try { sessionStorage.setItem('besisi.groupSnap', JSON.stringify({ people: parts.length ? [recv, ...parts] : [], count: parts.length ? 0 : Math.max(2, Math.min(40, (state.replyGroupN || 3))), look })); } catch (e) { /* 시험용 기본값 */ }
+    const look = sv && sv.look ? { ...sv.look, mark: false } : { bg: BGS[0][0], frame: FRAMES[1][0], filter: 0, ftype: 'plain', sticker: true, text: '' };   // 문구는 비워 둠(위에 thank you 제목이 있음)
+    try { sessionStorage.setItem('besisi.groupSnap', JSON.stringify({ people: parts.length ? [recv, ...parts] : [], count: parts.length ? 0 : Math.max(2, Math.min(40, (state.replyGroupN || 3))), look, view: sv ? sv.sel : null })); } catch (e) { /* 시험용 기본값 */ }
 
     const frame = el('iframe', { src: '/public/group-snap/index.html?host=1', title: 'group snap', style: { border: 0, background: 'transparent', pointerEvents: 'none', display: 'block' } });
     frame.setAttribute('scrolling', 'no');
@@ -64,7 +64,7 @@ export default {
     const ask = (name, extra = {}) => new Promise(res => { const id = ++reqId; waits.set(id, res); cmd(name, { id, ...extra }); });
     const onMsg = e => {
       const m = e.data; if (!m) return;
-      if (m.type === 'gsState'){ const sz = m.w !== S.w || m.h !== S.h; Object.assign(S, m, { ready: true }); if (sz) fit(); if (!S.burst){ S.burst = true; setTimeout(() => { const r = photo.getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height * 0.4, 28); }, 300); } if (document.activeElement !== msgIn) draw(); }   // 처음 사진이 나타날 때 한 번 반짝
+      if (m.type === 'gsState'){ const sz = m.w !== S.w || m.h !== S.h; Object.assign(S, m, { ready: true }); if (!view && m.sel) together.snap = { sel: m.sel, look: m.look, group: m.group };   /* 보내는 쪽: 고른 컷·꾸미기를 기억(받는 쪽 화면·나중에 링크로) */ if (sz) fit(); if (!S.burst){ S.burst = true; setTimeout(() => { const r = photo.getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height * 0.4, 28); }, 300); } if (document.activeElement !== msgIn) draw(); }   // 처음 사진이 나타날 때 한 번 반짝
       else if ((m.type === 'gsStill' || m.type === 'gsVideo') && waits.has(m.id)){ waits.get(m.id)(m); waits.delete(m.id); }
     };
     addEventListener('message', onMsg);
@@ -90,6 +90,7 @@ export default {
       try { const r = await ask('record', { sec: 5 }); if (r.error || !r.blob) throw new Error(r.error); saveBlob(r.blob, `${t('ui.groupSnap.fileName')}.${r.mime.includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.snap.toast03')); } catch (e){ toast(t('ui.snap.toast05')); }
       busy = ''; draw(); };
     function draw(){
+      if (view) return drawView();
       const tabs = el('div', { class: 'seg tabs' }, ...[['pick', t('ui.snap.txt08')], ['deco', t('ui.snap.txt09')], ['export', t('ui.snap.txt10')]].map(([k, n]) =>
         el('button', { class: tab === k ? 'on' : '', onclick: () => { if (tab === k) return; tab = k; draw(); L.resetCompact(); } }, n)));
       const kids = [tabs];
@@ -119,9 +120,25 @@ export default {
       }
       opts.replaceChildren(...kids);
     }
+    // 받는 쪽: 고르기·꾸미기 없이 내보내기만(사진을 누르면 다시 움직임)
+    function drawView(){
+      const kids = [];
+      if (!S.ready){ kids.push(el('p', { class: 'note' }, t('ui.snap.note01'))); opts.replaceChildren(...kids); return; }
+      kids.push(el('p', { class: 'note', style: { margin: '0 0 8px', textAlign: 'center' } }, t('ui.groupSnapView.note')));
+      kids.push(el('div', { class: 'swrow', style: { marginBottom: '10px', justifyContent: 'center' } }, ...BG6.map(([n, c], i) => el('button', { class: 'sw' + (bgI === i ? ' on' : ''), style: { background: c }, 'aria-label': t('ui.snap.aria01') + t(n), onclick: () => { setBg(i); draw(); } }))));
+      kids.push(el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '8px' }, disabled: !!busy, onclick: saveVideo }, busy === 'video' ? t('ui.snap.btn03') : t('ui.groupSnap.saveVideo')));
+      kids.push(el('div', { class: 'row', style: { display: 'flex', width: '100%', gap: '8px' } }, el('button', { class: 'btn big', style: { flex: 1, minWidth: 0 }, disabled: !!busy, onclick: savePng }, busy === 'png' ? t('ui.snap.btn03') : t('ui.groupSnap.savePng')),
+        el('button', { class: 'btn big', style: { flex: 1, minWidth: 0 }, disabled: !!busy, onclick: saveFull }, busy === 'full' ? t('ui.snap.btn03') : t('ui.groupSnapView.saveFull'))));
+      kids.push(el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box')));
+      opts.replaceChildren(...kids);
+    }
     const sheet = L.addSheet([opts]);
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
     return () => { clearInterval(popT); if (bgI) setBg(0); ctx.root.removeEventListener('pointermove', onPtr); ctx.root.removeEventListener('pointerleave', offPtr); removeEventListener('message', onMsg); off(); offSp(); sparkle.dispose(); ro.disconnect(); wrap.remove(); L.dispose(); };
-  },
+}
+
+export default {
+  id: 'receive-g-3-snap', flow: 'receive', title: t('ui.groupSnap.title01'),
+  mount: ctx => mountGroupSnap(ctx, false),
 };

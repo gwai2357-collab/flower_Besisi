@@ -899,7 +899,7 @@ function HOST_FLAG(){ return new URLSearchParams(location.search).has('host'); }
 var HOST = HOST_FLAG();
 if (HOST) document.documentElement.classList.add('host');
 const RESHOOT_MAX = 3;
-let cands = [], picks = [], reshootLeft = RESHOOT_MAX, candThumbs = [];
+let cands = [], picks = [], reshootLeft = RESHOOT_MAX, candThumbs = [], VIEW = null;   // VIEW: 받는 쪽 보기 모드의 컷 목록(sel)
 function applyInit(){
   let d = null; try { d = JSON.parse(sessionStorage.getItem('besisi.groupSnap') || 'null'); } catch (e) { d = null; }
   me = -1; look.vmix = true; look.names = false; look.mark = true; Object.assign(look, { bg: '#bcd3ec', frame: '#fbfaf7', text: '', ftype: 'plain' });   // 앱 안 기본: 지금 웹 감사 스냅 색
@@ -908,7 +908,8 @@ function applyInit(){
     people.length = 0;
     d.people.forEach(q => { const p = person(q.role, -1); p.spec = clone(q.spec); p.nick = q.nick || '이름'; if (q.bq) p.bqData = q.bq; people.push(p); });
   } else if (d.count){ while (people.length - 1 < Math.min(MAX_P, d.count)) addParticipant(); }
-  me = -1;   // 만드는 사람 쪽 사진: '나' 표시 없음(받는 쪽에서 기기 토큰으로)
+  me = -1;   // '나' 표시 없음(보내는 쪽·받는 쪽 모두)
+  if (Array.isArray(d.view) && d.view.some(Boolean)) VIEW = d.view;
   look.vmix = true; look.names = false; look.mark = true;   // 브이 섞기는 항상 켬(결정), 이름표는 기본 끔
   Object.assign(look, d.look || {});
 }
@@ -941,12 +942,14 @@ function makeThumbs(){
 function hostPost(){
   if (!HOST) return;
   const need = geom.group ? 1 : 4;
-  parent.postMessage({ type: 'gsState', w: geom.W, h: geom.H, group: geom.group, need, used: picks.filter(v => v != null).length, reshootLeft, look: { ...look },
+  parent.postMessage({ type: 'gsState', w: geom.W, h: geom.H, group: geom.group, need, used: picks.filter(v => v != null).length, sel: picks.map(i => (i == null || !cands[i] ? null : { pose: cands[i].pose, seed: cands[i].seed })), reshootLeft, look: { ...look },
     cands: cands.map((c, i) => { const at = picks.indexOf(i); return { label: POSES.find(p => p.id === c.pose).label, url: candThumbs[i] || '', on: at >= 0, badge: at >= 0 ? String(at + 1) : '' }; }) }, '*');
 }
 function hostReady(){
   out.style.width = geom.W + 'px'; out.style.height = geom.H + 'px';
-  newCands(); setFrozen(true); hostPost();   // 처음 열면 라이브를 한 번 재생하고 사진에서 멈춤
+  if (VIEW){ cands = VIEW.filter(Boolean).map(c => ({ pose: c.pose, seed: c.seed })); picks = geom.group ? [0] : VIEW.map((c, k) => (c ? VIEW.slice(0, k).filter(Boolean).length : null)); applyPicks(); }   // 받는 쪽: 보낸 사람이 고른 그대로
+  else newCands();
+  setFrozen(true); hostPost();   // 처음 열면 라이브를 한 번 재생하고 사진에서 멈춤
 }
 if (HOST) addEventListener('message', async e => {
   const m = e.data; if (!m || m.type !== 'gsCmd' || !geom) return;
