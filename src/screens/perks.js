@@ -1,56 +1,73 @@
-// 회원 혜택 팝업: 넘겨 보는 3장(꽃다발 모음 · 꽃 도감 · 포토월). 그림은 실제 보관함 화면을 구운 것(tools/bake_perks.py → public/perks/)이고
-//  4장면을 초당 약 3장으로 돌려 GIF 처럼 조금씩 움직인다. 아래 [카카오로 시작하기](진한) · [나중에](흰색).
+// 회원 혜택 팝업: 넘겨 보는 4장(꽃다발 모음 · 꽃 도감 · 포토월 · 캐릭터 저장).
+//  그림은 앱의 3D 무대로 직접 꾸민 장면을 구운 것(tools/bake_perks.py → public/perks/, index.json 에 장면 수·크기).
+//  초당 4장으로 넘겨 낮은 프레임 GIF 처럼 움직이고, 포토월은 사진 한 줄을 같은 박자로 오른쪽으로 흘려 보낸다.
+//  모양: 화면을 거의 꽉 채움, 테두리 없음. 위에 그림자 있는 민트 상자(그림 + 큰 제목) → 아래에 장 제목·설명 → 넘김 → [카카오로 시작하기]·[나중에]
 //  지금은 유리돔의 '회원 혜택'에서만 연다(스타일 확인 뒤 로그인 버튼·비회원 보관·포토월·보관함 첫 진입에도 붙일 예정).
 import { el, toast } from '../ui.js';
 import { t } from '../strings.js';
 import { sfx } from '../sound.js';
 import { pixIcon } from './_kit.js';
 
-const PAGES = ['shelf', 'book', 'wall'];
+const PAGES = ['shelf', 'book', 'wall', 'char'];
+const FPS = 4;
 const CSS = `
-.pk-dim{position:fixed;inset:0;z-index:90;background:rgba(20,12,18,.58);display:flex;align-items:center;justify-content:center;padding:16px;animation:pkfade .2s steps(3) both}
+.pk-dim{position:fixed;inset:0;z-index:90;background:rgba(20,12,18,.55);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));animation:pkfade .2s steps(3) both}
 @keyframes pkfade{from{opacity:0}to{opacity:1}}
-.pk-card{width:min(92vw,360px);background:#fffaf6;border:3px solid #2c2326;border-radius:var(--r-s);box-shadow:0 5px 0 #2c2326;padding:14px 14px 12px;font-family:var(--font);color:var(--ink);animation:pkpop .28s steps(4) both}
-@keyframes pkpop{from{transform:scale(.86)}to{transform:scale(1)}}
-.pk-head{text-align:center;font-size:calc(var(--t-m) * var(--fs));margin:2px 0 10px}
-.pk-view{position:relative;overflow:hidden;border:2px solid #2c2326;border-radius:6px;background:var(--bg);touch-action:pan-y}
-.pk-track{display:flex;transition:transform .32s steps(6)}
-.pk-page{flex:0 0 100%}
-.pk-img{width:100%;aspect-ratio:780/560;background-size:400% 100%;background-repeat:no-repeat;image-rendering:pixelated;animation:pkanim 1.3s steps(4) infinite}
-@keyframes pkanim{from{background-position:0% 0}to{background-position:133.333% 0}}
-.pk-txt{text-align:center;padding:10px 6px 2px}
-.pk-txt b{display:block;font-weight:400;font-size:calc(var(--t-m) * var(--fs));margin-bottom:4px}
-.pk-txt span{display:block;font-size:calc(var(--t-s) * var(--fs));color:var(--muted);line-height:1.45}
-.pk-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 10px}
+.pk-card{width:100%;max-width:480px;height:100%;max-height:860px;display:flex;flex-direction:column;background:#fffaf6;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 12px 12px;font-family:var(--font);color:var(--ink);animation:pkpop .28s steps(4) both}
+@keyframes pkpop{from{transform:scale(.9)}to{transform:scale(1)}}
+.pk-view{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 8px 18px rgba(40,25,30,.22);touch-action:pan-y}
+.pk-head{position:absolute;left:0;right:0;top:12px;z-index:2;text-align:center;color:#fff;font-size:calc(var(--t-m) * var(--fs));text-shadow:0 2px 0 rgba(40,25,30,.28);pointer-events:none}
+.pk-track{display:flex;height:100%;transition:transform .32s steps(6)}
+.pk-page{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pk-img{flex:0 0 auto;background-repeat:no-repeat;image-rendering:pixelated}
+.pk-pan{width:100%;height:100%;background-repeat:repeat-x;background-position:0 50%;image-rendering:auto}
+.pk-txt{text-align:center;padding:12px 6px 0;flex:0 0 auto}
+.pk-txt b{display:block;font-weight:400;font-size:calc(var(--t-l) * var(--fs));margin-bottom:4px}
+.pk-txt span{display:block;font-size:calc(var(--t-s) * var(--fs));color:var(--muted);line-height:1.45;min-height:1.45em}
+.pk-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 10px;flex:0 0 auto}
 .pk-nav button{background:none;border:0;padding:4px;color:var(--ink);cursor:pointer;display:flex}
 .pk-dots{display:flex;gap:6px}
 .pk-dots i{width:8px;height:8px;background:#d9ccd0}
 .pk-dots i.on{background:#2c2326}
 `;
 
-export function openPerks({ onStart } = {}){
+let metaP = null;
+const loadMeta = () => (metaP = metaP || fetch('/public/perks/index.json').then(r => (r.ok ? r.json() : {})).catch(() => ({})));
+
+export async function openPerks({ onStart } = {}){
+  const meta = await loadMeta();
   const style = el('style', {}, CSS); document.head.append(style);
-  let i = 0, auto = true, timer = 0;
-  const pages = PAGES.map(k => el('div', { class: 'pk-page' },
-    el('div', { class: 'pk-img', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) }),
-    el('div', { class: 'pk-txt' }, el('b', {}, t(`ui.perks.${k}T`)), el('span', {}, t(`ui.perks.${k}D`)))));
-  const track = el('div', { class: 'pk-track' }, ...pages), view = el('div', { class: 'pk-view' }, track);
+  let i = 0, auto = true, timer = 0, tick = 0, f = 0;
+  const imgs = PAGES.map(k => { const m = meta[k] || {};
+    return m.pan ? el('div', { class: 'pk-pan', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) })
+      : el('div', { class: 'pk-img', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) }); });
+  const track = el('div', { class: 'pk-track' }, ...imgs.map(im => el('div', { class: 'pk-page' }, im)));
+  const view = el('div', { class: 'pk-view' }, el('div', { class: 'pk-head' }, t('ui.perks.title')), track);
+  const title = el('b'), desc = el('span');
   const dots = el('div', { class: 'pk-dots' }, ...PAGES.map(() => el('i')));
-  const go = (n, byHand) => { i = (n + PAGES.length) % PAGES.length; track.style.transform = `translateX(${-i * 100}%)`; [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); if (byHand){ auto = false; sfx.play('tab'); } };
+  const go = (n, byHand) => { i = (n + PAGES.length) % PAGES.length; track.style.transform = `translateX(${-i * 100}%)`; [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    title.textContent = t(`ui.perks.${PAGES[i]}T`); desc.textContent = t(`ui.perks.${PAGES[i]}D`); if (byHand){ auto = false; sfx.play('tab'); } };
+  // 낮은 프레임 움직임: 초당 4장. 그림 칸 크기에 맞춰 장면 묶음을 늘이고 f 번째 장면을 보여 줌. 포토월은 한 줄을 조금씩 오른쪽으로
+  const paint = () => {
+    imgs.forEach((im, k) => { const m = meta[PAGES[k]] || {}, r = im.parentElement.getBoundingClientRect(); if (!r.width) return;
+      if (m.pan){ const sw = m.w * r.height / m.h; im.style.backgroundSize = `${sw}px ${r.height}px`; im.style.backgroundPositionX = `${(f * r.height * 0.06) % sw}px`; }
+      else { const n = m.frames || 1, pr = im.parentElement.getBoundingClientRect(), fw = Math.floor(Math.min(pr.width, pr.height * (m.w || 3) / (m.h || 4))), fh = Math.floor(fw * (m.h || 4) / (m.w || 3));   // 3:4 그림이 칸 안에 통째로(남는 곳은 같은 민트색)
+        im.style.width = fw + 'px'; im.style.height = fh + 'px'; im.style.backgroundSize = `${fw * n}px ${fh}px`; im.style.backgroundPosition = `${-(f % n) * fw}px 0`; } });
+  };
   const nav = el('div', { class: 'pk-nav' },
     el('button', { 'aria-label': 'prev', onclick: () => go(i - 1, true) }, pixIcon('left', 16)), dots,
     el('button', { 'aria-label': 'next', onclick: () => go(i + 1, true) }, pixIcon('right', 16)));
-  // 손으로 밀어 넘기기
-  let sx = null; view.addEventListener('pointerdown', e => { sx = e.clientX; });
+  let sx = null; view.addEventListener('pointerdown', e => { sx = e.clientX; });   // 손으로 밀어 넘기기
   view.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 30) go(i + (dx < 0 ? 1 : -1), true); });
-  const close = () => { clearInterval(timer); dim.remove(); style.remove(); removeEventListener('keydown', onKey); };
+  const close = () => { clearInterval(timer); clearInterval(tick); dim.remove(); style.remove(); removeEventListener('keydown', onKey); };
   const onKey = e => { if (e.key === 'Escape') close(); };
-  const card = el('div', { class: 'pk-card', onclick: e => e.stopPropagation() },
-    el('div', { class: 'pk-head' }, t('ui.perks.title')), view, nav,
-    el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => { close(); if (onStart) onStart(); else toast(t('ui.app.loginSoon')); } }, t('ui.perks.start')),
-    el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: close }, t('ui.perks.later')));
+  const card = el('div', { class: 'pk-card', onclick: e => e.stopPropagation() }, view, el('div', { class: 'pk-txt' }, title, desc), nav,
+    el('button', { class: 'btn big primary', style: { width: '100%', flex: '0 0 auto' }, onclick: () => { close(); if (onStart) onStart(); else toast(t('ui.app.loginSoon')); } }, t('ui.perks.start')),
+    el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px', flex: '0 0 auto' }, onclick: close }, t('ui.perks.later')));
   const dim = el('div', { class: 'pk-dim', onclick: close }, card);
   document.body.append(dim); addEventListener('keydown', onKey); sfx.play('reveal');
-  go(0); timer = setInterval(() => { if (auto) go(i + 1); }, 3500);   // 손대기 전까지 저절로 넘어감
+  go(0); requestAnimationFrame(paint);
+  tick = setInterval(() => { f++; paint(); }, 1000 / FPS);
+  timer = setInterval(() => { if (auto) go(i + 1); }, 4500);   // 손대기 전까지 저절로 넘어감
   return close;
 }
