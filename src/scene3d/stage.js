@@ -97,7 +97,7 @@ export function createStage(host, opts = {}){
     if (ud && ud.autoBq && ud.bouquetUpdate) ud.bouquetUpdate(dt, t, controls.getAzimuthalAngle());   // 꽃다발을 든 캐릭터
     for (const f of listeners) f(dt, t);
     controls.update();
-    if (logoAnchor){ const r = logoAnchor.getBoundingClientRect(); postMat.uniforms.uLogoRect.value.set(r.left, r.top, r.width, r.height); }
+    if (logoAnchor){ const r = logoAnchor.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect(); postMat.uniforms.uLogoRect.value.set(r.left - c.left, r.top - c.top, r.width, r.height); }   // 그림판(캔버스) 기준 자리: PC 에서는 캔버스가 가운데 기둥에만 있어 화면 왼쪽과 어긋남
     if (ps1.on){ scene.background = null; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }   // 배경은 후처리에서 칠한다(로고를 물체 뒤에 두려고)
     else { scene.background = bgObj; renderer.render(scene, camera); }
   });
