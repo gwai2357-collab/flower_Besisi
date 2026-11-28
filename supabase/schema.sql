@@ -15,6 +15,8 @@ alter table public.gifts enable row level security;
 -- 누구나(로그인 없이) 만들 수 있고, id 를 아는 사람은 만료 전까지 읽을 수 있다(get_gift). 고치기·지우기는 막음(받은 사람이 바꿔치기 못 하게)
 drop policy if exists "gifts insert" on public.gifts;
 create policy "gifts insert" on public.gifts for insert to anon, authenticated with check (true);
+-- 새 프로젝트는 표 권한을 자동으로 주지 않으므로 '새로 만들기'만 직접 허용(읽기·고치기·지우기 권한은 주지 않음)
+grant insert on public.gifts to anon, authenticated;
 -- 읽기는 표를 직접 못 하게(select 규칙 없음 → 통째로 긁어 가기 불가). id 하나로 한 건만 꺼내는 함수로만 읽는다
 create or replace function public.get_gift(gid text)
 returns table (payload text, kind text, thumb text)
