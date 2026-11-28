@@ -108,6 +108,7 @@ export function encodeGift(s = state){
     letter: { to: s.letter.to, text: s.letter.text, paper: s.letter.paper, relation: s.letter.relation },
     gift: s.gift.has ? { kind: s.gift.kind, mystery: s.gift.mystery, code: s.gift.code, ask: s.gift.ask } : null,
     from: { nick: s.character.nickname, look: s.character.look } };
+  if (s.reply) data.reply = s.replyGroup ? 'group' : 'one';   // 답례 링크: 받는 쪽 도착 문구와 '감사 스냅 보기'(스냅은 링크를 만든 뒤에 찍으므로 서버에서 받아 옴)
   return btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 export function decodeGift(str){

@@ -10,7 +10,7 @@ export default {
   id: 'receive-0-arrive', flow: 'receive', title: t('ui.arrive.title01'),
   mount(ctx){
     const d = getData(ctx), st = ctx.stage;
-    const L = layout(ctx, t('receive.arrive', { 이름: senderName(d) }));
+    const L = layout(ctx, t(d.reply ? 'receive.arriveReply' : 'receive.arrive', { 이름: senderName(d) }));   // 답례 링크는 '답례 꽃이 도착했어요'
     const ch = charObj({ ...d.from.look, pose: 1 }, { items: d.items, wrap: d.wrap, deco: decoFor(d), single: d.mode === 'single' });
     ch.userData.bowK = 0.5;   // 내밀며 꾸벅: 몸 기울기는 절반만(나머지는 고개로)
     st.show(ch, { target: [0, 0.74, 0], camera: [0, 0.78, 2.0], sway: false, minDistance: 1.0 });   // 캐릭터·꽃을 더 크게, 화면 가운데보다 조금 아래로

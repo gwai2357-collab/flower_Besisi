@@ -16,7 +16,8 @@ export default {
   id: 'receive-3-thanks', flow: 'receive', title: t('ui.thanks.title01'),
   mount(ctx){
     getData(ctx);
-    const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t('receive.thanks.bubble'));
+    const rd = getData(ctx), isReply = !!(rd && rd.reply);   // 답례 링크로 받은 경우
+    const st = ctx.stage, THREE = st.THREE, L = layout(ctx, t(isReply ? 'receive.thanks.replyBubble' : 'receive.thanks.bubble'));
     // "받은 마음에 답해 볼까요?" 말풍선은 작아진 뒤 10초 쉬었다가 다시 나오기를 계속 되풀이한다(메인의 TIP 말풍선과 같은 방식, 눌러서 펼쳐 둔 동안은 기다림)
     let bubbleT = 0;
     const bubbleMo = new MutationObserver(() => {
@@ -214,9 +215,11 @@ export default {
     });
 
     const sheet = L.addSheet([
-      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => { setMode('single'); update(s => { s.reply = true; }); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')),
-      el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => { if (state.character.confirmed) return ctx.go('receive-3-1-snap'); update(s => { s.afterChar = 'receive-3-1-snap'; }); ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
-      el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))], { grab: false });
+      // 답례 링크: 보낸 사람이 찍은 감사 스냅부터(1:1 → 답례 스냅 받기, 단체 → 단체 감사 스냅 받기). 지금은 같은 기기의 값, 서버가 생기면 링크로 받아 옴
+      isReply ? el('button', { class: 'btn big primary', style: { width: '100%', marginBottom: '6px' }, onclick: () => ctx.go(rd.reply === 'group' ? 'receive-g-4-snap' : 'receive-3-2-snapview') }, t('receive.thanks.replySnap')) : null,
+      el('button', { class: 'btn big' + (isReply ? '' : ' primary'), style: { width: '100%' }, onclick: () => { setMode('single'); update(s => { s.reply = true; }); ctx.go('send-1-flowers'); } }, t('receive.thanks.single')),
+      isReply ? null : el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => { if (state.character.confirmed) return ctx.go('receive-3-1-snap'); update(s => { s.afterChar = 'receive-3-1-snap'; }); ctx.go('send-3-character'); } }, t('receive.thanks.snap')),
+      el('button', { class: 'btn big', style: { width: '100%', marginTop: '6px' }, onclick: () => ctx.go('receive-4-box') }, t('receive.thanks.box'))].filter(Boolean), { grab: false });
     Object.assign(sheet.style, { height: 'auto', paddingTop: '10px', paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' });   // 여백을 줄여 패널을 낮추고 꽃을 더 보이게
     const roFit = new ResizeObserver(() => refit()); roFit.observe(ctx.root); roFit.observe(sheet);
     return () => { alive = false; clearTimeout(preT); roFit.disconnect(); pauseSnap(); clearTimeout(warmTimer); for (const tg of warm) tg.el.remove(); warm.clear(); clearTimeout(bubbleT); bubbleMo.disconnect(); removeEventListener('message', onSnapMsg); offSnap(); sparkle.dispose(); if (snapWrap) snapWrap.remove(); clearTimeout(timer); clearTimeout(tagTimer); clearTimeout(burstTimer); for (const tg of tags) tg.el.remove(); tags.clear(); offF(); L.dispose(); };
