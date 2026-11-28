@@ -1792,10 +1792,12 @@ function choose6(){
   take(p => EMPH.includes(p.id));
   take(p => p.type === 'lens' && !EMPH.includes(p.id));
   take(p => p.type === 'touch');
+  const wantSpan = needSlots() >= 4 && Math.random() < 2 / 3;   // 두 칸짜리 포즈(얼굴 반반 바꾸기·들이밀기): 3번 중 2번 꼴로 후보에 하나, 나머지는 없이
+  if (wantSpan) take(p => p.span);
   for (const p of pool){
     if (out.length >= 6) break;
     if (out.includes(p)) continue;
-    if (p.span && out.some(q => q.span)) continue;
+    if (p.span && (!wantSpan || out.some(q => q.span))) continue;
     if (p.type === 'blur' && out.some(q => q.type === 'blur')) continue;
     out.push(p);
   }

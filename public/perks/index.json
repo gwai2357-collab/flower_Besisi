@@ -1,1 +1,1 @@
-{"shelf":{"frames":12,"w":480,"h":640},"book":{"frames":12,"w":480,"h":640},"char":{"frames":12,"w":480,"h":640},"wall":{"pan":true,"w":7892,"h":640}}
+{"shelf":{"frames":12,"w":520,"h":620},"book":{"frames":12,"w":520,"h":620,"chips":[{"name":"\ube68\uac04 \uc7a5\ubbf8","on":6},{"name":"\uc720\uce7c\ub9bd\ud22c\uc2a4","on":7},{"name":"\ubcf4\ub9ac\uc0ac\ucd08","on":8},{"name":"?","on":null},{"name":"?","on":null}]},"char":{"frames":12,"w":520,"h":620},"wall":{"pan":true,"w":8571,"h":620}}

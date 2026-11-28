@@ -13,13 +13,17 @@ const FPS = 4;
 const CSS = `
 .pk-dim{position:fixed;inset:0;z-index:90;background:rgba(20,12,18,.55);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));animation:pkfade .2s steps(3) both}
 @keyframes pkfade{from{opacity:0}to{opacity:1}}
-.pk-card{width:100%;max-width:480px;height:100%;max-height:860px;display:flex;flex-direction:column;background:#fffaf6;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 12px 12px;font-family:var(--font);color:var(--ink);animation:pkpop .28s steps(4) both}
+.pk-card{width:100%;max-width:340px;display:flex;flex-direction:column;background:#fffaf6;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 12px 12px;font-family:var(--font);color:var(--ink);animation:pkpop .28s steps(4) both}
 @keyframes pkpop{from{transform:scale(.9)}to{transform:scale(1)}}
-.pk-view{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 8px 18px rgba(40,25,30,.22);touch-action:pan-y}
-.pk-head{position:absolute;left:0;right:0;top:12px;z-index:2;text-align:center;color:#fff;font-size:calc(var(--t-m) * var(--fs));text-shadow:0 2px 0 rgba(40,25,30,.28);pointer-events:none}
+.pk-view{position:relative;flex:0 0 auto;height:min(52vh,380px);overflow:hidden;border-radius:12px;background:var(--bg);box-shadow:0 8px 18px rgba(40,25,30,.22);touch-action:pan-y}
+.pk-head{position:absolute;left:0;right:0;top:10px;z-index:2;text-align:center;color:#fff;font-size:calc(var(--t-m) * var(--fs));text-shadow:0 2px 0 rgba(40,25,30,.28);pointer-events:none}
 .pk-track{display:flex;height:100%;transition:transform .32s steps(6)}
 .pk-page{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.pk-img{flex:0 0 auto;background-repeat:no-repeat;image-rendering:pixelated}
+.pk-img{position:relative;flex:0 0 auto;background-repeat:no-repeat;image-rendering:auto}
+.pk-chips{position:absolute;left:6%;right:6%;bottom:7%;display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.pk-chips i{font-style:normal;font-size:calc(var(--t-xs) * var(--fs));padding:3px 8px;border-radius:var(--r-pill);background:#e6dde0;color:#a99aa0;border:2px solid #cfc3c7}
+.pk-chips i.on{background:#fff;color:var(--ink);border-color:#2c2326;box-shadow:0 2px 0 #2c2326;animation:pkchip .3s steps(3) both}
+@keyframes pkchip{from{transform:scale(1.35)}to{transform:scale(1)}}
 .pk-pan{width:100%;height:100%;background-repeat:repeat-x;background-position:0 50%;image-rendering:auto}
 .pk-txt{text-align:center;padding:12px 6px 0;flex:0 0 auto}
 .pk-txt b{display:block;font-weight:400;font-size:calc(var(--t-l) * var(--fs));margin-bottom:4px}
@@ -40,7 +44,8 @@ export async function openPerks({ onStart } = {}){
   let i = 0, auto = true, timer = 0, tick = 0, f = 0;
   const imgs = PAGES.map(k => { const m = meta[k] || {};
     return m.pan ? el('div', { class: 'pk-pan', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) })
-      : el('div', { class: 'pk-img', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) }); });
+      : el('div', { class: 'pk-img', style: { backgroundImage: `url(/public/perks/${k}.webp)` }, role: 'img', 'aria-label': t(`ui.perks.${k}T`) },
+        m.chips ? el('div', { class: 'pk-chips' }, ...m.chips.map(c => el('i', {}, c.name))) : null); });   // 꽃 도감: 꽃·소재가 들어오는 장면에 맞춰 종 버튼이 켜짐
   const track = el('div', { class: 'pk-track' }, ...imgs.map(im => el('div', { class: 'pk-page' }, im)));
   const view = el('div', { class: 'pk-view' }, el('div', { class: 'pk-head' }, t('ui.perks.title')), track);
   const title = el('b'), desc = el('span');
@@ -52,7 +57,8 @@ export async function openPerks({ onStart } = {}){
     imgs.forEach((im, k) => { const m = meta[PAGES[k]] || {}, r = im.parentElement.getBoundingClientRect(); if (!r.width) return;
       if (m.pan){ const sw = m.w * r.height / m.h; im.style.backgroundSize = `${sw}px ${r.height}px`; im.style.backgroundPositionX = `${(f * r.height * 0.06) % sw}px`; }
       else { const n = m.frames || 1, pr = im.parentElement.getBoundingClientRect(), fw = Math.floor(Math.min(pr.width, pr.height * (m.w || 3) / (m.h || 4))), fh = Math.floor(fw * (m.h || 4) / (m.w || 3));   // 3:4 그림이 칸 안에 통째로(남는 곳은 같은 민트색)
-        im.style.width = fw + 'px'; im.style.height = fh + 'px'; im.style.backgroundSize = `${fw * n}px ${fh}px`; im.style.backgroundPosition = `${-(f % n) * fw}px 0`; } });
+        im.style.width = fw + 'px'; im.style.height = fh + 'px'; im.style.backgroundSize = `${fw * n}px ${fh}px`; im.style.backgroundPosition = `${-(f % n) * fw}px 0`;
+        if (m.chips) [...im.querySelectorAll('.pk-chips i')].forEach((c, j) => { const on = m.chips[j].on != null && f % n >= m.chips[j].on; if (on !== c.classList.contains('on')) c.classList.toggle('on', on); }); } });
   };
   const nav = el('div', { class: 'pk-nav' },
     el('button', { 'aria-label': 'prev', onclick: () => go(i - 1, true) }, pixIcon('left', 16)), dots,
