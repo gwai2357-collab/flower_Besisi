@@ -105,7 +105,7 @@ export const paperColor = () => state.letter.paper || autoPaper();
 // ---- 링크에 담기 (저장 없이 시험): 선물 데이터를 # 뒤에 JSON으로. 그림 편지는 너무 길어 제외(같은 기기에서만) ----
 export function encodeGift(s = state){
   const data = { v: 2, mode: s.mode, wrap: s.wrap, deco: s.deco, thumb: s.thumb ? { template: s.thumb.template, dither: !!s.thumb.dither } : null, items: s.items.map(i => [i.flower, i.hue, i.lightness, i.seed]),
-    letter: { to: s.letter.to, text: s.letter.text, paper: s.letter.paper, relation: s.letter.relation },
+    letter: { to: s.letter.to, text: s.letter.text, paper: s.letter.paper, relation: s.letter.relation, ...(s.letter.voice ? { voice: Math.max(1, Math.round(s.letter.voiceLen || 1)) } : {}) },   // voice: 보이스메모 길이(초). 없으면 빼서 받는 쪽에 버튼이 안 나옴
     gift: s.gift.has ? { kind: s.gift.kind, mystery: s.gift.mystery, code: s.gift.code, ask: s.gift.ask } : null,
     from: { nick: s.character.nickname, look: s.character.look } };
   if (s.reply) data.reply = s.replyGroup ? 'group' : 'one';   // 답례 링크: 받는 쪽 도착 문구와 '감사 스냅 보기'(스냅은 링크를 만든 뒤에 찍으므로 서버에서 받아 옴)
