@@ -128,7 +128,10 @@ try {
   document.getElementById('lists').innerHTML =
     sec('보내기', by('send')) + sec('받기', by('receive')) +
     sec('함께 (모으기 · 받기 · 단체 스냅)', TG.map((x, i) => link('/?tg=' + i, x.label, x.id))) +
-    sec('상태 화면', STATE_KINDS.map((k, i) => link('/?s=state-notice&kind=' + k, t('ui.state.kinds').split(',')[i], k)));
+    sec('상태 화면', STATE_KINDS.map((k, i) => link('/?s=state-notice&kind=' + k, t('ui.state.kinds').split(',')[i], k))) +
+    // 유리돔 김 서림·남은 보관 시간을 날짜별로(받은 뒤 지난 날 ?age=). 7일까지 전부, 10일까지 꽃다발만, 10일 뒤 만료
+    sec('유리돔 김 서림 (일자별)', [...Array(11).keys()].map(d => link('/?s=receive-2-dome&age=' + (d === 10 ? 10 : d + 0.5), d === 10 ? '10일 뒤 · 만료' : `${d + 1}일째`, d < 7 ? '전부 보관' : d < 10 ? '꽃다발만 보관' : '복구 불가'))
+      .concat([...Array(10).keys()].map(d => link('/?s=receive-g-2-dome&age=' + (d + 0.5), `함께 받기 돔 · ${d + 1}일째`, 'receive-g-2-dome'))));
 } catch (e) { document.getElementById('lists').innerHTML = `<section><p class="note">화면 목록을 불러오지 못했어요: ${esc(e.message || e)}</p></section>`; }
 </script>
 </body>
