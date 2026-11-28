@@ -9,7 +9,7 @@
 > 개발 리모콘·조절 패널·업데이트 시각·프레임 표시가 보이지 않고, 시험용 주소 값(?s= ?fps ?demo ?embed ?ex ?peek ?kind ?tab ?tg ?sfxdebug)과
 > `window.__besisi`·`__tg`·`__slots`·`__gs` 가 동작하지 않는다(`src/devgate.js`). 빨간 오류 상자는 개발 모드에서만, 일반 사용자는 화면이 끝내 안 뜰 때만 '다시 시도' 안내.
 > 업데이트 시각 표시는 일반 사용자에게는 숨기고, 화면이 예전 버전일 때만 '새 버전이 있어요 · 눌러서 새로고침'. `storyboard.html`·`characters.html` 은 배포에서 뺌(`.vercelignore`).
-> **남은 것:** 스튜디오 경로(`/studio-k7m2/`) 접근 제한(지금은 주소를 아는 사람만), `og:image` 전체 주소(도메인 연결 후), 아래 B 항목(실제 기능으로 바꿀 임시 동작).
+> **남은 것:** 스튜디오 경로(`/studio-k7m2/`) 접근 제한(지금은 주소를 아는 사람만), 아래 B 항목(실제 기능으로 바꿀 임시 동작).
 | 무엇 | 어디 | 비고 |
 |---|---|---|
 | 개발 리모컨·조절 패널 + 숨겨진 스튜디오 페이지 `/studio-k7m2/` (개발 모드는 스튜디오에서 켬, 이 브라우저에 기억 `localStorage besisi.dev`. `?dev=1` 로 켜는 방법은 없앰) | `src/devgate.js`(개발 모드·시험용 주소 값의 문), `studio-k7m2/index.html`, `src/dev.js`, `src/parts.css`(`#devremote` `#devmenu` `#devpanel`) | 스튜디오 경로는 '알면 들어올 수 있는' 정도 → 배포 서버에서 이 경로에 접근 제한(로그인·IP). 시험용 주소 값(?s= ?fps ?demo ?embed ?ex ?peek ?kind ?tab ?tg)은 이미 개발 모드·내 컴퓨터에서만 동작 |
@@ -24,7 +24,7 @@
 | 개발 서버 도구 | `start-server.bat`, `tools/serve.py`, 터널(cloudflared) 사용법 | 배포와 무관 |
 | 단체 스냅 엔진 시험 코드 | `public/group-snap/engine.js` 끝 `window.__gs`·`window.__snap`·`window.__liveFrame`(`tools/bake_group_wall.py` 가 씀), 엔진 페이지의 편집 패널(앱에서는 `?host=1` 로 숨김) | 굽기 도구가 쓰므로 굽기를 마친 뒤 dev 전용으로 |
 | 함께 받기 시험 훅 | `window.__tg` | 제거 |
-| 링크 미리보기 og:image | `index.html` `og:image` 가 `/public/og.png`(상대 주소) | 배포 주소로 바꿔 전체 주소(https://…)로. 카톡은 전체 주소만 읽음 |
+| 링크 미리보기 og:image | `index.html` | ✅ 2026-11-28 `https://kkotmangul.com/public/og.png` 로 바꿈 |
 
 ## B. 임시·가짜 동작 (실제 기능으로 바꾸거나 문구 정리)
 - "이번 시안에서는 자리만" 류 토스트: `common.fakeAction`, `feedbackSoon`, `micSoon`, `voiceSoon`, `boxSoon`, 회원 혜택 안내 등 (`src/strings.ko.js`).
