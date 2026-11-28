@@ -79,6 +79,7 @@
   - 서버: 사진 묶음 이미지 업로드(사진당 약 100~200KB) + 회원별 목록 API. 포토월은 목록 → 완성 장면들로 흑백 벽 → 장면 묶음을 앞쪽부터 받아 컬러로.
   - 지금은 예시 20장을 `tools/bake_wall.py` 로 미리 구워 `public/snap/wall/` 에 넣어 둔 상태(데모).
 
+- [ ] **링크 미리보기(카톡 등)를 링크마다** — 보내기 화면 썸네일(`thumb.canvas`, 1200x630 = og 비율)을 링크를 만들 때 서버에 올리고, 그 링크를 열 때 서버가 og:title·og:description·og:image 를 넣어 준다. 문구는 링크 종류별로 `strings.ko.js` `ui.preview`(gift·reply·collect·group), 고르는 코드는 `send-4-share.js` `pv()`. 지금은 사이트 기본 미리보기(`public/og.png`, `tools/bake_og.py`)만 있고, 공유 버튼은 썸네일 그림을 파일로 같이 보낸다. 배포 때 `index.html` og:image 를 전체 주소로.
 - [ ] **카카오 로그인 연결** — `+` 구름의 로그인 버튼(`src/main.js` `loginBtn`). 누르면 지금 만든 작업을 `state.saveDraft()` 로 기기에 저장한 뒤 로그인 페이지로 이동, 돌아오면 `main.js` 시작부가 `takeDraft()/applyDraft()` 로 만들던 화면에 이어서 연다(이미 구현). 로그인 성공 시 `state.member = true` 로 바꾸고 도감·보관함 등을 연다.
 
 - [ ] **함께 모으기·함께 받기** — 결정 사항과 서버가 맡을 부분은 `docs/together-decisions.md`(자리 잠금·나가면 해제·기기 토큰·마감 링크·답례 한 번).

@@ -70,7 +70,13 @@ export default {
     let snapBtn = null;   // 답례로 보낸 경우의 '감사 스냅 찍기' 버튼(아래 시트에서 만듦)
     const copy = async () => { ensureThumb(); await copyText(link()); sfx.play('copy'); toast(t('common.copied'));
       if (snapBtn){ snapBtn.classList.remove('nudge'); void snapBtn.offsetWidth; snapBtn.classList.add('nudge'); } };   // 다음 할 일(스냅 찍기)을 깜빡여 알려 줌
-    const share = async () => { ensureThumb(); if (navigator.share){ try { await navigator.share({ title: t('app.name'), url: link() }); } catch (e) {} } else await copy(); };
+    // 링크 종류별 미리보기 문구(서버가 생기면 링크마다 og 제목·설명으로 쓰고, 썸네일은 올려서 og:image 로)
+    const pv = () => { const k = state.collectShare ? 'collect' : state.replyGroup ? 'group' : state.reply ? 'reply' : 'gift'; return { title: t('ui.preview.' + k + 'Title'), desc: t('ui.preview.' + k + 'Desc') }; };
+    const thumbFile = () => new Promise(res => { try { thumb.canvas.toBlob(b => res(b ? new File([b], 'kkotmangul.png', { type: 'image/png' }) : null), 'image/png'); } catch (e){ res(null); } });
+    // 공유: 지원하면 썸네일 그림을 같이 보냄(카톡에는 그림 + 문구·링크로 올라감). 안 되면 링크만, 그것도 안 되면 복사
+    const share = async () => { ensureThumb(); if (!navigator.share) return copy(); const p = pv(), url = link(), text = `${p.title} · ${p.desc}`;
+      try { const f = await thumbFile(); if (f && navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f], title: p.title, text: `${text}\n${url}` }); return; } } catch (e){ if (e && e.name === 'AbortError') return; }
+      try { await navigator.share({ title: p.title, text, url }); } catch (e) {} };
     // ---- QR: 기본(장식 없이 QR 만) / 와이파이(가운데 로고) 중에서 고르고, 이미지 저장·전체화면
     let qrPop = null, fullPop = null;
     const closeQr = () => { qrPop?.remove(); qrPop = null; };

@@ -591,6 +591,16 @@ export default {
       savedPng: '',   // 사진을 저장했어요
       fileName: '',   // 꽃망울_단체감사스냅
     },
+    preview: {
+      giftTitle: '',   // 꽃이 도착했어요
+      giftDesc: '',   // 눌러서 받아 보세요
+      replyTitle: '',   // 답례 꽃이 도착했어요
+      replyDesc: '',   // 보낸 마음에 답이 왔어요
+      collectTitle: '',   // 함께 모은 꽃이 도착했어요
+      collectDesc: '',   // 여럿이 모은 꽃다발을 받아 보세요
+      groupTitle: '',   // 고마운 마음이 도착했어요
+      groupDesc: '',   // 함께해 준 모두에게 보내는 답례예요
+    },
     groupSnapView: {
       title01: '',   // 단체 감사 스냅 받기
       bubble: '',   // {이름}님이 함께해 준 모두에게<br>감사 사진을 보냈어요

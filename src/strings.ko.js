@@ -336,6 +336,13 @@ export default {
       savedPng: '사진을 저장했어요',
       fileName: '꽃망울_단체감사스냅',
     },
+    // 링크 미리보기 문구(공유할 때 썸네일과 함께 보냄, 서버가 생기면 링크마다 og 제목·설명으로)
+    preview: {
+      giftTitle: '꽃이 도착했어요', giftDesc: '눌러서 받아 보세요',
+      replyTitle: '답례 꽃이 도착했어요', replyDesc: '보낸 마음에 답이 왔어요',
+      collectTitle: '함께 모은 꽃이 도착했어요', collectDesc: '여럿이 모은 꽃다발을 받아 보세요',
+      groupTitle: '고마운 마음이 도착했어요', groupDesc: '함께해 준 모두에게 보내는 답례예요',
+    },
     // 단체 감사 스냅 받기(참여자)
     groupSnapView: {
       title01: '단체 감사 스냅 받기',

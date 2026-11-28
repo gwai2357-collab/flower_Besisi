@@ -16,6 +16,9 @@
 | 스토리보드 페이지 | `storyboard.html`, `src/storyboard.js` | 배포 대상에서 제외 |
 | 스냅 엔진의 실험실·시험 코드 | `public/snap/index.html` (`renderLab`, `#lab`, `__snap.setPoses`, 6장 고르기 패널 등 숨김 UI) | 호스트 모드(`?host=1`)에서는 숨겨 둔 상태 |
 | 개발 서버 도구 | `start-server.bat`, `tools/serve.py`, 터널(cloudflared) 사용법 | 배포와 무관 |
+| 단체 스냅 엔진 시험 코드 | `public/group-snap/engine.js` 끝 `window.__gs`·`window.__snap`·`window.__liveFrame`(`tools/bake_group_wall.py` 가 씀), 엔진 페이지의 편집 패널(앱에서는 `?host=1` 로 숨김) | 굽기 도구가 쓰므로 굽기를 마친 뒤 dev 전용으로 |
+| 함께 받기 시험 훅 | `window.__tg` | 제거 |
+| 링크 미리보기 og:image | `index.html` `og:image` 가 `/public/og.png`(상대 주소) | 배포 주소로 바꿔 전체 주소(https://…)로. 카톡은 전체 주소만 읽음 |
 
 ## B. 임시·가짜 동작 (실제 기능으로 바꾸거나 문구 정리)
 - "이번 시안에서는 자리만" 류 토스트: `common.fakeAction`, `feedbackSoon`, `micSoon`, `voiceSoon`, `boxSoon`, 회원 혜택 안내 등 (`src/strings.ko.js`).
