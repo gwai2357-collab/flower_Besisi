@@ -611,6 +611,16 @@ export default {
       removed: '',   // 포토월에서 뗐어요
       member: '',   // 회원으로 보기
     },
+    keep: {
+      full: '',   // 보관 {left} 남음
+      bouquet: '',   // 꽃다발만 보관 · {left} 남음
+      bouquetSub: '',   // 편지·보이스메모는 지워졌어요
+      bubble: '',   // 편지는 지워졌지만<br>꽃다발은 {n}일 더 머물러요
+      startBouquet: '',   // 카카오로 시작하고 꽃다발 보관하기
+      dh: '',   // {d}일 {h}시간
+      hm: '',   // {h}시간 {m}분
+      m: '',   // {m}분
+    },
     perks: {
       title: '',   // 회원이 되면 이런 걸 할 수 있어요
       shelfT: '',   // 꽃다발 모음

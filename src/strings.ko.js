@@ -353,6 +353,15 @@ export default {
       removed: '포토월에서 뗐어요',
       member: '회원으로 보기',
     },
+    // 남은 보관 시간(keep-clock.js): 받은 날부터 7일까지 전부, 10일까지 꽃다발만, 그 뒤 복구 불가
+    keep: {
+      full: '보관 {left} 남음',
+      bouquet: '꽃다발만 보관 · {left} 남음',
+      bouquetSub: '편지·보이스메모는 지워졌어요',
+      bubble: '편지는 지워졌지만<br>꽃다발은 {n}일 더 머물러요',
+      startBouquet: '카카오로 시작하고 꽃다발 보관하기',
+      dh: '{d}일 {h}시간', hm: '{h}시간 {m}분', m: '{m}분',
+    },
     // 회원 혜택 팝업(perks.js)
     perks: {
       title: '회원이 되면 이런 걸 할 수 있어요',

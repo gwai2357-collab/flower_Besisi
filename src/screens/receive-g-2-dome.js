@@ -13,6 +13,7 @@ import { together } from './together-kit.js';
 import { sfx } from '../sound.js';
 import { state, setMode, update } from '../state.js';
 import { openPerks } from './perks.js';   // 회원 혜택 팝업
+import { receivedAt, keepInfo, keepBadge } from './keep-clock.js';   // 남은 보관 시간
 
 const frostFor = left => left >= 7 ? 0 : [1, 0.85, 0.7, 0.5, 0.32, 0.18, 0.08][Math.max(0, Math.min(6, left))] ?? 0.08;
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
@@ -20,10 +21,13 @@ const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).
 export default {
   id: 'receive-g-2-dome', flow: 'receive', title: t('ui.togetherDome.title01'),
   mount(ctx){
-    const st = ctx.stage, left = rx.daysLeft;
-    let alive = true, offs = [], spark = null, bfly = null;
-    const N0 = together.people.length || Math.max(2, Math.min(30, +((location.hash.match(/[#&]n=(\d+)/) || [])[1] || 5))), L = layout(ctx, left <= 1 ? t('receive.dome.last') : t('ui.togetherDome.bubble', { n: N0, d: left }));
+    const st = ctx.stage, t0k = receivedAt({ items: together.people.map(p => p.name), letter: { text: (location.hash.match(/togetherGift=([^&]+)/) || [])[1] || '' } }), keep = keepInfo(t0k);
+    if (keep.phase === 'gone'){ ctx.go('state-notice', { kind: 'expired' }); return; }   // 10일이 지나면 복구 불가
+    const left = keep.daysLeft, kb = keepBadge(ctx.root, t0k);   // 남은 보관 시간(돔 위)
+    let alive = true, offs = [], spark = null, bfly = null, domeRef = null;
+    const N0 = together.people.length || Math.max(2, Math.min(30, +((location.hash.match(/[#&]n=(\d+)/) || [])[1] || 5))), L = layout(ctx, keep.phase === 'bouquet' ? t('ui.keep.bubble', { n: left }) : left <= 1 ? t('receive.dome.last') : t('ui.togetherDome.bubble', { n: N0, d: left }));
     const g = new THREE.Group(); st.show(g, { target: [0, 0.45, 0], camera: [0.2, 0.75, 2.6], sway: false, minDistance: 0.8 });
+    const topV = new THREE.Vector3(); offs.push(st.onFrame(() => { const dm = domeRef; if (!dm) return; topV.set(0, dm.userData.base + dm.userData.height + 0.04, 0); dm.localToWorld(topV); topV.project(st.camera); const r = ctx.root.getBoundingClientRect(), c = st.canvas.getBoundingClientRect(); kb.place(c.left - r.left + (topV.x + 1) / 2 * c.width, c.top - r.top + (1 - topV.y) / 2 * c.height - 8); }));   // 남은 보관 시간: 돔 꼭대기 위
     const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
     const build = async people => {
       if (!alive) return;
@@ -45,7 +49,7 @@ export default {
       cluster.updateMatrixWorld(true);
       const cb = new THREE.Box3().setFromObject(cluster), halfW = Math.max(cb.max.x - cb.min.x, cb.max.z - cb.min.z) / 2, cH = cb.max.y - cb.min.y;
       const R = Math.max(0.34, halfW + 0.06), H = Math.max(0.14, cH - R * 1.2 + 0.06);
-      const dome = makeDome(frostFor(left), R, H); cluster.position.y = dome.userData.base - cb.min.y; dome.add(cluster); g.add(dome);
+      const dome = makeDome(frostFor(left), R, H); cluster.position.y = dome.userData.base - cb.min.y; dome.add(cluster); g.add(dome); domeRef = dome;
       const t0 = performance.now(); dome.position.y = -0.4;
       const dv = new THREE.Vector3();
       spark = createSparkles(st, out => { const an = (Math.random() - 0.5) * 2.0, hh = Math.random(); dv.set(Math.sin(an) * R * 0.97, dome.userData.base + 0.05 + hh * (dome.userData.height - 0.1), Math.cos(an) * R * 0.97); dome.localToWorld(dv); out.copy(dv); }, { count: 6, size: [0.03, 0.09] });
@@ -61,11 +65,11 @@ export default {
     if (together.people.length) build(together.people);
     else loadFlowerExamples().then(exs => build(Array.from({ length: Math.max(2, Math.min(30, hn || 5)) }, (_, i) => shuffle(exs)[i % exs.length]).map((ex, i) => ({ ex, name: t('ui.collectLive.demoNames').split(',')[i] })))).catch(e => console.warn('함께 받기 유리돔: 예시 불러오기 실패', e));
     L.addSheet([
-      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, t('receive.dome.start')),
+      el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => toast(t('common.fakeAction')) }, keep.phase === 'bouquet' ? t('ui.keep.startBouquet') : t('receive.dome.start')),
       el('div', { class: 'row', style: { justifyContent: 'center', marginTop: '8px' } },
         el('button', { class: 'btn ghost', onclick: () => openPerks() }, ...infoIc(t('receive.dome.info')))),
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => { const n = together.people.length || N0; setMode('single'); update(s => { s.reply = true; s.replyGroup = true; s.replyGroupN = n; s.letter.to = t('ui.togetherReply.toAll'); }); ctx.go('send-1-flowers'); } }, t('ui.togetherDome.thanks')),   // 모두에게 한 번에: 한 송이 → 카드 → 캐릭터 → 링크(단체 스냅은 만드는 중)
       el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: () => ctx.go('receive-4-box') }, t('ui.togetherDome.box'))], { grab: false });
-    return () => { alive = false; offs.forEach(f => f()); if (spark) spark.dispose(); if (bfly) bfly.dispose(); L.dispose(); };
+    return () => { alive = false; kb.dispose(); offs.forEach(f => f()); if (spark) spark.dispose(); if (bfly) bfly.dispose(); L.dispose(); };
   },
 };

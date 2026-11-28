@@ -65,7 +65,8 @@ SCENES = r"""(async (NF, which, PS1_H) => {
   } else {   // char: 고양이(기본 캐릭터)가 한 바퀴
     const c = pv.charObj(pv.DEFAULT_LOOK(), { items: pv.DEMO_SINGLE, wrap: 'kraft' }), hold = new THREE.Group(); hold.add(c); g.add(hold);
     cam = { target: [0, 0.55, 0], camera: [0, 0.72, 1.65] };
-    const sp = SP_.createSparkles(st, out => out.set((Math.random() - 0.5) * 1.1, 0.25 + Math.random() * 0.95, 0.35), { count: 6, size: [0.05, 0.12] });
+    const SPOTS = [[-0.42, 0.92], [0.42, 0.84], [-0.46, 0.42], [0.46, 0.36], [0.08, 1.02], [-0.22, 0.14], [0.28, 0.6]]; let si = 0;   // 고양이 둘레의 서로 떨어진 자리를 돌아가며(무작위면 두 개가 겹쳤음)
+    const sp = SP_.createSparkles(st, out => { const q = SPOTS[si++ % SPOTS.length]; out.set(q[0], q[1], 0.35); }, { count: 5, size: [0.05, 0.12] });
     st.onFrame((dt, tm) => sp.step(tm, true));   // 십자 반짝이
     step = f => { hold.rotation.y = f / NF * Math.PI * 2; };
   }

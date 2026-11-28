@@ -80,6 +80,7 @@
   - 서버: 사진 묶음 이미지 업로드(사진당 약 100~200KB) + 회원별 목록 API. 포토월은 목록 → 완성 장면들로 흑백 벽 → 장면 묶음을 앞쪽부터 받아 컬러로.
   - 지금은 예시 20장을 `tools/bake_wall.py` 로 미리 구워 `public/snap/wall/` 에 넣어 둔 상태(데모).
 
+- [ ] **받은 꽃 보관 기간(2026-11-29 정함)** — 받은 날부터 **7일 안**에 계정을 만들면 전부(꽃다발·편지·보이스메모) 보관, **7~10일**이면 꽃다발만(편지·보이스메모는 서버에서 지움), **10일 뒤**엔 복구 불가(링크 만료 화면). 앱은 `src/screens/keep-clock.js`(유리돔 위 남은 시간 표시, 1:1·함께 받기)가 '이 기기에서 처음 연 시각'으로 세고 있음 → 서버 받은 기록(receipts.opened_at)으로 바꾸고, 지우기·만료는 서버가 판정.
 - [ ] **답례 스냅 전달** — 답례 링크에는 `reply: 'one'|'group'` 만 담긴다(`state.js` `encodeGift`). 스냅은 링크를 만든 뒤에 찍으므로, 보내는 쪽 스냅 화면이 정한 값(1:1: `snap-keep.js` `sentSnap.one` = { init, real, poses, ui } / 단체: `together.snap` = { sel, look, group })을 서버에 링크와 묶어 저장하고, 받는 쪽 '감사 스냅 보기'(`receive-3-2-snapview` / `receive-g-4-snap`)가 열 때 받아 와 같은 자리에 넣으면 된다. 스냅이 아직 없으면 버튼을 숨기거나 '아직 사진을 찍는 중이에요' 안내.
 - [ ] **받은 스냅 포토월 저장** — 지금은 이 기기 localStorage 에 작은 정지 사진(`snap-keep.js` keep/unkeep, 대기 목록은 비회원용). 회원 저장으로 바꾸고, 포토월에는 움직이는 장면 묶음으로(위 '포토월' 항목과 같은 형식).
 - [ ] **링크 미리보기(카톡 등)를 링크마다** — 보내기 화면 썸네일(`thumb.canvas`, 1200x630 = og 비율)을 링크를 만들 때 서버에 올리고, 그 링크를 열 때 서버가 og:title·og:description·og:image 를 넣어 준다. 문구는 링크 종류별로 `strings.ko.js` `ui.preview`(gift·reply·collect·group), 고르는 코드는 `send-4-share.js` `pv()`. 지금은 사이트 기본 미리보기(`public/og.png`, `tools/bake_og.py`)만 있고, 공유 버튼은 썸네일 그림을 파일로 같이 보낸다. 배포 때 `index.html` og:image 를 전체 주소로.
