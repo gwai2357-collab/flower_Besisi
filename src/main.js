@@ -19,6 +19,7 @@ import { setBgm, setBgmLevel, prepareBgm } from './bgm.js';
 import { sfx, installButtonSounds } from './sound.js';
 import { openPerks } from './screens/perks.js';
 import { sentSnap } from './screens/snap-keep.js';
+import { enableLive, disableLive, liveOn } from './live.js';
 
 const q = devQ;   // 시험용 주소 값은 개발 모드에서만(src/devgate.js). 일반 사용자에게는 빈 값
 const embed = q.has('embed');                      // 스토리보드 안에서 작게 띄운 모습
@@ -58,6 +59,11 @@ installButtonSounds();   // 첫 터치에서 소리 켜기 + 버튼 기본 효�
 const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle('off'); const on = !b.classList.contains('off'); sfx.setEnabled(on); if (on) sfx.play('chipOn'); });   // 🔊: 효과음 켜기/끄기
 // EN ↔ KR: 번역 준비용 버튼. 지금은 글자만 바뀌고 문서 언어(lang)와 'langchange' 이벤트만 알림.
 // 언어를 바꾸면(영어판: src/strings.en.js) 페이지를 다시 불러와 처음부터 그 언어로 만든다.
+// 라이브 모드: 휴대폰 기울기로 3D·사진이 살짝 따라 움직임(src/live.js). 아이폰은 켤 때 권한을 물음
+const liveBtn = iconBtn('live', t('settings.vr'), false, async b => {
+  if (liveOn()){ disableLive(); b.classList.add('off'); toast(t('ui.live.off')); return; }
+  const r = await enableLive(stage); if (r === 'ok'){ b.classList.remove('off'); sfx.play('chipOn'); toast(t('ui.live.on')); } else toast(t(r === 'denied' ? 'ui.live.denied' : 'ui.live.unsupported'));
+});
 const langBtn = iconBtn('en', t('ui.app.txt03'), true, () => { sfx.play('tab'); setLang(getLang() === 'ko' ? 'en' : 'ko'); });
 if (getLang() === 'en') langBtn.firstChild.innerHTML = ICONS.kr;
 // 로그인: 꽃을 만들다가도 누를 수 있다(꽃 도감 등 회원 기능). 떠나기 전에 지금까지 만든 작업을 저장해 두고, 돌아오면 이어서 연다(state.saveDraft)
@@ -68,7 +74,7 @@ const loginBtn = iconBtn('login', t('settings.login'), true, () => {
   if (working) saveDraft(curScreen);
   openPerks({ start: curScreen === 'send-3-character' ? 'char' : curScreen === 'receive-4-box' ? 'wall' : 'shelf', note: working ? t('ui.app.loginSaved') : '' });   // 회원 혜택 팝업(지금 화면에 맞는 장부터)
 });
-iconCloud.append(loginBtn, langBtn, sfxBtn, bgmBtn, iconBtn('live', t('settings.vr'), false), iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
+iconCloud.append(loginBtn, langBtn, sfxBtn, bgmBtn, liveBtn, iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 // '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 누르면 이번 접속에서는 사라지고, 다음에 접속하면 다시 나온다(저장 안 함).
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, t('ui.app.txt04')), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); } }, '+'));
 gearWrap.classList.add('showhint');

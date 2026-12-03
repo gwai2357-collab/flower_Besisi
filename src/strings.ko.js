@@ -353,6 +353,13 @@ export default {
       removed: '포토월에서 뗐어요',
       member: '회원으로 보기',
     },
+    // 라이브 모드(live.js)
+    live: {
+      on: '라이브 모드를 켰어요. 폰을 살짝 기울여 보세요',
+      off: '라이브 모드를 껐어요',
+      denied: '기울기 센서 사용을 허용해야 켤 수 있어요',
+      unsupported: '이 기기에서는 기울기 센서를 쓸 수 없어요',
+    },
     // 저장 위치 안내(saved-where.js). 단계는 | 로 나눔
     savedWhere: {
       title: '이렇게 찾을 수 있어요',

@@ -60,6 +60,7 @@ export function mountGroupSnap(ctx, view = false){
     const onPtr = e => { const r = ctx.root.getBoundingClientRect(); setTilt((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / (r.height * 0.7) * 2 - 1); };
     const offPtr = () => setTilt(0, 0);
     ctx.root.addEventListener('pointermove', onPtr); ctx.root.addEventListener('pointerleave', offPtr);
+    const onLive = e => setTilt(e.detail.x, e.detail.y); addEventListener('livetilt', onLive);   // 라이브 모드(휴대폰 기울기)
     const off = st.onFrame((dt, tm) => { const k = Math.min(1, dt * 5); tilt.x += (tilt.tx - tilt.x) * k; tilt.y += (tilt.ty - tilt.y) * k;
       photo.style.transform = `translateY(${Math.sin(tm * 1.5) * 5}px) scale(${scale}) perspective(${Math.round(Math.max(S.w, S.h) * 2.2)}px) rotateY(${tilt.x * 10}deg) rotateX(${-tilt.y * 7}deg) rotate(${Math.sin(tm * 0.7) * 0.6}deg)`; });   // 원근은 사진 크기에 맞춰(사진 안에서) → 큰 단체 사진도 제자리에서 살짝만 기울어짐
     photo.addEventListener('click', () => cmd('replay'));   // 사진을 누르면 라이브 다시
@@ -143,7 +144,7 @@ export function mountGroupSnap(ctx, view = false){
     const sheet = L.addSheet([opts]);
     draw();
     const ro = new ResizeObserver(fit); ro.observe(sheet); fit();
-    return () => { clearInterval(popT); if (bgI) setBg(0); ctx.root.removeEventListener('pointermove', onPtr); ctx.root.removeEventListener('pointerleave', offPtr); removeEventListener('message', onMsg); off(); offSp(); sparkle.dispose(); ro.disconnect(); wrap.remove(); L.dispose(); };
+    return () => { clearInterval(popT); if (bgI) setBg(0); removeEventListener('livetilt', onLive); ctx.root.removeEventListener('pointermove', onPtr); ctx.root.removeEventListener('pointerleave', offPtr); removeEventListener('message', onMsg); off(); offSp(); sparkle.dispose(); ro.disconnect(); wrap.remove(); L.dispose(); };
 }
 
 export default {

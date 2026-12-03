@@ -21,6 +21,7 @@ import { serverOn, saveGift } from '../server/api.js';
 import { copyText } from '../ui.js';
 import { giftRef } from './reply-guard.js';
 import { savedWhere } from './saved-where.js';   // 저장 위치 안내
+import { liveTilt } from '../live.js';
 
 const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -100,8 +101,8 @@ export function mountOneSnap(ctx, view = false){
     const off = st.onFrame((dt, tm) => {
       if (drag){ /* 끄는 동안은 손을 따라감 */ }
       else {
-        const rest = REST + Math.sin(tm * 0.8) * 0.07, tgt = rest + Math.PI * 2 * Math.round((ay - rest) / (Math.PI * 2));   // 가장 가까운 제자리(한 바퀴 돌았으면 그만큼 더해서)
-        vy += ((tgt - ay) * 14 - vy * 3.2) * dt; ay += vy * dt; vx += ((Math.sin(tm * 0.6) * 0.05 - ax) * 14 - vx * 3.2) * dt; ax += vx * dt;
+        const rest = REST + Math.sin(tm * 0.8) * 0.07 + liveTilt().x * 0.45,   /* 라이브 모드: 기울인 만큼 사진이 돌아감 */ tgt = rest + Math.PI * 2 * Math.round((ay - rest) / (Math.PI * 2));   // 가장 가까운 제자리(한 바퀴 돌았으면 그만큼 더해서)
+        vy += ((tgt - ay) * 14 - vy * 3.2) * dt; ay += vy * dt; vx += ((Math.sin(tm * 0.6) * 0.05 - liveTilt().y * 0.3 - ax) * 14 - vx * 3.2) * dt; ax += vx * dt;   /* 라이브 모드: 앞뒤로 기울인 만큼 */
       }
       const bob = Math.sin(tm * 1.5) * 6;
       photo.style.transform = `translate(${offX + shiftX}px, ${offY + bob}px) scale(${scale * sizeK * zoomK}) rotateX(${ax}rad) rotateY(${ay}rad)`;
