@@ -14,12 +14,17 @@ export const hasBlob = () => !!blob;
 // 녹음 시작. 성공하면 true, 마이크를 못 쓰면 예외
 export async function startVoice(){
   stopPlay(); cleanup();
-  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-  const type = pickType(); rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined);
+  // 마이크 받기: 세부 설정이 거절되는 기기도 있어서, 권한 거절이 아닌 실패면 가장 단순한 설정({ audio: true })으로 한 번 더
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { if (e && e.name === 'NotAllowedError') throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  if (!stream.getAudioTracks().some(t => t.readyState === 'live')){ cleanup(); const e = new Error('마이크 소리가 들어오지 않아요'); e.name = 'NotReadableError'; throw e; }
+  // 녹음기: 고른 형식이 안 되면 브라우저 기본 형식으로
+  const type = pickType();
+  try { rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined); } catch (e) { rec = new MediaRecorder(stream); }
   const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   rec._done = new Promise(res => { rec.onstop = () => res(new Blob(chunks, { type: rec.mimeType || type || 'audio/webm' })); });
   try { actx = new (window.AudioContext || window.webkitAudioContext)(); analyser = actx.createAnalyser(); analyser.fftSize = 512; buf = new Uint8Array(analyser.fftSize); actx.createMediaStreamSource(stream).connect(analyser); } catch (e) { analyser = null; }
-  rec.start(250);
+  try { rec.start(250); } catch (e) { try { rec = Object.assign(new MediaRecorder(stream), { ondataavailable: rec.ondataavailable, _done: rec._done, onstop: rec.onstop }); rec.start(); } catch (e2) { cleanup(); throw e; } }   // 일부 기기는 timeslice 를 거절
   return true;
 }
 // 지금 소리 크기 0~1 (파형 막대용)

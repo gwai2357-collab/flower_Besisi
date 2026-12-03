@@ -45,7 +45,7 @@ export async function micHelp(err){
     el('b', {}, t('ui.micHelp.title')),
     el('ol', {}, ...t('ui.micHelp.' + key).split('|').map(s => el('li', {}, s))),
     el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: close }, t('common.close')),
-    el('label', {}, `${name}${perm ? ' · ' + perm : ''}`));
+    el('label', { style: { display: 'block', textAlign: 'center', wordBreak: 'break-all' } }, `${name}${perm ? ' · ' + perm : ''}${err && err.message ? ' · ' + String(err.message).slice(0, 120) : ''}`));   // 원인 확인용: 오류 이름·권한 상태·오류 문장
   const dim = el('div', { class: 'sw-dim', onclick: close }, card);
   document.body.append(dim);
 }
