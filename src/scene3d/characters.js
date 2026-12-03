@@ -117,7 +117,7 @@ const PALETTE = {
   potato:  { fur:['#dcb57c','#c4955f','#b8695a','#7d5b86'] },             // 황금, 갈색, 붉은 감자, 자주 감자
   sweet:   { fur:['#9b3e5c','#b8566a','#73304c','#c7774f'] },             // 자주, 붉은 자주, 짙은 자주, 주황
   dumpling:{ fur:['#f3efe4','#d3e5b6','#f2cbd3','#f5dfa0'] },             // 흰 만두피, 시금치, 비트, 단호박
-  snow:    { fur:['#f6f8fb','#e4eef8','#f6efe2','#f6e6ea'], carrot:['#f08a2c','#e2552f','#f2b33d','#8d4a9c','#efe3c2'] },   // 눈사람(시즌 한정): 머리 색(흰색, 푸른 눈, 크림 눈, 분홍 눈) / 당근 색(주황, 빨강, 노랑, 보라, 흰 당근)
+  snow:    { fur:['#f6f8fb'], carrot:['#f08a2c','#e2552f','#f2b33d','#8d4a9c','#efe3c2'] },   // 눈사람(시즌 한정): 머리(눈뭉치)는 흰색 고정 / 당근 색(주황, 빨강, 노랑, 보라, 흰 당근)
   eye: ['#1f1a1c','#6b4430','#3e6fb0','#3f8a5a','#35b8d6'],
   acc: ['#2f2a28','#f4efe6','#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#c9a06e','#a7aeb5'],   // 악세서리 색
   pat: ['#f4efe6','#2f2a28','#6b4430','#b8692c','#8a8a90','#d9b48a'],   // 무늬 색
@@ -155,7 +155,7 @@ const specs = {
   potato:  { k:'potato', fur:0, cloth:1, eye:0, sprout:1 },
   sweet:   { k:'sweet', fur:0, cloth:2, eye:0 },
   dumpling:{ k:'dumpling', fur:0, cloth:4, eye:0, grill:0 },
-  snow:    { k:'snow', fur:0, cloth:4, eye:0, carrot:0 },
+  snow:    { k:'snow', fur:0, cloth:4, eye:0, carrot:0, hair:4 },   // 머리카락을 고르면 기본 색은 백발
 };
 const SCREEN = '#b4b8bb';   // TV·핸드폰 화면: 회색
 const INK = '#1f1a1c', PINK = '#f19aa8', MUZZLE = '#fbf6ee';
@@ -237,11 +237,10 @@ function build(spec){
   const seg2 = (i, t0, t1, r, c) => { const a = sh[i].clone().lerp(hand[i], t0), b = sh[i].clone().lerp(hand[i], t1), m = limb(a, b, r, c);
     root.add(m); armParts.push({ m, i, t0, t1, len0: a.distanceTo(b) }); };
   for (let i=0;i<2;i++){
-    if (SNOWMAN){   // 눈사람: 나뭇가지 팔(포즈를 따라 늘고 휨) + 팔 중간의 잔가지 + 손 대신 갈래진 잔가지
-      seg2(i, 0, 0.96, 0.02, TWIG); const arm = armParts[armParts.length - 1].m, s = i ? 1 : -1;
-      arm.add(limb(new V3(0, 0.02, 0), new V3(s*0.06, 0.1, 0.01), 0.011, TWIG));
+    if (SNOWMAN){   // 눈사람: 나뭇가지 팔(포즈를 따라 늘고 휨) + 손 대신 두 갈래 잔가지
+      seg2(i, 0, 0.96, 0.02, TWIG); const s = i ? 1 : -1;
       const hg = new THREE.Group(); hg.position.copy(hand[i]);
-      [[0, 0.07, 0.02], [s*0.05, 0.05, 0.02], [-s*0.045, 0.045, 0.03]].forEach(([x, y, z]) => hg.add(limb(new V3(0, 0, 0), new V3(x, y, z), 0.01, TWIG)));
+      [[s*0.035, 0.065, 0.02], [-s*0.035, 0.06, 0.03]].forEach(([x, y, z]) => hg.add(limb(new V3(0, 0, 0), new V3(x, y, z), 0.01, TWIG)));
       root.add(hg); handMs.push(hg); continue;
     }
     if (outfit === 3) seg2(i, 0, 0.72, 0.062, bare);                                               // 민소매: 맨팔
@@ -1328,7 +1327,7 @@ function renderOpts(){
       seg('머리카락', ['짧은','단발','올림','파마','장발','없음','가르마펌','장발 가르마','히메컷','장발 웨이브','땋은머리','묶음 애교머리','올린 컬','긴 옆가르마','반삭'], 'style', true);
       if ((s.style ?? 5) !== 5){ sw('머리 색', PALETTE.human.hair, 'hair'); if ([7,11,12,13,14].includes(s.style)) range('눈썹 높이', 'browY', null, true, true, 'rebuild'); }
     }
-    sw({ robot:'몸체 색', tv:'몸체 색', phone:'몸체 색', can:'몸체 색', rose:'꽃잎 색', daisy:'꽃잎 색', bird:'깃털 색', fish:'비늘 색', elephant:'피부 색', potato:'껍질 색', sweet:'껍질 색', dumpling:'만두피 색', snow:'머리 색' }[view] || '털 색', PALETTE[view].fur, 'fur');
+    if (view !== 'snow') sw({ robot:'몸체 색', tv:'몸체 색', phone:'몸체 색', can:'몸체 색', rose:'꽃잎 색', daisy:'꽃잎 색', bird:'깃털 색', fish:'비늘 색', elephant:'피부 색', potato:'껍질 색', sweet:'껍질 색', dumpling:'만두피 색' }[view] || '털 색', PALETTE[view].fur, 'fur');
     if (view === 'potato') seg('싹', ['없음','한 개','두 개'], 'sprout');
     if (view === 'dumpling') seg('굽기', ['물만두','군만두'], 'grill'); }
   tab('얼굴');
