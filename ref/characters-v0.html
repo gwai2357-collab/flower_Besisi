@@ -71,7 +71,7 @@
   <div class="row" id="ps1ResRow"><label>PS1 해상도 <span id="vRes"></span></label><input id="ps1res" type="range" min="120" max="480" step="10" value="350"></div>
   <div class="lbl">캐릭터</div>
   <div class="seg wrap" id="kindSeg">
-    <button data-k="dog" class="on">강아지</button><button data-k="cat">고양이</button><button data-k="fox">여우</button><button data-k="rabbit">토끼</button><button data-k="human">사람</button><button data-k="dino">공룡</button><button data-k="robot">로봇</button><button data-k="elephant">코끼리</button><button data-k="giraffe">기린</button><button data-k="hamster">햄스터</button><button data-k="bird">새</button><button data-k="fish">물고기</button><button data-k="tv">TV</button><button data-k="phone">핸드폰</button><button data-k="can">물뿌리개</button><button data-k="rose">장미</button><button data-k="daisy">데이지</button><button data-k="bear">곰</button><button data-k="potato">감자</button><button data-k="sweet">고구마</button><button data-k="dumpling">물만두</button><button data-k="all">모두</button>
+    <button data-k="dog" class="on">강아지</button><button data-k="cat">고양이</button><button data-k="fox">여우</button><button data-k="rabbit">토끼</button><button data-k="human">사람</button><button data-k="dino">공룡</button><button data-k="robot">로봇</button><button data-k="elephant">코끼리</button><button data-k="giraffe">기린</button><button data-k="hamster">햄스터</button><button data-k="bird">새</button><button data-k="fish">물고기</button><button data-k="tv">TV</button><button data-k="phone">핸드폰</button><button data-k="can">물뿌리개</button><button data-k="rose">장미</button><button data-k="daisy">데이지</button><button data-k="bear">곰</button><button data-k="potato">감자</button><button data-k="sweet">고구마</button><button data-k="dumpling">물만두</button><button data-k="snow">눈사람</button><button data-k="all">모두</button>
   </div>
   <div id="opts"></div>
   <div class="lbl">꽃다발에 담긴 사람들 (아이콘 미리보기)</div>
@@ -208,6 +208,7 @@ const PALETTE = {
   potato:  { fur:['#dcb57c','#c4955f','#b8695a','#7d5b86'] },             // 황금, 갈색, 붉은 감자, 자주 감자
   sweet:   { fur:['#9b3e5c','#b8566a','#73304c','#c7774f'] },             // 자주, 붉은 자주, 짙은 자주, 주황
   dumpling:{ fur:['#f3efe4','#d3e5b6','#f2cbd3','#f5dfa0'] },             // 흰 만두피, 시금치, 비트, 단호박
+  snow:    { fur:['#f6f8fb','#e4eef8','#f6efe2','#f6e6ea'], carrot:['#f08a2c','#e2552f','#f2b33d','#8d4a9c','#efe3c2'] },   // 눈사람(시즌 한정): 머리 색(흰색, 푸른 눈, 크림 눈, 분홍 눈) / 당근 색(주황, 빨강, 노랑, 보라, 흰 당근)
   eye: ['#1f1a1c','#6b4430','#3e6fb0','#3f8a5a','#35b8d6'],
   acc: ['#2f2a28','#f4efe6','#e86f7f','#7fa6d9','#f2d16b','#8bbf8a','#c9a06e','#a7aeb5'],   // 악세서리 색
   pat: ['#f4efe6','#2f2a28','#6b4430','#b8692c','#8a8a90','#d9b48a'],   // 무늬 색
@@ -216,12 +217,13 @@ const PALETTE = {
 // 시즌 한정(12월): 산타 옷(옷 모양 5)·산타 모자(santa). 실험 페이지에서는 늘 보이고, 앱에서는 12월에만(또는 주소에 ?season=1) 고를 수 있음
 const SEASON_ON = () => /characters-v0/.test(location.pathname) || new Date().getMonth() === 11 || /[?&]season=1/.test(location.search);
 const SANTA_RED = '#c8283a', SANTA_FUR = '#fbf7f0';
+const SNOW_BODY = '#f4f7fa', TWIG = '#6e4a2c', COAL = '#26211f', SNOW_R = 0.36, SNOW_Y = 0.4;   // 몸 눈뭉치 반지름·중심 높이   // 눈사람(시즌 한정): 몸 · 나뭇가지 팔 · 석탄(단추·입)
 // 산타 모자 끝: 기울인 원뿔(꼭짓점이 y=h). 보이는 모양은 r·h 그대로 두고, 같은 기울기로 아래(-e)까지 늘려 밑면이 정수리 속에 묻히게(밑면도 막음)
 const santaCone = (r, h, e) => { const g = new THREE.ConeGeometry(r*(h + e)/h, h + e, 8); g.translate(0, (h - e)/2, 0); return g; };
 const ACC = [['hp','헤드폰'],['ep','이어폰'],['hat','니트 모자'],['cap','캡모자'],['santa','산타 모자'],['g1','동그란 안경'],['g2','무테 사각 안경'],['sg','선글라스'],['rd','루돌프 코·뿔']];
 const ACC_DEFAULT = { hp:3, ep:1, hat:2, cap:3, santa:2, g1:0, g2:3, sg:0, rd:6 };
 const ACC_EXCL = [['hp','ep'], ['g1','g2','sg'], ['hat','cap','santa']];   // 같은 묶음 안에서는 하나만
-const NAMES = { dog:'강아지', cat:'고양이', fox:'여우', rabbit:'토끼', human:'사람', dino:'공룡', robot:'로봇', elephant:'코끼리', giraffe:'기린', hamster:'햄스터', bird:'새', fish:'물고기', tv:'TV', phone:'핸드폰', can:'물뿌리개', rose:'장미', daisy:'데이지', bear:'곰', potato:'감자', sweet:'고구마', dumpling:'물만두' };
+const NAMES = { dog:'강아지', cat:'고양이', fox:'여우', rabbit:'토끼', human:'사람', dino:'공룡', robot:'로봇', elephant:'코끼리', giraffe:'기린', hamster:'햄스터', bird:'새', fish:'물고기', tv:'TV', phone:'핸드폰', can:'물뿌리개', rose:'장미', daisy:'데이지', bear:'곰', potato:'감자', sweet:'고구마', dumpling:'물만두', snow:'눈사람' };
 const specs = {
   dog:    { k:'dog', fur:1, cloth:1, eye:0, pat:2, fur2:2, amt:0.45, size:0.3, ps:3, wht:0, furStyle:0, fluff:0.5 },
   cat:    { k:'cat', fur:4, cloth:3, eye:3, pat:3, fur2:1, amt:0.5, size:0.45, ps:1, wht:0.55, furStyle:0, fluff:0.5 },
@@ -244,6 +246,7 @@ const specs = {
   potato:  { k:'potato', fur:0, cloth:1, eye:0, sprout:1 },
   sweet:   { k:'sweet', fur:0, cloth:2, eye:0 },
   dumpling:{ k:'dumpling', fur:0, cloth:4, eye:0, grill:0 },
+  snow:    { k:'snow', fur:0, cloth:4, eye:0, carrot:0 },
 };
 const SCREEN = '#b4b8bb';   // TV·핸드폰 화면: 회색
 const INK = '#1f1a1c', PINK = '#f19aa8', MUZZLE = '#fbf6ee';
@@ -276,11 +279,11 @@ function hairToShape(head, from, B, cyl, hatOn){
 
 function build(spec){
   const root = new THREE.Group(), headPivot = new THREE.Group(), head = new THREE.Group();
-  headPivot.position.set(0, NECK_Y, 0); head.position.set(0, -NECK_Y + (spec.k === 'giraffe' ? 0.14 : 0), 0); headPivot.add(head);   // 기린: 고개를 기울이는 축을 목 밑동(몸과 만나는 곳)에 둬서 접합부가 어긋나지 않게 머리만 그만큼 위로 올림
+  headPivot.position.set(0, NECK_Y, 0); head.position.set(0, -NECK_Y + (spec.k === 'giraffe' ? 0.14 : spec.k === 'snow' ? -0.09 : 0), 0);   /* 눈사람: 머리 눈뭉치가 몸에 살짝 파묻히게 */ headPivot.add(head);   // 기린: 고개를 기울이는 축을 목 밑동(몸과 만나는 곳)에 둬서 접합부가 어긋나지 않게 머리만 그만큼 위로 올림
    root.add(headPivot);
   const isH = spec.k === 'human';
   const skin = isH ? PALETTE.human.skin[spec.skin] : spec.k === 'dumpling' && spec.grill ? '#' + new THREE.Color(PALETTE.dumpling.fur[spec.fur]).lerp(new THREE.Color('#e9b867'), 0.4).getHexString() : PALETTE[spec.k].fur[spec.fur];
-  const cloth = (spec.outfit || 0) === 5 ? SANTA_RED : PALETTE.cloth[spec.cloth];   // 산타 옷은 늘 빨강
+  const cloth = spec.k === 'snow' ? SNOW_BODY : (spec.outfit || 0) === 5 ? SANTA_RED : PALETTE.cloth[spec.cloth];   // 산타 옷은 늘 빨강 / 눈사람 몸은 늘 흰 눈
   const K = spec.k, FLOWER = K === 'rose' || K === 'daisy';
   const BOXY = { robot:[0.56,0.46,0.48], tv:[0.66,0.5,0.42], phone:[0.4,0.58,0.11] }[K];   // 네모 머리: 너비·높이·깊이
   const STEM = '#6a9a52', LEAF = '#7fb56a';
@@ -293,10 +296,16 @@ function build(spec){
 
   // 몸 (상반신)
   const prof = [[0,0.22],[0.3,0.22],[0.3,0.4],[0.27,0.54],[0.2,0.64],[0.1,0.69],[0,0.7]].map(([x,y]) => new THREE.Vector2(x,y));
-  const torso = new THREE.Mesh(new THREE.LatheGeometry(prof, 8), M(cloth)); root.add(torso);
+  const SNOWMAN = spec.k === 'snow';
+  const torso = SNOWMAN ? (() => {   // 눈사람: 몸통 대신 살짝 울퉁불퉁한 큰 눈뭉치
+      const g = new THREE.IcosahedronGeometry(SNOW_R, 2), pa = g.attributes.position, v = new V3();
+      for (let i=0; i<pa.count; i++){ v.fromBufferAttribute(pa, i); const n = 1 + 0.035*Math.sin(7*v.x + 2)*Math.sin(6*v.y + 1) + 0.025*Math.sin(9*v.z - 3*v.y); pa.setXYZ(i, v.x*n, v.y*n*0.96, v.z*n*0.96); }
+      g.computeVertexNormals(); const m = new THREE.Mesh(g, M(cloth)); m.position.set(0, SNOW_Y, 0); return m; })()
+    : new THREE.Mesh(new THREE.LatheGeometry(prof, 8), M(cloth)); root.add(torso);
   root.add(mesh(K === 'phone' ? new THREE.CylinderGeometry(0.04, 0.06, 0.1, 7) : new THREE.CylinderGeometry(0.085, 0.095, 0.1, 7), neckC, [0, 0.72, 0]));
   // 팔과 손, 손에 든 꽃 한 송이
   const sh = [new V3(-0.25,0.58,0.02), new V3(0.25,0.58,0.02)], hand = [new V3(-0.07,0.44,0.33), new V3(0.07,0.44,0.33)];
+  if (SNOWMAN) sh.forEach((v, i) => v.set(i ? 0.37 : -0.37, 0.52, 0.2));   // 나뭇가지 팔은 눈뭉치 옆구리 바깥에서 나와 손 쪽으로(몸 속에 묻히지 않게)
   const furry = FURRY.includes(spec.k);
   // 모자를 쓰면 모자 속(머리 위쪽)에 들어가는 털·머리카락은 아예 만들지 않음 → 뚫고 나오지 않음
   const accS = spec.acc || {}, hatOn = !!(accS.hat || accS.cap || accS.santa);
@@ -312,13 +321,20 @@ function build(spec){
   const lightC = spec.k === 'dino' ? shade(skin, 0.2, -0.12) : spec.k === 'fish' ? '#fde6bd' : WHITE_FUR;   // 공룡은 흰색 대신 밝은 배 색
   const pawC = handC || (furry && (spec.wht || 0) > 0.3 ? lightC : skin);   // 흰 부분이 크면 흰 양말
   // 옷 모양: 0 기본, 1 셔츠, 2 가디건, 3 민소매, 4 반팔, 5 산타(시즌 한정: 빨강 + 흰 털 테두리 + 검은 벨트). 색은 옷 색 하나만 쓰고, 단추·안에 입은 티 같은 작은 부분만 정해진 색
-  const outfit = spec.outfit || 0, bare = handC || skin, LIGHT = '#f4efe6';
+  const outfit = SNOWMAN ? 0 : (spec.outfit || 0), bare = handC || skin, LIGHT = '#f4efe6';   // 눈사람은 옷 모양 없음
   const neckOK = outfit !== 1 && outfit !== 2 && outfit !== 5;   // 셔츠·가디건은 깃이 있으니 종별 목 장식(반다나·방울·나비넥타이·손수건)은 뺌
   // 팔은 어깨→손을 잇는 조각들(t0~t1 구간)로 만들고 기록해 둠: 포즈마다 손 위치만 바꾸면 매 프레임 다시 겨눔
   const armParts = [], handMs = [];
   const seg2 = (i, t0, t1, r, c) => { const a = sh[i].clone().lerp(hand[i], t0), b = sh[i].clone().lerp(hand[i], t1), m = limb(a, b, r, c);
     root.add(m); armParts.push({ m, i, t0, t1, len0: a.distanceTo(b) }); };
   for (let i=0;i<2;i++){
+    if (SNOWMAN){   // 눈사람: 나뭇가지 팔(포즈를 따라 늘고 휨) + 팔 중간의 잔가지 + 손 대신 갈래진 잔가지
+      seg2(i, 0, 0.96, 0.02, TWIG); const arm = armParts[armParts.length - 1].m, s = i ? 1 : -1;
+      arm.add(limb(new V3(0, 0.02, 0), new V3(s*0.06, 0.1, 0.01), 0.011, TWIG));
+      const hg = new THREE.Group(); hg.position.copy(hand[i]);
+      [[0, 0.07, 0.02], [s*0.05, 0.05, 0.02], [-s*0.045, 0.045, 0.03]].forEach(([x, y, z]) => hg.add(limb(new V3(0, 0, 0), new V3(x, y, z), 0.01, TWIG)));
+      root.add(hg); handMs.push(hg); continue;
+    }
     if (outfit === 3) seg2(i, 0, 0.72, 0.062, bare);                                               // 민소매: 맨팔
     else if (outfit === 4){ seg2(i, 0, 0.34, 0.082, cloth); seg2(i, 0.28, 0.72, 0.058, bare); }  // 반팔: 위팔만 넉넉한 소매
     else seg2(i, 0, 0.72, 0.07, outfit === 2 ? shade(cloth, -0.04) : cloth);
@@ -649,6 +665,15 @@ function build(spec){
     noseAt = { o:head, p:onHead(new THREE.Object3D(), 0, -0.22, 0.09).position.clone() };
     if (neckOK) root.add(mesh(new THREE.ConeGeometry(0.06, 0.1, 4), '#4f8a5b', [-0.05,0.665,0.12], [0,0,Math.PI/2], [1,1,0.5]));
     if (neckOK) root.add(mesh(new THREE.ConeGeometry(0.06, 0.1, 4), '#4f8a5b', [0.05,0.665,0.12], [0,0,-Math.PI/2], [1,1,0.5]));
+  }
+  if (K === 'snow'){   // 눈사람: 당근 코(색 선택) + 석탄 입 + 몸 앞 석탄 단추
+    const carrotC = PALETTE.snow.carrot[spec.carrot ?? 0], { p, n } = surf(0, -0.12, -0.01), dir = n.clone().add(new V3(0, -0.12, 0)).normalize();
+    const cg = new THREE.ConeGeometry(0.048, 0.24, 6); cg.translate(0, 0.12, 0);
+    const carrot = new THREE.Mesh(cg, M(carrotC)); carrot.position.copy(p); carrot.quaternion.setFromUnitVectors(new V3(0, 1, 0), dir); head.add(carrot);
+    for (const t of [0.3, 0.55]){ const r = new THREE.Mesh(new THREE.TorusGeometry(0.048*(1 - t) + 0.002, 0.004, 3, 6), M(shade(carrotC, -0.15))); r.position.copy(p).addScaledVector(dir, 0.24*t); r.quaternion.setFromUnitVectors(new V3(0, 0, 1), dir); head.add(r); }   // 당근 결
+    noseAt = { o:head, p:p.clone().addScaledVector(dir, 0.24) };
+    for (let j=-2; j<=2; j++) head.add(onHead(mesh(new THREE.IcosahedronGeometry(0.019, 0), COAL), j*0.11, -0.4 + 0.035*j*j, 0.004));   // 석탄 입(웃는 모양)
+    [0.56, 0.44, 0.31].forEach(y => root.add(mesh(new THREE.IcosahedronGeometry(0.028, 0), COAL, [0, y, Math.sqrt(Math.max(0, SNOW_R*SNOW_R - (y - SNOW_Y)**2))*0.96 + 0.01])));   // 몸 앞 석탄 단추
   }
   if (K === 'potato' || K === 'sweet' || K === 'dumpling'){   // 머리가 곧 물체인 종: 공통으로 작은 미소
     const g = new THREE.Group(); g.add(mesh(new THREE.TorusGeometry(0.03, 0.008, 3, 6, Math.PI), INK, [0,0,0], [0,0,Math.PI]));
@@ -1247,7 +1272,8 @@ function build(spec){
   // 자세 묶음: 몸과 머리를 함께 넣어, 큰 다발을 들면 상체째 살짝 기울임(목 축이 옷깃 위에서 어긋나지 않게)
   const pose = new THREE.Group(); pose.add(body, headPivot); root.add(pose); pose.rotation.z = peek.lean || 0;
   if (FLOWER) headPivot.scale.setScalar(0.86);   // 꽃 머리는 조금 작게
-  const SIZE = { dog:0.8, cat:0.8, fox:0.8, rabbit:0.8, bird:0.8, fish:0.8, rose:0.8, daisy:0.8, elephant:1.2, dino:1.2, bear:0.9, potato:0.85, sweet:0.85, dumpling:0.8 };   // 종별 기본 크기(사람·기린·사물은 1)
+  if (K === 'snow') headPivot.scale.setScalar(0.88);   // 눈사람: 머리 눈뭉치가 몸보다 작게
+  const SIZE = { dog:0.8, cat:0.8, fox:0.8, rabbit:0.8, bird:0.8, fish:0.8, rose:0.8, daisy:0.8, elephant:1.2, dino:1.2, bear:0.9, potato:0.85, sweet:0.85, dumpling:0.8, snow:1.2 };   // 종별 기본 크기(사람·기린·사물은 1)
   const tiny = K === 'hamster' ? 0.4 + 0.4*(spec.tiny ?? 0.5) : (SIZE[K] ?? 1);   // 햄스터: 기본이 아주 작고(0.6배), 더 작게(0.4배)도 가능
   pose.scale.setScalar(tiny);
   body.scale.set(wx, hy, wx); const neckY = NECK_Y*hy + LIFT; headPivot.position.y = neckY - LIFT;
@@ -1270,7 +1296,7 @@ scene.add(new THREE.HemisphereLight('#fffaf2', '#c9d6c4', 1.5));
 const key = new THREE.DirectionalLight('#fff4e6', 1.9); key.position.set(1.2, 2.2, 2.0); scene.add(key);
 const fill = new THREE.DirectionalLight('#ffffff', 0.5); fill.position.set(-1.5, 0.6, 1.5); scene.add(fill);
 
-const ORDER = ['dog','cat','fox','rabbit','human','dino','robot','elephant','giraffe','hamster','bird','fish','tv','phone','can','rose','daisy','bear','potato','sweet','dumpling'];
+const ORDER = ['dog','cat','fox','rabbit','human','dino','robot','elephant','giraffe','hamster','bird','fish','tv','phone','can','rose','daisy','bear','potato','sweet','dumpling','snow'];
 const grid = () => { const cols = camera.aspect < 1 ? 4 : 8; return { cols, rows: Math.ceil(ORDER.length/cols) }; };
 const chars = {};
 function rebuild(k, icons=true){
@@ -1429,7 +1455,7 @@ function renderOpts(){
       seg('머리카락', ['짧은','단발','올림','파마','장발','없음','가르마펌','장발 가르마','히메컷','장발 웨이브','땋은머리','묶음 애교머리','올린 컬','긴 옆가르마','반삭'], 'style', true);
       if ((s.style ?? 5) !== 5){ sw('머리 색', PALETTE.human.hair, 'hair'); if ([7,11,12,13,14].includes(s.style)) range('눈썹 높이', 'browY', null, true, true, 'rebuild'); }
     }
-    sw({ robot:'몸체 색', tv:'몸체 색', phone:'몸체 색', can:'몸체 색', rose:'꽃잎 색', daisy:'꽃잎 색', bird:'깃털 색', fish:'비늘 색', elephant:'피부 색', potato:'껍질 색', sweet:'껍질 색', dumpling:'만두피 색' }[view] || '털 색', PALETTE[view].fur, 'fur');
+    sw({ robot:'몸체 색', tv:'몸체 색', phone:'몸체 색', can:'몸체 색', rose:'꽃잎 색', daisy:'꽃잎 색', bird:'깃털 색', fish:'비늘 색', elephant:'피부 색', potato:'껍질 색', sweet:'껍질 색', dumpling:'만두피 색', snow:'머리 색' }[view] || '털 색', PALETTE[view].fur, 'fur');
     if (view === 'potato') seg('싹', ['없음','한 개','두 개'], 'sprout');
     if (view === 'dumpling') seg('굽기', ['물만두','군만두'], 'grill'); }
   tab('얼굴');
@@ -1438,6 +1464,7 @@ function renderOpts(){
   if (view === 'rabbit') range('입 크기', 'snout', null, true, true, 'rebuild');
   if (view === 'potato' || view === 'sweet'){ range('입 위치 (아래 ↔ 위)', 'mouthY', null, true, true, 'rebuild'); range('입 길이 (좌우)', 'mouthW', null, true, true, 'rebuild'); }
   if (view === 'cat' || view === 'rabbit' || view === 'fox') range('귀 크기', 'earS', null, true, true, 'rebuild');
+  if (view === 'snow') sw('당근 색', PALETTE.snow.carrot, 'carrot');
   tab('몸·옷');
   if (view === 'hamster') range('크기', 'tiny', null, true, true, 'rebuild');
   tab('머리·털');
@@ -1479,8 +1506,9 @@ function renderOpts(){
       box.append(w2); });
   }
   tab('몸·옷');
-  sw('옷 색', PALETTE.cloth, 'cloth');
-  seg('옷 모양', ['기본','셔츠','가디건','민소매','반팔', ...(SEASON_ON() || s.outfit === 5 ? ['산타'] : [])], 'outfit', true);   // 산타: 시즌 한정(이미 입고 있으면 계속 보임)
+  if (view !== 'snow') sw('옷 색', PALETTE.cloth, 'cloth');   // 눈사람: 몸은 흰 눈으로 고정
+  else { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = '눈사람의 몸은 흰 눈뭉치로 정해져 있어요'; box.append(l); }
+  if (view !== 'snow') seg('옷 모양', ['기본','셔츠','가디건','민소매','반팔', ...(SEASON_ON() || s.outfit === 5 ? ['산타'] : [])], 'outfit', true);   // 산타: 시즌 한정(이미 입고 있으면 계속 보임)
   seg('들고 있는 꽃', ['한 송이','작은 다발','큰 다발'], 'hold');
   seg('포즈 (건네기)', ['기본','내밀기','수줍게','짠'], 'pose');
 }
