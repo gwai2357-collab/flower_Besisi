@@ -13,6 +13,7 @@ import { state, encodeGift } from '../state.js';
 import { serverOn, saveGift } from '../server/api.js';
 import { update } from '../state.js';
 import { savedWhere } from './saved-where.js';   // 저장 위치 안내
+import { hasBlob, uploadVoice } from '../voice.js';
 
 export default {
   id: 'send-4-share', flow: 'send', title: t('ui.share.title01'),
@@ -73,10 +74,14 @@ export default {
     const longLink = () => state.collectShare ? `${location.origin}/#togetherGift=${state.collect.giftId || 'x'}` : `${location.origin}/#r=${encodeGift()}`;   // 함께 모으기 마감: 함께 받기 링크. 서버가 없을 때의 긴 링크
     // 짧은 링크(/g/<id>): 서버(Supabase)에 선물과 썸네일을 저장하고 받은 id 로. 화면이 열리면 미리 만들어 두어 복사·공유를 바로(아이폰은 기다리면 복사가 막힘).
     //  선물 내용(code)이 바뀌면(썸네일 시안·픽셀화) 새로 만든다. 서버가 없거나 실패하면 긴 링크로 대신
-    let short = null, pending = null, pendCode = '', linkIn = null;
+    let voiceUp = null, short = null, pending = null, pendCode = '', linkIn = null;
     const kindOf = () => state.collectShare ? 'collect' : state.replyGroup ? 'group' : state.reply ? 'reply' : 'gift';
     const prepare = () => {
       if (!serverOn || state.collectShare) return null;
+      if (state.letter.voice && !state.letter.voiceUrl && hasBlob()){   // 보이스메모: 먼저 서버에 올려 주소를 편지에 담고 나서 링크를 만든다
+        if (voiceUp) return voiceUp;
+        return (voiceUp = uploadVoice().then(u => { voiceUp = null; if (u) update(s => { s.letter.voiceUrl = u; }); else state.letter.voice = false; return prepare(); }));   // 못 올리면 보이스메모 없이
+      }
       const code = encodeGift(); if (short && short.code === code) return Promise.resolve(short.url); if (pending && pendCode === code) return pending;
       pendCode = code;
       const p = pending = new Promise(res => { try { thumb.canvas.toBlob(res, 'image/png'); } catch (e){ res(null); } }).then(b => saveGift(code, kindOf(), b))
@@ -87,7 +92,7 @@ export default {
     };
     prepFn = prepare;
     const link = () => (short && short.code === encodeGift() ? short.url : longLink());
-    const linkReady = async () => { const p = prepare(); if (p) await Promise.race([p, new Promise(r => setTimeout(r, 4000))]); return link(); };   // 만들고 있으면 잠깐(최대 4초) 기다림
+    const linkReady = async () => { const p = prepare(); if (p) await Promise.race([p, new Promise(r => setTimeout(r, state.letter.voice ? 12000 : 4000))]); return link(); };   // 보이스메모를 올리는 중이면 조금 더   // 만들고 있으면 잠깐(최대 4초) 기다림
     let snapBtn = null;   // 답례로 보낸 경우의 '감사 스냅 찍기' 버튼(아래 시트에서 만듦)
     const copy = async () => { ensureThumb(); await copyText(await linkReady()); sfx.play('copy'); toast(t('common.copied'));
       if (snapBtn){ snapBtn.classList.remove('nudge'); void snapBtn.offsetWidth; snapBtn.classList.add('nudge'); } };   // 다음 할 일(스냅 찍기)을 깜빡여 알려 줌

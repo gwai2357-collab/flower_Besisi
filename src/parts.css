@@ -125,7 +125,7 @@ html { overflow-x: hidden; max-width: 100%; }
 /* 접을 수 있는 아래 패널 */
 .btn.nudge { animation: nudge .8s ease-in-out 3; }
 .btn.idle-blink { animation: idleblink 1s steps(1) infinite; }   /* 카드 쓰기: 15초 동안 체크를 안 누르면 */
-@keyframes idleblink { 50% { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px rgba(255,236,150,.9); } }
+@keyframes idleblink { 50% { background: var(--chip); color: var(--ink); } }   /* 옆 버튼들(흰 버튼)과 같은 모습으로 번갈아, 그림자 없음 */
 @keyframes nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.8), 0 2px 0 #000; } }
 .sheet.collapsed { height: 34px !important; overflow: hidden; padding-top: 4px; padding-bottom: 0; }
 .sheet.collapsed > :not(.grab) { display: none; }

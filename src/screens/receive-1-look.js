@@ -15,6 +15,7 @@ import { createSparkles } from '../scene3d/sparkle.js';
 import { createButterflies } from '../scene3d/butterflies.js';
 import { getData, senderName, rx, decoFor, cardPaper } from './receive-kit.js';
 import { toHex } from '../state.js';
+import { playVoice, stopPlay } from '../voice.js';
 
 const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 const bounce = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3) * Math.cos(x * 9);   // 튀어나온 뒤 살짝 출렁
@@ -83,8 +84,9 @@ export default {
       const prevH = st.ps1.height; st.setPS1({ height: Math.max(prevH, 820) });   // 글씨가 또렷하게
       st.controls.enabled = false;
       const dim = el('div', { class: 'rx-dim' }), hint = el('div', { class: 'rx-hint' }, t('ui.look.txt01'));
-      const vlen = +(lt && lt.voice) || 0;   // 보이스메모 길이(초). 없으면 버튼을 만들지 않음
-      const voice = el('button', { class: 'btn big rx-voice', style: vlen ? {} : { display: 'none' }, onclick: e => { e.stopPropagation(); toast(t('receive.card.voiceSoon')); } }, ...ic('play', t('receive.card.voice') + `  ${Math.floor(vlen / 60)}:${String(vlen % 60).padStart(2, '0')}`));
+      const vlen = lt && lt.vu ? (+lt.voice || 0) : 0;   // 보이스메모 길이(초). 실제 녹음 파일 주소(vu)가 없으면 버튼을 만들지 않음
+      let vplaying = false;
+      const voice = el('button', { class: 'btn big rx-voice', style: vlen ? {} : { display: 'none' }, onclick: e => { e.stopPropagation(); if (vplaying){ stopPlay(); vplaying = false; voice.classList.remove('on'); dispatchEvent(new CustomEvent('bgmduck', { detail: { down: false } })); return; } vplaying = true; voice.classList.add('on'); dispatchEvent(new CustomEvent('bgmduck', { detail: { down: true } })); playVoice(lt.vu, err => { vplaying = false; voice.classList.remove('on'); dispatchEvent(new CustomEvent('bgmduck', { detail: { down: false } })); if (err) toast(t('receive.card.voiceSoon')); }); } }, ...ic('play', t('receive.card.voice') + `  ${Math.floor(vlen / 60)}:${String(vlen % 60).padStart(2, '0')}`));
       { const hx = toHex(paper); if (hx){ const c = new THREE.Color(hx), h = {}; c.getHSL(h); voice.style.background = '#' + new THREE.Color().setHSL(h.h, Math.min(1, h.s * 1.1), Math.max(0.35, h.l * 0.8)).getHexString(); voice.style.borderColor = '#' + new THREE.Color().setHSL(h.h, Math.min(1, h.s), Math.max(0.15, h.l * 0.4)).getHexString(); } }   // 편지 색을 유지하되 조금 진하게
       voice.style.opacity = 0; voice.style.pointerEvents = 'none'; ctx.root.append(dim, hint, voice); requestAnimationFrame(() => dim.classList.add('on'));
       // 뒤를 어둡게: 편지 바로 뒤(꽃다발 앞)에 어두운 판을 둔다 → 편지는 어두워지지 않는다(화면 위에 덮는 방식이면 편지까지 어두워짐)
@@ -105,7 +107,7 @@ export default {
         if (closing && tt <= 0) finish();
       });
       const finish = () => {
-        offF(); st.scene.remove(g); st.scene.remove(DIM); DIM.geometry.dispose(); DIM.material.dispose(); letter.dispose(); note.visible = true; dim.remove(); hint.remove(); voice.remove();
+        offF(); st.scene.remove(g); st.scene.remove(DIM); DIM.geometry.dispose(); DIM.material.dispose(); letter.dispose(); note.visible = true; dim.remove(); hint.remove(); voice.remove(); if (vplaying){ stopPlay(); vplaying = false; dispatchEvent(new CustomEvent('bgmduck', { detail: { down: false } })); }   /* 카드를 닫으면 재생도 멈춤 */
         st.setPS1({ height: prevH }); st.controls.enabled = true;
         if (sheet) sheet.style.display = ''; L.bubbleEl.style.display = ''; cardOn = false; cardClose = null;
         rx.cardRead = true; showKeepIfReady();

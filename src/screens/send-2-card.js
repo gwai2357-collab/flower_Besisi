@@ -10,6 +10,7 @@ import { makeLetter, CW, CH } from '../scene3d/letter.js';
 import { CARD_TIPS } from '../data/card-tips.js';
 import { giftSection } from './gift-section.js';
 import { state, update, PAPER_COLORS, paperColor, DEFAULT_LETTER } from '../state.js';
+import { canRecord, hasBlob, startVoice, stopVoice, level as voiceLevel, clearVoice, playVoice, stopPlay as stopVoicePlay } from '../voice.js';
 
 export default {
   id: 'send-2-card', flow: 'send', title: t('ui.card.title01'),
@@ -109,14 +110,15 @@ export default {
       mode(null); if (!(lt.text || '').trim()) update(s => { s.letter.text = DEFAULT_LETTER; });   // 글을 적지 않고 확정하면 기본 문구가 편지에 들어간다
       state.letterConfirmed = true; ctx.go('send-3-character');
     } }, t('common.confirm'));
-    // ---- 보이스메모(화면만, 실제 녹음은 아직): 마이크 → 녹음 중(정지 ■ + 시간 + 흐르는 파형) → 재생 ▶ (+ 다시 녹음)
+    // ---- 보이스메모(src/voice.js 로 실제 녹음, 링크를 만들 때 서버에 올림): 마이크 → 녹음 중(정지 ■ + 시간 + 흐르는 파형) → 재생 ▶ (+ 다시 녹음)
     //   idle: 마이크 / rec: 정지 사각형 / ready: 재생 ▶ / play: 정지 사각형(재생 중)
+    if (lt.voice && !hasBlob() && !lt.voiceUrl) update(x => { x.letter.voice = false; x.letter.voiceLen = 0; x.letter.voiceBars = []; });   // 새로고침 등으로 녹음 파일이 사라졌으면 녹음 전으로
     let vstate = lt.voice ? 'ready' : 'idle', vsec = lt.voiceLen || 0, vbars = lt.voiceBars || [], vt0 = 0, vtimer = 0, vraf = 0;
     const duck = down => dispatchEvent(new CustomEvent('bgmduck', { detail: { down } }));   // main.js 가 받아 배경음악 음량을 0.5초 동안 바꿈
     const MAXV = 15, NB = 36, fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
     const wave = el('canvas', { width: NB * 6, height: 28, class: 'vwave' }), vtime = el('span', { class: 'vtime' }, '0:00'), recDot = el('i', { class: 'recdot' });
-    const reBtn = el('button', { class: 'btn', onclick: () => { stopAll(); startRec(); } }, t('ui.card.btn01'));
-    const delBtn = el('button', { class: 'btn', onclick: () => { sfx.play('undo'); stopAll(); vstate = 'idle'; duck(false); vbars = []; vsec = 0; update(x => { x.letter.voice = false; x.letter.voiceLen = 0; x.letter.voiceBars = []; }); vtime.textContent = '0:00'; paintMic(); } }, t('ui.card.txt02'));   // 녹음을 없애고 처음(마이크) 상태로
+    const reBtn = el('button', { class: 'btn', onclick: () => { stopAll(); stopVoicePlay(); startRec(); } }, t('ui.card.btn01'));
+    const delBtn = el('button', { class: 'btn', onclick: () => { sfx.play('undo'); stopAll(); clearVoice(); vstate = 'idle'; duck(false); vbars = []; vsec = 0; update(x => { x.letter.voice = false; x.letter.voiceLen = 0; x.letter.voiceBars = []; x.letter.voiceUrl = null; }); vtime.textContent = '0:00'; paintMic(); } }, t('ui.card.txt02'));   // 녹음을 없애고 처음(마이크) 상태로
     const voiceBar = el('div', { class: 'voicebar', hidden: vstate === 'idle' }, recDot, wave, vtime, reBtn, delBtn);
     const micBtn = el('button', { class: 'btn', 'aria-label': t('send.card.tools.mic'), onclick: () => { sfx.play('tab'); if (vstate === 'idle') startRec(); else if (vstate === 'rec') stopRec(); else if (vstate === 'ready') startPlay(); else stopPlay(); } });
     const paintMic = () => {   // 마이크 / 정지 사각형 / 재생 삼각형(네모 픽셀 느낌의 CSS 모양)
@@ -129,20 +131,26 @@ export default {
       src.forEach((a, i) => { const h = Math.max(2, Math.round(a * 24 / 2) * 2), on = vstate === 'play' ? i / NB <= prog : true; x.fillStyle = on ? '#2b1d22' : 'rgba(43,29,34,.28)'; x.fillRect((vstate === 'rec' ? i + NB - src.length : i) * 6, (28 - h) / 2, 4, h); });
     };
     const stopAll = () => { clearInterval(vtimer); cancelAnimationFrame(vraf); };
-    const startRec = () => {
-      stopAll(); vstate = 'rec'; vbars = []; vt0 = performance.now(); paintMic(); duck(true);   // 녹음 시작: 배경음악을 0.5초 만에 줄여 없앰
-      vtimer = setInterval(() => {   // 시간이 가는 것과 함께 막대가 오른쪽에서 왼쪽으로 흐른다
-        const s = (performance.now() - vt0) / 1000, ph = s * 7; vbars.push(Math.min(1, 0.18 + Math.abs(Math.sin(ph) * Math.sin(ph * 0.37 + 1)) * 0.6 + Math.random() * 0.25));
+    let vbusy = false;
+    const startRec = async () => {
+      if (vbusy) return; stopAll(); stopVoicePlay();
+      if (!canRecord()){ toast(t('ui.card.micNo')); return; }
+      vbusy = true; try { await startVoice(); } catch (e) { vbusy = false; toast(t('ui.card.micDenied')); vstate = lt.voice ? 'ready' : 'idle'; paintMic(); return; } vbusy = false;
+      vstate = 'rec'; vbars = []; vt0 = performance.now(); paintMic(); duck(true);   // 녹음 시작: 배경음악을 0.5초 만에 줄여 없앰
+      vtimer = setInterval(() => {   // 시간이 가는 것과 함께 막대(실제 소리 크기)가 오른쪽에서 왼쪽으로 흐른다
+        const s = (performance.now() - vt0) / 1000; vbars.push(voiceLevel());
         vtime.textContent = fmt(s); drawWave(); if (s >= MAXV) stopRec();
       }, 90);
     };
-    const stopRec = () => { const s = Math.min(MAXV, (performance.now() - vt0) / 1000); stopAll(); vsec = Math.max(0.5, s); vstate = 'ready'; duck(false); vtime.textContent = fmt(vsec); update(x => { x.letter.voice = true; x.letter.voiceLen = vsec; x.letter.voiceBars = vbars; }); paintMic(); drawWave(1); };
+    const stopRec = async () => { if (vstate !== 'rec') return; const s = Math.min(MAXV, (performance.now() - vt0) / 1000); stopAll(); vstate = 'ready'; duck(false); await stopVoice(); vsec = Math.max(0.5, s); vtime.textContent = fmt(vsec); update(x => { x.letter.voice = true; x.letter.voiceLen = vsec; x.letter.voiceBars = vbars; x.letter.voiceUrl = null; }); paintMic(); drawWave(1); };   // 새로 녹음하면 예전에 올린 주소는 버림
     const startPlay = () => {
-      stopAll(); vstate = 'play'; vt0 = performance.now(); paintMic(); duck(false);   // 재생: 배경음악을 0.5초 만에 원래대로
-      const step = () => { const s = (performance.now() - vt0) / 1000; vtime.textContent = fmt(Math.min(s, vsec)); drawWave(s / vsec); if (s >= vsec){ stopPlay(); return; } vraf = requestAnimationFrame(step); };
+      stopAll(); vstate = 'play'; paintMic(); duck(true);   // 재생: 녹음을 잘 들리게 배경음악을 줄임
+      const a = playVoice(hasBlob() ? null : lt.voiceUrl, () => { if (vstate === 'play') stopPlay(); });
+      if (!a){ stopPlay(); return; }
+      const step = () => { const s = a.currentTime || 0; vtime.textContent = fmt(Math.min(s, vsec)); drawWave(s / vsec); vraf = requestAnimationFrame(step); };
       step();
     };
-    const stopPlay = () => { stopAll(); vstate = 'ready'; vtime.textContent = fmt(vsec); paintMic(); drawWave(1); };
+    const stopPlay = () => { stopAll(); stopVoicePlay(); vstate = 'ready'; duck(false); vtime.textContent = fmt(vsec); paintMic(); drawWave(1); };
     paintMic(); if (vstate === 'ready'){ vtime.textContent = fmt(vsec); drawWave(1); }
     const undoBtn = el('button', { class: 'btn undo-float', 'aria-label': t('common.undo'), disabled: true, onclick: () => doUndo() }); undoBtn.append(undoIcon()); undoBtn.dataset.gap = '-1'; L.float(undoBtn);
     function syncUndo(){ undoBtn.disabled = !hist.length && !(textStart !== null && lt.text !== textStart); }
@@ -229,6 +237,6 @@ export default {
     const move = e => { tx = (e.clientX / innerWidth - 0.5) * 1.2; ty = (e.clientY / innerHeight - 0.5) * 1.2; };
     window.addEventListener('deviceorientation', tilt); window.addEventListener('pointermove', move);
     const off2 = st.onFrame((dt, tm) => { sheetG.rotation.y += (tx * 0.22 - sheetG.rotation.y) * 0.1; sheetG.rotation.x += (ty * 0.14 - sheetG.rotation.x) * 0.1; parcel.rotation.z = 0.25 + Math.sin(tm * 0.8) * 0.03; });
-    return () => { offGift(); clearInterval(tipTimer); stopAll(); dispatchEvent(new CustomEvent('bgmduck', { detail: { down: false } })); st.canvas.removeEventListener('pointerdown', outside); st.canvas.removeEventListener('pointerdown', pdown); st.canvas.removeEventListener('pointermove', pmove); st.canvas.removeEventListener('pointerup', pup); st.canvas.removeEventListener('pointercancel', pup); st.canvas.removeEventListener('wheel', wheel); st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
+    return () => { offGift(); clearInterval(tipTimer); stopAll(); if (vstate === 'rec') stopRec(); stopVoicePlay(); dispatchEvent(new CustomEvent('bgmduck', { detail: { down: false } })); st.canvas.removeEventListener('pointerdown', outside); st.canvas.removeEventListener('pointerdown', pdown); st.canvas.removeEventListener('pointermove', pmove); st.canvas.removeEventListener('pointerup', pup); st.canvas.removeEventListener('pointercancel', pup); st.canvas.removeEventListener('wheel', wheel); st.setPS1({ height: PS1_DEFAULT.height }); off(); off2(); off3(); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', move); over.remove(); letter.dispose(); L.dispose(); };
   },
 };

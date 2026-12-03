@@ -47,7 +47,7 @@ function syncCard(){ const p = state.letter.paper || autoPaper(); if (p !== last
 //  편지지 'to'(받는 사람 이름)는 이 기기에 남기지 않는다(함께 모으기 자리에 꽃을 놓는 중일 때만: 모으기에서 정한 이름이라)
 const DRAFT_KEY = 'besisi.draft';
 export function saveDraft(screen){
-  const d = { v: 1, at: Date.now(), screen, mode: state.mode, items: state.items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, drawing: null, to: state.joinCollect ? state.letter.to : '' }, gift: state.gift,
+  const d = { v: 1, at: Date.now(), screen, mode: state.mode, items: state.items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, drawing: null, ...(state.letter.voiceUrl ? {} : { voice: false, voiceLen: 0, voiceBars: [] }), to: state.joinCollect ? state.letter.to : '' }, gift: state.gift,
     character: { look: state.character.look, confirmed: state.character.confirmed }, reply: state.reply, bouquetConfirmed: state.bouquetConfirmed, letterConfirmed: state.letterConfirmed };
   lsSet(DRAFT_KEY, JSON.stringify(d));
 }
@@ -106,7 +106,7 @@ export const paperColor = () => state.letter.paper || autoPaper();
 // ---- 링크에 담기 (저장 없이 시험): 선물 데이터를 # 뒤에 JSON으로. 그림 편지는 너무 길어 제외(같은 기기에서만) ----
 export function encodeGift(s = state){
   const data = { v: 2, mode: s.mode, wrap: s.wrap, deco: s.deco, thumb: s.thumb ? { template: s.thumb.template, dither: !!s.thumb.dither } : null, items: s.items.map(i => [i.flower, i.hue, i.lightness, i.seed]),
-    letter: { to: s.letter.to, text: s.letter.text, paper: s.letter.paper, relation: s.letter.relation, ...(s.letter.voice ? { voice: Math.max(1, Math.round(s.letter.voiceLen || 1)) } : {}) },   // voice: 보이스메모 길이(초). 없으면 빼서 받는 쪽에 버튼이 안 나옴
+    letter: { to: s.letter.to, text: s.letter.text, paper: s.letter.paper, relation: s.letter.relation, ...(s.letter.voice && s.letter.voiceUrl ? { voice: Math.max(1, Math.round(s.letter.voiceLen || 1)), vu: s.letter.voiceUrl } : {}) },   // voice: 보이스메모 길이(초). 없으면 빼서 받는 쪽에 버튼이 안 나옴
     gift: s.gift.has ? { kind: s.gift.kind, mystery: s.gift.mystery, code: s.gift.code, ask: s.gift.ask } : null,
     from: { nick: s.character.nickname, look: s.character.look } };
   data.lv = 2;   // 배치 판: 2 = 꽃끼리 겹치지 않기 등 지금 꽃다발 생성기 값(없으면 받는 쪽이 예전 배치로)
