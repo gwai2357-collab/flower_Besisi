@@ -112,6 +112,21 @@ function ribbonTail(side, ty, tieR, len, mat){
   m.userData.tail = { base: Float32Array.from(pos), n, sx: 0, sz: 0, vx: 0, vz: 0, ph: Math.random() * 6.28 };   // 흔들림: 바람(시간) + 드래그(카메라 회전 속도)에 따라 매 프레임 꼭짓점을 휘게 함
   tails.push(m); return m;
 }
+// 포장 밑부분(layout.bottomWrap): 리본 바로 아래로 짧게 삐져나온 주름 종이(묶은 자리에서 모인 종이 끝). 아래는 열려 있고 살짝 벌어진다
+function bottomWrap(yTop, rTop, rng, mat=PAPER){
+  const segA=12, rings=3, pos=[], idx=[], uv=[], H=0.095, ph=[rng()*6.28, rng()*6.28];
+  for (let j=0;j<=rings;j++){
+    const t=j/rings, r0=rTop*(1 + 0.38*t), y=yTop - H*t;
+    for (let s=0;s<=segA;s++){
+      const a=s/segA*Math.PI*2, pleat=1 + 0.14*Math.sin(a*5 + ph[0]) + 0.05*Math.sin(a*9 + ph[1]);   // 묶은 자리의 주름
+      const r=r0*pleat*(1 + (rng()-.5)*0.08); pos.push(Math.cos(a)*r, y + (j === rings ? (rng()-.5)*0.014 : 0), Math.sin(a)*r); uv.push(s/segA, 1-t);
+    }
+  }
+  for (let j=0;j<rings;j++) for (let s=0;s<segA;s++){ const a=j*(segA+1)+s, b=a+1, c=a+segA+1, d=c+1; idx.push(a,b,c, b,d,c); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+  const m=new THREE.Mesh(g, mat); m.castShadow=true; return m;
+}
+
 function paperSheet(a0, a1, rBot, rTop, yBot, H0, rng, amp=0.07, mat=PAPER){
   const segA=7, segH=3, pos=[], idx=[], uv=[];
   for (let h=0;h<=segH;h++){
@@ -268,6 +283,8 @@ function buildBouquet(){
       const tw = new THREE.Mesh(new THREE.CylinderGeometry(tieR+0.0015, tieR+0.0005, 0.0035, 10, 1, true), twMat);
       tw.position.y = tieY+dy; tw.castShadow = true; group.add(tw);
     }
+  } else if (layout.wrap === 'none'){   // 포장 없음(꽃망울 보관함 도감 등: 꽃 한 송이만)
+    tieY = TIE.y - 0.235; tieR = 0.07;
   } else {
     // 종이 포장지 3장 + 리본
     const rTop = 0.19 + 0.07*Math.min(1, N/45);
@@ -280,6 +297,7 @@ function buildBouquet(){
     const rbMat = deco && deco.ribbon ? solidMat(deco.ribbon, 0.7) : RIBBON;
     const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.066,0.028,10,1,true), rbMat);
     ribbon.position.y = TIE.y-0.235; ribbon.castShadow = true; group.add(ribbon);
+    if (layout.bottomWrap !== false){ const br = mulberry32(17); addLayer(group, bottomWrap(TIE.y-0.222, 0.062, br, outerM), dOut, LAYER.outer); }   // 리본 아래 짧은 주름 종이(포장 밑부분)
     // 리본 꼬리(layout.ribbonTail: 'short' | 'long'): 앞쪽 매듭에서 두 가닥이 늘어지고 끝은 제비꼬리. 없으면 예전 모습 그대로
     if (layout.ribbonTail === 'short' || layout.ribbonTail === 'long'){
       const len = layout.ribbonTail === 'long' ? 0.2 : 0.11, ty = TIE.y - 0.235;
