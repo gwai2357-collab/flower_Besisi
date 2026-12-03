@@ -138,7 +138,7 @@ export default {
       if (vbusy) return; stopAll(); stopVoicePlay();
       const outside = () => openOutside(`${location.origin}/#draft=${draftCode('send-2-card')}`);   // 앱 안 브라우저: 만들던 것을 담아 다른 브라우저로
       if (!canRecord()){ if (device().inapp) outside(); else toast(t('ui.card.micNo')); return; }
-      vbusy = true; try { await startVoice(); } catch (e) { vbusy = false; if (device().inapp) outside(); else toast(t('ui.card.micDenied'));   // 앱 안 브라우저는 먼저 시도해 보고, 마이크를 못 쓰면 다른 브라우저로 열기 안내 vstate = lt.voice ? 'ready' : 'idle'; paintMic(); return; } vbusy = false;
+      vbusy = true; try { await startVoice(); } catch (e) { vbusy = false; if (device().inapp) outside(); else toast(t('ui.card.micDenied')); vstate = lt.voice ? 'ready' : 'idle'; paintMic(); return; } vbusy = false;   // 앱 안 브라우저는 먼저 시도해 보고, 마이크를 못 쓰면 다른 브라우저로 열기 안내
       vstate = 'rec'; vbars = []; vt0 = performance.now(); paintMic(); duck(true);   // 녹음 시작: 배경음악을 0.5초 만에 줄여 없앰
       vtimer = setInterval(() => {   // 시간이 가는 것과 함께 막대(실제 소리 크기)가 오른쪽에서 왼쪽으로 흐른다
         const s = (performance.now() - vt0) / 1000; vbars.push(voiceLevel());
