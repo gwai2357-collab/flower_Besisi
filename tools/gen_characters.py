@@ -67,7 +67,7 @@ export function randomSpec(){
   const s = newSpec(k, { cloth: pick(PALETTE.cloth), eye: pick(PALETTE.eye) });
   if (k === 'human'){ s.skin = pick(PALETTE.human.skin); s.hair = pick(PALETTE.human.hair); s.style = pick([0, 1, 2, 3, 4]); } else s.fur = pick(pal.fur);
   // 소품: 묶음(헤드폰·이어폰 / 안경류 / 모자류)마다 40% 확률로 하나씩, 루돌프는 10%, 색은 무작위. 포즈도 무작위.
-  for (const g of ACC_EXCL){ if (Math.random() < 0.4){ const k2 = g[pick(g)]; s.acc[k2] = 1; s.accC[k2] = pick(PALETTE.acc); } }
+  for (const g0 of ACC_EXCL){ const g = g0.filter(x => x !== 'santa' || SEASON_ON()); if (Math.random() < 0.4){ const k2 = g[pick(g)]; s.acc[k2] = 1; s.accC[k2] = pick(PALETTE.acc); } }
   if (Math.random() < 0.1){ s.acc.rd = 1; s.accC.rd = pick(PALETTE.acc); }
   s.pose = pick(POSE_LABELS);
   return s;
