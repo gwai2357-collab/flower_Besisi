@@ -1,0 +1,114 @@
+{
+  "id": "bori-copy-copy",
+  "version": 1,
+  "name": "열매 오리목",
+  "template": "foliage",
+  "role": "back",
+  "category": "foliage",
+  "basicSupply": true,
+  "ui": {
+    "dot": "#9bb06a"
+  },
+  "color": {
+    "hue": [
+      80,
+      92
+    ],
+    "lightness": [
+      0.4,
+      0.48
+    ],
+    "saturation": 0.35
+  },
+  "stem": {
+    "length": 0.56,
+    "radius": 0.0029,
+    "sides": 5,
+    "segs": 8,
+    "bend": 0.28,
+    "material": "stem",
+    "zigzagSteps": 11,
+    "zigzag": 0.86,
+    "droopStart": 0.39
+  },
+  "leaves": [],
+  "branches": [
+    {
+      "count": 3,
+      "at": [
+        0.255,
+        0.89
+      ],
+      "spread": 0.25,
+      "length": [
+        0.067,
+        0.193
+      ],
+      "lift": -0.013,
+      "radius": 0.0019,
+      "sides": 3,
+      "segs": 4,
+      "material": "stem",
+      "leafMode": "own",
+      "leaf": {
+        "at": [
+          0.055,
+          1
+        ],
+        "spacing": 0.255,
+        "arrangement": "alternate",
+        "whorl": 3,
+        "spread": 1.04,
+        "lean": 0.63,
+        "angleBias": 0,
+        "twist": 0.3,
+        "twistBias": 0,
+        "randomPhase": false,
+        "shape": "disc",
+        "size": 0.003,
+        "width": 0.001,
+        "scale": [
+          0.795,
+          1
+        ],
+        "curl": 0,
+        "profile": "leafy",
+        "segments": 5,
+        "crease": 0.12,
+        "serrate": 0,
+        "sides": 6,
+        "cup": 0.325,
+        "rim": [
+          0.92,
+          1.04
+        ],
+        "jitter": {
+          "size": 0.135,
+          "angle": 0
+        },
+        "sizeJitterPer": "leaf",
+        "material": "leaf",
+        "shape2": "berry",
+        "shape2Ratio": 0
+      }
+    }
+  ],
+  "materials": {
+    "stem": {
+      "kind": "vertex-solid",
+      "color": {
+        "l": -0.14,
+        "sm": 0.97,
+        "dh": -45
+      }
+    },
+    "leaf": {
+      "kind": "vertex-solid",
+      "color": [
+        100,
+        0.4,
+        0.19
+      ]
+    }
+  }
+}

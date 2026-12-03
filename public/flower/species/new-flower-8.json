@@ -1,0 +1,249 @@
+{
+  "id": "new-flower-8",
+  "version": 1,
+  "name": "에델바이스",
+  "template": "single-head",
+  "role": "front",
+  "ui": {
+    "dot": "#ffffff"
+  },
+  "color": {
+    "hue": [
+      330,
+      345
+    ],
+    "lightness": [
+      0.62,
+      0.72
+    ],
+    "saturation": 0.7
+  },
+  "stem": {
+    "length": 0.335,
+    "radius": 0.003,
+    "sides": 5,
+    "bend": 0.08,
+    "material": "stem"
+  },
+  "center": {
+    "shape": "stamens",
+    "height": 0.49,
+    "radius": 0.0065,
+    "bump": 0.14,
+    "stamens": {
+      "count": 6,
+      "length": 0.01,
+      "anther": 0.0036,
+      "pistil": 0,
+      "thick": 0.0004,
+      "pistilTip": 0.0032
+    },
+    "spadix": {
+      "height": 0.078
+    }
+  },
+  "layers": [
+    {
+      "count": 4,
+      "length": 0.023,
+      "width": 0.01,
+      "lift": 0.67,
+      "curl": -0.32,
+      "crease": 0,
+      "ruffle": 0,
+      "serrate": 0,
+      "spiral": "golden",
+      "phase": 0,
+      "offset": 0.0065,
+      "y": 0,
+      "yAlt": 0,
+      "profile": {
+        "shape": "round",
+        "base": 0.05,
+        "widest": 0.33,
+        "tip": 0.32
+      },
+      "segments": [
+        5,
+        2
+      ],
+      "jitter": {
+        "length": 0.08,
+        "angle": 0,
+        "lift": 0,
+        "curl": 0,
+        "color": 0
+      },
+      "material": "petal"
+    },
+    {
+      "count": 6,
+      "length": 0.039,
+      "width": 0.015,
+      "lift": 0.67,
+      "curl": -0.55,
+      "crease": 0,
+      "ruffle": 0,
+      "serrate": 0,
+      "spiral": "golden",
+      "phase": 0,
+      "offset": 0.0065,
+      "y": -0.0045,
+      "yAlt": 0,
+      "profile": {
+        "shape": "smooth",
+        "base": 0.05,
+        "widest": 0.16,
+        "tip": 0.32
+      },
+      "segments": [
+        5,
+        2
+      ],
+      "jitter": {
+        "length": 0.08,
+        "angle": 0,
+        "lift": 0,
+        "curl": 0,
+        "color": 0
+      },
+      "material": "petal"
+    },
+    {
+      "count": 5,
+      "length": 0.02,
+      "width": 0.015,
+      "lift": 0.67,
+      "curl": -0.55,
+      "crease": 0,
+      "ruffle": 0,
+      "serrate": 0,
+      "spiral": "golden",
+      "phase": 0,
+      "offset": 0.002,
+      "y": -0.006,
+      "yAlt": 0,
+      "profile": {
+        "shape": "smooth",
+        "base": 0.05,
+        "widest": 0.16,
+        "tip": 0.32
+      },
+      "segments": [
+        5,
+        2
+      ],
+      "jitter": {
+        "length": 0.08,
+        "angle": 0,
+        "lift": 0,
+        "curl": 0,
+        "color": 0
+      },
+      "material": "petal"
+    }
+  ],
+  "sepals": {
+    "count": 5,
+    "length": 0.016,
+    "width": 0.013,
+    "lift": 0.5
+  },
+  "leaves": [
+    {
+      "count": 4,
+      "at": [
+        0.73,
+        0.88
+      ],
+      "length": 0.036,
+      "width": 0.007,
+      "serrate": 0,
+      "profile": "leafy",
+      "segments": 12,
+      "curl": 1,
+      "crease": 0.39,
+      "tilt": 0.8,
+      "twist": 1.5,
+      "jitter": {
+        "length": 0
+      },
+      "material": "leaf"
+    }
+  ],
+  "materials": {
+    "petal": {
+      "kind": "vertex-gradient",
+      "axis": "along",
+      "stops": [
+        {
+          "at": 0,
+          "color": {
+            "l": 0.35
+          }
+        },
+        {
+          "at": 0.6,
+          "color": {
+            "l": 0.21,
+            "dh": -101
+          }
+        },
+        {
+          "at": 1,
+          "color": {
+            "l": 0.04,
+            "dh": 167,
+            "sm": 0.02
+          }
+        }
+      ]
+    },
+    "center": {
+      "kind": "vertex-solid",
+      "color": [
+        123,
+        0.28,
+        0.68
+      ]
+    },
+    "stem": {
+      "kind": "vertex-solid",
+      "color": [
+        100,
+        0.32,
+        0.2
+      ]
+    },
+    "sepal": {
+      "kind": "vertex-solid",
+      "color": [
+        105,
+        0.45,
+        0.3
+      ]
+    },
+    "leaf": {
+      "kind": "vertex-gradient",
+      "axis": "along",
+      "stops": [
+        {
+          "at": 0,
+          "color": [
+            110,
+            0.42,
+            0.26
+          ]
+        },
+        {
+          "at": 1,
+          "color": [
+            110,
+            0.42,
+            0.34
+          ]
+        }
+      ]
+    }
+  }
+}

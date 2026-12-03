@@ -1,0 +1,218 @@
+{
+  "id": "new-flower-6",
+  "version": 1,
+  "name": "양귀비",
+  "template": "single-head",
+  "role": "front",
+  "ui": {
+    "dot": "#ffffff"
+  },
+  "color": {
+    "hue": [
+      330,
+      345
+    ],
+    "lightness": [
+      0.62,
+      0.72
+    ],
+    "saturation": 0.7
+  },
+  "stem": {
+    "length": 0.445,
+    "radius": 0.0028,
+    "sides": 5,
+    "bend": 0.13,
+    "material": "stem",
+    "zigzag": 0.59,
+    "zigzagSteps": 6
+  },
+  "center": {
+    "shape": "dome",
+    "radius": 0.01
+  },
+  "layers": [
+    {
+      "count": 5,
+      "length": 0.063,
+      "width": 0.054,
+      "lift": -0.01,
+      "curl": 0.52,
+      "crease": 0.1,
+      "ruffle": 0.016,
+      "serrate": 0,
+      "spiral": "golden",
+      "phase": 0,
+      "offset": 0.004,
+      "y": 0,
+      "yAlt": 0.003,
+      "profile": {
+        "shape": "smooth",
+        "base": 0.58,
+        "widest": 0.6,
+        "tip": 0.64
+      },
+      "segments": [
+        5,
+        2
+      ],
+      "jitter": {
+        "length": 0.02,
+        "angle": 0,
+        "lift": 0,
+        "curl": 0,
+        "color": 0
+      },
+      "material": "petal"
+    },
+    {
+      "count": 4,
+      "length": 0.022,
+      "width": 0.054,
+      "lift": 0.32,
+      "curl": -0.42,
+      "crease": 0.1,
+      "ruffle": 0.016,
+      "serrate": 0,
+      "spiral": "golden",
+      "phase": 0,
+      "offset": 0.004,
+      "y": -0.002,
+      "yAlt": 0.003,
+      "profile": {
+        "shape": "smooth",
+        "base": 0.58,
+        "widest": 0.6,
+        "tip": 0.64
+      },
+      "segments": [
+        5,
+        2
+      ],
+      "jitter": {
+        "length": 0.02,
+        "angle": 0,
+        "lift": 0,
+        "curl": 0,
+        "color": 0
+      },
+      "material": "petal"
+    },
+    {
+      "count": 4,
+      "length": 0.038,
+      "width": 0.054,
+      "lift": 1.11,
+      "curl": -0.42,
+      "crease": 0.1,
+      "ruffle": 0.01,
+      "serrate": 0,
+      "spiral": "golden",
+      "phase": 0,
+      "offset": 0.004,
+      "y": -0.002,
+      "yAlt": 0.003,
+      "profile": {
+        "shape": "smooth",
+        "base": 0.58,
+        "widest": 0.6,
+        "tip": 0.64
+      },
+      "segments": [
+        5,
+        2
+      ],
+      "jitter": {
+        "length": 0.02,
+        "angle": 0,
+        "lift": 0,
+        "curl": 0,
+        "color": 0
+      },
+      "material": "petal"
+    }
+  ],
+  "sepals": {
+    "count": 0
+  },
+  "leaves": [],
+  "materials": {
+    "petal": {
+      "kind": "vertex-gradient",
+      "axis": "along",
+      "stops": [
+        {
+          "at": 0,
+          "color": {
+            "l": -0.5,
+            "sm": 0.65,
+            "dh": 9
+          }
+        },
+        {
+          "at": 0.785,
+          "color": {
+            "dh": 31,
+            "sm": 2,
+            "l": -0.14
+          }
+        },
+        {
+          "at": 0.885,
+          "color": {
+            "l": -0.17,
+            "dh": 29,
+            "sm": 1.21
+          }
+        }
+      ],
+      "acrossDarken": 0.185
+    },
+    "center": {
+      "kind": "vertex-solid",
+      "color": [
+        93,
+        0.34,
+        0.06
+      ]
+    },
+    "stem": {
+      "kind": "vertex-solid",
+      "color": [
+        100,
+        0.4,
+        0.3
+      ]
+    },
+    "sepal": {
+      "kind": "vertex-solid",
+      "color": [
+        105,
+        0.45,
+        0.3
+      ]
+    },
+    "leaf": {
+      "kind": "vertex-gradient",
+      "axis": "along",
+      "stops": [
+        {
+          "at": 0,
+          "color": [
+            110,
+            0.42,
+            0.26
+          ]
+        },
+        {
+          "at": 1,
+          "color": [
+            110,
+            0.42,
+            0.34
+          ]
+        }
+      ]
+    }
+  }
+}
