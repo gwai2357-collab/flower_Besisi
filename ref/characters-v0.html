@@ -1240,7 +1240,7 @@ function build(spec){
     hatTop = HEAD_C.y + HAT.off + hatR.y;
   }
   if (acc.scarf){   // 목도리: 목을 감는 두툼한 띠 + 줄무늬 + 앞으로 늘어진 꼬리와 끝 술. 눈사람은 머리·몸 사이가 넓어 크게, 다른 캐릭터는 목둘레에 맞춰 작게
-    const c = accC('scarf'), d = shade(c, -0.12), S = SNOWMAN ? { y:SCARF_Y, r:0.21, t:0.08, k:1, tail:[0.11, SCARF_Y - 0.03, 0.27], tx:0.5 } : { y:0.63, r:0.19, t:0.065, k:0.8, tail:[0.08, 0.6, 0.255], tx:0.22 };
+    const c = accC('scarf'), d = shade(c, -0.12), S = SNOWMAN ? { y:SCARF_Y, r:0.21, t:0.08, k:1, tail:[0.11, SCARF_Y - 0.03, 0.27], tx:0.5 } : { y:0.69, r:0.14, t:0.065, k:0.8, tail:[0.07, 0.665, 0.23], tx:0.25 };
     root.add(mesh(new THREE.TorusGeometry(S.r, S.t, 6, 14), c, [0, S.y, 0.01], [Math.PI/2 + 0.08, 0, 0]));
     root.add(mesh(new THREE.TorusGeometry(S.r + 0.005, S.t*0.18, 3, 14), d, [0, S.y + S.t*0.62, 0.014], [Math.PI/2 + 0.08, 0, 0]));   // 줄무늬
     const tail = new THREE.Group(); tail.position.set(...S.tail); tail.rotation.set(S.tx, 0, 0.12); tail.scale.setScalar(S.k); root.add(tail);   // 몸 앞면을 따라 늘어짐
