@@ -1107,7 +1107,7 @@ function build(spec){
       dome(SANTA_RED);
       head.add(band(SANTA_FUR, 0.068));
       // 끝: 밑면을 막은 원뿔을 정수리 안쪽에 밑동을 묻고 살짝만 기울임(밑동 속이 보이지 않게). 방울은 헤드폰을 써도 보임
-      const top = HEAD_C.y + HAT.off + hatR.y, tip = new THREE.Group(); tip.position.set(0, top - 0.1, 0); tip.rotation.set(-0.2, 0, -0.7); head.add(tip);
+      const top = HEAD_C.y + HAT.off + hatR.y, tip = new THREE.Group(); tip.position.set(0, top - 0.2, 0); tip.rotation.set(-0.2, 0, -0.7); head.add(tip);
       tip.add(mesh(santaCone(hatR.x*0.62, 0.42, 0), SANTA_RED));
       tip.add(mesh(new THREE.IcosahedronGeometry(0.07, 1), SANTA_FUR, [0, 0.43, 0]));   // 방울은 헤드폰을 써도 보임
     } else if (acc.hat){   // 니트 비니: 정수리 + 두꺼운 접힌 단 + 방울
