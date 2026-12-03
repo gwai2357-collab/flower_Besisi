@@ -17,6 +17,7 @@ import { getData, rx } from './receive-kit.js';
 import { loadGroupBig, paint, fitPx } from './group-wall.js';
 import { keptSnaps, unkeep } from './snap-keep.js';
 import { openPerks } from './perks.js';   // 회원 혜택 팝업
+import { savedWhere } from './saved-where.js';   // 저장 위치 안내
 
 const WALL_N = 16;                 // 벽에 붙이는 사진 수
 const FRAME_T = Array.from({ length: 13 }, (_, i) => 0.5 + i * 0.225);   // 한 사진에서 뽑는 순간들(초): 움직이는 구간을 촘촘히
@@ -310,7 +311,7 @@ export default {
         await new Promise(res => { const loop = () => { const e0 = (performance.now() - t0) / 1000, c = e0 % cycle, k = Math.min(n - 1, k0s + Math.floor(c * fps));
           g.drawImage(fr[k], 0, 0, W, H); if (e0 < 5) requestAnimationFrame(loop); else res(); }; loop(); });
         rec.stop(); await stopped;
-        saveBlob(new Blob(chunks, { type: mime || 'video/webm' }), `snap-${String(i + 1).padStart(2, '0')}.${(mime || 'webm').includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.box.videoDone1'));
+        saveBlob(new Blob(chunks, { type: mime || 'video/webm' }), `snap-${String(i + 1).padStart(2, '0')}.${(mime || 'webm').includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.box.videoDone1')); savedWhere('video');
       } catch (e) { console.error(e); toast(t('ui.box.videoFail')); }
       recording = false; if (alive) draw();
     };
@@ -334,7 +335,7 @@ export default {
             g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(im, -p.w / 2, -p.h / 2, p.w, p.h); g.restore(); });
           if (e0 < 5) requestAnimationFrame(loop); else res(); }; loop(); });
         rec.stop(); await stopped;
-        saveBlob(new Blob(chunks, { type: mime || 'video/webm' }), `photowall.${(mime || 'webm').includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.box.videoDone'));
+        saveBlob(new Blob(chunks, { type: mime || 'video/webm' }), `photowall.${(mime || 'webm').includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.box.videoDone')); savedWhere('video');
       } catch (e) { console.error(e); toast(t('ui.box.videoFail')); }
       recording = false; if (alive) draw();
     };

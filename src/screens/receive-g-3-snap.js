@@ -14,6 +14,7 @@ import { state } from '../state.js';
 import { together } from './together-kit.js';
 import { keepUi, stillToItem } from './snap-keep.js';
 import { update } from '../state.js';
+import { savedWhere } from './saved-where.js';   // 저장 위치 안내
 const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 
 // 지금 웹 감사 스냅과 같은 색(public/snap/index.html 의 BGS·FRAMES)
@@ -88,11 +89,11 @@ export function mountGroupSnap(ctx, view = false){
       try { const r = await ask('still'), im = await loadImg(r.url), W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
         g.fillStyle = BG6[bgI][1]; g.fillRect(0, 0, W, H); let ph = H * 0.74, pw = ph * im.width / im.height; if (pw > W * 0.86){ pw = W * 0.86; ph = pw * im.height / im.width; }
         g.save(); g.shadowColor = 'rgba(30,15,20,.4)'; g.shadowBlur = 36; g.shadowOffsetY = 14; g.imageSmoothingEnabled = false; g.drawImage(im, (W - pw) / 2, (H - ph) / 2, pw, ph); g.restore();
-        saveBlob(await new Promise(res => cv.toBlob(res, 'image/png')), t('ui.groupSnap.fileName') + '_full.png'); toast(t('ui.groupSnap.savedPng'));
+        saveBlob(await new Promise(res => cv.toBlob(res, 'image/png')), t('ui.groupSnap.fileName') + '_full.png'); toast(t('ui.groupSnap.savedPng')); savedWhere('photo');
       } catch (e){ toast(t('ui.snap.toast05')); } busy = ''; draw(); };
-    const savePng = async () => { if (busy) return; busy = 'png'; draw(); try { const r = await ask('still'); const b = await (await fetch(r.url)).blob(); saveBlob(b, t('ui.groupSnap.fileName') + '.png'); toast(t('ui.groupSnap.savedPng')); } catch (e){ toast(t('ui.snap.toast05')); } busy = ''; draw(); };
+    const savePng = async () => { if (busy) return; busy = 'png'; draw(); try { const r = await ask('still'); const b = await (await fetch(r.url)).blob(); saveBlob(b, t('ui.groupSnap.fileName') + '.png'); toast(t('ui.groupSnap.savedPng')); savedWhere('photo'); } catch (e){ toast(t('ui.snap.toast05')); } busy = ''; draw(); };
     const saveVideo = async () => { if (busy) return; if (!window.MediaRecorder){ toast(t('ui.snap.toast01')); return; } busy = 'video'; draw();
-      try { const r = await ask('record', { sec: 5 }); if (r.error || !r.blob) throw new Error(r.error); saveBlob(r.blob, `${t('ui.groupSnap.fileName')}.${r.mime.includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.snap.toast03')); } catch (e){ toast(t('ui.snap.toast05')); }
+      try { const r = await ask('record', { sec: 5 }); if (r.error || !r.blob) throw new Error(r.error); saveBlob(r.blob, `${t('ui.groupSnap.fileName')}.${r.mime.includes('mp4') ? 'mp4' : 'webm'}`); toast(t('ui.snap.toast03')); savedWhere('video'); } catch (e){ toast(t('ui.snap.toast05')); }
       busy = ''; draw(); };
     function draw(){
       if (view) return drawView();

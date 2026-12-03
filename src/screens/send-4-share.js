@@ -12,6 +12,7 @@ import { SHARE_TIPS } from '../data/share-tips.js';
 import { state, encodeGift } from '../state.js';
 import { serverOn, saveGift } from '../server/api.js';
 import { update } from '../state.js';
+import { savedWhere } from './saved-where.js';   // 저장 위치 안내
 
 export default {
   id: 'send-4-share', flow: 'send', title: t('ui.share.title01'),
@@ -111,7 +112,7 @@ export default {
       ensureThumb(); const url = await linkReady();
       let kind = 'wifi', cv = null;
       const holder = el('div', {});
-      const save = el('a', { class: 'btn', download: 'kkotmangul-qr.png', onclick: e => e.stopPropagation() }, t('ui.share.btn01'));
+      const save = el('a', { class: 'btn', download: 'kkotmangul-qr.png', onclick: e => { e.stopPropagation(); setTimeout(() => savedWhere('photo'), 400); } }, t('ui.share.btn01'));
       const build = () => {
         try { cv = drawQr(url, { style: kind }); } catch (e){ toast(e.message); closeQr(); return; }
         cv.style.cssText = 'display:block;margin:0 auto;width:min(78vw,320px);height:auto;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)';

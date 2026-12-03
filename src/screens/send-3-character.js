@@ -11,6 +11,7 @@ import { state, update, setNickname } from '../state.js';
 import { bubble } from '../scene3d/cloud.js';
 import { CHAR_TIPS } from '../data/char-tips.js';
 import { openPerks } from './perks.js';   // 회원 혜택 팝업
+import { savedWhere } from './saved-where.js';   // 저장 위치 안내
 
 export default {
   id: 'send-3-character', flow: 'send', title: t('ui.character.title01'),
@@ -135,7 +136,7 @@ export default {
       const c = ctx.stage.content; if (!c || saving) return; saving = true;
       const y0 = c.position.y, r = ctx.stage.canvas.getBoundingClientRect(), frame = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
       fitUntil = 0; c.position.y = y0; fitBottom(c, r.top + r.height * 0.92); await frame();
-      const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click();
+      const a = el('a', { href: ctx.stage.canvas.toDataURL('image/png'), download: 'character.png' }); a.click(); setTimeout(() => savedWhere('photo'), 400);
       c.position.y = y0; saving = false;
     };
     // 로그인하고 캐릭터 저장(자리만: 아직 로그인이 없다). 보내기·받기 어느 쪽에서 와도 같은 화면에 나온다

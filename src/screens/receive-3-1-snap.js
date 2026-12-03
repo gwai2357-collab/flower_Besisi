@@ -20,6 +20,7 @@ import { encodeData } from '../state.js';
 import { serverOn, saveGift } from '../server/api.js';
 import { copyText } from '../ui.js';
 import { giftRef } from './reply-guard.js';
+import { savedWhere } from './saved-where.js';   // 저장 위치 안내
 
 const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -235,7 +236,7 @@ export function mountOneSnap(ctx, view = false){
         const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; compose(cv.getContext('2d'), 1080, 1920, img);
         await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), t('ui.snap.txt26'));
         toast(t('ui.snap.toast02'));
-        await recordVideo(720, 1280, compose, t('ui.snap.txt27')); toast(t('ui.snap.toast03'));
+        await recordVideo(720, 1280, compose, t('ui.snap.txt27')); toast(t('ui.snap.toast03')); savedWhere('both');
       } catch (e) { console.error(e); toast(t('ui.snap.toast04')); }
       if (lg) lg.style.transform = lgPrev; st.setInset(prevInset);
       busy = ''; draw();
@@ -247,7 +248,7 @@ export function mountOneSnap(ctx, view = false){
         const still = await ask('still'), img = await loadImg(still.url), cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; cv.getContext('2d').drawImage(img, 0, 0);
         await saveBlob(await new Promise(r => cv.toBlob(r, 'image/png')), t('ui.snap.txt28'));
         toast(t('ui.snap.toast02'));
-        await recordVideo(img.width, img.height, (g2, W, H, ph) => { g2.drawImage(ph, 0, 0, W, H); }, t('ui.snap.txt29')); toast(t('ui.snap.toast03'));
+        await recordVideo(img.width, img.height, (g2, W, H, ph) => { g2.drawImage(ph, 0, 0, W, H); }, t('ui.snap.txt29')); toast(t('ui.snap.toast03')); savedWhere('both');
       } catch (e) { console.error(e); toast(t('ui.snap.toast05')); }
       busy = ''; draw();
     };
