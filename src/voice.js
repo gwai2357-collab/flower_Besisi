@@ -14,9 +14,11 @@ export const hasBlob = () => !!blob;
 // 녹음 시작. 성공하면 true, 마이크를 못 쓰면 예외
 export async function startVoice(){
   stopPlay(); cleanup();
+  // 아이폰: sound.js 가 무음 모드에서도 소리가 나게 오디오 세션을 'playback'(재생 전용)으로 두는데, 그 상태로는 마이크를 못 엶(InvalidStateError) → 녹음하는 동안만 재생+녹음으로
+  setSession('play-and-record');
   // 마이크 받기: 세부 설정이 거절되는 기기도 있어서, 권한 거절이 아닌 실패면 가장 단순한 설정({ audio: true })으로 한 번 더
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { if (e && e.name === 'NotAllowedError') throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { if (e && e.name === 'NotAllowedError'){ setSession('playback'); throw e; } try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { setSession('playback'); throw e2; } }
   if (!stream.getAudioTracks().some(t => t.readyState === 'live')){ cleanup(); const e = new Error('마이크 소리가 들어오지 않아요'); e.name = 'NotReadableError'; throw e; }
   // 녹음기: 고른 형식이 안 되면 브라우저 기본 형식으로
   const type = pickType();
@@ -38,8 +40,11 @@ export async function stopVoice(){
   const r = rec; if (r.state !== 'inactive') r.stop();
   blob = await r._done; uploaded = null; cleanup(); return blob;
 }
+const setSession = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* 미지원 */ } };
 function cleanup(){
+  const had = !!stream;
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; rec = null;
+  if (had) setSession('playback');   // 녹음이 끝나면 다시 재생 전용(무음 모드에서도 소리)
   if (actx) actx.close().catch(() => {}); actx = null; analyser = null;
 }
 export function clearVoice(){ stopPlay(); cleanup(); blob = null; uploaded = null; }
