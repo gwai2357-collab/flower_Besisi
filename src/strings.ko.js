@@ -362,6 +362,13 @@ export default {
       unsupported: '이 기기에서는 기울기 센서를 쓸 수 없어요',
     },
     // 저장 위치 안내(saved-where.js). 단계는 | 로 나눔
+    // 앱 안 브라우저에서 녹음(saved-where.js openOutside)
+    outside: {
+      title: '여기서는 녹음할 수 없어요',
+      kakao: '카카오톡 안에서는 마이크를 쓸 수 없어요|아래 버튼을 누르면 기본 브라우저로 열려요|만들던 꽃다발과 카드는 그대로 이어져요',
+      other: '이 앱 안에서는 마이크를 쓸 수 없어요|오른쪽 위 메뉴(⋯)에서 "다른 브라우저로 열기"를 눌러 주세요',
+      open: '다른 브라우저로 열기',
+    },
     savedWhere: {
       title: '이렇게 찾을 수 있어요',
       titleInapp: '앱 안에서는 저장이 안 될 수 있어요',

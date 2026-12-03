@@ -46,11 +46,12 @@ function syncCard(){ const p = state.letter.paper || autoPaper(); if (p !== last
 //  돌아와서 첫 화면을 열 때 되살린다(한 번 쓰면 지움). 그림 편지는 크기가 커서 빼고 저장한다.
 //  편지지 'to'(받는 사람 이름)는 이 기기에 남기지 않는다(함께 모으기 자리에 꽃을 놓는 중일 때만: 모으기에서 정한 이름이라)
 const DRAFT_KEY = 'besisi.draft';
-export function saveDraft(screen){
-  const d = { v: 1, at: Date.now(), screen, mode: state.mode, items: state.items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, drawing: null, ...(state.letter.voiceUrl ? {} : { voice: false, voiceLen: 0, voiceBars: [] }), to: state.joinCollect ? state.letter.to : '' }, gift: state.gift,
-    character: { look: state.character.look, confirmed: state.character.confirmed }, reply: state.reply, bouquetConfirmed: state.bouquetConfirmed, letterConfirmed: state.letterConfirmed };
-  lsSet(DRAFT_KEY, JSON.stringify(d));
-}
+const draftOf = screen => ({ v: 1, at: Date.now(), screen, mode: state.mode, items: state.items, wrap: state.wrap, deco: state.deco, letter: { ...state.letter, drawing: null, ...(state.letter.voiceUrl ? {} : { voice: false, voiceLen: 0, voiceBars: [] }), to: state.joinCollect ? state.letter.to : '' }, gift: state.gift,
+    character: { look: state.character.look, confirmed: state.character.confirmed }, reply: state.reply, bouquetConfirmed: state.bouquetConfirmed, letterConfirmed: state.letterConfirmed });
+export function saveDraft(screen){ lsSet(DRAFT_KEY, JSON.stringify(draftOf(screen))); }
+// 다른 브라우저로 옮길 때(카카오톡 안 브라우저 → 기본 브라우저): 임시저장을 링크(#draft=)에 담는다. 받는 쪽 main.js 가 putDraft 로 넣고 이어서 연다
+export const draftCode = screen => encodeData(draftOf(screen));
+export function putDraft(code){ try { const b = code.replace(/-/g, '+').replace(/_/g, '/'), d = JSON.parse(decodeURIComponent(escape(atob(b + '='.repeat((4 - b.length % 4) % 4))))); d.at = Date.now(); lsSet(DRAFT_KEY, JSON.stringify(d)); } catch (e) { /* 무시 */ } }
 export function takeDraft(){
   const raw = lsGet(DRAFT_KEY); if (!raw) return null;
   try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* 무시 */ }

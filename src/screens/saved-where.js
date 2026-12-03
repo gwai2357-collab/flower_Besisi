@@ -19,6 +19,20 @@ const CSS = `.sw-dim{position:fixed;inset:0;z-index:92;background:rgba(20,12,18,
 .sw-card ol li::marker{color:var(--muted)}
 .sw-card label{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-size:calc(var(--t-xs) * var(--fs));color:var(--muted)}`;
 
+// 앱 안 브라우저에서 마이크를 못 쓸 때: 다른 브라우저로 열기(카카오톡은 바로 열어 주는 주소가 있음). url: 넘길 주소(만들던 것을 담은 링크)
+export function openOutside(url){
+  const { inapp } = device();
+  const style = el('style', {}, CSS); document.head.append(style);
+  const close = () => { dim.remove(); style.remove(); };
+  const card = el('div', { class: 'sw-card', onclick: e => e.stopPropagation() },
+    el('b', {}, t('ui.outside.title')),
+    el('ol', {}, ...t(inapp === 'kakao' ? 'ui.outside.kakao' : 'ui.outside.other').split('|').map(s => el('li', {}, s))),
+    inapp === 'kakao' ? el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: () => { close(); location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); } }, t('ui.outside.open')) : null,
+    el('button', { class: 'btn big', style: { width: '100%', marginTop: '8px' }, onclick: close }, t('common.close')));
+  const dim = el('div', { class: 'sw-dim', onclick: close }, card);
+  document.body.append(dim);
+}
+
 // kind: 'photo' | 'video' | 'both'
 export function savedWhere(kind = 'photo'){
   try { if (localStorage.getItem(OFF)) return; } catch (e) { /* 무시 */ }

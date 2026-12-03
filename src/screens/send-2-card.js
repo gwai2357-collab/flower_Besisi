@@ -11,6 +11,8 @@ import { CARD_TIPS } from '../data/card-tips.js';
 import { giftSection } from './gift-section.js';
 import { state, update, PAPER_COLORS, paperColor, DEFAULT_LETTER } from '../state.js';
 import { canRecord, hasBlob, startVoice, stopVoice, level as voiceLevel, clearVoice, playVoice, stopPlay as stopVoicePlay } from '../voice.js';
+import { device, openOutside } from './saved-where.js';
+import { draftCode } from '../state.js';
 
 export default {
   id: 'send-2-card', flow: 'send', title: t('ui.card.title01'),
@@ -134,6 +136,8 @@ export default {
     let vbusy = false;
     const startRec = async () => {
       if (vbusy) return; stopAll(); stopVoicePlay();
+      const outside = () => openOutside(`${location.origin}/#draft=${draftCode('send-2-card')}`);   // 앱 안 브라우저: 만들던 것을 담아 다른 브라우저로
+      if (device().inapp){ outside(); return; }   // 카카오톡 등은 마이크 권한 창이 뜨지 않음
       if (!canRecord()){ toast(t('ui.card.micNo')); return; }
       vbusy = true; try { await startVoice(); } catch (e) { vbusy = false; toast(t('ui.card.micDenied')); vstate = lt.voice ? 'ready' : 'idle'; paintMic(); return; } vbusy = false;
       vstate = 'rec'; vbars = []; vt0 = performance.now(); paintMic(); duck(true);   // 녹음 시작: 배경음악을 0.5초 만에 줄여 없앰

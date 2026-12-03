@@ -20,6 +20,7 @@ import { sfx, installButtonSounds } from './sound.js';
 import { openPerks } from './screens/perks.js';
 import { sentSnap } from './screens/snap-keep.js';
 import { enableLive, disableLive, liveOn } from './live.js';
+import { putDraft } from './state.js';
 
 const q = devQ;   // 시험용 주소 값은 개발 모드에서만(src/devgate.js). 일반 사용자에게는 빈 값
 const embed = q.has('embed');                      // 스토리보드 안에서 작게 띄운 모습
@@ -151,6 +152,7 @@ if (q.has('fps')){
 const shortId = (location.pathname.match(/^\/g\/([A-Za-z0-9]{6,32})\/?$/) || [])[1];
 let shortCode = null, shortState = null;
 if (shortId){ try { const g = await loadGift(shortId); if (g && decodeGift(g.code)) shortCode = g.code; else shortState = 'expired'; } catch (e) { shortState = 'offline'; } }
+{ const dc = (location.hash.match(/[#&]draft=([^&]+)/) || [])[1]; if (dc){ putDraft(dc); history.replaceState(null, '', location.pathname + location.search); } }   // 다른 브라우저에서 넘어옴: 만들던 것을 이어서
 const hashCode0 = shortCode || (location.hash.match(/[#&]r=([^&]+)/) || [])[1];
 const startId0 = q.get('s') || (hashCode0 && decodeGift(hashCode0) ? 'receive-0-arrive' : 'send-0-intro');
 loadFlowerExamples().catch(() => {});

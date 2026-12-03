@@ -34,7 +34,7 @@ function createSfx(opts = {}) {
     lp.frequency.value = on ? 6500 : 16000;
   }
   function setVolume(v) { volume = v; if (master) master.gain.value = v; }
-  function unlock() { init(); if (ctx.state === 'suspended') ctx.resume(); }
+  function unlock() { init(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); }
 
   // 기본 소리 조각 ------------------------------------------------------
   // 음 하나: 파형, 시작·끝 주파수, 길이, 크기, 시작 시각(초)
@@ -98,7 +98,7 @@ function createSfx(opts = {}) {
 
   function play(name, gain = 1, pit = 1) {   // gain: 이번 한 번만 곱할 크기(기본 1)
     if (!enabled) return;
-    init(); if (ctx.state === 'suspended') ctx.resume();
+    init(); if (ctx.state === 'suspended') ctx.resume().catch(() => {});   // 화면을 누르기 전에는 거절될 수 있음(조용히 넘김)
     const s = SOUNDS[name]; if (s){ boost = gain; pitch = pit; try { s.fn(); } finally { boost = 1; pitch = 1; } }
   }
   return { state: () => ctx ? ctx.state + ' t=' + ctx.currentTime.toFixed(2) + ' lat=' + ((ctx.baseLatency || 0) * 1000).toFixed(0) + 'ms' : 'none', play, unlock, setVolume, setLofi, setEnabled: v => { enabled = v; }, list: () => Object.entries(SOUNDS).map(([k, v]) => ({ name: k, label: v.label, group: v.group })) };
