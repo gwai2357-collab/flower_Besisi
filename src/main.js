@@ -63,7 +63,7 @@ const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle
 // 라이브 모드: 휴대폰 기울기로 3D·사진이 살짝 따라 움직임(src/live.js). 아이폰은 켤 때 권한을 물음
 const liveBtn = iconBtn('live', t('settings.vr'), false, async b => {   // 반짝이는 아이콘(parts.css .twinkle)
   if (liveOn()){ disableLive(); b.classList.add('off'); toast(t('ui.live.off')); return; }
-  const r = await enableLive(stage); if (r === 'ok'){ b.classList.remove('off'); sfx.play('chipOn'); toast(t('ui.live.on')); } else toast(t(r === 'denied' ? 'ui.live.denied' : 'ui.live.unsupported'));
+  const r = await enableLive(stage); if (r === 'ok'){ b.classList.remove('off', 'twinkle'); try { localStorage.setItem('besisi.liveSeen', '1'); } catch (e) { /* 무시 */ } sfx.play('chipOn'); toast(t('ui.live.on')); }   // 한 번 켜면 반짝임은 사라짐(이 기기에 기억) else toast(t(r === 'denied' ? 'ui.live.denied' : 'ui.live.unsupported'));
 });
 const langBtn = iconBtn('en', t('ui.app.txt03'), true, () => { sfx.play('tab'); setLang(getLang() === 'ko' ? 'en' : 'ko'); });
 if (getLang() === 'en') langBtn.firstChild.innerHTML = ICONS.kr;
@@ -75,7 +75,7 @@ const loginBtn = iconBtn('login', t('settings.login'), true, () => {
   if (working) saveDraft(curScreen);
   openPerks({ start: curScreen === 'send-3-character' ? 'char' : curScreen === 'receive-4-box' ? 'wall' : 'shelf', note: working ? t('ui.app.loginSaved') : '' });   // 회원 혜택 팝업(지금 화면에 맞는 장부터)
 });
-liveBtn.classList.add('twinkle');
+try { if (!localStorage.getItem('besisi.liveSeen')) liveBtn.classList.add('twinkle'); } catch (e) { liveBtn.classList.add('twinkle'); }   // 아직 한 번도 안 켠 기기에서만 반짝
 iconCloud.append(loginBtn, langBtn, sfxBtn, bgmBtn, liveBtn, iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 // '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 누르면 이번 접속에서는 사라지고, 다음에 접속하면 다시 나온다(저장 안 함).
 const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, t('ui.app.txt04')), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: async () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint');
