@@ -165,6 +165,7 @@ export default {
       next: '',   // 다음
     },
     share: {
+      copyFail: '',
       bubble: '',   // 짜잔! 다 됐어요!<br>링크로 마음을 전해요
       thumb: '',   // 카톡 공유 모습
       dither: '',   // 디더 (픽셀 뭉개기)
@@ -188,7 +189,7 @@ export default {
     cardFirst: '',   // <b>{이름}</b>의 카드가 함께 도착했어요!<br>카드부터 열어 보세요.
     card: {
       voice: '',   // 보이스메모
-      voiceSoon: '',   // 보이스메모는 곧 열려요 (이번 시안에선 자리만)
+      voiceLoading: '', voiceStop: '', voiceSoon: '',   // 보이스메모는 곧 열려요 (이번 시안에선 자리만)
       close: '',   // 카드 닫기
       from: '',   // {이름}이(가)
       to: '',   // To {이름}

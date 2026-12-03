@@ -20,6 +20,14 @@ export function toast(msg, ms = 2200){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), ms);
 }
 
+// 아직 만드는 중인 글(약속)을 복사: 버튼을 누른 바로 그 순간에 클립보드 쓰기를 시작해야 아이폰에서도 됨(기다린 뒤 쓰면 막혀서 이전에 복사한 링크가 남음)
+//  반환: 복사됐으면 true
+export async function copyLater(p){
+  if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+    try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': Promise.resolve(p).then(s => new Blob([s], { type: 'text/plain' })) })]); return true; } catch (e) { /* 아래 방식으로 */ }
+  }
+  return copyText(await p);
+}
 export async function copyText(text){
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {
     const ta = el('textarea', { style: { position: 'fixed', opacity: 0 } }); ta.value = text; document.body.append(ta); ta.select();

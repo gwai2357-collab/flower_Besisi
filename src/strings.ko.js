@@ -45,6 +45,7 @@ export default {
       cont: '계속 꾸미기', go: '꽃 보내러 가기', ask: '확정하시겠습니까?', yes: '예', no: '아니오', nickname: '닉네임', nicknamePh: '받는 사람에게 보여요', basic: '기본', random: '랜덤', confirm: '확정', confirmed: '이 캐릭터로 정했어요', save: '이미지로 저장', skipHint: '건너뛰면 랜덤 캐릭터가 건네요', next: '다음',
     },
     share: {
+      copyFail: '복사하지 못했어요. 한 번 더 눌러 주세요',
       bubble: '짜잔! 다 됐어요!<br>링크로 마음을 전해요', thumb: '카톡 공유 모습', dither: '디더 (픽셀 뭉개기)', pixelate: '픽셀화', thumbA: '빼꼼', thumbB: '얼굴 가까이', thumbNote: '보낼 준비를 완료했어요! 링크를 복사해 보내 보세요',
       copyLink: '링크 복사', share: '공유하기', qr: '깜짝 선물로 QR 만들기', qrSub: '와이파이·상품권처럼 꾸밀 수 있어요!', qrSoon: 'QR 꾸미기는 다음 단계에서 만들어요 (가상의 디자인만 써요)',
     },
@@ -53,7 +54,7 @@ export default {
     arrive: '<b>{이름}</b>이(가) 보낸 꽃다발이 도착했어요!<br>꽃을 눌러 받아 주세요.', arriveReply: '<b>{이름}</b>이(가) 보낸 답례 꽃이 도착했어요!<br>꽃을 눌러 받아 주세요.', someone: '누군가',
     look: '드래그하거나 확대할 수 있어요!<br>카드와 선물을 같이 보냈네요. 카드부터 열어 보세요!', lookNoGift: '드래그하거나 확대할 수 있어요!<br>꽃다발 앞의 카드를 눌러 보세요.',
     cardFirst: '<b>{이름}</b>의 카드가 함께 도착했어요!<br>카드부터 열어 보세요.',
-    card: { voice: '보이스메모', voiceSoon: '보이스메모를 재생하지 못했어요', close: '카드 닫기', from: '{이름}이(가)', to: 'To {이름}' },
+    card: { voice: '보이스메모', voiceLoading: '불러오는 중', voiceStop: '멈추기', voiceSoon: '보이스메모를 재생하지 못했어요', close: '카드 닫기', from: '{이름}이(가)', to: 'To {이름}' },
     parcel: { tap: '소포를 눌러 보세요', tap2: '한 번 더 누르면 열려요', sent: '<b>{이름}</b>이(가) 함께 선물을 보냈어요!', none: '함께 온 선물은 없어요', code: '선물코드', copy: '코드 복사', box: '선물함 열기', boxSoon: '선물함은 곧 열려요', note1: '보낸 사람이 넣은 코드예요', note2: '꽃망울은 카카오 로그인·결제 정보를 묻지 않아요', ask: '{이름}의 질문' },
     keep: '주고받은 마음 보관하기',
     dome: { bubble: '{n}일 동안 이 돔 안에 머물러요.<br>그동안 함께 마음을 나눠 보세요.', last: '오늘이 마지막 날이에요', start: '카카오로 시작하고 꽃 보관하기', perks: '회원이 되면: 꽃 보관 · 도감 채우기 · 포토월', info: '회원 혜택' },

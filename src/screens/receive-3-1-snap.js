@@ -18,7 +18,7 @@ import { sentSnap, keepUi, stillToItem } from './snap-keep.js';
 import { startReply } from './reply-guard.js';
 import { encodeData } from '../state.js';
 import { serverOn, saveGift } from '../server/api.js';
-import { copyText } from '../ui.js';
+import { copyText, copyLater } from '../ui.js';
 import { giftRef } from './reply-guard.js';
 import { savedWhere } from './saved-where.js';   // 저장 위치 안내
 import { liveTilt } from '../live.js';
@@ -256,12 +256,13 @@ export function mountOneSnap(ctx, view = false){
     // 스냅만 보내는 답례: 이 사진(포즈·꾸미기)을 담은 링크. 서버가 있으면 짧은 링크 + 미리보기는 이 사진
     const snapOnlyLink = async () => {
       if (busy || !sentSnap.one) return; busy = 'link'; draw();
+      let done; const later = new Promise(r => { done = r; }), copied = copyLater(later);   // 누른 순간 클립보드를 잡아 둠
       try {
         const code = encodeData({ v: 2, lv: 2, snapOnly: true, reply: 'one', re: giftRef(d), from: { nick: state.character.nickname, look: state.character.look }, snap: sentSnap.one });
         let url = `${location.origin}/#r=${code}`;
         if (serverOn){ try { const r = await ask('still'), blob = await (await fetch(r.url)).blob(), id = await saveGift(code, 'reply', blob); url = `${location.origin}/g/${id}`; } catch (e) { /* 긴 링크로 */ } }
-        await copyText(url); toast(t('common.copied'));
-      } catch (e) { toast(t('ui.snap.toast05')); }
+        done(url); toast(t(await copied ? 'common.copied' : 'send.share.copyFail'));
+      } catch (e) { done(''); toast(t('ui.snap.toast05')); }
       busy = ''; draw();
     };
     const onMsg2 = e => {

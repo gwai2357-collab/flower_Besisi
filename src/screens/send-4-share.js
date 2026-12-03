@@ -1,6 +1,7 @@
 // S4 보내기: 카톡 공유 썸네일 시안(A 빼꼼 / B 얼굴 가까이 / C 다발만)을 ◁ ▷ 로 넘겨 보고, 링크 복사 / 공유하기 / QR / 의견 보내기.
 // 서프라이즈를 위해 꽃 전체는 보이지 않게 한다. 썸네일 밑에 시안 이름과 '픽셀화 끔/켬'이 있다(끔 = 다른 화면과 같은 PS1 느낌, 켬 = 시안의 큰 픽셀로 뭉개기).
 import { sfx } from '../sound.js';
+import { copyLater } from '../ui.js';
 import { el, copyText, toast, sparkles } from '../ui.js';
 import { t } from '../strings.js';
 import { layout, pixIcon, ic } from './_kit.js';
@@ -94,7 +95,9 @@ export default {
     const link = () => (short && short.code === encodeGift() ? short.url : longLink());
     const linkReady = async () => { const p = prepare(); if (p) await Promise.race([p, new Promise(r => setTimeout(r, state.letter.voice ? 12000 : 4000))]); return link(); };   // 보이스메모를 올리는 중이면 조금 더   // 만들고 있으면 잠깐(최대 4초) 기다림
     let snapBtn = null;   // 답례로 보낸 경우의 '감사 스냅 찍기' 버튼(아래 시트에서 만듦)
-    const copy = async () => { ensureThumb(); await copyText(await linkReady()); sfx.play('copy'); toast(t('common.copied'));
+    let copying = false;
+    const copy = async () => { if (copying) return; copying = true; ensureThumb(); const ok = await copyLater(linkReady()); copying = false;   // 누른 순간 클립보드를 잡아 둠(링크가 다 만들어지면 채워짐)
+      if (!ok){ toast(t('send.share.copyFail')); return; } sfx.play('copy'); toast(t('common.copied'));
       if (snapBtn){ snapBtn.classList.remove('nudge'); void snapBtn.offsetWidth; snapBtn.classList.add('nudge'); } };   // 다음 할 일(스냅 찍기)을 깜빡여 알려 줌
     // 링크 종류별 미리보기 문구(서버가 생기면 링크마다 og 제목·설명으로 쓰고, 썸네일은 올려서 og:image 로)
     const pv = () => { const k = state.collectShare ? 'collect' : state.replyGroup ? 'group' : state.reply ? 'reply' : 'gift'; return { title: t('ui.preview.' + k + 'Title'), desc: t('ui.preview.' + k + 'Desc') }; };
