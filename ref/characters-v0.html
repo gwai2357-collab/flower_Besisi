@@ -216,6 +216,13 @@ const PALETTE = {
 // 시즌 한정(12월): 산타 옷(옷 모양 5)·산타 모자(santa). 실험 페이지에서는 늘 보이고, 앱에서는 12월에만(또는 주소에 ?season=1) 고를 수 있음
 const SEASON_ON = () => /characters-v0/.test(location.pathname) || new Date().getMonth() === 11 || /[?&]season=1/.test(location.search);
 const SANTA_RED = '#c8283a', SANTA_FUR = '#fbf7f0';
+// 산타 모자 끝: 밑면은 수평 그대로(정수리 속에 묻힘) 두고, 위로 갈수록 옆(bx)으로 휘며 처지는 원뿔. 반환: { g, tip(끝 위치) }
+function santaTip(r, h, bx){
+  const g = new THREE.ConeGeometry(r, h, 8, 6); g.translate(0, h/2, 0);
+  const p = g.attributes.position, bend = t => [bx*t*t, -Math.abs(bx)*0.55*t*t*t];
+  for (let i=0; i<p.count; i++){ const t = p.getY(i)/h, [dx, dy] = bend(t); p.setX(i, p.getX(i) + dx); p.setY(i, p.getY(i) + dy); }
+  g.computeVertexNormals(); const [ex, ey] = bend(1); return { g, tip: [ex, h + ey, 0] };
+}
 const ACC = [['hp','헤드폰'],['ep','이어폰'],['hat','니트 모자'],['cap','캡모자'],['santa','산타 모자'],['g1','동그란 안경'],['g2','무테 사각 안경'],['sg','선글라스'],['rd','루돌프 코·뿔']];
 const ACC_DEFAULT = { hp:3, ep:1, hat:2, cap:3, santa:2, g1:0, g2:3, sg:0, rd:6 };
 const ACC_EXCL = [['hp','ep'], ['g1','g2','sg'], ['hat','cap','santa']];   // 같은 묶음 안에서는 하나만
@@ -1167,9 +1174,9 @@ function build(spec){
     if (acc.santa){   // 산타 모자(네모 머리): 빨간 상자 + 흰 털 단 + 옆으로 늘어진 끝과 흰 방울
       g.add(mesh(new THREE.BoxGeometry(W + 0.04, 0.16, D + 0.04), SANTA_RED, [0, 0.03, 0]));
       g.add(mesh(new THREE.BoxGeometry(W + 0.09, 0.085, D + 0.09), SANTA_FUR, [0, -0.06, 0]));
-      const tip = new THREE.Group(); tip.position.set(0, 0.04, 0); tip.rotation.set(-0.15, 0, -0.7); g.add(tip);   // 밑동은 상자 안에 묻음
-      tip.add(mesh(new THREE.ConeGeometry(Math.min(W, D)*0.42, 0.36, 6), SANTA_RED, [0, 0.18, 0]));
-      tip.add(mesh(new THREE.IcosahedronGeometry(0.06, 1), SANTA_FUR, [0, 0.37, 0]));
+      const st = santaTip(Math.min(W, D)*0.4, 0.34, 0.26);   // 밑동은 상자 속에 수평으로 묻음
+      g.add(mesh(st.g, SANTA_RED, [0, 0.05, 0]));
+      g.add(mesh(new THREE.IcosahedronGeometry(0.06, 1), SANTA_FUR, [st.tip[0], 0.05 + st.tip[1], 0]));
       hatTop = top + 0.12;
     } else if (acc.cap){
       g.add(mesh(new THREE.BoxGeometry(W + 0.04, 0.13, D + 0.04), c, [0, 0.0, -0.005]));                     // 정수리
@@ -1196,9 +1203,9 @@ function build(spec){
       dome(SANTA_RED);
       head.add(band(SANTA_FUR, 0.068));
       // 끝: 밑면을 막은 원뿔을 정수리 안쪽에 밑동을 묻고 살짝만 기울임(밑동 속이 보이지 않게). 방울은 헤드폰을 써도 보임
-      const top = HEAD_C.y + HAT.off + hatR.y, tip = new THREE.Group(); tip.position.set(0, top - 0.13, -0.02); tip.rotation.set(-0.25, 0, -0.62); head.add(tip);
-      tip.add(mesh(new THREE.ConeGeometry(hatR.x*0.7, 0.44, 8), SANTA_RED, [0, 0.22, 0]));
-      tip.add(mesh(new THREE.IcosahedronGeometry(0.07, 1), SANTA_FUR, [0, 0.45, 0]));
+      const top = HEAD_C.y + HAT.off + hatR.y, st = santaTip(hatR.x*0.62, 0.42, 0.3), base = [0, top - 0.1, -0.02];
+      head.add(mesh(st.g, SANTA_RED, base));
+      head.add(mesh(new THREE.IcosahedronGeometry(0.07, 1), SANTA_FUR, [base[0] + st.tip[0], base[1] + st.tip[1], base[2]]));   // 방울은 헤드폰을 써도 보임
     } else if (acc.hat){   // 니트 비니: 정수리 + 두꺼운 접힌 단 + 방울
       const c = accC('hat');
       dome(c);
