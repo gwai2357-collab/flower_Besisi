@@ -85,7 +85,9 @@ export default {
     over.append(clearBtn);
     // ---- 되돌리기: 글쓰기는 한 번 쓴 것(몇 글자든)이 한 묶음, 그림은 한 획씩. 보이스메모는 포함하지 않음
     const hist = []; let textStart = null;
+    let idleT = 0;   // 쓰기·그리기를 켠 채 15초 동안 체크(완료)를 안 누르면 체크 버튼이 깜빡여서 알려 준다
     const mode = m => {
+      clearTimeout(idleT); if (typeof doneBtn !== 'undefined'){ doneBtn.classList.remove('idle-blink'); if (m) idleT = setTimeout(() => { if (doneBtn.isConnected && !doneBtn.hidden) doneBtn.classList.add('idle-blink'); }, 15000); }
       const wasText = !ta.hidden;
       if (wasText && m !== 'text' && textStart !== null && lt.text !== textStart) hist.push({ text: textStart, drawing: lt.drawing });   // 글쓰기를 마치면 그 한 번을 한 묶음으로
       textStart = m === 'text' ? (wasText ? textStart : lt.text) : null; syncUndo();

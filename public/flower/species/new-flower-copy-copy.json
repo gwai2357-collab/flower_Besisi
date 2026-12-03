@@ -1,11 +1,11 @@
 {
   "id": "new-flower-copy-copy",
   "version": 1,
-  "name": "코스모스-짙은 와인",
+  "name": "코스모스 (짙은 와인)",
   "template": "single-head",
   "role": "front",
   "ui": {
-    "dot": "#ffffff"
+    "dot": "#4a1030"
   },
   "color": {
     "hue": [
@@ -141,5 +141,6 @@
         }
       ]
     }
-  }
+  },
+  "category": "flower"
 }

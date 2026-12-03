@@ -1,11 +1,11 @@
 {
   "id": "new-flower-7",
   "version": 1,
-  "name": "프리지아-보라",
+  "name": "프리지아 (보라)",
   "template": "single-head",
   "role": "front",
   "ui": {
-    "dot": "#ffffff"
+    "dot": "#8b31e2"
   },
   "color": {
     "hue": [
@@ -198,5 +198,6 @@
         }
       ]
     }
-  }
+  },
+  "category": "flower"
 }

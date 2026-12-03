@@ -20,7 +20,7 @@ export function giftRef(d){
 export function startReply(ctx, d, extra = null){
   if (d && d.reply) return guard(ctx);
   setMode('single');
-  update(s => { s.reply = true; s.replyTo = giftRef(d); if (extra) extra(s); });
+  update(s => { s.reply = true; s.replyTo = giftRef(d); s.replyHeld = d && d.items && d.items.length ? { items: d.items, wrap: d.wrap, deco: { ...(d.deco || {}), ...(d.lv >= 2 ? {} : { legacyLayout: true }) }, single: d.mode === 'single' } : null; if (extra) extra(s); });   // replyHeld: 답례 캐릭터가 들고 있을 받은 꽃다발
   ctx.go('send-1-flowers');
 }
 

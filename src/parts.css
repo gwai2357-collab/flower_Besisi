@@ -124,6 +124,8 @@ html { overflow-x: hidden; max-width: 100%; }
 
 /* 접을 수 있는 아래 패널 */
 .btn.nudge { animation: nudge .8s ease-in-out 3; }
+.btn.idle-blink { animation: idleblink 1s steps(1) infinite; }   /* 카드 쓰기: 15초 동안 체크를 안 누르면 */
+@keyframes idleblink { 50% { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px rgba(255,236,150,.9); } }
 @keyframes nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255,255,255,.8), 0 2px 0 #000; } }
 .sheet.collapsed { height: 34px !important; overflow: hidden; padding-top: 4px; padding-bottom: 0; }
 .sheet.collapsed > :not(.grab) { display: none; }
@@ -251,7 +253,7 @@ input, textarea, select { font-size: max(16px, calc(var(--t-m) * var(--fs))) !im
 /* 기본 닉네임: 회색 + 깜박이는 커서(직접 입력하기 전까지) */
 .nickwrap { position: relative; flex: 1; min-width: 0; }
 .nickwrap .field { width: 100%; }
-.field.auto { color: #a99ea3; }
+.field.auto { color: #8c727b; }
 .sheet.locked .field.auto { color: var(--ink); -webkit-text-fill-color: var(--ink); opacity: 1; }
 .nick-caret { position: absolute; top: 50%; width: 3px; height: 1.25em; margin-top: -.625em; background: var(--ink); pointer-events: none; animation: nickblink 1s steps(1) infinite; }
 .field:focus + .nick-caret { display: none !important; }

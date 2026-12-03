@@ -93,7 +93,8 @@ button:active { transform: scale(.98); }
 .chip.pending { border-style: dashed; }
 .note { font-size: calc(var(--t-s) * var(--fs)); color: var(--muted); line-height: 1.5; margin: 8px 0 0; }
 .count { font-size: calc(var(--t-s) * var(--fs)); color: var(--muted); font-variant-numeric: tabular-nums; }
-.field { display: block; width: 100%; font: inherit; font-size: calc(var(--t-m) * var(--fs)); border: 1px solid var(--chip-line); border-radius: var(--r-s); padding: 9px 10px; background: #fff; color: var(--ink); }
+.field { display: block; width: 100%; font: inherit; font-size: calc(var(--t-m) * var(--fs)); border: 1.5px solid #b08d99; border-radius: var(--r-s); padding: 9px 10px; background: #fff; color: var(--ink); }
+.field::placeholder { color: #8c727b; opacity: 1; }   /* 입력칸 안내 글자: 잘 보이게 조금 진하게 */
 textarea.field { line-height: 1.6; resize: none; }
 .hint { text-align: center; font-size: calc(var(--t-s) * var(--fs)); color: rgba(255,255,255,.92); text-shadow: 0 1px 6px rgba(0,0,0,.25); }
 .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 20; background: rgba(43,29,34,.88); color: #fff; padding: 10px 16px; border-radius: var(--r-pill); font-size: calc(var(--t-s) * var(--fs)); max-width: 86%; text-align: center; }

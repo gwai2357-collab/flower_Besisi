@@ -392,6 +392,7 @@ export default {
     'cosmos-white': '',   // 순정, 소녀의 마음
     'cosmos-peach': '',   // 순정, 소녀의 마음
     'cosmos-chocolate': '',   // 순정, 소녀의 마음
+    'new-flower-copy-copy': '',   // 순정, 소녀의 마음
   },
   ui: {
     app: {

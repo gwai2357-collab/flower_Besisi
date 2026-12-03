@@ -84,7 +84,8 @@ export function createStage(host, opts = {}){
     framesLeft = 3;
   }
   // 라이브 모드(src/live.js): 휴대폰 기울기 -1~1 → 카메라가 대상 둘레로 좌우 ±15도·위아래 ±9도 살짝 돎(부드럽게 따라감)
-  const live = { tx: 0, ty: 0, x: 0, y: 0 }, _lv = new THREE.Vector3(), _lp = new THREE.Vector3(), _lq = new THREE.Quaternion(), _ax = new THREE.Vector3();
+  const live = { tx: 0, ty: 0, x: 0, y: 0, gain: 1 },   // gain: 화면마다 민감도(꽃 꾸미기는 더 크게)
+  _lv = new THREE.Vector3(), _lp = new THREE.Vector3(), _lq = new THREE.Quaternion(), _ax = new THREE.Vector3();
   renderer.setAnimationLoop(() => {
     const dt = clock.getDelta(), t = clock.elapsedTime;
     if (Math.abs(live.tx - live.x) + Math.abs(live.ty - live.y) > 0.001){ const k = Math.min(1, dt * 6); live.x += (live.tx - live.x) * k; live.y += (live.ty - live.y) * k; framesLeft = Math.max(framesLeft, 2); }
@@ -102,7 +103,7 @@ export function createStage(host, opts = {}){
     controls.update();
     if (logoAnchor){ const r = logoAnchor.getBoundingClientRect(), c = renderer.domElement.getBoundingClientRect(); postMat.uniforms.uLogoRect.value.set(r.left - c.left, r.top - c.top, r.width, r.height); }   // 그림판(캔버스) 기준 자리: PC 에서는 캔버스가 가운데 기둥에만 있어 화면 왼쪽과 어긋남
     const tilted = Math.abs(live.x) + Math.abs(live.y) > 0.002;
-    if (tilted){ _lp.copy(camera.position); _lq.copy(camera.quaternion); _lv.copy(camera.position).sub(controls.target); _lv.applyAxisAngle(new THREE.Vector3(0, 1, 0), -live.x * 0.26); _ax.set(1, 0, 0).applyQuaternion(camera.quaternion); _lv.applyAxisAngle(_ax, -live.y * 0.16); camera.position.copy(controls.target).add(_lv); camera.lookAt(controls.target); }   // 그리는 동안만 기울임
+    if (tilted){ _lp.copy(camera.position); _lq.copy(camera.quaternion); _lv.copy(camera.position).sub(controls.target); _lv.applyAxisAngle(new THREE.Vector3(0, 1, 0), -live.x * 0.26 * live.gain); _ax.set(1, 0, 0).applyQuaternion(camera.quaternion); _lv.applyAxisAngle(_ax, -live.y * 0.16 * live.gain); camera.position.copy(controls.target).add(_lv); camera.lookAt(controls.target); }   // 그리는 동안만 기울임
     if (ps1.on){ scene.background = null; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }   // 배경은 후처리에서 칠한다(로고를 물체 뒤에 두려고)
     else { scene.background = bgObj; renderer.render(scene, camera); }
     if (tilted){ camera.position.copy(_lp); camera.quaternion.copy(_lq); }   // 되돌림
@@ -159,7 +160,8 @@ export function createStage(host, opts = {}){
     },
     // 로고: 배경과 3D 물체 사이에 그린다. anchor(DOM 요소)의 자리·크기에 맞춰 매 프레임 따라간다. svg 는 검정 한 색 SVG 문자열(알파만 씀)
     setLogoColor(c){ postMat.uniforms.uLogoCol.value.set(c); framesLeft = 3; },
-    setLiveTilt(x, y){ live.tx = x; live.ty = y; },   // 라이브 모드 기울기(-1~1)
+    setLiveTilt(x, y){ live.tx = x; live.ty = y; },
+    setLiveGain(g){ live.gain = g; framesLeft = Math.max(framesLeft, 2); },   // 라이브 모드 민감도(1 = 기본)   // 라이브 모드 기울기(-1~1)
     showLogo(on){ postMat.uniforms.uLogoOn.value = on && postMat.uniforms.tLogo.value ? 1 : 0; framesLeft = 3; },   // 로고(와 그림자)를 잠깐 끄기: 장면을 이미지로 구울 때(tools/bake_splash.py)   // 흰 배경 위에서는 연한 회색 등으로
     setLogo({ svg, anchor, color = '#170f12' }){
       const img = new Image(); img.onload = () => {

@@ -1,11 +1,11 @@
 {
   "id": "new-flower-copy-2",
   "version": 1,
-  "name": "프리지아-노랑",
+  "name": "프리지아 (노랑)",
   "template": "single-head",
   "role": "front",
   "ui": {
-    "dot": "#ffffff"
+    "dot": "#e2ba31"
   },
   "color": {
     "hue": [
@@ -198,5 +198,6 @@
         }
       ]
     }
-  }
+  },
+  "category": "flower"
 }

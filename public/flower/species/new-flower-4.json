@@ -5,7 +5,7 @@
   "template": "single-head",
   "role": "front",
   "ui": {
-    "dot": "#ffffff"
+    "dot": "#f2c230"
   },
   "color": {
     "hue": [
@@ -187,5 +187,6 @@
         0.05
       ]
     }
-  }
+  },
+  "category": "flower"
 }

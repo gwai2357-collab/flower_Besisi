@@ -118,6 +118,7 @@ export default {
     'cosmos-white': '순정, 소녀의 마음',
     'cosmos-peach': '순정, 소녀의 마음',
     'cosmos-chocolate': '순정, 소녀의 마음',
+    'new-flower-copy-copy': '순정, 소녀의 마음',   // 코스모스 (짙은 와인)
   },
   // ───────── 화면 안에 박혀 있던 문구를 모은 곳(화면별, 나온 순서대로). 문구는 여기서만 고치면 된다. 이름의 앞글자: btn 버튼 / toast 알림 / say 말풍선 / note 안내글 / ph 입력칸 안내 / aria 읽어 주는 이름 / title 제목 / txt 그 밖의 글. {p0} 같은 칸은 화면이 끼워 넣는 값이니 그대로 둘 것 ─────────
   ui: {
