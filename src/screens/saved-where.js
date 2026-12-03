@@ -33,6 +33,23 @@ export function openOutside(url){
   document.body.append(dim);
 }
 
+// 마이크를 못 쓸 때: 이유(오류 이름 + 이 사이트 권한 상태)에 맞는 해결 방법. 맨 아래 작은 글씨로 오류 이름(원인 확인용)
+export async function micHelp(err){
+  let perm = ''; try { perm = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) { /* 모르는 브라우저 */ }
+  const name = (err && err.name) || 'Error', { os } = device();
+  const key = name === 'NotFoundError' || name === 'OverconstrainedError' ? 'none' : name === 'NotReadableError' || name === 'AbortError' ? 'busy'
+    : perm === 'denied' ? 'site' : os === 'ios' ? 'ios' : os === 'android' ? 'android' : 'site';
+  const style = el('style', {}, CSS); document.head.append(style);
+  const close = () => { dim.remove(); style.remove(); };
+  const card = el('div', { class: 'sw-card', onclick: e => e.stopPropagation() },
+    el('b', {}, t('ui.micHelp.title')),
+    el('ol', {}, ...t('ui.micHelp.' + key).split('|').map(s => el('li', {}, s))),
+    el('button', { class: 'btn big primary', style: { width: '100%' }, onclick: close }, t('common.close')),
+    el('label', {}, `${name}${perm ? ' · ' + perm : ''}`));
+  const dim = el('div', { class: 'sw-dim', onclick: close }, card);
+  document.body.append(dim);
+}
+
 // kind: 'photo' | 'video' | 'both'
 export function savedWhere(kind = 'photo'){
   try { if (localStorage.getItem(OFF)) return; } catch (e) { /* 무시 */ }

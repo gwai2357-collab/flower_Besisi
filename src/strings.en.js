@@ -619,6 +619,7 @@ export default {
       unsupported: '',   // 이 기기에서는 기울기 센서를 쓸 수 없어요
     },
     outside: { title: '', kakao: '', other: '', open: '' },
+    micHelp: { title: '', site: '', android: '', ios: '', none: '', busy: '' },
     savedWhere: {
       title: '',   // 이렇게 찾을 수 있어요
       titleInapp: '',   // 앱 안에서는 저장이 안 될 수 있어요

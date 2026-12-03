@@ -95,14 +95,9 @@ html { overflow-x: hidden; max-width: 100%; }
 .gearwrap.open .iconcloud button:nth-child(3) { transition-delay: .02s; }
 .gearwrap.open .iconcloud button:nth-child(2) { transition-delay: .1s; }
 .gearwrap.open .iconcloud button:nth-child(1) { transition-delay: .18s; }
-/* 라이브 모드 아이콘: 꺼져 있어도 흐리지 않고 반짝반짝(눈에 띄게) + 오른쪽 위 픽셀 십자 반짝이 */
-.iconcloud button.twinkle { position: relative; }
-.gearwrap.open .iconcloud button.twinkle, .gearwrap.open .iconcloud button.twinkle.off { opacity: 1; }
-.iconcloud button.twinkle svg { animation: lvtwk 1.1s steps(1) infinite; }
-.iconcloud button.twinkle::after { content: ''; position: absolute; right: 0; top: 0; width: 7px; height: 7px; pointer-events: none;
-  background: linear-gradient(#fff, #fff) 3px 0 / 1px 7px no-repeat, linear-gradient(#fff, #fff) 0 3px / 7px 1px no-repeat; filter: drop-shadow(0 0 1px rgba(255,214,90,.9)); animation: lvstar 1.1s steps(1) infinite; }
-@keyframes lvtwk { 0%, 45% { opacity: 1; filter: drop-shadow(0 0 2px rgba(255,236,150,.95)); } 50%, 100% { opacity: .55; filter: none; } }
-@keyframes lvstar { 0%, 30% { opacity: 1; transform: scale(1); } 35%, 60% { opacity: .6; transform: scale(.6); } 65%, 100% { opacity: 0; transform: scale(.4); } }
+/* 라이브 모드 아이콘: 켜기 전까지 켜짐/꺼짐 모습으로 깜빡임(빛·별 장식 없음) */
+.gearwrap.open .iconcloud button.twinkle, .gearwrap.open .iconcloud button.twinkle.off { animation: lvtwk 1.1s steps(1) infinite; }   /* 라이브 모드(켜기 전): 다른 아이콘의 켜짐/꺼짐 모습으로 번갈아 깜빡임 */
+@keyframes lvtwk { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .4; } }
 .gearwrap > .iconbtn.gear { transition: transform .35s; }
 .gearwrap.open > .iconbtn.gear { transform: rotate(120deg); }
 
