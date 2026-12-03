@@ -1076,9 +1076,9 @@ function build(spec){
     if (acc.santa){   // 산타 모자(네모 머리): 빨간 상자 + 흰 털 단 + 옆으로 늘어진 끝과 흰 방울
       g.add(mesh(new THREE.BoxGeometry(W + 0.04, 0.16, D + 0.04), SANTA_RED, [0, 0.03, 0]));
       g.add(mesh(new THREE.BoxGeometry(W + 0.09, 0.085, D + 0.09), SANTA_FUR, [0, -0.06, 0]));
-      const tip = new THREE.Group(); tip.position.set(0, 0.1, 0); tip.rotation.set(-0.15, 0, -1.05); g.add(tip);
-      tip.add(mesh(new THREE.ConeGeometry(Math.min(W, D)*0.42, 0.3, 6), SANTA_RED, [0, 0.15, 0]));
-      tip.add(mesh(new THREE.IcosahedronGeometry(0.06, 1), SANTA_FUR, [0, 0.31, 0]));
+      const tip = new THREE.Group(); tip.position.set(0, 0.04, 0); tip.rotation.set(-0.15, 0, -0.7); g.add(tip);   // 밑동은 상자 안에 묻음
+      tip.add(mesh(new THREE.ConeGeometry(Math.min(W, D)*0.42, 0.36, 6), SANTA_RED, [0, 0.18, 0]));
+      tip.add(mesh(new THREE.IcosahedronGeometry(0.06, 1), SANTA_FUR, [0, 0.37, 0]));
       hatTop = top + 0.12;
     } else if (acc.cap){
       g.add(mesh(new THREE.BoxGeometry(W + 0.04, 0.13, D + 0.04), c, [0, 0.0, -0.005]));                     // 정수리
@@ -1104,9 +1104,10 @@ function build(spec){
     if (acc.santa){   // 산타 모자: 빨간 정수리 + 두꺼운 흰 털 단 + 옆으로 늘어진 뾰족한 끝 + 흰 방울
       dome(SANTA_RED);
       head.add(band(SANTA_FUR, 0.068));
-      const top = HEAD_C.y + HAT.off + hatR.y, tip = new THREE.Group(); tip.position.set(0, top - 0.05, 0); tip.rotation.set(-0.2, 0, -1.0); head.add(tip);
-      tip.add(mesh(new THREE.ConeGeometry(hatR.x*0.62, 0.36, 8, 1, true), SANTA_RED, [0, 0.18, 0]));
-      if (!acc.hp) tip.add(mesh(new THREE.IcosahedronGeometry(0.07, 1), SANTA_FUR, [0, 0.37, 0]));
+      // 끝: 밑면을 막은 원뿔을 정수리 안쪽에 밑동을 묻고 살짝만 기울임(밑동 속이 보이지 않게). 방울은 헤드폰을 써도 보임
+      const top = HEAD_C.y + HAT.off + hatR.y, tip = new THREE.Group(); tip.position.set(0, top - 0.13, -0.02); tip.rotation.set(-0.25, 0, -0.62); head.add(tip);
+      tip.add(mesh(new THREE.ConeGeometry(hatR.x*0.7, 0.44, 8), SANTA_RED, [0, 0.22, 0]));
+      tip.add(mesh(new THREE.IcosahedronGeometry(0.07, 1), SANTA_FUR, [0, 0.45, 0]));
     } else if (acc.hat){   // 니트 비니: 정수리 + 두꺼운 접힌 단 + 방울
       const c = accC('hat');
       dome(c);
