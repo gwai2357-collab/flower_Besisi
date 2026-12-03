@@ -126,11 +126,11 @@ const PALETTE = {
 // 시즌 한정(12월): 산타 옷(옷 모양 5)·산타 모자(santa). 실험 페이지에서는 늘 보이고, 앱에서는 12월에만(또는 주소에 ?season=1) 고를 수 있음
 const SEASON_ON = () => /characters-v0/.test(location.pathname) || new Date().getMonth() === 11 || /[?&]season=1/.test(location.search);
 const SANTA_RED = '#c8283a', SANTA_FUR = '#fbf7f0';
-const SNOW_BODY = '#f4f7fa', TWIG = '#6e4a2c', COAL = '#26211f', SNOW_R = 0.36, SNOW_Y = 0.4;   // 몸 눈뭉치 반지름·중심 높이   // 눈사람(시즌 한정): 몸 · 나뭇가지 팔 · 석탄(단추·입)
+const SNOW_BODY = '#f4f7fa', TWIG = '#6e4a2c', COAL = '#26211f', SNOW_R = 0.36, SNOW_Y = 0.4, SCARF_Y = 0.72;   // 몸 눈뭉치 반지름·중심 높이   // 눈사람(시즌 한정): 몸 · 나뭇가지 팔 · 석탄(단추·입)
 // 산타 모자 끝: 기울인 원뿔(꼭짓점이 y=h). 보이는 모양은 r·h 그대로 두고, 같은 기울기로 아래(-e)까지 늘려 밑면이 정수리 속에 묻히게(밑면도 막음)
 const santaCone = (r, h, e) => { const g = new THREE.ConeGeometry(r*(h + e)/h, h + e, 8); g.translate(0, (h - e)/2, 0); return g; };
-const ACC = [['hp','헤드폰'],['ep','이어폰'],['hat','니트 모자'],['cap','캡모자'],['santa','산타 모자'],['g1','동그란 안경'],['g2','무테 사각 안경'],['sg','선글라스'],['rd','루돌프 코·뿔']];
-const ACC_DEFAULT = { hp:3, ep:1, hat:2, cap:3, santa:2, g1:0, g2:3, sg:0, rd:6 };
+const ACC = [['hp','헤드폰'],['ep','이어폰'],['hat','니트 모자'],['cap','캡모자'],['santa','산타 모자'],['g1','동그란 안경'],['g2','무테 사각 안경'],['sg','선글라스'],['rd','루돌프 코·뿔'],['scarf','목도리']];   // 목도리: 눈사람 전용
+const ACC_DEFAULT = { hp:3, ep:1, hat:2, cap:3, santa:2, g1:0, g2:3, sg:0, rd:6, scarf:2 };
 const ACC_EXCL = [['hp','ep'], ['g1','g2','sg'], ['hat','cap','santa']];   // 같은 묶음 안에서는 하나만
 const NAMES = { dog:'강아지', cat:'고양이', fox:'여우', rabbit:'토끼', human:'사람', dino:'공룡', robot:'로봇', elephant:'코끼리', giraffe:'기린', hamster:'햄스터', bird:'새', fish:'물고기', tv:'TV', phone:'핸드폰', can:'물뿌리개', rose:'장미', daisy:'데이지', bear:'곰', potato:'감자', sweet:'고구마', dumpling:'물만두', snow:'눈사람' };
 const specs = {
@@ -1148,6 +1148,15 @@ function build(spec){
     }
     hatTop = HEAD_C.y + HAT.off + hatR.y;
   }
+  if (acc.scarf && SNOWMAN){   // 목도리(눈사람 전용): 머리와 몸 사이를 감는 두툼한 띠 + 앞으로 늘어진 꼬리 + 끝 술
+    const c = accC('scarf'), d = shade(c, -0.12), y = SCARF_Y;
+    root.add(mesh(new THREE.TorusGeometry(0.21, 0.08, 6, 14), c, [0, y, 0.01], [Math.PI/2 + 0.08, 0, 0]));
+    root.add(mesh(new THREE.TorusGeometry(0.215, 0.014, 3, 14), d, [0, y + 0.05, 0.014], [Math.PI/2 + 0.08, 0, 0]));   // 줄무늬
+    const tail = new THREE.Group(); tail.position.set(0.11, y - 0.03, 0.27); tail.rotation.set(0.5, 0, 0.12); root.add(tail);   // 몸 앞면을 따라 늘어짐
+    tail.add(mesh(new THREE.BoxGeometry(0.1, 0.24, 0.035), c, [0, -0.12, 0]));
+    tail.add(mesh(new THREE.BoxGeometry(0.1, 0.025, 0.038), d, [0, -0.1, 0]));
+    for (let k=0; k<4; k++) tail.add(mesh(new THREE.BoxGeometry(0.016, 0.05, 0.02), d, [-0.036 + k*0.024, -0.26, 0]));   // 술
+  }
   if (acc.hp){   // 헤드폰: 모자를 쓰면 모자 위로 넘어가게 밴드를 키움
     const c = accC('hp'), cy = HEAD_C.y - 0.03, rad = sideX + 0.03 + (hatOn ? 0.03 : 0);
     const need = hatTop != null ? (hatTop + 0.035 - cy)/rad : 1;   // 밴드 꼭대기가 모자 위로
@@ -1366,7 +1375,7 @@ function renderOpts(){
   s.acc = s.acc || {}; s.accC = s.accC || {};
   { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = '악세서리 (여러 개 선택 가능)'; box.append(l);
     const w = document.createElement('div'); w.className = 'chips';
-    ACC.filter(([k]) => k !== 'santa' || SEASON_ON() || s.acc[k]).forEach(([k, name]) => { const b = document.createElement('button'); b.textContent = name; if (s.acc[k]) b.className = 'on';
+    ACC.filter(([k]) => (k !== 'santa' || SEASON_ON() || s.acc[k]) && (k !== 'scarf' || view === 'snow')).forEach(([k, name]) => { const b = document.createElement('button'); b.textContent = name; if (s.acc[k]) b.className = 'on';
       b.onclick = () => { const on = !s.acc[k]; if (on) ACC_EXCL.forEach(g => { if (g.includes(k)) g.forEach(x => delete s.acc[x]); });
         if (on) s.acc[k] = 1; else delete s.acc[k]; rebuild(view); renderOpts(); }; w.append(b); });
     box.append(w);

@@ -29,7 +29,7 @@ export default {
     const fitBottom = (obj, wantY) => {
       if (typeof sheetEl === 'undefined' || !obj.parent) return;
       const r = ctx.stage.canvas.getBoundingClientRect(), cam = ctx.stage.camera, sheetTop = sheetEl.getBoundingClientRect().top;
-      if (wantY == null) wantY = sheetTop + 24;
+      if (wantY == null) wantY = sheetTop + 24 + ((state.character.look || {}).k === 'snow' ? 56 : 0);   // 눈사람: 머리가 말풍선에 가리지 않게 조금 더 아래로
       obj.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(obj), b = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2);
       const py = v => r.top + (1 - v.clone().project(cam).y) / 2 * r.height, y0 = py(b), perUnit = (py(b.clone().add(new THREE.Vector3(0, -0.1, 0))) - y0) / 0.1;
       if (!isFinite(perUnit) || perUnit <= 0) return;
