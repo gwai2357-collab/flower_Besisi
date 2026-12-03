@@ -54,13 +54,14 @@ const GLYPH = { E: ['11111','10000','10000','11110','10000','10000','11111'], N:
 const word = w => [...w].map((ch, i) => GLYPH[ch].map((row, y) => [...row].map((v, x) => v === '1' ? `M${i * 6 + x} ${y}h1v1h-1z` : '').join('')).join('')).join('');
 ICONS.en = `<path d="${word('EN')}"/>`; ICONS.kr = `<path d="${word('KR')}"/>`;
 const iconBtn = (kind, label, on, handler) => { const b = el('button', { 'aria-label': label, class: on ? '' : 'off', onclick: handler ? () => handler(b) : () => { toast(t('settings.soon')); } }); b.innerHTML = `<svg viewBox="${kind === 'en' || kind === 'kr' ? '0 0 11 7' : '0 0 12 12'}" width="${kind === 'en' || kind === 'kr' ? 26 : 24}" height="${kind === 'en' || kind === 'kr' ? 17 : 24}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${ICONS[kind]}</svg>`; return b; };   // handler 가 있으면 '준비 중' 대신 그걸 한다   // handler 가 있으면 '준비 중' 대신 그걸 한다
-const bgmBtn = iconBtn('bgm', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast(t('ui.app.toast01')); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
+let bgmUserOff = false;   // 사용자가 배경음 버튼으로 직접 끈 적이 있으면, 메인에서 + 를 눌러도 다시 켜지 않음
+const bgmBtn = iconBtn('bgm', t('settings.bgm'), false, async b => { const want = b.classList.contains('off'); bgmUserOff = !want; const ok = await setBgm(want); b.classList.toggle('off', !(want && ok)); if (want && !ok) toast(t('ui.app.toast01')); });   // ♪: 배경음악 켜기/끄기(기본 꺼짐)
 installButtonSounds();   // 첫 터치에서 소리 켜기 + 버튼 기본 효과음
 const sfxBtn = iconBtn('sfx', t('settings.sfx'), true, b => { b.classList.toggle('off'); const on = !b.classList.contains('off'); sfx.setEnabled(on); if (on) sfx.play('chipOn'); });   // 🔊: 효과음 켜기/끄기
 // EN ↔ KR: 번역 준비용 버튼. 지금은 글자만 바뀌고 문서 언어(lang)와 'langchange' 이벤트만 알림.
 // 언어를 바꾸면(영어판: src/strings.en.js) 페이지를 다시 불러와 처음부터 그 언어로 만든다.
 // 라이브 모드: 휴대폰 기울기로 3D·사진이 살짝 따라 움직임(src/live.js). 아이폰은 켤 때 권한을 물음
-const liveBtn = iconBtn('live', t('settings.vr'), false, async b => {
+const liveBtn = iconBtn('live', t('settings.vr'), false, async b => {   // 반짝이는 아이콘(parts.css .twinkle)
   if (liveOn()){ disableLive(); b.classList.add('off'); toast(t('ui.live.off')); return; }
   const r = await enableLive(stage); if (r === 'ok'){ b.classList.remove('off'); sfx.play('chipOn'); toast(t('ui.live.on')); } else toast(t(r === 'denied' ? 'ui.live.denied' : 'ui.live.unsupported'));
 });
@@ -74,9 +75,13 @@ const loginBtn = iconBtn('login', t('settings.login'), true, () => {
   if (working) saveDraft(curScreen);
   openPerks({ start: curScreen === 'send-3-character' ? 'char' : curScreen === 'receive-4-box' ? 'wall' : 'shelf', note: working ? t('ui.app.loginSaved') : '' });   // 회원 혜택 팝업(지금 화면에 맞는 장부터)
 });
+liveBtn.classList.add('twinkle');
 iconCloud.append(loginBtn, langBtn, sfxBtn, bgmBtn, liveBtn, iconBtn('info', t('settings.credits'), true, () => openCredits()));   // 효과음 · 음악 · 라이브 모드(중력센서) · 크레딧
 // '+' 안내 글은 처음 +를 누르기 전까지만(모든 화면에서) 보인다. 누르면 이번 접속에서는 사라지고, 다음에 접속하면 다시 나온다(저장 안 함).
-const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, t('ui.app.txt04')), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint'); } }, '+'));
+const gearWrap = el('div', { class: 'gearwrap' }, iconCloud, el('span', { class: 'morehint' }, t('ui.app.txt04')), el('button', { class: 'iconbtn gear', 'aria-label': t('common.settings'), onclick: async () => { gearWrap.classList.toggle('open'); gearWrap.classList.remove('showhint');
+  // 메인에서 + 를 열면 효과음과 함께 배경음도 켬(직접 끈 적이 없을 때만)
+  if (gearWrap.classList.contains('open') && curScreen === 'send-0-intro' && !bgmUserOff && bgmBtn.classList.contains('off')){ const ok = await setBgm(true); if (ok) bgmBtn.classList.remove('off'); }
+} }, '+'));
 gearWrap.classList.add('showhint');
 const stepEl = el('div', { class: 'stepnote' });   // 뒤로 버튼 밑: 꽃·카드·캐릭터 3단계 중 어디까지 왔는지
 const STEP = { 'send-1-flowers': 1, 'send-2-card': 2, 'send-2-1-gift': 2, 'send-3-character': 3 };
